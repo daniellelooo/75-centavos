@@ -9,6 +9,7 @@ import { TRACKS, isMusicOn, setMusicVolume, setTrack, startMusic, stopMusic } fr
 import { applySfxVolume, sfx } from "../audio/sfx";
 import { el, ui } from "./dom";
 import { isDialogOpen } from "./dialog";
+import { openAlbum } from "./album";
 
 let open = false;
 export const isPauseOpen = () => open;
@@ -24,6 +25,8 @@ interface PauseHooks {
   onMusic?: () => void;
   /** Otras historias: su propio progreso y tiempo jugado. */
   progress?: () => { html: string; session: number; total: number };
+  /** Álbum de conceptos: los grupos descubiertos y todos los de la historia. */
+  album?: () => { seen: string[]; all: string[] };
 }
 
 let hooks: PauseHooks | null = null;
@@ -70,6 +73,7 @@ function render(): void {
     <div class="p-row" data-k="resume"><span>REANUDAR</span><span class="hint">ESC</span></div>
     ${hasAccounts() ? `<div class="p-row" data-k="account"><span>CUENTA</span><span>${isConnected() ? `${accountName() ?? ""} · EN LA NUBE` : "ENTRAR PARA GUARDAR EN LA NUBE"}</span></div>` : ""}
     ${hooks?.notebook ? `<div class="p-row" data-k="notebook"><span>CUADERNO DE SAM</span><span class="hint">C</span></div>` : ""}
+    ${hooks?.album ? `<div class="p-row" data-k="album"><span>ÁLBUM DE CONCEPTOS</span><span>${hooks.album().seen.length} de ${hooks.album().all.length}</span></div>` : ""}
     <div class="p-sep">RADIO</div>
     <div class="p-row" data-k="music"><span>MUSICA</span><span>${isMusicOn() ? "ENCENDIDA" : "APAGADA"}</span></div>
     <div class="p-row" data-k="track"><span>EMISORA</span><span>&lt; ${TRACKS[settings.track % TRACKS.length].name} &gt;</span></div>
@@ -127,6 +131,13 @@ function doAct(k: string, dir: number, click = false): void {
     case "account":
       void accountAction();
       return;
+    case "album": {
+      const a = hooks?.album?.();
+      if (!a) return;
+      root?.classList.add("hidden");
+      void openAlbum(a.seen, a.all).then(() => root?.classList.remove("hidden"));
+      return;
+    }
     case "resume":
       if (dir === 0 || click) closePause();
       return;

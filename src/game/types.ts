@@ -7,13 +7,15 @@ import type { CharName } from "../config";
 
 export type Speaker = CharName | "narrador" | "sistema";
 
-export type Mood = "normal" | "sorpresa" | "serio" | "alegre";
+export type Mood = "normal" | "sorpresa" | "serio" | "alegre" | "preocupado" | "risa";
 
 export interface Line {
   who: Speaker;
   text: string;
   /** Expresión del retrato (por defecto, normal). */
   mood?: Mood;
+  /** Si la línea es un giro de la historia: titular del momento que se muestra antes. */
+  giro?: string;
 }
 
 export interface TestCase {

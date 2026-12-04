@@ -23,6 +23,9 @@ import { trainingBefore } from "../game/training";
 import { MENTORS } from "../game/mentors";
 import { rankOf } from "../game/rank";
 import { showBadge } from "../ui/badge";
+import { MISSION_GROUP, groupOf, groupsUpTo } from "../game/concept-groups";
+import { momentAct, momentConcept, momentFirstTry, momentReaction } from "../ui/moments";
+import { worldReact } from "./react";
 
 // Medidas de la sala (en píxeles de arte, origen en la esquina superior del muro).
 const ROOM_W = 416;
@@ -194,6 +197,10 @@ export class LabScene extends Phaser.Scene {
           this.scene.start("lab", { mode: "title" });
         },
         notebook: () => void this.openCuaderno(),
+        album: () => ({
+          seen: (save.concepts ??= groupsUpTo(MISSIONS.map((x) => x.id), save.done)),
+          all: [...new Set(MISSIONS.map((x) => MISSION_GROUP[x.id]).filter(Boolean))],
+        }),
         onMusic: () => {
           if (isMusicOn()) this.radio.play("radio-play", true);
           else {
@@ -1308,6 +1315,9 @@ export class LabScene extends Phaser.Scene {
     this.busy = false;
     if (!solved) return;
 
+    this.busy = true;
+    await this.celebrate(m);
+    this.busy = false;
     await this.talk(m.debrief);
     const finished = save.done;
     save.done += 1;
@@ -1320,6 +1330,8 @@ export class LabScene extends Phaser.Scene {
 
     if (lastOfAct(finished)) {
       this.busy = true;
+      hudVisible(false);
+      await this.actEnd(m.act);
       sfx("alarm");
       this.cameras.main.shake(300, 0.004);
       await fadeOut();
@@ -1335,6 +1347,40 @@ export class LabScene extends Phaser.Scene {
       return;
     }
     this.refreshObjective();
+  }
+
+  /** Al aprobar: Sam y quien dio el encargo celebran (de noche, solo Sam), el gesto propio
+   *  y, si toca, la tarjeta de concepto nuevo y el sello de "a la primera". */
+  private async celebrate(m: Mission): Promise<void> {
+    const giver = m.giver === "terminal" ? null : this.npcs[m.giver];
+    worldReact(this, this.player, "sam");
+    if (giver?.visible && m.giver !== "terminal") {
+      const g = m.giver;
+      this.time.delayedCall(120, () => worldReact(this, giver, g));
+    }
+    await new Promise((r) => setTimeout(r, 650));
+    hudVisible(false);
+    await momentReaction(giver?.visible && m.giver !== "terminal" ? m.giver : "sam");
+    save.concepts ??= groupsUpTo(MISSIONS.map((x) => x.id), save.done);
+    const g = groupOf(m.id);
+    if (g && !save.concepts.includes(g.key)) {
+      save.concepts.push(g.key);
+      writeSave(save);
+      await momentConcept(g);
+    }
+    if ((save.attempts[m.id] ?? 1) <= 1 && !save.hintsUsed[m.id]) await momentFirstTry();
+    hudVisible(true);
+  }
+
+  /** Cartel de fin de acto con quienes hablaron en él. */
+  private async actEnd(act: number): Promise<void> {
+    const info = ACTS[act - 1];
+    if (!info) return;
+    const cast: CharName[] = ["sam"];
+    for (const x of missionsOfAct(act))
+      for (const l of [...x.briefing, ...x.debrief])
+        if (l.who !== "narrador" && l.who !== "sistema" && !cast.includes(l.who)) cast.push(l.who);
+    await momentAct(act, info.title, cast);
   }
 
   /** Recalcula la luz nocturna según lámpara y radio. */

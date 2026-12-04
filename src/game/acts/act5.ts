@@ -245,7 +245,7 @@ export const ACT5: Mission[] = [
       { who: "sistema", text: "22:07 — hunter abre radares.txt" },
       { who: "sistema", text: "22:09 — CONEXION CORTADA EN ORIGEN" },
       { who: "ruth", text: "Se cortó en Hannover. No lo cortó él." },
-      { who: "sam", text: "Lo cortaron ellos. La policía está dentro.", mood: "sorpresa" },
+      { who: "sam", text: "Lo cortaron ellos. La policía está dentro.", mood: "sorpresa", giro: "La policía ya está dentro" },
     ],
     clue: { title: "Redada", text: "La conexión se corta en origen: la policía entró en Hannover." },
   },

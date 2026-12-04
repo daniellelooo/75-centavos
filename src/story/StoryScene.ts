@@ -25,6 +25,9 @@ import { STORIES, type StoryDef } from "../stories/defs";
 import { steam, type FinaleCtx, type RoomDef, type Routine } from "../stories/room";
 import type { StoryContent, StoryMission } from "../stories/types";
 import { StoryState } from "./state";
+import { worldReact } from "../scenes/react";
+import { MISSION_GROUP, groupOf, groupsUpTo } from "../game/concept-groups";
+import { momentAct, momentConcept, momentFirstTry, momentReaction } from "../ui/moments";
 
 const ROOM_H = 192;
 
@@ -204,6 +207,10 @@ export class StoryScene extends Phaser.Scene {
             total: this.state.totalMs,
           };
         },
+        album: () => ({
+          seen: this.concepts(),
+          all: [...new Set(this.content.missions.map((x) => MISSION_GROUP[x.id]).filter(Boolean))],
+        }),
       },
       () => this.busy,
     );
@@ -369,11 +376,12 @@ export class StoryScene extends Phaser.Scene {
     this.busy = false;
     if (!solved) return;
     this.busy = true;
-    await this.celebrate(m.giver);
+    await this.celebrate(m);
     await this.talk(m.debrief);
     this.save.done += 1;
     this.save.briefed = false;
     this.state.write();
+    if (!this.mission || this.mission.act !== m.act) await this.actEnd(m.act);
     if (!this.mission) {
       await this.finish();
       return;
@@ -390,17 +398,46 @@ export class StoryScene extends Phaser.Scene {
     this.refresh();
   }
 
-  /** Al aprobar: quien dio el encargo se alegra y viene un poco hacia la jugadora. */
-  private async celebrate(giver: CharName): Promise<void> {
-    const n = this.npcs.find((x) => x.who === giver);
-    this.hop(this.player);
-    this.bubble(this.player, "brillo");
+  /** Al aprobar: los muñecos celebran (cada vez distinto), quien dio el encargo hace su
+   *  gesto y, si toca, sale la tarjeta de concepto nuevo y el sello de "a la primera". */
+  private async celebrate(m: StoryMission): Promise<void> {
+    const n = this.npcs.find((x) => x.who === m.giver);
+    worldReact(this, this.player, this.def.player);
     if (n) {
       this.faceTowards(n);
-      this.hop(n.sprite);
-      this.bubble(n.sprite, "alegre");
+      this.time.delayedCall(120, () => worldReact(this, n.sprite, n.who));
     }
-    await new Promise((r) => this.time.delayedCall(700, r));
+    await new Promise((r) => setTimeout(r, 650));
+    hudVisible(false);
+    await momentReaction(n ? n.who : this.def.player);
+    const g = groupOf(m.id);
+    const seen = this.concepts();
+    if (g && !seen.includes(g.key)) {
+      seen.push(g.key);
+      this.state.write();
+      await momentConcept(g);
+    }
+    if ((this.save.attempts[m.id] ?? 1) <= 1 && !this.save.hintsUsed[m.id]) await momentFirstTry();
+    hudVisible(true);
+  }
+
+  /** Grupos de conceptos descubiertos; las partidas viejas los reconstruyen sin mostrar nada. */
+  private concepts(): string[] {
+    this.save.concepts ??= groupsUpTo(this.content.missions.map((x) => x.id), this.save.done);
+    return this.save.concepts;
+  }
+
+  /** Cartel de fin de acto con quienes hablaron en él. */
+  private async actEnd(act: number): Promise<void> {
+    const a = this.content.acts[act - 1];
+    if (!a) return;
+    const cast: CharName[] = [this.def.player];
+    for (const x of this.content.missions.filter((mm) => mm.act === act))
+      for (const l of [...x.briefing, ...x.debrief])
+        if (l.who in CHAR_NAMES && !cast.includes(l.who as CharName)) cast.push(l.who as CharName);
+    hudVisible(false);
+    await momentAct(act, a.title, cast);
+    hudVisible(true);
   }
 
   private async finish(): Promise<void> {

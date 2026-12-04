@@ -204,7 +204,7 @@ export const ACT6: Mission[] = [
       'async function estado(nombre) {\n  try {\n    const r = await preguntarNodo(nombre);\n    return r.activo;\n  } catch (error) {\n    return "sin respuesta";\n  }\n}',
     ],
     debrief: [
-      { who: "ruth", text: "El satélite no contesta... porque alguien lo está usando ahora mismo.", mood: "sorpresa" },
+      { who: "ruth", text: "El satélite no contesta... porque alguien lo está usando ahora mismo.", mood: "sorpresa", giro: "Alguien usa el satélite" },
       { who: "sam", text: "Esta noche vuelven. A borrar las huellas que quedan." },
     ],
     clue: { title: "Silencio", text: "El satélite no responde: alguien lo está usando." },

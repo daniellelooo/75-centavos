@@ -536,7 +536,7 @@ const MISSIONS: StoryMission[] = [
     title: "Palabras al revés",
     concept: "split, reverse y join",
     briefing: [
-      { who: "hale", text: "El Cuervo tiene un truco nuevo. Descifrado, dice: ALBA AL SALE CONVOY EL. Mis oficiales creen que es poesía.", mood: "sorpresa" },
+      { who: "hale", text: "El Cuervo tiene un truco nuevo. Descifrado, dice: ALBA AL SALE CONVOY EL. Mis oficiales creen que es poesía.", mood: "sorpresa", giro: "El Cuervo cambió de truco" },
       { who: "iris", text: "No es poesía. Escriben las palabras en orden inverso: empieza por la última." },
       { who: "penrose", text: "Una función que lo enderece, Iris. Como quien da la vuelta a un calcetín.", mood: "alegre" },
     ],
@@ -595,7 +595,7 @@ const MISSIONS: StoryMission[] = [
     title: "Una clave de letras",
     concept: "De letras a números con push",
     briefing: [
-      { who: "penrose", text: "Lo he entendido mientras hervía el agua. El Cuervo ya no usa un salto: usa una palabra. Cada letra es un salto.", mood: "sorpresa" },
+      { who: "penrose", text: "Lo he entendido mientras hervía el agua. El Cuervo ya no usa un salto: usa una palabra. Cada letra es un salto.", mood: "sorpresa", giro: "La clave es una palabra" },
       { who: "penrose", text: "Si la clave es LUZ, la primera letra se mueve 11, la segunda 20, la tercera 25, y vuelta a empezar." },
       { who: "iris", text: "Entonces lo primero es convertir la palabra en números." },
     ],

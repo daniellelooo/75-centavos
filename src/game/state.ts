@@ -26,6 +26,8 @@ export interface SaveData {
   training: Record<string, number>;
   /** Milisegundos jugados en total (todas las sesiones). */
   playMs: number;
+  /** Grupos de conceptos ya descubiertos (tarjetas del cuaderno). Sin campo: partida vieja. */
+  concepts?: string[];
 }
 
 const KEY = "75centavos.save.v1";
@@ -76,6 +78,6 @@ export function clearSave(): void {
 export const save: SaveData = loadSave() ?? freshSave();
 
 export function resetSave(): void {
-  Object.assign(save, freshSave());
+  Object.assign(save, freshSave(), { concepts: [] });
   writeSave(save);
 }

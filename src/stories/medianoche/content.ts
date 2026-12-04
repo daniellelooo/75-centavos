@@ -188,7 +188,7 @@ const missions: StoryMission[] = [
       'let partes = fecha.split("/");\nlet dia = Number(partes[0]);\nlet mes = Number(partes[1]);\nlet anio = Number(partes[2]);\nconsole.log(anio);',
     ],
     debrief: [
-      { who: "camilo", text: "El año me da 99. O cero, si la fecha es del próximo año. ¿Eso es grave?", mood: "sorpresa" },
+      { who: "camilo", text: "El año me da 99. O cero, si la fecha es del próximo año. ¿Eso es grave?", mood: "sorpresa", giro: "El 99 se vuelve 00" },
       { who: "beatriz", text: "Para un computador, cero es menos que noventa y nueve. Por eso está usted aquí, mijo.", mood: "serio" },
     ],
   },
@@ -543,7 +543,7 @@ const missions: StoryMission[] = [
       "function diasEntre(a, b) {\n  const inicio = Date.UTC(a.anio, a.mes - 1, a.dia);\n  const fin = Date.UTC(b.anio, b.mes - 1, b.dia);\n  return (fin - inicio) / (1000 * 60 * 60 * 24);\n}",
     ],
     debrief: [
-      { who: "camilo", text: "¿Por qué los meses empiezan en cero y los días en uno? ¿Quién decidió eso?", mood: "sorpresa" },
+      { who: "camilo", text: "¿Por qué los meses empiezan en cero y los días en uno? ¿Quién decidió eso?", mood: "sorpresa", giro: "Los meses empiezan en cero" },
       { who: "wilson", text: "Alguien con prisa, como siempre. Yo por lo menos ponía un comentario.", mood: "alegre" },
     ],
   },

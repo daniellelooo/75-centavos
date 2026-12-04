@@ -16,6 +16,8 @@ export interface StorySave {
   hintsUsed: Record<string, number>;
   attempts: Record<string, number>;
   playMs: number;
+  /** Grupos de conceptos ya descubiertos (tarjetas del álbum). */
+  concepts?: string[];
 }
 
 export const freshStory = (): StorySave => ({
@@ -70,7 +72,7 @@ export class StoryState {
   }
 
   reset(): void {
-    Object.assign(this.data, freshStory(), { playMs: this.data.playMs });
+    Object.assign(this.data, freshStory(), { playMs: this.data.playMs, concepts: [] });
     this.write();
   }
 

@@ -215,7 +215,7 @@ export const ACT3: Mission[] = [
       'const busquedas = registros\n  .filter((r) => r.cuenta === "hunter")\n  .map((r) => r.comando);\nconsole.log(busquedas);',
     ],
     debrief: [
-      { who: "sam", text: "Nuclear. SDI. NORAD. No le interesa nuestra VAX. La usa de puente para llegar a otras.", mood: "sorpresa" },
+      { who: "sam", text: "Nuclear. SDI. NORAD. No le interesa nuestra VAX. La usa de puente para llegar a otras.", mood: "sorpresa", giro: "No busca dinero: busca secretos" },
       { who: "kessler", text: "...Voy a llamar otra vez a ese hombre del gobierno.", mood: "serio" },
     ],
     clue: { title: "Lo que busca", text: "nuclear, SDI, NORAD: usa la VAX de puente a redes militares." },

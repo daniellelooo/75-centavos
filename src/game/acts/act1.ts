@@ -250,7 +250,7 @@ export const ACT1: Mission[] = [
     ],
     debrief: [
       { who: "sistema", text: "02:51 — CONEXION ENTRANTE — cuenta: hunter" },
-      { who: "sam", text: "Está aquí. Ahora mismo.", mood: "sorpresa" },
+      { who: "sam", text: "Está aquí. Ahora mismo.", mood: "sorpresa", giro: "El intruso está conectado" },
     ],
     clue: { title: "Doce noches", text: "12 conexiones en agosto, todas de madrugada." },
   },

@@ -551,7 +551,7 @@ const missions: StoryMission[] = [
     sandbox: "dom",
     giver: "kraus",
     briefing: [
-      { who: "kraus", text: "Quedan cuatro días. En la demo voy a estar de pie, con el teclado en una mano y el micrófono en la otra." },
+      { who: "kraus", text: "Quedan cuatro días. En la demo voy a estar de pie, con el teclado en una mano y el micrófono en la otra.", giro: "Quedan cuatro días" },
       { who: "kraus", text: "Si pulso la h, sale el panel de ayuda; si la pulso otra vez, se va. Y Escape lo cierra siempre. Sin ratón.", mood: "serio" },
     ],
     lesson: {

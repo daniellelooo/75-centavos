@@ -408,7 +408,7 @@ const MISSIONS: StoryMission[] = [
       "SELECT destino, SUM(plazas_libres) AS plazas FROM vuelos GROUP BY destino HAVING SUM(plazas_libres) >= 30;",
     ],
     debrief: [
-      { who: "pat", text: "La aerolínea quiere venir a verlo. Los directivos. Aquí. En persona.", mood: "sorpresa" },
+      { who: "pat", text: "La aerolínea quiere venir a verlo. Los directivos. Aquí. En persona.", mood: "sorpresa", giro: "Los directivos vienen en persona" },
       { who: "fenton", text: "¿Aquí? Tengo que ordenar el cuarto. Tengo que ordenar las relaciones.", mood: "sorpresa" },
       { who: "pat", text: "Y yo tengo que contarte lo que pasa con las reservas. No te va a gustar.", mood: "serio" },
     ],
