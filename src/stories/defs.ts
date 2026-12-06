@@ -232,9 +232,10 @@ const lcLab: RoomDef = {
     c.solid(128, 122, 26, 10);
     c.prop("coatrack", 300, 140);
     c.solid(302, 166, 12, 6);
-    c.prop("printer", 160, 40);
-    anim(c, "printer", 160, 40, "printer-run", 58);
-    c.solid(160, 48, 20, 10);
+    // la impresora va sobre su mesita, no en el piso
+    c.prop("table", 157, 52);
+    anim(c, "printer", 160, 40, "printer-run", 70);
+    c.solid(157, 58, 26, 12);
     c.prop("table", 168, 140);
     c.prop("papers", 172, 140).setDepth(100 + 140 + 30);
     c.solid(168, 146, 26, 10);
@@ -530,11 +531,9 @@ const mnComputo: RoomDef = {
     anim(c, "terminal", 40, 102, "term-alert", 138);
     c.solid(30, 122, 48, 14);
     c.prop("chair", 46, 128);
-    c.prop("printer", 100, 40);
-    anim(c, "printer", 100, 40, "printer-run", 58);
-    c.solid(100, 48, 20, 10);
-    c.prop("paper_item", 126, 58);
-    c.prop("paper_item", 136, 62);
+    c.prop("table", 97, 52);
+    anim(c, "printer", 100, 40, "printer-run", 70);
+    c.solid(97, 58, 26, 12);
     // la mesa del tinto con el radio
     c.prop("table", 262, 64);
     anim(c, "radio", 264, 58, "radio-play", 82);

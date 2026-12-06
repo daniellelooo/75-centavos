@@ -1203,8 +1203,8 @@ a.badge-next { display: block; text-decoration: none; }
 }
 .moment.m-act .ma-walker {
   width: calc(48 * var(--u));
-  height: calc(64 * var(--u));
-  background: url("/assets/characters.png") 0 calc(var(--row) * -64 * var(--u)) / calc(192 * var(--u)) calc(4608 * var(--u)) no-repeat;
+  height: calc(72 * var(--u));
+  background: url("/assets/characters.png") 0 calc(var(--row) * -72 * var(--u)) / calc(192 * var(--u)) calc(5184 * var(--u)) no-repeat;
   image-rendering: pixelated;
   animation: ma-in 0.3s steps(3) both, ma-walk 0.5s steps(4) infinite;
 }

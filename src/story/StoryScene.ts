@@ -504,7 +504,7 @@ export class StoryScene extends Phaser.Scene {
   private bubble(target: Phaser.GameObjects.Sprite, mood?: string): void {
     const frame = EMOTE[mood as EmoteName];
     if (frame === undefined) return;
-    const e = this.add.sprite(target.x, target.y - 36, "emotes", frame).setDepth(20003);
+    const e = this.add.sprite(target.x, target.y - 30, "emotes", frame).setDepth(20003);
     this.tweens.add({ targets: e, y: e.y - 3, duration: 200, ease: "Back.Out" });
     this.time.delayedCall(1600, () => e.destroy());
   }
