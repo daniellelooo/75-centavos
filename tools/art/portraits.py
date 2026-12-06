@@ -417,7 +417,7 @@ def hair_layers(ch):
             d.ellipse([7, 4, 41, 30], fill=255)
             d.rectangle([8, 16, 40, 44], fill=255)
         elif st == "curly":
-            for cx, cy, r in [(12, 14, 7), (36, 14, 7), (10, 24, 6), (38, 24, 6), (11, 33, 5), (37, 33, 5), (24, 8, 10)]:
+            for cx, cy, r in [(12, 14, 7), (36, 14, 7), (10, 24, 6), (38, 24, 6), (11, 33, 5), (37, 33, 5), (24, 11, 9)]:
                 d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
         elif st == "straight":
             d.ellipse([9, 5, 39, 30], fill=255)
@@ -431,7 +431,7 @@ def hair_layers(ch):
             d.ellipse([33, 10, 43, 22], fill=255)
             d.ellipse([35, 18, 44, 36], fill=255)
         elif st == "bun":
-            d.ellipse([17, 0, 31, 11], fill=255)
+            d.ellipse([18, 1, 30, 11], fill=255)
 
     def front(d):
         if st == "messy":
@@ -444,7 +444,7 @@ def hair_layers(ch):
             for x, y in [(14, 3), (22, 1), (30, 2), (36, 6)]:
                 d.polygon([(x - 2, 8), (x + 3, 8), (x, y)], fill=255)
         elif st == "curly":
-            for cx, cy, r in [(15, 10, 6), (24, 7, 7), (33, 10, 6), (12, 17, 4), (36, 17, 4), (20, 13, 4), (28, 13, 4)]:
+            for cx, cy, r in [(15, 10, 6), (24, 8, 7), (33, 10, 6), (12, 17, 4), (36, 17, 4), (20, 13, 4), (28, 13, 4)]:
                 d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
         elif st == "bald":
             d.rectangle([x0, 18, x0 + 2, 27], fill=255)
@@ -469,7 +469,7 @@ def hair_layers(ch):
             d.rectangle([x1 - 1, 12, x1 + 1, 22], fill=255)
         elif st == "spiky":
             d.ellipse([x0 - 1, 6, x1 + 1, 20], fill=255)
-            for x, y in [(12, 2), (18, -1), (25, -2), (32, 0), (38, 4), (40, 11)]:
+            for x, y in [(12, 4), (18, 2), (25, 1), (32, 2), (38, 5), (40, 11)]:
                 d.polygon([(x - 4, 12), (x + 4, 12), (x, y)], fill=255)
             for x in (16, 22, 28):
                 d.polygon([(x - 3, 14), (x + 3, 14), (x + 1, 19)], fill=255)
