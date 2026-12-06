@@ -69,10 +69,10 @@ def ramp(base):
 # Rasgos de cada personaje (coinciden con su muñeco del mundo).
 # hair: estilo de peinado. cloth: tipo de ropa. Los colores son la base de cada rampa.
 CAST = {
-    "sam": dict(skin="#f6d0a8", hair="messy", hc="#3e3a66", eyes="#5c402c", glasses="round", gc="#1c1830",
+    "sam": dict(skin="#f6d0a8", hair="bowl", hc="#3e3a66", eyes="#5c402c", glasses="round", gc="#1c1830",
                 cloth="vest", c1="#8a6446", c2="#f4ecd8", tie="#8e2a2a", brow="#2e2a4c"),
-    "ruth": dict(skin="#f8d8bc", hair="curly", hc="#d8562e", eyes="#3a6a5a", glasses="round", gc="#e0a020",
-                 cloth="dress", c1="#2f7a74", c2="#f4ecd8", female=True, freckles=True),
+    "ruth": dict(skin="#f8d8bc", hair="braids", hc="#d8562e", eyes="#3a6a5a", glasses="round", gc="#e0a020",
+                 cloth="pinafore", c1="#2f7a74", c2="#f4ecd8", female=True, freckles=True, tiec="#fed018"),
     "kessler": dict(skin="#f0c2a2", hair="bald", hc="#c8c8d0", eyes="#4a5a7a", mustache="#a6a6b0",
                     cloth="shirt", c1="#f4f4ec", tie="#c83a3a", jaw="square", age=True),
     "margarita": dict(skin="#f6d0a8", hair="long", hc="#d6d6de", eyes="#6a4a8a", cloth="cardigan",
@@ -81,13 +81,13 @@ CAST = {
                 cloth="flannel", c1="#b8392f", c2="#3a2430", jaw="square", age=True),
     "rochy": dict(skin="#f2c79a", hair="messy", hc="#6b4a30", eyes="#4a3020", glasses="square", gc="#3e3a5c",
                   cloth="tee", c1="#4f7a46", logo="#fed018", chubby=True, stubble=True),
-    "lena": dict(skin="#f6d0a8", hair="ponytail", hc="#4a2e1e", eyes="#3a5a4a", tiec="#2f9a8e",
-                 cloth="plaid", c1="#b8392f", c2="#e8705a", female=True),
+    "lena": dict(skin="#f6d0a8", hair="twintails", hc="#5a3a24", eyes="#3a5a4a", tiec="#2f9a8e",
+                 cloth="sailor", c1="#b8392f", c2="#f4f0e8", female=True),
     "kraus": dict(skin="#f6d0a8", hair="slick", hc="#d8b878", eyes="#2a2a3a", glasses="sun", gc="#1c1830",
-                  cloth="suit", c1="#2a2a36", c2="#f4ecd8", tie="#2b4fa0", jaw="square"),
-    "wes": dict(skin="#f6d0a8", hair="spiky", hc="#2fb3a8", eyes="#3a2a5a", cloth="shirt", c1="#6a3d9a",
+                  cloth="suit", c1="#2a2a36", c2="#f4ecd8", tie="#2b4fa0", jaw="square", goatee="#b89858"),
+    "wes": dict(skin="#f6d0a8", hair="swept", hc="#2fb3a8", eyes="#3a2a5a", cloth="shirt", c1="#6a3d9a",
                 buttons="#fed018"),
-    "nora": dict(skin="#f6d0a8", hair="bob", hc="#a0522d", eyes="#5a3a1e", cloth="dress", c1="#c9962e",
+    "nora": dict(skin="#f6d0a8", hair="straight", hc="#b0643a", eyes="#5a3a1e", cloth="dress", c1="#c9962e",
                  c2="#f4ecd8", female=True, earrings="#f4ecd8"),
     "fenton": dict(skin="#f6d0a8", hair="bald", hc="#c4c4cc", eyes="#3a4a6a", mustache="#c4c4cc",
                    cloth="tweed", c1="#7a5a40", c2="#e8e0d0", tie="#45454f", age=True, glasses="half", gc="#8a6446"),
@@ -101,8 +101,8 @@ CAST = {
                  c2="#f4ecd8", jaw="square", age=True, brow="#4a4a56"),
     "camilo": dict(skin="#d9a273", hair="messy", hc="#231c26", eyes="#2a1c14", cloth="sweater", c1="#7a2a3a",
                    c2="#f4ecd8"),
-    "beatriz": dict(skin="#f6d0a8", hair="volume", hc="#4a2e24", eyes="#4a2e1e", cloth="dress", c1="#efe6d2",
-                    c2="#7a2a3a", female=True, lips="#a8323e", earrings="#fed018", age=True),
+    "beatriz": dict(skin="#f6d0a8", hair="volume", hc="#5a3a2c", eyes="#4a2e1e", cloth="blazer", c1="#7a2a3a",
+                    c2="#f4ecd8", female=True, lips="#a8323e", earrings="#fed018", age=True),
     "wilson": dict(skin="#c98e64", hair="temples", hc="#2e2830", eyes="#2a1c14", glasses="square", gc="#6e4c2c",
                    mustache="#2e2830", cloth="shortsleeve", c1="#bcd8ec", tie="#8e2a2a", jaw="square", age=True),
 }
@@ -381,6 +381,17 @@ def facial_hair(p, ch, mood, frame):
             p.px(x, my, r["base"]); p.px(x, my + 1, r["sh"] if abs(x - CX) > 2 else r["base"])
         p.px(CX - 6, my + 1, r["sh"]); p.px(CX + 6, my + 1, r["deep"])
         p.px(CX - 2, my, r["hi"]); p.px(CX - 3, my, r["hi"])
+    if ch.get("goatee"):
+        # barba candado: bigote unido a la barbilla alrededor de la boca
+        r = ramp(ch["goatee"])
+        for x in range(CX - 4, CX + 5):
+            p.px(x, 29, r["base"])
+        for y in range(29, 36):
+            p.px(CX - 5, y, r["base"]); p.px(CX + 5, y, r["sh"])
+        for y in range(33, 37):
+            for x in range(CX - 4 + (y - 33) // 2, CX + 5 - (y - 33) // 2):
+                p.px(x, y, r["sh"] if y == 36 or x > CX + 2 else r["base"])
+        p.px(CX - 2, 29, r["hi"]); p.px(CX - 3, 29, r["hi"])
     if ch.get("beard"):
         r = ramp(ch["beard"])
         def draw(d):
@@ -432,6 +443,9 @@ def hair_layers(ch):
             d.ellipse([35, 18, 44, 36], fill=255)
         elif st == "bun":
             d.ellipse([18, 1, 30, 11], fill=255)
+        elif st == "twintails":
+            d.ellipse([4, 11, 13, 40], fill=255)
+            d.ellipse([35, 11, 44, 40], fill=255)
 
     def front(d):
         if st == "messy":
@@ -495,6 +509,38 @@ def hair_layers(ch):
             d.ellipse([x0 - 4, 2, x1 + 4, 19], fill=255)
             d.polygon([(x0 - 4, 10), (x0 + 6, 12), (x0 + 1, 32), (x0 - 4, 32)], fill=255)
             d.polygon([(x1 + 4, 10), (x1 - 6, 12), (x1 - 1, 32), (x1 + 4, 32)], fill=255)
+        elif st == "bowl":
+            # casco redondo con flequillo recto hasta las cejas (como el muñeco)
+            d.ellipse([x0 - 2, 5, x1 + 2, 22], fill=255)
+            d.rectangle([x0 - 1, 12, x1 + 1, 17], fill=255)
+            for x in range(x0, x1, 4):
+                d.polygon([(x, 17), (x + 3, 17), (x + 1, 19)], fill=255)
+            d.rectangle([x0 - 2, 12, x0 + 1, 27], fill=255)
+            d.rectangle([x1 - 1, 12, x1 + 2, 27], fill=255)
+        elif st == "braids":
+            # raya al medio y dos trenzas que caen por delante de los hombros
+            d.ellipse([x0 - 1, 4, x1 + 1, 18], fill=255)
+            d.polygon([(x0 - 1, 11), (x0 + 4, 11), (x0 + 1, 27), (x0 - 1, 27)], fill=255)
+            d.polygon([(x1 + 1, 11), (x1 - 4, 11), (x1 - 1, 27), (x1 + 1, 27)], fill=255)
+            for cx in (x0 - 1, x1 + 1):
+                for cy in range(27, 47, 4):
+                    d.ellipse([cx - 3, cy - 2, cx + 3, cy + 2], fill=255)
+        elif st == "twintails":
+            d.ellipse([x0 - 1, 4, x1 + 1, 20], fill=255)
+            d.rectangle([x0 + 1, 10, x1 - 1, 16], fill=255)
+            for x in range(x0 + 1, x1 - 1, 3):
+                d.polygon([(x, 16), (x + 2, 16), (x + 1, 18)], fill=255)
+            d.rectangle([x0 - 1, 12, x0 + 1, 26], fill=255)
+            d.rectangle([x1 - 1, 12, x1 + 1, 26], fill=255)
+        elif st == "swept":
+            # mechón grande barrido hacia arriba, como el muñeco
+            d.ellipse([x0 - 1, 6, x1 + 1, 20], fill=255)
+            # puntas que suben y se curvan hacia la izquierda
+            for bx, tip in [(x0 + 2, (x0 - 3, 3)), (x0 + 9, (x0 + 2, 0)), (x0 + 16, (x0 + 10, 0)), (x1 - 2, (x1 - 1, 2)), (x1, (x1 + 4, 8))]:
+                d.polygon([(bx - 5, 11), (bx + 5, 11), tip], fill=255)
+            d.polygon([(x0, 12), (x1, 12), (x1 - 4, 15), (x0 + 3, 19)], fill=255)
+            d.rectangle([x0 - 1, 12, x0 + 1, 23], fill=255)
+            d.rectangle([x1 - 1, 12, x1 + 1, 23], fill=255)
         elif st == "temples":
             d.ellipse([x0 - 1, 5, x1 + 1, 19], fill=255)
             d.rectangle([x0 - 1, 12, x0 + 2, 24], fill=255)
@@ -521,6 +567,14 @@ def paint_hair(p, pts, ch, face=None):
             c = r["sh"]
         if st == "spiky" and (x, y + 2) not in pts:
             c = r["sh"]
+        if st == "bowl" and y >= 12 and x % 4 == 1 and (x, y - 1) in pts and (x, y + 1) in pts:
+            c = r["sh"]
+        if st == "braids" and (x == CX and y < 13 or y > 27 and (y + (x % 2)) % 4 == 0):
+            c = r["deep"] if y < 13 else r["sh"]
+        if st == "twintails" and (x < 15 or x > 33) and (x + y) % 5 == 0:
+            c = r["sh"]
+        if st == "swept" and (x + y) % 6 == 0 and y < 12:
+            c = r["sh"]
         # brillo: banda arriba a la izquierda
         if c == r["base"] and (x, y - 2) not in pts and (x, y - 1) in pts and x < CX + 4:
             c = r["hi"]
@@ -546,6 +600,12 @@ def hair_accessory(p, ch):
             p.rect(35, 13, 38, 17, r["base"]); p.px(38, 13, r["sh"]); p.px(35, 13, r["hi"])
         elif ch["hair"] == "bun":
             p.rect(17, 9, 31, 10, r["base"]); p.line([(17, 10), (31, 10)], r["sh"])
+        elif ch["hair"] == "twintails":
+            for x0 in (11, 34):
+                p.rect(x0, 12, x0 + 3, 15, r["base"]); p.px(x0, 12, r["hi"]); p.px(x0 + 3, 15, r["sh"])
+        elif ch["hair"] == "braids":
+            for cx in (11, 37):
+                p.rect(cx - 2, 45, cx + 2, 46, r["base"]); p.line([(cx - 2, 46), (cx + 2, 46)], r["sh"])
     if ch.get("earrings") and ch["hair"] not in ("straight", "volume", "bob", "long"):
         p.px(11, 28, ch["earrings"]); p.px(37, 28, ch["earrings"])
     elif ch.get("earrings"):
@@ -660,6 +720,30 @@ def draw_body(p, ch, skin):
             pass
         else:
             p.line([(CX - 6, 47), (CX + 6, 47)], r1["hi"])
+    elif cloth == "pinafore":
+        # blusa crema con jumper de cuadros encima (tirantes y peto)
+        c2r = ramp(ch["c2"])
+        for (x, y) in m:
+            p.px(x, y, c2r["sh"] if (x + 1, y) not in m or x > CX + 14 else c2r["base"])
+        for (x, y) in m:
+            bib = abs(x - CX) <= 8 and y >= 47
+            strap = y < 47 and (abs(x - (CX - 8)) <= 1 or abs(x - (CX + 8)) <= 1)
+            if bib or strap:
+                p.px(x, y, r1["sh"] if (x // 2 + y // 2) % 2 else r1["base"])
+        vneck(skin["base"], depth=3, w=4)
+        for x in range(CX - 6, CX + 7):
+            p.px(x, 41, c2r["deep"]) if abs(x - CX) > 4 else None
+    elif cloth == "sailor":
+        # blusa blanca con cuello de marinero rojo y moño
+        c2r = ramp(ch["c2"])
+        for (x, y) in m:
+            p.px(x, y, c2r["sh"] if (x + 1, y) not in m or x > CX + 14 else c2r["base"])
+        p.poly([(CX - 16, 44), (CX - 2, 40), (CX, 50)], r1["base"])
+        p.poly([(CX + 16, 44), (CX + 2, 40), (CX, 50)], r1["sh"])
+        p.line([(CX - 14, 45), (CX - 2, 42)], c2r["base"]); p.line([(CX + 14, 45), (CX + 2, 42)], c2r["base"])
+        vneck(skin["base"], depth=6, w=4)
+        p.poly([(CX - 4, 48), (CX, 50), (CX - 4, 52)], r1["base"]); p.poly([(CX + 4, 48), (CX, 50), (CX + 4, 52)], r1["sh"])
+        p.rect(CX - 1, 49, CX + 1, 51, r1["deep"])
     elif cloth == "uniform":
         c2r = ramp(ch["c2"])
         p.poly([(CX - 7, 40), (CX - 1, 40), (CX - 1, 47)], c2r["base"])
