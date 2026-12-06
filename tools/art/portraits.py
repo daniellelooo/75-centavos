@@ -399,10 +399,14 @@ def facial_hair(p, ch, mood, frame):
         m = mask_of(draw)
         open_ = {"base": 0, "hablaA": 1, "hablaB": 2, "parpadeo": 0}[frame]
         for (x, y) in m:
-            if y >= 27 and abs(x - CX) <= 12:
+            if y >= 24 and abs(x - CX) <= 12:
                 if 29 <= y <= 32 + open_ and abs(x - CX) <= 4:
                     continue  # la boca queda a la vista
-                if y < 30 and abs(x - CX) > 9:
+                # patillas por los lados; en el centro la barba empieza en el bigote,
+                # con el borde de arriba irregular para que no parezca un tapabocas
+                if y < 29 and abs(x - CX) < 10 - (29 - y) // 2:
+                    continue
+                if y == 29 and abs(x - CX) > 5 and x % 2:
                     continue
                 c = r["sh"] if (x * 5 + y * 11) % 7 == 0 else r["base"]
                 if x > CX + 7:

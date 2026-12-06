@@ -1267,13 +1267,44 @@ def pack_frame(name, row, col, edits=()):
                 if grid[y][x] == "k" and not edge_r(x, y):
                     grid[y][x] = "D" if (x + y) % 5 else "E"
     if name == "gus" and row != 2:
-        # barba gris: la piel de la mandíbula (dos a cuatro filas bajo los ojos)
+        # barba de verdad: patillas que bajan por la mandíbula, bigote alrededor de la
+        # boca y barbilla tupida. Las mejillas quedan a la vista (si no, parece tapabocas).
         eyes = next((y for y in range(4, 14) if "b" in grid[y]), None)
         if eyes is not None:
-            for y in range(eyes + 2, min(eyes + 5, 24)):
+            B1, B2, B3, LIP = "#a39886", "#857c6c", "#605848", "#3a2626"
+            def near(y, x, chars):
+                return any(0 <= x + dx < 16 and grid[y][x + dx] in chars for dx in (-1, 1))
+            y = eyes + 2
+            for x in range(16):
+                if grid[y][x] in "sp" and near(y, x, "ko"):
+                    grid[y][x] = B2
+            y = eyes + 3
+            if y < 24 and row != 0:
+                # de perfil: la punta de la cara sigue siendo piel y luego el labio
+                xs = [x for x in range(16) if grid[y][x] in "sp"]
+                if xs:
+                    front = xs[0] if row == 3 else xs[-1]
+                    step = 1 if row == 3 else -1
+                    grid[y][front] = "s"
+                    if grid[y][front + step] in "sp":
+                        grid[y][front + step] = LIP
+            if y < 24:
                 for x in range(16):
-                    if grid[y][x] in "sp":
-                        grid[y][x] = "#8a8272" if y < eyes + 4 else "#6a6458"
+                    if grid[y][x] == "o" and row == 0:
+                        grid[y][x] = LIP
+                    elif grid[y][x] in "p" or grid[y][x] == "s" and not (row != 0 and near(y, x, LIP) and (x == 0 or grid[y][x - 1] in ".k" or x == 15 or grid[y][x + 1] in ".k")):
+                        grid[y][x] = B1 if (x + y) % 3 else B2
+            y = eyes + 4
+            if y < 24:
+                for x in range(16):
+                    if grid[y][x] in "spo":
+                        grid[y][x] = B2 if (x % 2) else B3
+                # la barba asoma un píxel bajo la barbilla
+                if y + 1 < 24 and row == 0:
+                    xs = [x for x in range(16) if grid[y][x] in (B2, B3)]
+                    for x in xs[1:-1]:
+                        if grid[y + 1][x] in ".k":
+                            grid[y + 1][x] = "k"
     if name == "pat":
         # el vestido: el naranja queda solo en el cinturón (la fila con más naranja)
         body = range(13, 24)
