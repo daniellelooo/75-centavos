@@ -13,7 +13,7 @@ export class BootScene extends Phaser.Scene {
       this.load.spritesheet(key, A + file, { frameWidth: w, frameHeight: h });
 
     this.load.spritesheet("kenney", A + "vendor/kenney_indoor.png", { frameWidth: 16, frameHeight: 16, spacing: 1 });
-    sheet("chars", "characters.png", 16, 24);
+    sheet("chars", "characters.png", 24, 32);
     sheet("floor", "floor.png", 16, 16);
     sheet("window", "window.png", 32, 26);
     sheet("terminal", "terminal.png", 18, 20);
@@ -92,11 +92,13 @@ export class BootScene extends Phaser.Scene {
     this.anims.create({ key: "sat-blink", frames: this.anims.generateFrameNumbers("satellite", {}), frameRate: 2, repeat: -1 });
     // sombra suave bajo personajes: elipse pixelada
     const g = this.add.graphics();
-    g.fillStyle(0x1c1830, 0.32);
-    g.fillRect(2, 0, 8, 1);
-    g.fillRect(1, 1, 10, 2);
-    g.fillRect(2, 3, 8, 1);
-    g.generateTexture("shadow", 12, 4);
+    g.fillStyle(0x1c1830, 0.34);
+    g.fillRect(3, 0, 10, 1);
+    g.fillRect(1, 1, 14, 2);
+    g.fillRect(3, 3, 10, 1);
+    g.fillStyle(0x1c1830, 0.18);
+    g.fillRect(4, 1, 8, 2);
+    g.generateTexture("shadow", 16, 4);
     g.destroy();
     // las páginas de las otras historias dicen cuál cargar en <body data-story="...">
     const story = document.body.dataset.story;

@@ -13,6 +13,7 @@ import { fadeOut, fadeIn, showCard } from "../ui/fade";
 import { showControls } from "../ui/hud";
 import { sfx, printerChatter } from "../audio/sfx";
 import { buildLighting, buildDaylight, type Light, type LightRig } from "./lighting";
+import { buildAmbience } from "./ambience";
 import { addSnow, addRain, addLightning, addXmasLights } from "./weather";
 import { startHum, setHum, stopHum } from "../audio/ambient";
 import { startMusic, stopMusic, isMusicOn } from "../audio/music";
@@ -126,6 +127,7 @@ export class LabScene extends Phaser.Scene {
     cam.roundPixels = true;
 
     this.buildRoom();
+    buildAmbience(this, { w: ROOM_W, h: ROOM_H, floorTop: FLOOR_TOP, solids: this.solids });
     this.buildPeople();
 
     this.lampOn = this.night;
@@ -860,7 +862,7 @@ export class LabScene extends Phaser.Scene {
       }
       const item = this.add.image(from[0], from[1], pk.at === "printer" ? "paper_item" : "folder_item").setDepth(20001);
       await new Promise<void>((r) =>
-        this.tweens.add({ targets: item, x: this.player.x, y: this.player.y - 30, duration: 520, ease: "Quad.Out", onComplete: () => r() }),
+        this.tweens.add({ targets: item, x: this.player.x, y: this.player.y - 37, duration: 520, ease: "Quad.Out", onComplete: () => r() }),
       );
       sfx("select");
       this.carried = item;
@@ -911,7 +913,7 @@ export class LabScene extends Phaser.Scene {
 
   /** Burbuja breve que no reemplaza a la principal. */
   private emote(target: Phaser.GameObjects.GameObject & { x: number; y: number; height?: number }, frame: number, ms: number): void {
-    const top = (target as Phaser.GameObjects.Sprite).getTopCenter?.() ?? { x: target.x, y: target.y - 24 };
+    const top = (target as Phaser.GameObjects.Sprite).getTopCenter?.() ?? { x: target.x, y: target.y - 32 };
     const e = this.add.sprite(top.x!, top.y! - 7, "emotes", frame).setDepth(20003);
     this.tweens.add({ targets: e, y: e.y - 3, duration: 200, ease: "Back.Out" });
     this.time.delayedCall(ms, () => e.destroy());
@@ -1037,7 +1039,7 @@ export class LabScene extends Phaser.Scene {
   private placeBark(b: { el: HTMLDivElement; who: Phaser.GameObjects.Sprite }): void {
     const cam = this.cameras.main;
     const x = (b.who.x - cam.worldView.x) * cam.zoom;
-    const y = (b.who.y - 26 - cam.worldView.y) * cam.zoom;
+    const y = (b.who.y - 32 - cam.worldView.y) * cam.zoom;
     b.el.style.left = `calc(${x} * var(--u))`;
     b.el.style.top = `calc(${y} * var(--u))`;
     b.el.style.visibility = this.busy ? "hidden" : "";
@@ -1520,7 +1522,7 @@ export class LabScene extends Phaser.Scene {
       const t = this.emoteTarget.getTopCenter();
       this.emoteSprite.setPosition(Math.round(t.x!), Math.round(t.y! - 7 + this.emoteOffset));
     }
-    if (this.carried) this.carried.setPosition(Math.round(this.player.x), Math.round(this.player.y - 31 + Math.sin(this.time.now / 250)));
+    if (this.carried) this.carried.setPosition(Math.round(this.player.x), Math.round(this.player.y - 38 + Math.sin(this.time.now / 250)));
     for (const [n, sh] of this.shadows) sh.setPosition(Math.round(n.x), Math.round(n.y) - 1);
     for (const b of this.barks) this.placeBark(b);
     for (const name of ["ruth", "kessler"] as const) {

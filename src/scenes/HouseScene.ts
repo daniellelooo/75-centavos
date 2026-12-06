@@ -15,6 +15,7 @@ import { setPauseHooks } from "../ui/pause";
 import { sfx } from "../audio/sfx";
 import { MENTORS } from "../game/mentors";
 import { PLACES, ROOM_W, FLOOR_TOP, FLOOR_BOTTOM, type PlaceDef } from "./places";
+import { buildAmbience } from "./ambience";
 
 const ROOM_H = 192;
 
@@ -79,6 +80,7 @@ export class HouseScene extends Phaser.Scene {
       solid: (x, y, w, h) => this.solid(x, y, w, h),
       act,
     });
+    buildAmbience(this, { w: ROOM_W, h: 192, floorTop: FLOOR_TOP, solids: this.solids });
 
     this.shadow = this.add.image(0, 0, "shadow").setOrigin(0.5, 0.5).setDepth(99);
     this.player = this.add.sprite(160, 200, "chars", charFrame("sam", "up")).setOrigin(0.5, 1);
@@ -288,7 +290,7 @@ export class HouseScene extends Phaser.Scene {
   private bubble(target: Phaser.GameObjects.Sprite, mood?: string): void {
     const frame = EMOTE[mood as EmoteName];
     if (frame === undefined) return;
-    const e = this.add.sprite(target.x, target.y - 30, "emotes", frame).setDepth(20003);
+    const e = this.add.sprite(target.x, target.y - 36, "emotes", frame).setDepth(20003);
     this.tweens.add({ targets: e, y: e.y - 3, duration: 200, ease: "Back.Out" });
     this.time.delayedCall(1600, () => e.destroy());
   }

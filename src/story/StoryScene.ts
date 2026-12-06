@@ -19,6 +19,7 @@ import { settings } from "../game/settings";
 import { formatTime } from "../game/playtime";
 import { ROOM_W, FLOOR_TOP, FLOOR_BOTTOM } from "../scenes/places";
 import { buildLighting, buildDaylight } from "../scenes/lighting";
+import { buildAmbience } from "../scenes/ambience";
 import { addRain, addSnow, addLightning, addXmasLights } from "../scenes/weather";
 import { loadContent, type StoryId } from "../stories/registry";
 import { STORIES, type StoryDef } from "../stories/defs";
@@ -148,6 +149,7 @@ export class StoryScene extends Phaser.Scene {
   private dress(act: number): void {
     const at = this.room.atmosphere?.(act) ?? {};
     const night = !!at.night;
+    buildAmbience(this, { w: ROOM_W, h: ROOM_H, floorTop: FLOOR_TOP, solids: this.solids });
     if (at.night) buildLighting(this, ROOM_W, ROOM_H, at.night);
     if (at.daylight) buildDaylight(this, at.daylight);
     if (at.rain) addRain(this, at.rain, night);
@@ -502,7 +504,7 @@ export class StoryScene extends Phaser.Scene {
   private bubble(target: Phaser.GameObjects.Sprite, mood?: string): void {
     const frame = EMOTE[mood as EmoteName];
     if (frame === undefined) return;
-    const e = this.add.sprite(target.x, target.y - 30, "emotes", frame).setDepth(20003);
+    const e = this.add.sprite(target.x, target.y - 36, "emotes", frame).setDepth(20003);
     this.tweens.add({ targets: e, y: e.y - 3, duration: 200, ease: "Back.Out" });
     this.time.delayedCall(1600, () => e.destroy());
   }

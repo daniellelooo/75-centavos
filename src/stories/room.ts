@@ -67,24 +67,58 @@ export interface FinaleCtx {
 
 // ------------------------------------------------------------------ pintar
 
-/** Suelo de baldosas a cuadros. */
+/** Aclara (f > 0) u oscurece (f < 0) un color 0xRRGGBB. */
+export function tint(c: number, f: number): number {
+  const ch = (v: number) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))));
+  return (ch((c >> 16) & 255) << 16) | (ch((c >> 8) & 255) << 8) | ch(c & 255);
+}
+
+/** Azar fijo por posición: el mismo cuarto sale siempre igual. */
+function hash(x: number, y: number, k = 0): number {
+  let h = (x * 374761393 + y * 668265263 + k * 2147483647) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Suelo de baldosas a cuadros, con bisel, baldosas gastadas y alguna mancha. */
 export function tiles(c: BuildCtx, a: number, b: number, joint: number, size = 16) {
   const g = c.scene.add.graphics().setDepth(0);
   for (let y = FLOOR_TOP, r = 0; y < FLOOR_BOTTOM; y += size, r++)
     for (let x = 0, k = 0; x < ROOM_W; x += size, k++) {
-      g.fillStyle((r + k) % 2 ? a : b, 1).fillRect(x, y, size, size);
+      const base = (r + k) % 2 ? a : b;
+      const h = hash(k, r);
+      const col = h < 0.15 ? tint(base, -0.04) : h > 0.9 ? tint(base, 0.04) : base;
+      g.fillStyle(col, 1).fillRect(x, y, size, size);
+      // bisel: luz arriba a la izquierda, sombra abajo a la derecha
+      g.fillStyle(tint(col, 0.12), 1).fillRect(x, y, size - 1, 1).fillRect(x, y, 1, size - 1);
+      g.fillStyle(tint(col, -0.07), 1).fillRect(x + 1, y + size - 2, size - 2, 1).fillRect(x + size - 2, y + 1, 1, size - 2);
       g.fillStyle(joint, 1).fillRect(x, y + size - 1, size, 1).fillRect(x + size - 1, y, 1, size);
+      // desgaste: una raya o una esquina saltada de vez en cuando
+      const w = hash(k, r, 1);
+      if (w < 0.12) g.fillStyle(tint(col, -0.1), 1).fillRect(x + 3 + Math.floor(w * 60) % 8, y + 5, 4, 1);
+      else if (w > 0.94) g.fillStyle(tint(joint, 0.1), 1).fillRect(x + size - 3, y + size - 3, 2, 2);
     }
   return g;
 }
 
-/** Tablas de madera, con las juntas escalonadas. */
+/** Tablas de madera, con las juntas escalonadas, veta y algún nudo. */
 export function planks(c: BuildCtx, a: number, b: number, joint: number) {
   const g = c.scene.add.graphics().setDepth(0);
   for (let y = FLOOR_TOP, row = 0; y < FLOOR_BOTTOM; y += 8, row++) {
-    g.fillStyle(row % 2 ? a : b, 1).fillRect(0, y, ROOM_W, 8);
+    const base = row % 2 ? a : b;
+    g.fillStyle(base, 1).fillRect(0, y, ROOM_W, 8);
+    g.fillStyle(tint(base, 0.08), 1).fillRect(0, y, ROOM_W, 1);
+    // veta: rayas cortas más oscuras a lo largo de la tabla
+    for (let x = 0; x < ROOM_W; x += 3) {
+      const h = hash(x, row);
+      if (h < 0.22) g.fillStyle(tint(base, -0.07), 1).fillRect(x, y + 2 + Math.floor(h * 20) % 4, 3 + Math.floor(h * 30) % 5, 1);
+      if (h > 0.985) g.fillStyle(tint(base, -0.18), 1).fillRect(x, y + 3, 2, 2);
+    }
     g.fillStyle(joint, 1).fillRect(0, y + 7, ROOM_W, 1);
-    for (let x = (row * 23) % 48; x < ROOM_W; x += 48) g.fillStyle(joint, 1).fillRect(x, y, 1, 7);
+    for (let x = (row * 23) % 48; x < ROOM_W; x += 48) {
+      g.fillStyle(joint, 1).fillRect(x, y, 1, 7);
+      g.fillStyle(tint(base, 0.1), 1).fillRect(x + 1, y + 1, 1, 6);
+    }
   }
   return g;
 }
@@ -97,12 +131,22 @@ export function carpet(c: BuildCtx, base: number, dot: number) {
   return g;
 }
 
-/** Pared lisa con una franja y un zócalo. */
+/** Pared con una franja, zócalo con su filo de luz y la penumbra del techo. */
 export function wall(c: BuildCtx, base: number, stripe: number, skirting: number) {
   const w = c.scene.add.graphics().setDepth(2);
   w.fillStyle(base, 1).fillRect(0, 0, ROOM_W, FLOOR_TOP);
+  // textura de pintura: motas muy suaves
+  for (let y = 0; y < 34; y += 2)
+    for (let x = (y * 3) % 5; x < ROOM_W; x += 5) if (hash(x, y, 2) < 0.18) w.fillStyle(tint(base, -0.04), 1).fillRect(x, y, 1, 1);
+  // el techo da sombra arriba
+  w.fillStyle(tint(base, -0.16), 1).fillRect(0, 0, ROOM_W, 2);
+  w.fillStyle(tint(base, -0.08), 1).fillRect(0, 2, ROOM_W, 2);
   w.fillStyle(stripe, 1).fillRect(0, 24, ROOM_W, 2);
+  w.fillStyle(tint(stripe, 0.2), 1).fillRect(0, 24, ROOM_W, 1);
+  w.fillStyle(tint(base, -0.08), 1).fillRect(0, 26, ROOM_W, 1);
   w.fillStyle(skirting, 1).fillRect(0, 34, ROOM_W, 6);
+  w.fillStyle(tint(skirting, 0.22), 1).fillRect(0, 34, ROOM_W, 1);
+  w.fillStyle(tint(skirting, -0.2), 1).fillRect(0, 38, ROOM_W, 1);
   w.fillStyle(0x1c1830, 1).fillRect(0, 39, ROOM_W, 1);
   return w;
 }

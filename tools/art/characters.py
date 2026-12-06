@@ -3,7 +3,7 @@
 Cada personaje: 16x24 px, 4 direcciones (abajo, izquierda, arriba, derecha)
 x 4 cuadros (quieto, paso A, quieto, paso B). La derecha es el espejo de la izquierda.
 
-Uso: python3 tools/art/characters.py  ->  public/assets/characters.png
+Uso: python3 tools/art/characters.py  ->  public/assets/portraits.png (la hoja del mundo sale de sprites.py)
 """
 
 import os
@@ -1009,12 +1009,13 @@ def build():
                     if view == "right":
                         im = im.transpose(Image.FLIP_LEFT_RIGHT)
                 sheet.alpha_composite(im, (f * 16, (c * 4 + d) * 24))
-    sheet.save(os.path.join(OUT, "characters.png"))
+    # la hoja del juego ahora la hace sprites.py; esta queda como referencia del pack
+    sheet.save(os.path.join(PREV, "characters_pack.png"))
     # vista previa: cada personaje en una columna, x6
     big = Image.new("RGBA", (84 * len(order), 96), (60, 66, 92, 255))
     for c in range(len(order)):
         big.alpha_composite(sheet.crop((0, c * 96, 64, c * 96 + 96)), (c * (64 + 20), 0))
-    big.resize((big.width * 6, big.height * 6), Image.NEAREST).save(os.path.join(PREV, "characters.png"))
+    big.resize((big.width * 6, big.height * 6), Image.NEAREST).save(os.path.join(PREV, "characters_pack_x6.png"))
     # primer plano: cuadro quieto de frente y de perfil de cada uno, x10
     close = Image.new("RGBA", (6 * 20, 26), (60, 66, 92, 255))
     for c in range(3):
@@ -1124,6 +1125,5 @@ def build_bike():
 
 
 if __name__ == "__main__":
-    build()
-    build_portraits()
+    # la hoja del mundo y las cabecitas ahora salen de sprites.py
     build_bike()
