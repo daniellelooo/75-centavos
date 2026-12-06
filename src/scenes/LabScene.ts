@@ -1370,7 +1370,7 @@ export class LabScene extends Phaser.Scene {
       writeSave(save);
       await momentConcept(g);
     }
-    if ((save.attempts[m.id] ?? 1) <= 1 && !save.hintsUsed[m.id]) await momentFirstTry();
+    if ((save.attempts[m.id] ?? 1) <= 1 && !save.hintsUsed[m.id]) await momentFirstTry(m.title);
     hudVisible(true);
   }
 

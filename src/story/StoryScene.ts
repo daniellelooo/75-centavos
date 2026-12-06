@@ -419,7 +419,7 @@ export class StoryScene extends Phaser.Scene {
       this.state.write();
       await momentConcept(g);
     }
-    if ((this.save.attempts[m.id] ?? 1) <= 1 && !this.save.hintsUsed[m.id]) await momentFirstTry();
+    if ((this.save.attempts[m.id] ?? 1) <= 1 && !this.save.hintsUsed[m.id]) await momentFirstTry(m.title);
     hudVisible(true);
   }
 

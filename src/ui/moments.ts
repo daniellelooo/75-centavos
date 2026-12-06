@@ -146,49 +146,83 @@ export async function momentConcept(g: ConceptGroup): Promise<void> {
 
 // ------------------------------------------------------------------ a la primera
 
-export async function momentFirstTry(): Promise<void> {
-  const { done } = stage("m-stamp", `<div class="ms-stamp"><b>A LA PRIMERA</b><span>sin pistas ni fallos</span></div>`, 1500);
-  setTimeout(() => sfx("stamp"), 180);
+export async function momentFirstTry(title = ""): Promise<void> {
+  // una ficha de papel sube por la esquina y un sello de escritorio le cae encima
+  const { box, done } = stage(
+    "m-stamp",
+    `<div class="ms-card">
+       <div class="ms-kicker">MISIÓN</div>
+       <div class="ms-title">${esc(title)}</div>
+       <div class="ms-ink" style="--row:0"></div>
+       <div class="ms-tool"></div>
+     </div>`,
+    2100,
+  );
+  setTimeout(() => {
+    sfx("stamp");
+    box.querySelector(".ms-card")?.classList.add("hit");
+  }, 620);
   await done;
 }
 
 // ------------------------------------------------------------------ giro
 
+/** Sacude el lienzo del juego unos píxeles, en escalones. */
+function quake(): void {
+  const c = document.querySelector("canvas");
+  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u")) || 2;
+  c?.animate(
+    [0, -3, 3, -2, 2, -1, 0].map((d, i) => ({ transform: `translate(${d * u}px, ${(i % 2 ? 1 : -1) * Math.abs(d) * u * 0.5}px)` })),
+    { duration: 360, easing: "steps(7)" },
+  );
+}
+
 export async function momentTwist(who: CharName | null, mood: Mood, title: string): Promise<void> {
-  const face = who && who in CHAR ? `<div class="mt-face" style="${bustStyle(who, mood, "base", 3)}"></div>` : "";
+  const face = who && who in CHAR ? `<div class="mt-face" style="${bustStyle(who, mood, "base", 2)}"></div>` : "";
   const { done } = stage(
     "m-twist",
-    `<div class="mt-flash"></div><div class="mt-bar top"></div><div class="mt-bar bottom"></div>
-     <div class="mt-lines"></div>${face}
-     <div class="mt-banner"><span>GIRO</span>${esc(title)}</div>`,
+    `<div class="mt-panel pixel-frame${face ? " has-face" : ""}">${face}
+       <div class="mt-mark">!</div>
+       <div class="mt-kicker">GIRO</div>
+       <div class="mt-title">${esc(title)}</div>
+     </div>`,
     2600,
     500,
   );
   sfx("twist");
+  quake();
   await done;
 }
 
 // ------------------------------------------------------------------ fin de acto
 
+/** Muñeco del mundo dibujado con CSS a escala 2, caminando en el sitio. */
+function walker(who: CharName, i: number): string {
+  const row = CHAR[who] * 4; // mirando de frente
+  return `<div class="ma-walker" style="--row:${row};animation-delay:${0.2 + i * 0.12}s,${0.2 + i * 0.12}s"></div>`;
+}
+
 export async function momentAct(n: number, title: string, cast: CharName[]): Promise<void> {
-  const faces = cast
-    .filter((c) => c in CHAR)
-    .slice(0, 6)
-    .map((c, i) => `<div class="ma-face" style="${bustStyle(c, "alegre", "base", 2)};animation-delay:${0.25 + i * 0.14}s"></div>`)
-    .join("");
-  const { done } = stage(
+  const people = cast.filter((c) => c in CHAR).slice(0, 6).map(walker).join("");
+  const { box, done } = stage(
     "m-act",
-    `<div class="ma-panel">
+    `<div class="ma-panel pixel-frame">
        <div class="ma-kicker">FIN DEL ACTO ${n}</div>
        <div class="ma-title">${esc(title)}</div>
-       <div class="ma-cast">${faces}</div>
-       <div class="ma-seal">COMPLETADO</div>
+       <div class="ma-floor">${people}</div>
+       <div class="ms-ink ma-ink" style="--row:1"></div>
+       <div class="ms-tool ma-tool"></div>
      </div>`,
-    3600,
+    3800,
     700,
   );
   sfx("success");
-  setTimeout(() => sfx("stamp"), 1150 + cast.length * 140);
+  const hit = 1300 + cast.length * 120;
+  setTimeout(() => {
+    sfx("stamp");
+    box.querySelector(".ma-panel")?.classList.add("hit");
+  }, hit);
+  box.style.setProperty("--hit", `${hit - 420}ms`);
   await done;
 }
 
