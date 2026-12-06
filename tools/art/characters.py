@@ -761,6 +761,9 @@ PACK_INDEX = {
     "sam": 5, "ruth": 8, "margarita": 6, "gus": 3,
     "lena": 7, "kraus": 4, "wes": 10, "nora": 0, "fenton": 11, "pat": 13,
     "iris": 2, "penrose": 14, "hale": 12, "beatriz": 1,
+    # los cuatro que eran dibujos propios ahora salen del pack, cada uno sobre una base
+    # que no se repite dentro de su historia
+    "rochy": 9, "kessler": 11, "wilson": 5, "camilo": 10,
 }
 
 # Personajes de las otras historias hechos sobre bases del pack que no usa nadie más.
@@ -816,6 +819,26 @@ RECOLOR = {
         "head": {"p": (9, "#5c5c66", "#c97a62", "frente"), "S": SKIN, "s": SKIN_S, "B": "#2e2a48"},
         "body": {"B": "#34447a", "b": "#24305a", "s": "#24305a", "p": "#1c2440", "S": SKIN},
     },
+    # Rochy (75 Centavos): programador, pelo castaño, gafas de cristal claro, camiseta verde, vaqueros.
+    "rochy": {
+        "head": {"b": "#8a6446", "B": "#a88060", "W": "#cfeeff", "p": (13, "#6b4a30", MOUTH), "s": "#f2c79a", "S": "#fbe0c4", "r": "#4f7a46", "o": "#4a3020", "y": "#fed018"},
+        "body": {"W": "#4f7a46", "r": "#3f6638", "b": "#3a4a6e", "B": "#2c3858", "p": "#f2c79a", "s": "#f2c79a", "S": "#fbe0c4", "o": "#3a2818", "y": "#fed018"},
+    },
+    # Dr. Kessler (75 Centavos): calvo con canas a los lados, bigote blanco, camisa blanca y corbata roja.
+    "kessler": {
+        "head": {"p": (10, "#d8d8de", MOUTH, "frente"), "s": "#f0c2a2", "S": "#f8dcc0", "b": "#a6a6b0", "B": "#d29a7c"},
+        "body": {"p": "#f4f4ec", "B": "#d6d6ce", "S": "#c83a3a", "s": "#5c5c66", "b": "#3a3a46"},
+    },
+    # Wilson (Medianoche): pelo negro con canas, gafas, bigote, camisa celeste de manga corta y corbata.
+    "wilson": {
+        "head": {"b": "#4e4856", "B": "#a4a4b0", "W": "#cfeeff", "p": (10, "#a8704c", "#2e2830"), "s": "#c98e64", "S": "#dba57a", "r": "#8e2a2a", "o": "#6e4c2c", "y": "#fed018"},
+        "body": {"W": "#bcd8ec", "r": "#8e2a2a", "B": "#a8c8e0", "b": "#4a4a5c", "o": "#2a1c14", "p": "#a8704c", "s": "#c98e64", "S": "#dba57a", "y": "#fed018"},
+    },
+    # Camilo (Medianoche): practicante flaco, pelo negro revuelto, buzo vinotinto, bluyín y tenis.
+    "camilo": {
+        "head": {"r": "#231c26", "p": (8, "#463c4a", MOUTH), "S": "#d9a273", "s": "#b8845a", "b": "#5a1e2a", "B": "#7a2a3a", "y": "#f4ecd8", "o": "#231c26"},
+        "body": {"b": "#5a1e2a", "B": (20, "#7a2a3a", "#e8e0d0"), "y": "#3d5a8a", "o": "#2b4266", "S": "#d9a273", "s": "#b8845a", "p": "#8e2a2a", "r": "#231c26"},
+    },
     # Doña Beatriz (Medianoche, 1999): peinado voluminoso castaño, saco vinotinto, blusa crema.
     "beatriz": {
         "head": {"b": "#4a2e24", "B": "#6e4636", "p": (7, "#4a2e24", MOUTH, "frente"), "r": "#6e4636", "S": SKIN, "s": SKIN_S, "W": "#f4ecd8"},
@@ -853,11 +876,6 @@ def pack_color(name, ch, y, view=0):
         if head:
             return {"S": "#a39886", "o": "#6e6556", "s": "#e6b088", "p": "#c97a62", "b": "#1c1830", "r": "#b8392f", "B": "#7a6c4c", "y": "#a39886", "W": "#fffbe8", "H": "#c4baa6"}[ch]
         return {"r": "#b8392f", "B": "#7a6c4c", "b": "#5c5038", "S": "#e6b088", "o": "#8f897c", "s": "#e6b088", "p": "#c97a62", "y": "#e8d8b0", "W": "#fffbe8"}[ch]
-    if name == "rochy":
-        # programador: pelo castaño revuelto, gafas de cristal claro, camiseta verde, vaqueros
-        if head:
-            return {"p": "#4a3020", "S": "#f2c79a", "s": "#d9a273", "B": "#bfe6ff", "b": "#3e3a5c", "M": "#b4504a", "o": "#4a3020", "r": "#b4504a", "y": "#f2c79a", "W": "#fffbe8", "H": "#6b4a30", "h": "#4a3020"}[ch]
-        return {"B": "#4f7a46", "b": "#3f6638", "S": "#f2c79a", "s": "#3a4a6e", "p": "#2c3858", "o": "#3a2818", "r": "#4f7a46", "y": "#e8d8b0", "W": "#fffbe8"}[ch]
     if name == "margarita":
         # base de pelo largo: canas plateadas, cara clara, rebeca morada y falda lavanda
         return {"s": "#d6d6de", "p": "#a9a9b8", "S": skin, "o": "#7a4a9a" if not head else "#8a8a9a",
@@ -932,22 +950,6 @@ def pack_frame(name, row, col, edits=()):
             for x in range(16):
                 if grid[y][x] == "k" and not edge_r(x, y):
                     grid[y][x] = "D" if (x + y) % 5 else "E"
-    if name == "rochy":
-        # los brillos del pelo del original no son piel: de espaldas toda la cabeza es pelo,
-        # de lado la mitad de atrás, y de frente las filas de arriba
-        for y in range(0, 12):
-            for x in range(16):
-                if grid[y][x] not in ("S", "s"):
-                    continue
-                back = row == 2 or (row == 3 and x >= 8) or (row == 1 and x <= 7) or y <= 4
-                if back:
-                    grid[y][x] = "H" if grid[y][x] == "S" else "h"
-    if name == "rochy" and row == 0:
-        # la boca: el rosa del centro de la cara
-        for y in (10, 11):
-            for x in range(6, 10):
-                if grid[y][x] == "p":
-                    grid[y][x] = "M"
     if name == "margarita":
         # la boca: los píxeles rosados rodeados de cara
         for y in (11, 12):
