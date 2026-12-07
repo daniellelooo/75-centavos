@@ -12,6 +12,7 @@ import { el, esc, ui, wait } from "../ui/dom";
 import { setClock, setObjective, hudVisible, setNotebookAction } from "../ui/hud";
 import { sfx } from "../audio/sfx";
 import { setPauseHooks } from "../ui/pause";
+import { PENALTY_MS, TRACES, traceSeconds, type TraceAct, type TraceQuestion } from "../game/trace";
 
 type LL = [number, number];
 
@@ -175,10 +176,24 @@ export class NetScene extends Phaser.Scene {
   private act = 1;
   private fin: Finale = FINALES[1];
 
+  /** Rastreo jugable: preguntas del acto, la que toca, si ya colgó y el reloj. */
+  private tr: TraceAct | null = null;
+  private qi = 0;
+  private cut = false;
+  private left = 0;
+  private errors = 0;
+  private timerEl: HTMLDivElement | null = null;
+
   init(data: { act?: number }): void {
     this.act = data.act ?? 1;
     this.fin = FINALES[this.act] ?? FINALES[1];
     this.log = undefined as unknown as HTMLDivElement;
+    this.tr = TRACES[this.act] ?? null;
+    this.qi = 0;
+    this.cut = false;
+    this.errors = 0;
+    this.left = this.tr ? traceSeconds(this.tr) * 1000 : 0;
+    this.timerEl = null;
   }
 
   constructor() {
@@ -282,7 +297,7 @@ export class NetScene extends Phaser.Scene {
           const t = i / steps;
           const x = a[0] + (b[0] - a[0]) * t;
           const y = a[1] + (b[1] - a[1]) * t - Math.sin(Math.PI * t) * lift;
-          g.fillStyle(i % 4 < 2 ? 0xfed018 : 0xd35600, 1);
+          g.fillStyle(this.cut ? (i % 4 < 2 ? 0x5a6480 : 0x3a4058) : i % 4 < 2 ? 0xfed018 : 0xd35600, 1);
           g.fillRect(Math.round(x), Math.round(y), 1, 1);
           i++;
           if (i >= steps) resolve();
@@ -300,7 +315,10 @@ export class NetScene extends Phaser.Scene {
     for (let i = 0; i < HOPS.length; i++) {
       const h = HOPS[i];
       const [x, y] = pts[i];
-      if (i > 0) await this.drawLink(pts[i - 1], pts[i], i === 3 || i === 4 ? 1300 : 800);
+      if (i > 0) {
+        await this.gate();
+        await this.drawLink(pts[i - 1], pts[i], this.cut ? 380 : i === 3 || i === 4 ? 1300 : 800);
+      }
       const icon = h.kind === 2
         ? this.add.sprite(x, y, "satellite").setDepth(10).play("sat-blink")
         : this.add.sprite(x, y, "net_icons", h.kind).setDepth(10);
@@ -313,10 +331,11 @@ export class NetScene extends Phaser.Scene {
       } else if (h.kind === 1) {
         sfx("alarm");
       }
-      this.label(h.kind === 2 ? x + 5 : x, y, h.label, h.kind === 3 ? "#ff8a8a" : h.kind === 1 ? "#fed018" : "#8fd3ff", h.dy);
-      this.print(h.log, h.kind === 3 ? "#ff8a8a" : undefined);
+      if (this.cut && i > 0) icon.setTint(0x6a7490);
+      this.label(h.kind === 2 ? x + 5 : x, y, h.label, this.cut && i > 0 ? "#8a93ab" : h.kind === 3 ? "#ff8a8a" : h.kind === 1 ? "#fed018" : "#8fd3ff", h.dy);
+      this.print(this.cut && i > 0 ? `REGISTRO  ${h.log}` : h.log, this.cut && i > 0 ? "#8a93ab" : h.kind === 3 ? "#ff8a8a" : undefined);
       setClock(h.log.slice(0, 5));
-      await wait(650);
+      await wait(this.cut ? 300 : 650);
     }
 
     if (this.fin.inset) await this.runInset(pts[pts.length - 1]);
@@ -349,6 +368,8 @@ export class NetScene extends Phaser.Scene {
     void loop();
     }
 
+    this.saveTrace();
+    this.timerEl?.remove();
     await wait(900);
     await playDialog(this.fin.dialog);
     if (this.fin.epilogue) {
@@ -360,6 +381,134 @@ export class NetScene extends Phaser.Scene {
     save.actComplete = true;
     writeSave(save);
     this.endCard();
+  }
+
+  /** Antes de cada salto: la central pide su dato. La primera vez, explica y arranca el reloj. */
+  private async gate(): Promise<void> {
+    const tr = this.tr;
+    if (!tr || this.cut || this.qi >= tr.questions.length) return;
+    if (this.qi === 0) {
+      await wait(300);
+      await playDialog(tr.intro);
+      this.timerEl = el("div", "trace-timer pixel-frame");
+      this.layer!.append(this.timerEl);
+      this.paintTimer();
+    }
+    const ok = await this.ask(tr.questions[this.qi], this.qi + 1, tr.questions.length);
+    if (ok) {
+      this.qi++;
+      return;
+    }
+    this.cut = true;
+    this.paintTimer();
+    sfx("alarm");
+    this.cameras.main.shake(320, 0.008);
+    this.cameras.main.flash(200, 120, 20, 30);
+    await playDialog(tr.cut);
+  }
+
+  private paintTimer(): void {
+    if (!this.timerEl || !this.tr) return;
+    const total = traceSeconds(this.tr) * 1000;
+    const s = Math.max(0, Math.ceil(this.left / 1000));
+    const pct = Math.max(0, Math.min(100, (this.left / total) * 100));
+    const state = this.cut ? "cut" : s <= 10 ? "low" : "";
+    this.timerEl.className = `trace-timer pixel-frame ${state}`;
+    this.timerEl.innerHTML = `<b>${this.cut ? "LINEA CORTADA" : "LINEA ABIERTA"}</b><span>${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}</span><i style="width:${pct}%"></i><small>SALTO ${Math.min(this.qi + 1, this.tr.questions.length)} DE ${this.tr.questions.length}</small>`;
+  }
+
+  /** Muestra el programa de la central; resuelve true si acierta, false si se acaba el tiempo. */
+  private ask(q: TraceQuestion, n: number, total: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (this.log) this.log.style.visibility = "hidden";
+      const box = el("div", "trace-q pixel-frame");
+      box.innerHTML = `
+        <div class="ask"><small>CENTRAL ${n} DE ${total}</small>${esc(q.ask)}</div>
+        <div class="body">
+          <pre>${esc(q.code)}</pre>
+          <div class="opts">${q.options.map((o, i) => `<button class="btn opt" data-i="${i}"><span class="key">${i + 1}</span>${esc(o)}</button>`).join("")}</div>
+        </div>
+        <div class="msg">${n === 1 ? "Elige lo que imprime el programa. Teclas 1, 2 y 3. Cada error cuesta 10 segundos." : "¿Qué imprime?"}</div>`;
+      box.style.pointerEvents = "auto";
+      this.layer!.append(box);
+      const msg = box.querySelector(".msg") as HTMLDivElement;
+      let done = false;
+      let lastSec = Math.ceil(this.left / 1000);
+      const finish = (ok: boolean) => {
+        if (done) return;
+        done = true;
+        ticker.remove();
+        window.removeEventListener("keydown", onKey, true);
+        setTimeout(() => {
+          box.remove();
+          if (this.log) this.log.style.visibility = "";
+          resolve(ok);
+        }, ok ? 420 : 200);
+      };
+      const ticker = this.time.addEvent({
+        delay: 100,
+        loop: true,
+        callback: () => {
+          this.left -= 100;
+          const sec = Math.ceil(this.left / 1000);
+          if (sec !== lastSec && sec <= 10 && sec > 0) sfx("tick");
+          lastSec = sec;
+          this.paintTimer();
+          if (this.left <= 0) {
+            this.left = 0;
+            finish(false);
+          }
+        },
+      });
+      const choose = (i: number) => {
+        if (done || this.scene.isPaused()) return;
+        const b = box.querySelector(`.opt[data-i="${i}"]`) as HTMLButtonElement | null;
+        if (!b || b.disabled) return;
+        if (i === q.answer) {
+          b.classList.add("ok");
+          msg.textContent = "Correcto. La central pasa la llamada.";
+          sfx("success");
+          finish(true);
+          return;
+        }
+        this.errors++;
+        b.classList.add("wrong");
+        b.disabled = true;
+        this.left = Math.max(0, this.left - PENALTY_MS);
+        msg.textContent = "No. Eso no es lo que imprime. Menos 10 segundos.";
+        sfx("fail");
+        this.cameras.main.shake(160, 0.004);
+        this.paintTimer();
+        if (this.left <= 0) finish(false);
+      };
+      const onKey = (e: KeyboardEvent) => {
+        const k = e.key;
+        if (k === "1" || k === "2" || k === "3") {
+          e.preventDefault();
+          e.stopPropagation();
+          choose(Number(k) - 1);
+        }
+      };
+      window.addEventListener("keydown", onKey, true);
+      box.querySelectorAll<HTMLButtonElement>(".opt").forEach((b) => (b.onclick = () => choose(Number(b.dataset.i))));
+      this.events.once("shutdown", () => {
+        ticker.remove();
+        window.removeEventListener("keydown", onKey, true);
+      });
+    });
+  }
+
+  /** Guarda el mejor rastreo del acto. */
+  private saveTrace(): void {
+    if (!this.tr) return;
+    const total = this.tr.questions.length;
+    const now = { hops: this.qi, total, left: Math.ceil(this.left / 1000), errors: this.errors };
+    const prev = save.trace?.[this.act];
+    const better = !prev || now.hops > prev.hops || (now.hops === prev.hops && now.left > prev.left);
+    if (better) {
+      save.trace ??= {};
+      save.trace[this.act] = now;
+    }
   }
 
   /** Ampliación de Alemania Occidental con los últimos saltos. */
@@ -385,17 +534,19 @@ export class NetScene extends Phaser.Scene {
     let prev: [number, number] | null = null;
     for (const nd of this.fin.inset!.nodes) {
       const p: [number, number] = [box.x + nd.x, box.y + nd.y];
-      if (prev) await this.drawLink(prev, p, 900);
+      await this.gate();
+      if (prev) await this.drawLink(prev, p, this.cut ? 380 : 900);
       const icon = this.add.sprite(p[0], p[1], "net_icons", nd.kind).setDepth(21);
+      if (this.cut) icon.setTint(0x6a7490);
       this.tweens.add({ targets: icon, scale: { from: 2.2, to: 1 }, duration: 260, ease: "Back.Out" });
       if (nd.kind === 3) {
         this.tweens.add({ targets: icon, alpha: 0.35, duration: 300, yoyo: true, repeat: -1, ease: "Stepped" });
         sfx("alarm");
         this.cameras.main.shake(260, 0.006);
       }
-      const lbl = this.label(p[0], p[1], nd.label, nd.kind === 3 ? "#ff8a8a" : "#8fd3ff");
+      const lbl = this.label(p[0], p[1], nd.label, this.cut ? "#8a93ab" : nd.kind === 3 ? "#ff8a8a" : "#8fd3ff");
       lbl.style.zIndex = "2";
-      this.print(nd.log, nd.kind === 3 ? "#ff8a8a" : undefined);
+      this.print(this.cut ? `REGISTRO  ${nd.log}` : nd.log, this.cut ? "#8a93ab" : nd.kind === 3 ? "#ff8a8a" : undefined);
       setClock(nd.log.slice(0, 5));
       prev = p;
       await wait(700);
@@ -428,7 +579,10 @@ export class NetScene extends Phaser.Scene {
       ${this.fin.closing ? `<p>${MISSIONS.length} misiones resueltas · ${MISSIONS.filter((m) => (save.attempts[m.id] ?? 1) === 1 && !(save.hintsUsed[m.id] ?? 0)).length} perfectas. Todo lo aprendido sigue en tu cuaderno.</p>` : ""}
       ${this.fin.closing ? "" : `<p class="newrank"><small>NUEVO RANGO</small>${esc(rankOf(save.done))}</p>`}
       <p>${esc(this.fin.teaser)}</p>
-      <div class="row"><button class="btn primary back">${next ? `CONTINUAR: ACTO ${next}` : "VOLVER AL LABORATORIO"}</button><button class="btn menu">MENU PRINCIPAL</button></div>
+      ${this.tr ? `<p class="trace-res ${this.cut ? "cut" : "ok"}"><small>RASTREO</small>${this.cut
+        ? `Cortado en el salto ${this.qi + 1} de ${this.tr.questions.length}. El resto llegó tarde, por los registros.`
+        : `Completo. Sobraron ${Math.ceil(this.left / 1000)} segundos${this.errors ? `, con ${this.errors} error${this.errors > 1 ? "es" : ""}` : ", sin errores"}.`}</p>` : ""}
+      <div class="row">${this.cut ? `<button class="btn retry">REPETIR EL RASTREO</button>` : ""}<button class="btn primary back">${next ? `CONTINUAR: ACTO ${next}` : "VOLVER AL LABORATORIO"}</button><button class="btn menu">MENU PRINCIPAL</button></div>
     `;
     this.layer!.append(c);
     c.style.pointerEvents = "auto";
@@ -438,6 +592,12 @@ export class NetScene extends Phaser.Scene {
       await fadeOut();
       this.scene.start("lab", { mode: "play" });
     };
+    const retry = c.querySelector(".retry") as HTMLButtonElement | null;
+    if (retry)
+      retry.onclick = async () => {
+        await fadeOut();
+        this.scene.restart({ act: this.act });
+      };
     (c.querySelector(".menu") as HTMLButtonElement).onclick = async () => {
       await fadeOut();
       this.scene.start("lab", { mode: "title" });

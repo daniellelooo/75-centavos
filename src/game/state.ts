@@ -28,6 +28,8 @@ export interface SaveData {
   playMs: number;
   /** Grupos de conceptos ya descubiertos (tarjetas del cuaderno). Sin campo: partida vieja. */
   concepts?: string[];
+  /** Mejor rastreo de cada acto: saltos ganados, de cuántos, segundos que sobraron y errores. */
+  trace?: Record<number, { hops: number; total: number; left: number; errors: number }>;
 }
 
 const KEY = "75centavos.save.v1";
