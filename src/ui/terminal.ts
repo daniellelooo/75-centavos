@@ -19,6 +19,7 @@ import { locateSyntax } from "../game/syntax";
 import { setOfExercise } from "../game/training";
 import { MENTORS } from "../game/mentors";
 import { borrowedFor } from "../game/borrowed";
+import { stageOf } from "../game/stage";
 import { save, writeSave } from "../game/state";
 import { sfx } from "../audio/sfx";
 import { el, esc, ui, wait } from "./dom";
@@ -127,6 +128,10 @@ export function openTerminal(mission: Exercise, opts: { practice?: boolean; trai
       <div class="task-pin">
         <h3>Encargo</h3>
         <div class="task">${taskHtml(mission.task)}</div>
+        ${(() => {
+          const doc = practice || story ? undefined : stageOf(mission.id).pickup?.doc;
+          return doc ? `<div class="desk-doc"><small>SOBRE LA MESA</small><b>${esc(doc.title)}</b><pre>${esc(doc.body)}</pre></div>` : "";
+        })()}
         ${borrowedHtml(mission)}
       </div>
       <div class="actions"><button class="btn hint-btn">PISTA</button><button class="btn close-btn">SALIR [ESC]</button></div>

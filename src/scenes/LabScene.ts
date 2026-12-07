@@ -807,6 +807,11 @@ export class LabScene extends Phaser.Scene {
       return;
     }
     const pk = this.pendingPickup();
+    if (pk?.search) {
+      setObjective(m.title.toUpperCase(), pk.search.goal);
+      this.pointAt(null);
+      return;
+    }
     if (pk) {
       setObjective(m.title.toUpperCase(), `${pk.label}.`);
       this.pointAt(pk.at);
@@ -856,11 +861,19 @@ export class LabScene extends Phaser.Scene {
         this.printerSprite.anims.stop();
         this.printerSprite.setFrame(0);
         from = [309, 44];
-      } else {
+      } else if (pk.at === "filing") {
         sfx("open");
         from = [396, 108];
+      } else {
+        sfx("open");
+        const t = this.things.find((x) => x.id === pk.at);
+        from = t ? [t.x, t.y - 12] : [this.player.x, this.player.y - 20];
+        if (pk.search) {
+          sfx("discover");
+          this.emote(this.player, 0, 1000);
+        }
       }
-      const item = this.add.image(from[0], from[1], pk.at === "printer" ? "paper_item" : "folder_item").setDepth(20001);
+      const item = this.add.image(from[0], from[1], pk.at === "filing" ? "folder_item" : "paper_item").setDepth(20001);
       await new Promise<void>((r) =>
         this.tweens.add({ targets: item, x: this.player.x, y: this.player.y - 30, duration: 520, ease: "Quad.Out", onComplete: () => r() }),
       );
@@ -1201,8 +1214,12 @@ export class LabScene extends Phaser.Scene {
       phone: [210, 60],
       exit: [208, 206],
     };
-    const [x, y] = pos[id];
-    this.marker.setPosition(x, y).setVisible(true);
+    const at = pos[id] ?? (() => {
+      const t = this.things.find((x) => x.id === id);
+      return t ? ([t.x, t.y - 26] as [number, number]) : null;
+    })();
+    if (!at) return void this.marker.setVisible(false);
+    this.marker.setPosition(at[0], at[1]).setVisible(true);
   }
 
   /** En bici hasta Elmwood. */
@@ -1261,6 +1278,11 @@ export class LabScene extends Phaser.Scene {
       if (who === "kessler") void this.kesslerGoesBack();
       return;
     }
+    const pk = this.pendingPickup();
+    if (who === "ruth" && pk?.search) {
+      await this.talk(pk.search.ask);
+      return;
+    }
     if (this.night && who === "ruth") {
       const night = [
         "Tú teclea. Yo vigilo la puerta y el café.",
@@ -1301,7 +1323,7 @@ export class LabScene extends Phaser.Scene {
     const pk = this.pendingPickup();
     if (pk) {
       this.emote(this.player, 1, 1200);
-      await this.talk([{ who: "sam", text: `Me faltan los datos. ${pk.label}.` }]);
+      await this.talk([{ who: "sam", text: pk.search ? `Me faltan los datos. ${pk.search.goal}` : `Me faltan los datos. ${pk.label}.` }]);
       return;
     }
     this.carried?.destroy();
@@ -1458,6 +1480,19 @@ export class LabScene extends Phaser.Scene {
     this.busy = false;
   }
 
+  /** Dónde está el objeto pendiente (el archivador comparte sitio con la radio). */
+  private pickupSpot(): string | null {
+    const pk = this.pendingPickup();
+    return pk ? (pk.at === "filing" ? "radio" : pk.at) : null;
+  }
+
+  /** Etiqueta de la tecla E: un objeto a recoger se anuncia, salvo que haya que encontrarlo. */
+  private labelOf(t: Interactable): string | null {
+    const pk = this.pendingPickup();
+    if (pk && !pk.search && t.id === this.pickupSpot()) return pk.label;
+    return t.label();
+  }
+
   private async interact(): Promise<void> {
     if (this.busy || isDialogOpen() || this.mode !== "play") return;
     if (performance.now() - this.lastClose < 400) return;
@@ -1470,7 +1505,11 @@ export class LabScene extends Phaser.Scene {
       this.player.anims.stop();
       this.player.setFrame(charFrame("sam", this.facing));
     }
-    await this.near.use();
+    const pk = this.pendingPickup();
+    const miss = pk?.search?.misses[this.near.id];
+    if (pk && this.near.id === this.pickupSpot()) await this.doPickup();
+    else if (miss) await this.talk(miss);
+    else await this.near.use();
     this.lastClose = performance.now();
     this.refreshObjective();
   }
@@ -1549,7 +1588,7 @@ export class LabScene extends Phaser.Scene {
       }
     }
     this.near = best;
-    if (!this.busy && !isDialogOpen()) setPrompt(best ? best.label() : null);
+    if (!this.busy && !isDialogOpen()) setPrompt(best ? this.labelOf(best) : null);
   }
 }
 

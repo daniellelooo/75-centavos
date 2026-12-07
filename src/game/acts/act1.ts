@@ -20,15 +20,15 @@ export const ACT1: Mission[] = [
     clock: "09:15",
     briefing: [
       { who: "ruth", text: "Primer día de Sam en sistemas. Bienvenido al sótano, astrónomo." },
-      { who: "ruth", text: "El laboratorio cobra cada segundo de computadora a quien la usa. Este mes facturamos 2387.50 dólares." },
-      { who: "ruth", text: "Anótalo en la terminal. La máquina olvida todo lo que no guardas en una variable." },
+      { who: "ruth", text: "El laboratorio cobra cada segundo de computadora a quien la usa. La factura de agosto anda por aquí." },
+      { who: "ruth", text: "Encuéntrala y anota el total en la terminal. La máquina olvida todo lo que no guardas en una variable." },
     ],
     lesson: {
       title: "Variables: etiquetas para recordar",
       body: "Una variable es un nombre que apunta a un valor. Se crea con `let`, el nombre, el signo `=` y el valor: `let cafes = 3;`. Ese `=` no significa \"igual\" como en matemáticas: significa \"guarda esto aquí\". Para ver un valor en la pantalla usa `console.log(...)`. Los decimales se escriben con punto, no con coma.",
       example: "let cafes = 3;\nconsole.log(cafes); // 3",
     },
-    task: "Crea una variable llamada `facturado` con el valor 2387.50 y muéstrala con `console.log`.",
+    task: "Crea una variable llamada `facturado` con el total de la factura y muéstrala con `console.log`.",
     starter: "// Escribe tu código debajo de esta línea\n",
     borrowed: [],
     cases: [{ label: "factura de agosto", globals: () => ({}) }],
@@ -59,7 +59,8 @@ export const ACT1: Mission[] = [
     giver: "ruth",
     clock: "09:15",
     briefing: [
-      { who: "ruth", text: "Los usuarios pagaron 2386.75. Te dejé los dos números cargados en la terminal: facturado y pagado." },
+      { who: "ruth", text: "Contabilidad va a llamar con lo que pagaron los usuarios. Contesta tú, que yo no me fío del teléfono." },
+      { who: "ruth", text: "Te dejo los dos números cargados en la terminal: facturado y pagado." },
       { who: "ruth", text: "Réstalos. Debería dar cero. Siempre da cero." },
     ],
     lesson: {
@@ -104,15 +105,15 @@ export const ACT1: Mission[] = [
     giver: "ruth",
     clock: "09:15",
     briefing: [
-      { who: "narrador", text: "Los nueve segundos se cobraron a una cuenta. La terminal te la deja en la variable cuenta." },
-      { who: "ruth", text: "Si vas a seguir con esto, escribe un informe. Kessler solo lee informes." },
+      { who: "narrador", text: "Los nueve segundos se cobraron a una cuenta. Nadie sabe a cuál." },
+      { who: "ruth", text: "Si vas a seguir con esto, averigua de quién es y escribe un informe. Kessler solo lee informes." },
     ],
     lesson: {
       title: "Textos y plantillas",
       body: "Los textos van entre comillas. Con comillas invertidas (`) puedes meter variables dentro usando ${...}: es una plantilla. Ojo: con comillas normales el ${...} no funciona. Otra forma de unir textos es con +: \"Hola, \" + nombre.",
       example: "let nombre = \"Ruth\";\nlet saludo = `Hola, ${nombre}`;\nconsole.log(saludo); // Hola, Ruth",
     },
-    task: "Crea la variable `informe` con el texto \"Cuenta sin dueño: \" seguido del valor de `cuenta` (usa una plantilla). Muéstrala.",
+    task: "La cuenta que encontraste ya está cargada en la variable `cuenta`. Crea la variable `informe` con el texto \"Cuenta sin dueño: \" seguido del valor de `cuenta` (usa una plantilla). Muéstrala.",
     starter: "// cuenta ya existe\n",
     borrowed: ["cuenta = \"hunter\""],
     cases: [

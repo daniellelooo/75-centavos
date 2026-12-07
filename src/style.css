@@ -1288,3 +1288,9 @@ a.badge-next { display: block; text-decoration: none; }
 .endcard .trace-res small { font-family: var(--font-title); font-size: calc(4.5 * var(--u)); letter-spacing: 0.1em; }
 .endcard .trace-res.ok small { color: #9be3a8; }
 .endcard .trace-res.cut small { color: #ff8a8a; }
+
+/* papel encontrado en el cuarto, sobre la mesa de la terminal */
+.term .desk-doc { display: flex; flex-direction: column; gap: calc(1 * var(--u)); padding: calc(3 * var(--u)) calc(5 * var(--u)); background: #efe6cf; color: #2a2018; transform: rotate(-0.6deg); box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 rgba(0, 0, 0, 0.45); }
+.term .desk-doc small { font-family: var(--font-title); font-size: calc(4.5 * var(--u)); color: #a04020; letter-spacing: 0.08em; }
+.term .desk-doc b { font-size: calc(7.5 * var(--u)); }
+.term .desk-doc pre { margin: 0; font-family: var(--font-crt); font-size: calc(8.5 * var(--u)); line-height: 1.05; color: #1a1410; white-space: pre-wrap; }
