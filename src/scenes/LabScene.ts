@@ -1033,14 +1033,14 @@ export class LabScene extends Phaser.Scene {
   }
 
   /** Frase corta en un globo sobre un personaje (no detiene el juego). */
-  private barks: { el: HTMLDivElement; who: Phaser.GameObjects.Sprite }[] = [];
-  private bark(who: Phaser.GameObjects.Sprite | undefined, text: string, ms = 2600): void {
-    if (!who || this.busy) return;
+  private barks: { el: HTMLDivElement; who: Phaser.GameObjects.Sprite; force?: boolean }[] = [];
+  private bark(who: Phaser.GameObjects.Sprite | undefined, text: string, ms = 2600, force = false): void {
+    if (!who || (this.busy && !force)) return;
     const el = document.createElement("div");
     el.className = "bark";
     el.textContent = text;
     document.getElementById("ui")!.append(el);
-    const b = { el, who };
+    const b = { el, who, force };
     this.barks.push(b);
     this.placeBark(b);
     this.time.delayedCall(ms, () => {
@@ -1049,13 +1049,13 @@ export class LabScene extends Phaser.Scene {
     });
   }
 
-  private placeBark(b: { el: HTMLDivElement; who: Phaser.GameObjects.Sprite }): void {
+  private placeBark(b: { el: HTMLDivElement; who: Phaser.GameObjects.Sprite; force?: boolean }): void {
     const cam = this.cameras.main;
     const x = (b.who.x - cam.worldView.x) * cam.zoom;
     const y = (b.who.y - 26 - cam.worldView.y) * cam.zoom;
     b.el.style.left = `calc(${x} * var(--u))`;
     b.el.style.top = `calc(${y} * var(--u))`;
-    b.el.style.visibility = this.busy ? "hidden" : "";
+    b.el.style.visibility = this.busy && !b.force ? "hidden" : "";
   }
 
   /**
@@ -1340,6 +1340,7 @@ export class LabScene extends Phaser.Scene {
     if (!solved) return;
 
     this.busy = true;
+    await this.labEffect(m);
     await this.celebrate(m);
     this.busy = false;
     await this.talk(m.debrief);
@@ -1371,6 +1372,35 @@ export class LabScene extends Phaser.Scene {
       return;
     }
     this.refreshObjective();
+  }
+
+  /** El código se nota en el cuarto: la impresora saca el resultado, la terminal avisa y alguien comenta. */
+  private async labEffect(m: Mission): Promise<void> {
+    const fx = stageOf(m.id).effect;
+    if (!fx) return;
+    const pause = (ms: number) => new Promise((r) => this.time.delayedCall(ms, r));
+    if (fx.alarm) {
+      this.termSprite.play("term-alert", true);
+      sfx("alarm");
+      this.cameras.main.shake(180, 0.003);
+      await pause(700);
+    }
+    if (fx.print) {
+      this.printerSprite.play("printer-run");
+      printerChatter(1000);
+      await pause(500);
+      this.bark(this.printerSprite, fx.print, 2600, true);
+      await pause(1100);
+      this.printerSprite.anims.stop();
+      this.printerSprite.setFrame(0);
+    }
+    for (const [who, text] of fx.barks ?? []) {
+      const sp = who === "sam" ? this.player : this.npcs[who as CharName];
+      if (!sp?.visible) continue;
+      this.bark(sp, text, 2400, true);
+      await pause(1500);
+    }
+    await pause(400);
   }
 
   /** Al aprobar: Sam y quien dio el encargo celebran (de noche, solo Sam), el gesto propio

@@ -20,6 +20,8 @@ import { setOfExercise } from "../game/training";
 import { MENTORS } from "../game/mentors";
 import { borrowedFor } from "../game/borrowed";
 import { stageOf } from "../game/stage";
+import { bustStyle } from "./dialog";
+import { CHAR_NAMES } from "../config";
 import { save, writeSave } from "../game/state";
 import { sfx } from "../audio/sfx";
 import { el, esc, ui, wait } from "./dom";
@@ -56,6 +58,22 @@ const errorLineField = StateField.define<DecorationSet>({
 /** Abre la terminal. Resuelve true si se resolvió. En modo repaso no toca el progreso. */
 /** Lo que ya está cargado en la máquina. Si solo se sabe el nombre, se enseña un
  *  ejemplo real del valor para que se vea la forma de los datos. */
+/** Quién comenta un fallo: quien dio el encargo, o Sam de noche. */
+const VOICE: Record<string, { who: "ruth" | "kessler" | "sam"; open: string[] }> = {
+  ruth: { who: "ruth", open: ["Eso no cuadra, Sam.", "Mmm. Revísalo.", "Casi. Pero no.", "La máquina no miente: algo falta."] },
+  kessler: { who: "kessler", open: ["Así no me sirve.", "Otra vez, Sam.", "Eso no es lo que pedí."] },
+  terminal: { who: "sam", open: ["No. Algo se me escapa.", "Eso no es. Otra vez.", "Respira. Léelo de nuevo."] },
+};
+
+/** El fallo lo dice un personaje, con su cara, en lugar de una caja de error. */
+function voiceHtml(mission: Exercise, feedback: string, n: number): string {
+  const giver = (mission as { giver?: string }).giver;
+  const v = giver ? VOICE[giver] : undefined;
+  if (!v) return `<div class="err">NO CUADRA</div><div>${taskHtml(feedback)}</div>`;
+  const st = bustStyle(v.who, n > 2 ? "preocupado" : "serio", "base", 1) ?? "";
+  return `<div class="voice"><span class="mini-bust" style="${st}"></span><div><div class="err">NO CUADRA</div><b>${esc(CHAR_NAMES[v.who])}:</b> ${esc(v.open[(n - 1) % v.open.length])} ${taskHtml(feedback)}</div></div>`;
+}
+
 function borrowedHtml(mission: Exercise): string {
   const { described, shown } = borrowedFor(mission);
   if (!described.length && !shown.length) return "";
@@ -106,6 +124,7 @@ export function openTerminal(mission: Exercise, opts: { practice?: boolean; trai
   const free = mission.id === "libre";
   const draftKey = training ? `t:${mission.id}` : practice ? `p:${mission.id}` : mission.id;
   let practiceHints = 0;
+  let fails = 0;
   return new Promise((resolve) => {
     sfx("open");
     const root = el("div", "term");
@@ -343,7 +362,7 @@ export function openTerminal(mission: Exercise, opts: { practice?: boolean; trai
         print(`<div class="muted">probado con ${mission.cases.length} casos: ${mission.cases.map((c) => esc(c.label)).join(", ")}</div>`);
       }
       if (!verdict.pass) {
-        print(`<div class="err">NO CUADRA</div><div>${taskHtml(verdict.feedback)}</div>`);
+        print(voiceHtml(mission, verdict.feedback, ++fails));
         // cada prueba por separado: con qué datos, qué imprimió y si pasó
         if (mission.cases.length > 1 && lang !== "sql") {
           const reps = caseReports(mission, outs);

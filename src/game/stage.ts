@@ -22,14 +22,28 @@ export interface Pickup {
   doc?: { title: string; body: string };
 }
 
+/** Lo que pasa en el laboratorio cuando el código funciona: la impresora saca el resultado
+ *  y alguien comenta. */
+export interface Effect {
+  /** Lo que imprime la impresora (una línea corta). */
+  print?: string;
+  /** Salta la alarma de la terminal (el programa avisa). */
+  alarm?: boolean;
+  /** Comentarios en globo, en orden: personaje o "sam". */
+  barks?: [string, string][];
+}
+
 export interface Staging {
   pickup?: Pickup;
+  effect?: Effect;
   /** Ruth acompaña a Sam esa noche junto a su escritorio. */
   ruthAtNight?: boolean;
 }
 
 export const STAGE: Record<string, Staging> = {
+  m4: { effect: { alarm: true, print: "02:00 ALERTA / 14:00 normal", barks: [["ruth", "Ya avisa sola. Que suene, entonces."]] } },
   m1: {
+    effect: { print: "facturado: 2387.5", barks: [["ruth", "Anotado. Ahora la máquina lo recuerda."]] },
     pickup: {
       at: "calendar",
       label: "Tomar la factura del calendario",
@@ -52,6 +66,7 @@ export const STAGE: Record<string, Staging> = {
     },
   },
   m2: {
+    effect: { print: "diferencia: 0.75", barks: [["ruth", "¿Setenta y cinco centavos?"], ["sam", "Nueve segundos sin pagar."]] },
     pickup: {
       at: "phone",
       label: "Contestar el teléfono",
@@ -63,6 +78,7 @@ export const STAGE: Record<string, Staging> = {
     },
   },
   m3: {
+    effect: { print: "Cuenta sin dueño: hunter", barks: [["ruth", "Esto se lo llevo a Kessler."]] },
     pickup: {
       at: "tapes",
       label: "Revisar la cinta de anoche",
@@ -84,6 +100,7 @@ export const STAGE: Record<string, Staging> = {
     },
   },
   m5: {
+    effect: { print: "noches: 12", barks: [["sam", "Doce noches. Siempre de madrugada."]] },
     pickup: {
       at: "printer",
       label: "Recoger el registro de la impresora",

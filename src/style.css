@@ -1294,3 +1294,8 @@ a.badge-next { display: block; text-decoration: none; }
 .term .desk-doc small { font-family: var(--font-title); font-size: calc(4.5 * var(--u)); color: #a04020; letter-spacing: 0.08em; }
 .term .desk-doc b { font-size: calc(7.5 * var(--u)); }
 .term .desk-doc pre { margin: 0; font-family: var(--font-crt); font-size: calc(8.5 * var(--u)); line-height: 1.05; color: #1a1410; white-space: pre-wrap; }
+
+/* el fallo lo dice un personaje */
+.term .voice { display: flex; gap: calc(5 * var(--u)); align-items: flex-start; }
+.term .voice .mini-bust { flex: none; width: calc(48 * var(--u)); height: calc(56 * var(--u)); background-image: url("/assets/portraits_hd.png"); image-rendering: pixelated; border: var(--u) solid rgba(254, 208, 24, 0.35); background-color: #1a1220; }
+.term .voice b { color: var(--cream); }
