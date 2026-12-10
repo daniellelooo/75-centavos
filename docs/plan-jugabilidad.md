@@ -19,7 +19,7 @@ las otras historias.
 | 3 | El código se nota en el laboratorio | Al ejecutar, la impresora saca el listado, la VAX parpadea, Ruth se acerca a mirar. Si falla, la impresora escupe basura o salta un pitido, y el mensaje de error lo dice un personaje, no una caja de texto. | Acto 1 hecho: la impresora saca el resultado, la alarma suena en m4 y Ruth o Sam comentan. Los fallos los dice quien dio el encargo, con su retrato. |
 | 4 | Variedad de retos | Además de "escribe desde cero": arreglar el programa roto de Ruth, adivinar qué imprime antes de ejecutar y encontrar la línea rara de un registro. Al menos dos tipos distintos por acto. | Acto 1 hecho: m2 es arreglar la resta de Ruth; m4 es predecir qué imprime su aviso a las 6 y luego arreglarlo. Falta "encontrar la línea rara". |
 | 5 | Deducir en el corcho | Antes del rastreo, el jugador arma la conclusión del acto con las pistas del corcho (cuándo entra, con qué cuenta, desde dónde). Si se equivoca, Kessler no le cree y hay que volver a mirar. | Acto 1 hecho, con otro giro: Sam tiene que convencer a la operadora de la telefónica con las pistas del corcho para que abra la línea. Cada error le quita 10 s al reloj del rastreo. |
-| 6 | Pulido | La tarjeta de "Concepto nuevo" sin rayos de luz. Repasar ritmo: menos líneas seguidas de diálogo, más acción entre ellas. | Pendiente |
+| 6 | Pulido | La tarjeta de "Concepto nuevo" sin rayos de luz. Repasar ritmo: menos líneas seguidas de diálogo, más acción entre ellas. | Tarjeta hecha: ahora es una ficha que se clava con una chincheta, sin rayos ni destellos. Falta el repaso de ritmo. |
 
 ## Notas de diseño
 

@@ -127,20 +127,18 @@ export async function momentReaction(who: CharName): Promise<void> {
 export async function momentConcept(g: ConceptGroup): Promise<void> {
   const { box, done } = stage(
     "m-concept",
-    `<div class="mc-rays"></div>
-     <div class="mc-card">
+    `<div class="mc-card">
        <div class="mc-kicker">CONCEPTO NUEVO</div>
        <div class="mc-icon" style="${iconStyle(g.key, 5)}"></div>
        <div class="mc-title">${esc(g.title)}</div>
        <div class="mc-line">${esc(g.line)}</div>
        <div class="mc-foot">Guardado en tu álbum</div>
-     </div>
-     <div class="mc-sparks">${"<i></i>".repeat(10)}</div>`,
+     </div>`,
     3400,
     600,
   );
   sfx("discover");
-  setTimeout(() => box.isConnected && sfx("sparkle"), 520);
+  setTimeout(() => box.isConnected && sfx("pin"), 520);
   await done;
 }
 
