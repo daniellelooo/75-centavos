@@ -1299,3 +1299,6 @@ a.badge-next { display: block; text-decoration: none; }
 .term .voice { display: flex; gap: calc(5 * var(--u)); align-items: flex-start; }
 .term .voice .mini-bust { flex: none; width: calc(48 * var(--u)); height: calc(56 * var(--u)); background-image: url("/assets/portraits_hd.png"); image-rendering: pixelated; border: var(--u) solid rgba(254, 208, 24, 0.35); background-color: #1a1220; }
 .term .voice b { color: var(--cream); }
+
+.term .predict { display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
+.term .predict .row { display: flex; gap: calc(4 * var(--u)); }

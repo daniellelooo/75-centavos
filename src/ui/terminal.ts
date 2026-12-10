@@ -136,7 +136,7 @@ export function openTerminal(mission: Exercise, opts: { practice?: boolean; trai
     bindPeeks(left);
     const hintsShown = practice ? 0 : (store.hintsUsed[mission.id] ?? 0);
     left.innerHTML = `
-      <div class="head"><span class="t-title">${esc(mission.title)}</span><span class="tag">${free ? "" : training ? `${placeTag(mission.id)} · ` : practice ? "REPASO · " : ""}${esc(mission.concept.toUpperCase())}</span></div>
+      <div class="head"><span class="t-title">${esc(mission.title)}</span><span class="tag">${free ? "" : training ? `${placeTag(mission.id)} · ` : practice ? "REPASO · " : ""}${mission.kind === "fix" ? "ARREGLAR · " : mission.kind === "predict" ? "PREDECIR · " : ""}${esc(mission.concept.toUpperCase())}</span></div>
       <div class="scroll">
         <h3>${esc(mission.lesson.title)}</h3>
         <p>${taskHtml(mission.lesson.body)}</p>
@@ -278,6 +278,7 @@ export function openTerminal(mission: Exercise, opts: { practice?: boolean; trai
 
     async function run() {
       if (running) return;
+      if (mission.predict && !predicted) return askPrediction();
       running = true;
       runBtn.disabled = true;
       sfx("run");
@@ -442,6 +443,22 @@ export function openTerminal(mission: Exercise, opts: { practice?: boolean; trai
     }
 
     let solved = false;
+    // Predecir: antes de la primera ejecución se elige qué imprimirá el programa.
+    let predicted = practice;
+    function askPrediction(): void {
+      const p = mission.predict!;
+      consoleBox.innerHTML = `<div class="predict"><div class="hint">${taskHtml(p.q)}</div><div class="row">${p.options
+        .map((o, i) => `<button class="btn" data-i="${i}">${esc(o)}</button>`)
+        .join("")}</div></div>`;
+      consoleBox.querySelectorAll<HTMLButtonElement>(".predict .btn").forEach((b) => {
+        b.onclick = () => {
+          const ok = Number(b.dataset.i) === p.answer;
+          predicted = true;
+          sfx(ok ? "success" : "fail");
+          consoleBox.innerHTML = `<div class="${ok ? "ok" : "err"}">${ok ? "BIEN PENSADO" : "NO EXACTAMENTE"}</div><div>${taskHtml(ok ? p.right : p.wrong)}</div><div class="muted">Ahora arréglalo y pulsa EJECUTAR.</div>`;
+        };
+      });
+    }
     runBtn.onclick = () => void run();
 
     const onKey = (e: KeyboardEvent) => {

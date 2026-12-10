@@ -44,6 +44,10 @@ export interface Exercise {
   /** Solo SQL: la consulta de referencia; su resultado es el que se espera. */
   sql?: { solution: string; ordered: boolean; verify?: string };
   lesson: { title: string; body: string; example: string };
+  /** Tipo de reto: escribir desde cero (por defecto), arreglar un programa roto o predecir antes de ejecutar. */
+  kind?: "fix" | "predict";
+  /** Solo "predict": pregunta que se contesta antes de la primera ejecución. */
+  predict?: { q: string; options: string[]; answer: number; right: string; wrong: string; globals: Record<string, unknown> };
   task: string;
   starter: string;
   borrowed: string[];
