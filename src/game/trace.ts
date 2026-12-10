@@ -31,8 +31,8 @@ export const PENALTY_MS = 10000;
 export const TRACES: Record<number, TraceAct> = {
   1: {
     intro: [
-      { who: "ruth", text: "La telefónica puede seguir la llamada, pero cada central pide un dato antes de pasárnosla.", mood: "serio" },
-      { who: "ruth", text: "Te los mandan como programas. Lee qué imprimen y contesta rápido. Si se cansa y cuelga, lo perdemos esta noche." },
+      { who: "sam", text: "Cada central me va a pedir un dato antes de pasar la llamada. Me los mandan como programas.", mood: "serio" },
+      { who: "sam", text: "Leer qué imprimen y contestar rápido. Si se cansa y cuelga, lo pierdo esta noche." },
     ],
     questions: [
       { ask: "TYMNET pide el puerto de entrada.", code: "let puerto = 12;\npuerto = puerto + 3;\nconsole.log(puerto);", options: ["12", "15", "123"], answer: 1 },
@@ -42,7 +42,7 @@ export const TRACES: Record<number, TraceAct> = {
     ],
     cut: [
       { who: "sistema", text: "LÍNEA CORTADA POR EL USUARIO REMOTO" },
-      { who: "ruth", text: "Colgó. La telefónica tardará días en reconstruir el resto con sus registros.", mood: "preocupado" },
+      { who: "sam", text: "Colgó. La telefónica tardará días en reconstruir el resto con sus registros.", mood: "preocupado" },
     ],
   },
   2: {

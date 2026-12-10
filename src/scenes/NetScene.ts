@@ -184,7 +184,7 @@ export class NetScene extends Phaser.Scene {
   private errors = 0;
   private timerEl: HTMLDivElement | null = null;
 
-  init(data: { act?: number }): void {
+  init(data: { act?: number; penalty?: number }): void {
     this.act = data.act ?? 1;
     this.fin = FINALES[this.act] ?? FINALES[1];
     this.log = undefined as unknown as HTMLDivElement;
@@ -192,7 +192,7 @@ export class NetScene extends Phaser.Scene {
     this.qi = 0;
     this.cut = false;
     this.errors = 0;
-    this.left = this.tr ? traceSeconds(this.tr) * 1000 : 0;
+    this.left = this.tr ? Math.max(30000, traceSeconds(this.tr) * 1000 - (data.penalty ?? 0)) : 0;
     this.timerEl = null;
   }
 

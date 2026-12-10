@@ -19,6 +19,8 @@ import { startHum, setHum, stopHum } from "../audio/ambient";
 import { startMusic, stopMusic, isMusicOn } from "../audio/music";
 import { setPauseHooks } from "../ui/pause";
 import { stageOf } from "../game/stage";
+import { DEDUCTIONS } from "../game/deductions";
+import { openDeduction } from "../ui/deduce";
 import { settings } from "../game/settings";
 import { trainingBefore } from "../game/training";
 import { MENTORS } from "../game/mentors";
@@ -1355,13 +1357,14 @@ export class LabScene extends Phaser.Scene {
 
     if (lastOfAct(finished)) {
       this.busy = true;
+      const penalty = await this.deduce(m.act);
       hudVisible(false);
       await this.actEnd(m.act);
       sfx("alarm");
       this.cameras.main.shake(300, 0.004);
       await fadeOut();
       hudVisible(false);
-      this.scene.start("net", { act: m.act });
+      this.scene.start("net", { act: m.act, penalty });
       return;
     }
     const next = this.mission;
@@ -1424,6 +1427,23 @@ export class LabScene extends Phaser.Scene {
     }
     if ((save.attempts[m.id] ?? 1) <= 1 && !save.hintsUsed[m.id]) await momentFirstTry(m.title);
     hudVisible(true);
+  }
+
+  /** Antes del rastreo: convencer a quien abre la línea con lo que dicen las pistas del corcho. */
+  private async deduce(act: number): Promise<number> {
+    const d = DEDUCTIONS[act];
+    if (!d) return 0;
+    this.busy = true;
+    await this.talk(d.intro);
+    this.busy = true;
+    sfx("ring");
+    hudVisible(false);
+    const clues = MISSIONS.filter((x) => x.act === act).map((x) => x.clue);
+    const penalty = await openDeduction(d, clues);
+    hudVisible(true);
+    await this.talk(d.outro);
+    this.busy = true;
+    return penalty;
   }
 
   /** Cartel de fin de acto con quienes hablaron en él. */

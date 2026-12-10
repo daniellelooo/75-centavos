@@ -1302,3 +1302,21 @@ a.badge-next { display: block; text-decoration: none; }
 
 .term .predict { display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
 .term .predict .row { display: flex; gap: calc(4 * var(--u)); }
+
+/* ------------------------------------------------------------ deducción con las pistas */
+.deduce { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(8 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u)); background: rgba(5, 4, 10, 0.78); z-index: 30; animation: fadein 0.3s steps(3) both; }
+.deduce .cork { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(6 * var(--u)); padding: calc(8 * var(--u)); background: #c99560; border: calc(3 * var(--u)) solid #6e4c2c; }
+.deduce .note { background: #f4ecd8; color: #2a2018; padding: calc(3 * var(--u)) calc(4 * var(--u)); font-size: calc(6.5 * var(--u)); box-shadow: 0 calc(2 * var(--u)) 0 rgba(0, 0, 0, 0.3); transition: transform 0.2s steps(2); }
+.deduce .note:nth-child(odd) { transform: rotate(-1.5deg); }
+.deduce .note:nth-child(even) { transform: rotate(1.2deg); }
+.deduce .note b { display: block; font-family: var(--font-crt); font-size: calc(8.5 * var(--u)); font-weight: normal; color: #a31d33; }
+.deduce .note.glow { outline: var(--u) solid #fed018; box-shadow: 0 0 calc(6 * var(--u)) #fed018; }
+.deduce .note.hit { background: #d9f0d4; }
+.deduce .ask { padding: calc(6 * var(--u)) calc(8 * var(--u)); display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
+.deduce .ask small { font-family: var(--font-title); font-size: calc(4.5 * var(--u)); color: var(--amber-2); letter-spacing: 0.08em; }
+.deduce .ask p { margin: 0; font-size: calc(10 * var(--u)); color: var(--cream); }
+.deduce .opts { display: flex; gap: calc(4 * var(--u)); flex-wrap: wrap; }
+.deduce .opt { display: flex; align-items: center; gap: calc(4 * var(--u)); font-size: calc(8 * var(--u)); text-transform: none; }
+.deduce .opt.wrong { background: #6a1f2a; color: #ffb3bd; opacity: 0.7; text-decoration: line-through; }
+.deduce .msg { font-size: calc(7.5 * var(--u)); color: #c9d3ea; }
+.deduce .msg.bad { color: #ff9aa6; }
