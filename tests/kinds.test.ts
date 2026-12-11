@@ -15,3 +15,13 @@ describe("retos de arreglar y predecir", () => {
       });
   }
 });
+
+describe("m1: variable vacía", () => {
+  it("si facturado se declara sin valor, lo dice claro", async () => {
+    const m = MISSIONS.find((x) => x.id === "m1")!;
+    const o = await runSandboxedAsync({ code: "let facturado;\nconsole.log(facturado);", globals: {}, capture: m.capture });
+    const r = m.check([o], m.cases);
+    expect(r.pass).toBe(false);
+    expect(r.feedback).toContain("vacía");
+  });
+});

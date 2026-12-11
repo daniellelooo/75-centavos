@@ -34,6 +34,8 @@ export const ACT1: Mission[] = [
     cases: [{ label: "factura de agosto", globals: () => ({}) }],
     capture: ["facturado"],
     check: ([o]) => {
+      if (o.values.facturado === undefined && o.logs.some((l) => l.includes("undefined")))
+        return { pass: false, feedback: "Creaste facturado, pero está vacía: la máquina imprime undefined. Dale el total de la factura: let facturado = ... (el número va después del =)." };
       if (o.values.facturado === undefined)
         return { pass: false, feedback: "No encuentro ninguna variable llamada facturado. Créala con let facturado = ..." };
       if (!near(o.values.facturado, 2387.5))
