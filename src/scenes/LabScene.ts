@@ -601,7 +601,18 @@ export class LabScene extends Phaser.Scene {
         id: "calendar",
         x: 238, y: 42, r: 10,
         label: () => "Mirar el calendario",
-        use: () => say([{ who: "narrador", text: "Agosto de 1986. Alguien rodeó en rojo el día de cierre de cuentas." }]),
+        use: () => {
+          const act = Math.min(actOf(save.done), ACTS.length);
+          const notes = [
+            "Agosto de 1986. Alguien rodeó en rojo el día de cierre de cuentas.",
+            "Septiembre de 1986. Ruth tachó con una cruz cada noche que entró el intruso. Casi todas.",
+            "Diciembre de 1986. En el día 15, con letra de Kessler: \"reunión con el gobierno\". Subrayado dos veces.",
+            "Enero de 1987. Una nota pegada: \"Hannover: llamar a las 9, hora alemana\". O sea, a medianoche.",
+            "Marzo de 1987. Un círculo rojo en el día de la orden de registro. Al lado, un signo de interrogación.",
+            "Junio de 1987. Casi un año desde los 75 centavos. Nadie tachó nada este mes: no ha habido tiempo.",
+          ];
+          return say([{ who: "narrador", text: notes[act - 1] ?? notes[0] }]);
+        },
       },
       {
         id: "lamp",
@@ -683,7 +694,17 @@ export class LabScene extends Phaser.Scene {
         id: "coatrack",
         x: 238, y: 214, r: 12,
         label: () => "Mirar el perchero",
-        use: () => say([{ who: "sam", text: "La bufanda que me tejió mi madre. Roja, de lana. En agosto. En California." }]),
+        use: () => {
+          const act = Math.min(actOf(save.done), ACTS.length);
+          const text =
+            act === 1 ? "La bufanda que me tejió mi madre. Roja, de lana. En agosto. En California."
+            : act === 2 ? "La bufanda roja y una chaqueta de Ruth que lleva aquí desde julio."
+            : act === 3 ? "La bufanda roja. Por fin hace frío para ella."
+            : act === 4 ? "La bufanda, todavía húmeda de nieve. En Berkeley. Nadie se lo cree."
+            : act === 5 ? "Un paraguas que no es de nadie y gotea sobre mi bufanda."
+            : "La bufanda colgada desde marzo. En junio ya no hace falta, pero no la quito.";
+          return say([{ who: "sam", text }]);
+        },
       },
       {
         id: "tapes",

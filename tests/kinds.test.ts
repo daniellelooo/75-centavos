@@ -5,7 +5,7 @@ import { runSandboxedAsync } from "../src/game/sandbox";
 describe("retos de arreglar y predecir", () => {
   for (const m of MISSIONS.filter((x) => x.kind)) {
     it(`${m.id}: el programa roto no aprueba`, async () => {
-      const outs = await Promise.all(m.cases.map((c) => runSandboxedAsync({ code: m.starter, globals: c.globals(), capture: m.capture })));
+      const outs = await Promise.all(m.cases.map((c) => runSandboxedAsync({ code: m.starter, globals: c.globals(), capture: m.capture, probe: m.probe })));
       expect(m.check(outs, m.cases).pass).toBe(false);
     });
     if (m.predict)

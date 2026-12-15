@@ -8,7 +8,7 @@ import { save, writeSave } from "../game/state";
 import { MISSIONS, type Line } from "../game/missions";
 import { playDialog } from "../ui/dialog";
 import { fadeIn, fadeOut } from "../ui/fade";
-import { el, esc, ui, wait } from "../ui/dom";
+import { el, esc, shuffledIdx, ui, wait } from "../ui/dom";
 import { setClock, setObjective, hudVisible, setNotebookAction } from "../ui/hud";
 import { sfx } from "../audio/sfx";
 import { setPauseHooks } from "../ui/pause";
@@ -422,11 +422,12 @@ export class NetScene extends Phaser.Scene {
     return new Promise((resolve) => {
       if (this.log) this.log.style.visibility = "hidden";
       const box = el("div", "trace-q pixel-frame");
+      const order = shuffledIdx(q.options.length);
       box.innerHTML = `
         <div class="ask"><small>CENTRAL ${n} DE ${total}</small>${esc(q.ask)}</div>
         <div class="body">
           <pre>${esc(q.code)}</pre>
-          <div class="opts">${q.options.map((o, i) => `<button class="btn opt" data-i="${i}"><span class="key">${i + 1}</span>${esc(o)}</button>`).join("")}</div>
+          <div class="opts">${order.map((i, n) => `<button class="btn opt" data-i="${i}"><span class="key">${n + 1}</span>${esc(q.options[i])}</button>`).join("")}</div>
         </div>
         <div class="msg">${n === 1 ? "Elige lo que imprime el programa. Teclas 1, 2 y 3. Cada error cuesta 10 segundos." : "¿Qué imprime?"}</div>`;
       box.style.pointerEvents = "auto";
@@ -486,7 +487,7 @@ export class NetScene extends Phaser.Scene {
         if (k === "1" || k === "2" || k === "3") {
           e.preventDefault();
           e.stopPropagation();
-          choose(Number(k) - 1);
+          choose(order[Number(k) - 1]);
         }
       };
       window.addEventListener("keydown", onKey, true);

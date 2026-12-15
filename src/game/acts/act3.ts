@@ -41,6 +41,7 @@ export const ACT3: Mission[] = [
     briefing: [
       { who: "kessler", text: "Llevan tres meses jugando al gato y al ratón en mi sótano. Quiero un expediente serio." },
       { who: "kessler", text: "Cada conexión con sus datos juntos: quién, a qué hora, cuánto tiempo. Nada de papelitos sueltos." },
+      { who: "kessler", text: "Empieza por la del martes. La impresora la tiene." },
     ],
     lesson: {
       title: "Objetos: varios datos con nombre",
@@ -136,15 +137,16 @@ export const ACT3: Mission[] = [
     briefing: [
       { who: "ruth", text: "Ayer contaste a hunter a mano: un for, un if y un contador. Funciona, pero es largo." },
       { who: "ruth", text: "Las listas saben filtrarse solas. Les haces una pregunta de sí o no y se quedan con los que dicen sí." },
-      { who: "ruth", text: "Quiero una lista nueva solo con los registros de hunter." },
+      { who: "ruth", text: "Lo intenté yo y me devuelve todos los registros, hasta los de Kessler. Arréglalo, que yo ya no lo veo.", mood: "preocupado" },
     ],
     lesson: {
       title: "filter: quedarse con algunos",
       body: "`filter` recorre la lista por ti, elemento a elemento, y a cada uno le hace una pregunta. Se queda solo con los que responden `true` y los devuelve en una lista nueva; la original no cambia. La pregunta se escribe con una función flecha: `(n) => n > 5` se lee \"para cada n, ¿es n mayor que 5?\". La `n` es el nombre que tú le pones a cada elemento mientras se revisa, como la `i` de un for. Verás también `const` en lugar de `let`: crea una variable igual, pero que no vas a volver a cambiar. Si dudas, `let` siempre funciona.",
       example: 'let numeros = [4, 9, 2, 7];\n// para cada n: ¿es n mayor que 5?\nlet grandes = numeros.filter((n) => n > 5);\nconsole.log(grandes); // [9,7]',
     },
-    task: "Crea `deHunter` con `registros.filter(...)`, quedándote solo con los que tienen `cuenta` \"hunter\". Muestra `deHunter.length`.",
-    starter: "// registros es una lista; cada registro tiene cuenta, hora, comando y minutos\n",
+    kind: "fix",
+    task: "El filtro de Ruth se queda con todos. Arréglalo para que `deHunter` tenga solo los registros con `cuenta` \"hunter\", y muestra `deHunter.length`.",
+    starter: "// Filtro de Ruth: se queda con todos\nconst deHunter = registros.filter((r) => r.cuenta = \"hunter\");\nconsole.log(deHunter.length);\n",
     borrowed: ["registros = [{ cuenta, hora, comando, minutos }, ...]"],
     cases: [
       { label: "registro de la semana", globals: regs(REG_A) },
@@ -158,6 +160,8 @@ export const ACT3: Mission[] = [
         if (v === undefined) return { pass: false, feedback: "Falta la variable deHunter." };
         if (!Array.isArray(v)) return { pass: false, feedback: `deHunter debe ser un array (lo que devuelve filter). Ahora vale ${show(v)}.` };
         if (v.length === 0) return { pass: false, feedback: "deHunter quedó vacío. ¿Tu flecha devuelve la comparación? (r) => r.cuenta === \"hunter\"" };
+        if (v.length === (cases[i].globals().registros as Registro[]).length && v.every((r) => (r as Registro).cuenta === "hunter"))
+          return { pass: false, feedback: "Se quedaron todos, y ahora todos se llaman hunter: con un solo = no comparas, guardas \"hunter\" en cada registro. Para preguntar se usa ===." };
         if (!same(v, want)) return { pass: false, feedback: `Con ${cases[i].label} quedaron ${v.length} registros y debían ser ${want.length}, todos de hunter.` };
         if (!printed(outs[i], String(want.length))) return { pass: false, feedback: "El filtro funciona. Falta console.log(deHunter.length)." };
       }
@@ -181,15 +185,24 @@ export const ACT3: Mission[] = [
     clock: "15:45",
     briefing: [
       { who: "kessler", text: "El hombre del gobierno quiere saber qué escribe ese tipo. Palabra por palabra." },
-      { who: "kessler", text: "No los minutos ni las horas. Solo los comandos." },
+      { who: "kessler", text: "No los minutos ni las horas. Solo los comandos. Probé algo con ese map de Ruth, pero me salen demasiados." },
     ],
     lesson: {
       title: "map: transformar cada elemento",
       body: "`map` también recorre la lista elemento a elemento, pero en vez de preguntar, transforma: cambia cada elemento por lo que devuelva la flecha. La lista nueva tiene el mismo tamaño. `(e) => e.nombre` se lee \"de cada estrella e, quédate con su nombre\". Como `filter` devuelve una lista, puedes ponerle `.map(...)` justo detrás: primero filtras y luego transformas.",
       example: 'let estrellas = [{ nombre: "Vega", brillo: 0.03 }, { nombre: "Deneb", brillo: 1.25 }];\n// de cada estrella e, su nombre\nlet nombres = estrellas.map((e) => e.nombre);\nconsole.log(nombres); // ["Vega","Deneb"]',
     },
-    task: "Crea `busquedas` con los comandos (la propiedad `comando`) de los registros de hunter: primero `filter`, luego `map`. Muestra `busquedas`.",
-    starter: "// registros es una lista; cada registro tiene cuenta, hora, comando y minutos\n",
+    kind: "predict",
+    predict: {
+      q: "Kessler probó esto con el registro de la semana: 7 fichas, 3 de hunter. Antes de ejecutar: ¿qué imprime?",
+      options: ["3", "7", "1"],
+      answer: 1,
+      right: "7. map transforma cada ficha, pero no descarta ninguna. Para quedarte con las de hunter hay que filtrar antes.",
+      wrong: "Imprime 7: map transforma cada ficha, pero no descarta ninguna. La lista nueva siempre tiene el mismo tamaño.",
+      globals: regs(REG_A)(),
+    },
+    task: "Arregla el programa de Kessler: `busquedas` debe tener solo los comandos (la propiedad `comando`) de los registros de hunter. Primero `filter`, luego `map`. Muestra `busquedas`.",
+    starter: "// Lo que probó Kessler\nconst busquedas = registros.map((r) => r.comando);\nconsole.log(busquedas.length);\n",
     borrowed: ["registros = [{ cuenta, hora, comando, minutos }, ...]"],
     cases: [
       { label: "registro de la semana", globals: regs(REG_A) },

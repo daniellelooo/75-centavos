@@ -19,14 +19,24 @@ export const ACT5: Mission[] = [
     briefing: [
       { who: "kessler", text: "La policía alemana, la telefónica, el FBI, nosotros... Nadie se entiende. Cada uno dibuja la red a su manera." },
       { who: "kessler", text: "Quiero una plantilla única. Cada nodo de la red con los mismos datos, siempre igual." },
+      { who: "kessler", text: "La telefónica mandó la suya. Está en tu terminal. A mí no me enseña nada.", mood: "serio" },
     ],
     lesson: {
       title: "Clases: plantillas para crear objetos",
       body: "Una clase es un molde. Su constructor recibe datos y los guarda en el objeto con this.propiedad = valor. Cada objeto nuevo se crea con new.",
       example: "class Estrella {\n  constructor(nombre, brillo) {\n    this.nombre = nombre;\n    this.brillo = brillo;\n  }\n}\nconst vega = new Estrella(\"Vega\", 0.03);\nconsole.log(vega.nombre); // Vega",
     },
-    task: "Crea la clase `Nodo` con un `constructor(nombre, ciudad)` que guarde ambos en `this`. Después crea el nodo con `const lbl = new Nodo(\"LBL\", \"Berkeley\");` y muestra `lbl.ciudad`.",
-    starter: "class Nodo {\n  // tu constructor aquí\n}\n\n",
+    kind: "predict",
+    predict: {
+      q: "La plantilla de la telefónica crea el nodo LBL de Berkeley. Antes de ejecutar: ¿qué imprime `lbl.ciudad`?",
+      options: ["Berkeley", "undefined", "LBL"],
+      answer: 1,
+      right: "undefined. ciudad = ciudad no guarda nada en el objeto: hay que escribir this.ciudad = ciudad.",
+      wrong: "Imprime undefined: ciudad = ciudad solo se copia a sí misma. Para guardarlo en el nodo hace falta this.ciudad.",
+      globals: {},
+    },
+    task: "Arregla la clase `Nodo`: su `constructor(nombre, ciudad)` tiene que guardar ambos en `this`. Crea el nodo con `const lbl = new Nodo(\"LBL\", \"Berkeley\");` y muestra `lbl.ciudad`.",
+    starter: "// Plantilla de la telefónica\nclass Nodo {\n  constructor(nombre, ciudad) {\n    nombre = nombre;\n    ciudad = ciudad;\n  }\n}\n\nconst lbl = new Nodo(\"LBL\", \"Berkeley\");\nconsole.log(lbl.ciudad);\n",
     borrowed: [],
     cases: [{ label: "nodos de la red", globals: () => ({}) }],
     capture: [],
@@ -60,15 +70,16 @@ export const ACT5: Mission[] = [
     clock: "11:40",
     briefing: [
       { who: "ruth", text: "La telefónica alemana pide los nodos en formato texto: nombre y ciudad entre paréntesis." },
-      { who: "ruth", text: "Que cada nodo sepa describirse solo." },
+      { who: "ruth", text: "Ya escribí describir(), pero el télex sale con símbolos raros. Míralo tú.", mood: "preocupado" },
     ],
     lesson: {
       title: "Métodos: funciones dentro de la clase",
       body: "Un método es una función que pertenece a la clase. Dentro, this es el objeto que lo está usando, así que this.nombre es el nombre de ese nodo en concreto.",
       example: "class Estrella {\n  constructor(nombre) {\n    this.nombre = nombre;\n  }\n  saludar() {\n    return `Soy ${this.nombre}`;\n  }\n}\nconsole.log(new Estrella(\"Vega\").saludar()); // Soy Vega",
     },
-    task: "Añade a `Nodo` el método `describir()` que devuelva el texto \"NOMBRE (CIUDAD)\" con sus datos, por ejemplo \"LBL (Berkeley)\".",
-    starter: "class Nodo {\n  constructor(nombre, ciudad) {\n    this.nombre = nombre;\n    this.ciudad = ciudad;\n  }\n  // añade describir() aquí\n}\n",
+    kind: "fix",
+    task: "Arregla el método `describir()` de Ruth: debe devolver el texto \"NOMBRE (CIUDAD)\" con los datos del nodo, por ejemplo \"LBL (Berkeley)\".",
+    starter: "class Nodo {\n  constructor(nombre, ciudad) {\n    this.nombre = nombre;\n    this.ciudad = ciudad;\n  }\n  // describir() de Ruth: el télex sale con símbolos raros\n  describir() {\n    return \"${this.nombre} (${this.ciudad})\";\n  }\n}\n",
     borrowed: [],
     cases: [{ label: "nodos de la red", globals: () => ({}) }],
     capture: [],
@@ -82,6 +93,7 @@ export const ACT5: Mission[] = [
       if (err) return { pass: false, feedback: /is not defined|Can't find variable/.test(err) ? "Dentro de un método, nombre a secas no existe. Los datos del nodo están en this: usa this.nombre y this.ciudad." : `describir() falló: ${err}` };
       const got = p as unknown[];
       if (got[0] === undefined) return { pass: false, feedback: "describir() no devuelve nada. Falta return." };
+      if (String(got[0]).includes("${")) return { pass: false, feedback: `describir() devolvió ${show(got[0])} tal cual: con comillas normales el \${...} no se sustituye. Usa comillas invertidas: \`...\`.` };
       if (String(got[0]).includes("undefined")) return { pass: false, feedback: `describir() devolvió "${got[0]}": alguna propiedad no existe. Escribe this.nombre y this.ciudad igual que en el constructor.` };
       if (!same(got, ["Datex-P (Bremen)", "LBL (Berkeley)"])) return { pass: false, feedback: `describir() devolvió ${show(got[0])}; debía ser "Datex-P (Bremen)". Ojo al espacio y a los paréntesis.` };
       return { pass: true, feedback: "Cada nodo se presenta solo." };

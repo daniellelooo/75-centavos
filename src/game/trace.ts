@@ -91,7 +91,7 @@ export const TRACES: Record<number, TraceAct> = {
     ],
   },
   5: {
-    intro: [{ who: "kessler", text: "La policía alemana está lista. Mantenlo en línea, Sam. Cada central pide su dato.", mood: "serio" }],
+    intro: [{ who: "ruth", text: "Kessler acaba de llamar: la policía alemana está lista. Mantenlo en línea, Sam. Cada central pide su dato.", mood: "serio" }],
     questions: [
       { ask: "TYMNET pide quién coordina.", code: "class Agente {\n  constructor(nombre) {\n    this.nombre = nombre;\n  }\n}\nconst a = new Agente(\"BKA\");\nconsole.log(a.nombre);", options: ["Agente", "BKA", "nombre"], answer: 1 },
       { ask: "La costa este revisa la línea.", code: "class Linea {\n  constructor() { this.abierta = true; }\n  cortar() { this.abierta = false; }\n}\nconst l = new Linea();\nl.cortar();\nconsole.log(l.abierta);", options: ["true", "false", "undefined"], answer: 1 },
@@ -102,7 +102,7 @@ export const TRACES: Record<number, TraceAct> = {
     ],
     cut: [
       { who: "sistema", text: "LÍNEA CORTADA POR EL USUARIO REMOTO" },
-      { who: "kessler", text: "Colgó antes de tiempo. Menos mal que la policía ya tenía la dirección.", mood: "serio" },
+      { who: "ruth", text: "Colgó antes de tiempo. Menos mal que la policía ya tenía la dirección.", mood: "serio" },
     ],
   },
   6: {

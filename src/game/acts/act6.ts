@@ -86,15 +86,24 @@ export const ACT6: Mission[] = [
     briefing: [
       { who: "ruth", text: "Detuvieron a los de Hannover, pero dejaron puertas traseras abiertas en otros nodos." },
       { who: "ruth", text: "preguntarNodo(nombre) le pregunta a un nodo si su puerta sigue abierta. Tarda un poco: devuelve una promesa." },
-      { who: "ruth", text: "Pregúntale a Bremen." },
+      { who: "ruth", text: "Lo probé yo y me sale algo raro. Antes de tocarlo, piensa qué va a salir." },
     ],
     lesson: {
       title: "Promesas y .then",
       body: "Una promesa es un valor que llegará más tarde. Con .then(funcion) dices qué hacer cuando llegue: la función recibe el resultado.",
       example: "// pedirCafe() tarda y devuelve una promesa\npedirCafe().then((cafe) => {\n  console.log(`Llegó: ${cafe}`);\n});\nconsole.log(\"esperando...\");\n// esperando...\n// Llegó: espresso",
     },
-    task: "Llama a `preguntarNodo(\"Bremen\")` y, con `.then`, muestra el texto \"NOMBRE: ACTIVO\", por ejemplo \"Bremen: true\". La respuesta trae `r.nombre` y `r.activo`.",
-    starter: "// preguntarNodo ya existe\n",
+    kind: "predict",
+    predict: {
+      q: "Así lo probó Ruth. Antes de ejecutar: ¿qué imprime `r.activo`?",
+      options: ["true", "undefined", "Bremen: true"],
+      answer: 1,
+      right: "undefined. preguntarNodo no devuelve la respuesta, devuelve una promesa: la respuesta llega después, dentro del .then.",
+      wrong: "Imprime undefined: preguntarNodo devuelve una promesa, no la respuesta. La respuesta llega después, dentro del .then.",
+      globals: { preguntarNodo: preguntarNodoSeguro },
+    },
+    task: "Arregla la prueba de Ruth: llama a `preguntarNodo(\"Bremen\")` y, con `.then`, muestra el texto \"NOMBRE: ACTIVO\", por ejemplo \"Bremen: true\". La respuesta trae `r.nombre` y `r.activo`.",
+    starter: "// Lo que probó Ruth\nconst r = preguntarNodo(\"Bremen\");\nconsole.log(r.activo);\n",
     borrowed: ["preguntarNodo(nombre) → promesa de { nombre, activo }"],
     cases: [{ label: "nodo de Bremen", globals: () => ({ preguntarNodo: preguntarNodoSeguro }) }],
     capture: [],
@@ -102,7 +111,7 @@ export const ACT6: Mission[] = [
       const l = o.logs.map((x) => x.trim());
       if (!o.calls.preguntarNodo) return { pass: false, feedback: 'No llamaste a preguntarNodo("Bremen").' };
       if (l.some((x) => x.includes("[object Promise]") || x === "{}")) return { pass: false, feedback: "Mostraste la promesa, no su resultado. Usa .then((r) => console.log(...))." };
-      if (l.some((x) => x.includes("undefined"))) return { pass: false, feedback: "Salió undefined: dentro del .then usa el parámetro que recibe la función (r.nombre, r.activo)." };
+      if (l.some((x) => x.includes("undefined"))) return { pass: false, feedback: "Salió undefined: la promesa todavía no trae la respuesta. Léela dentro del .then: preguntarNodo(\"Bremen\").then((r) => ...), y usa r.nombre y r.activo." };
       if (!l.includes("Bremen: true")) return { pass: false, feedback: `En pantalla salió ${show(l)}; debía salir "Bremen: true".` };
       return { pass: true, feedback: "Bremen sigue abierto." };
     },
@@ -171,15 +180,16 @@ export const ACT6: Mission[] = [
     async: true,
     briefing: [
       { who: "ruth", text: "Problema: el enlace del satélite no contesta. Y cuando un nodo no contesta, la promesa falla y tu programa entero se cae." },
-      { who: "ruth", text: "Necesito que, si un nodo falla, lo apunte como \"sin respuesta\" y siga con los demás." },
+      { who: "ruth", text: "Mi estado() funciona con Bremen, pero con el satélite se cae entero. Que si un nodo falla, lo apunte como \"sin respuesta\" y siga." },
     ],
     lesson: {
       title: "try / catch: atrapar errores",
       body: "Si algo dentro de `try` falla (también un `await` de una promesa rechazada), el programa no se cae: salta al bloque `catch`, donde decides qué hacer. Pon el `await` dentro del `try`: sin await, el error se escapa del catch.",
       example: 'async function seguro() {\n  try {\n    return await pedirCafe();\n  } catch (error) {\n    return "sin cafe";\n  }\n}',
     },
-    task: "Escribe la función `async estado(nombre)`: devuelve el `activo` del nodo (`true` o `false`); si `preguntarNodo` falla, devuelve \"sin respuesta\".",
-    starter: "async function estado(nombre) {\n  // tu código\n}\n",
+    kind: "fix",
+    task: "Arregla `estado(nombre)` de Ruth: devuelve el `activo` del nodo (`true` o `false`); si `preguntarNodo` falla, devuelve \"sin respuesta\".",
+    starter: "// estado() de Ruth: se cae con el satélite\nasync function estado(nombre) {\n  const r = await preguntarNodo(nombre);\n  return r.activo;\n}\n",
     borrowed: ["preguntarNodo(nombre) → promesa (¡a veces falla!)"],
     cases: [{ label: "nodos con fallos", globals: () => ({ preguntarNodo }) }],
     capture: [],

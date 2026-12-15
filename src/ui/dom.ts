@@ -16,3 +16,13 @@ export function esc(s: string): string {
 }
 
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Posiciones 0..n-1 en orden aleatorio: para que la respuesta buena no caiga siempre en el mismo botón. */
+export function shuffledIdx(n: number): number[] {
+  const o = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [o[i], o[j]] = [o[j], o[i]];
+  }
+  return o;
+}

@@ -21,7 +21,7 @@ export const ACT2: Mission[] = [
     clock: "10:40",
     briefing: [
       { who: "ruth", text: "Malas noticias. hunter no viene solo: anoche entraron otras dos cuentas que nadie usa.", mood: "serio" },
-      { who: "ruth", text: "quasar y nadir. Las tres a la misma hora, desde la misma línea." },
+      { who: "ruth", text: "Empecé a apuntarlas en tu terminal, pero me llamaron. Mira en la VAX quién más entró por esa línea." },
       { who: "ruth", text: "Apúntalas juntas. Una variable para cada una no escala, Sam." },
     ],
     lesson: {
@@ -29,8 +29,17 @@ export const ACT2: Mission[] = [
       body: "Un array es una lista: guarda varios valores en orden, entre corchetes y separados por comas. Cada elemento tiene una posición que empieza en 0. Con `.length` sabes cuántos hay.",
       example: 'let planetas = ["Mercurio", "Venus", "Tierra"];\nconsole.log(planetas[0]);     // Mercurio\nconsole.log(planetas.length); // 3',
     },
-    task: "Crea el array `sospechosas` con \"hunter\", \"quasar\" y \"nadir\", en ese orden. Muestra cuántas son con `console.log(sospechosas.length)`.",
-    starter: "// Escribe tu código debajo\n",
+    kind: "predict",
+    predict: {
+      q: "Ruth dejó apuntadas dos. Antes de ejecutar: ¿qué imprime `sospechosas[1]`?",
+      options: ["hunter", "quasar", "nadir"],
+      answer: 1,
+      right: "Eso es: quasar. Las posiciones empiezan en 0, así que [1] es la segunda.",
+      wrong: "Imprime quasar: las posiciones empiezan en 0. [0] es hunter y [1] es la segunda.",
+      globals: {},
+    },
+    task: "Completa el array `sospechosas` de Ruth: tienen que estar \"hunter\", \"quasar\" y \"nadir\", en ese orden. Muestra cuántas son con `console.log(sospechosas.length)`.",
+    starter: "// Lo que alcanzó a apuntar Ruth\nlet sospechosas = [\"hunter\", \"quasar\"];\nconsole.log(sospechosas[1]);\n",
     borrowed: [],
     cases: [{ label: "las tres cuentas", globals: () => ({}) }],
     capture: ["sospechosas"],
@@ -120,15 +129,16 @@ export const ACT2: Mission[] = [
     briefing: [
       { who: "kessler", text: "Sam. El FBI dice que setenta y cinco centavos no son asunto federal. La policía dice que es asunto del FBI." },
       { who: "kessler", text: "Así que es asunto tuyo. Pero quiero un aviso automático: si entra una de esas cuentas, que el sistema lo sepa." },
-      { who: "kessler", text: "Y que no me despierte a mí.", mood: "serio" },
+      { who: "kessler", text: "Ruth ya lo intentó. Según su programa, hasta yo soy sospechoso.", mood: "serio" },
     ],
     lesson: {
       title: "Funciones: una pregunta que puedes repetir",
       body: "Una función agrupa código bajo un nombre. El nombre entre paréntesis es su parámetro: una etiqueta que recibe el dato con el que la llames. Con `esFinde(\"sabado\")`, dentro de la función `dia` vale \"sabado\". Con `return` devuelve el resultado. Para unir condiciones, `||` significa \"o\": basta con que una sea verdadera.",
       example: 'function esFinde(dia) {\n  return dia === "sabado" || dia === "domingo";\n}\nconsole.log(esFinde("sabado")); // true\nconsole.log(esFinde("lunes"));  // false',
     },
-    task: "Escribe la función `esSospechosa(cuenta)` que devuelva `true` si la cuenta es \"hunter\", \"quasar\" o \"nadir\", y `false` en cualquier otro caso.",
-    starter: "function esSospechosa(cuenta) {\n  // tu código\n}\n",
+    kind: "fix",
+    task: "Ruth escribió `esSospechosa(cuenta)`, pero ahora todo el mundo resulta sospechoso. Arréglala: debe devolver `true` si la cuenta es \"hunter\", \"quasar\" o \"nadir\", y `false` en cualquier otro caso.",
+    starter: "// Versión de Ruth: hasta Kessler sale sospechoso\nfunction esSospechosa(cuenta) {\n  return cuenta === \"hunter\" || \"quasar\" || \"nadir\";\n}\n",
     borrowed: [],
     cases: [{ label: "cinco cuentas de prueba", globals: () => ({}) }],
     capture: [],
@@ -141,6 +151,8 @@ export const ACT2: Mission[] = [
       const got = p as unknown[];
       const want = [true, false, true, false, true, false];
       if (got.every((x) => x === undefined)) return { pass: false, feedback: "Tu función no devuelve nada (undefined). Falta el return." };
+      if (got[1] === "quasar" || got[1] === "nadir")
+        return { pass: false, feedback: `esSospechosa("ruth") devolvió "${String(got[1])}". cuenta === "hunter" || "quasar" no compara quasar con cuenta: cada parte del || necesita su propia comparación.` };
       const names = ["hunter", "ruth", "nadir", "kessler", "quasar", "Hunter"];
       for (let i = 0; i < want.length; i++) {
         if (got[i] !== want[i])
@@ -175,9 +187,8 @@ export const ACT2: Mission[] = [
     clock: "16:30",
     briefing: [
       { who: "ruth", text: "La compañía telefónica puede rastrear la llamada. Pero tarda: necesita que siga conectado un buen rato." },
-      { who: "ruth", text: "Necesito saber cuánto dura cada visita. Anoche entró a las 2:51 y se fue a las 3:40." },
-      { who: "sam", text: "Restar 3:40 menos 2:51 a mano es un lío. 40 menos 51 da negativo." },
-      { who: "ruth", text: "Por eso los relojeros lo pasan todo a minutos. Hazle una función a la máquina y que cuente ella." },
+      { who: "ruth", text: "Necesito saber cuánto dura cada visita. Busca a qué hora entró y salió anoche." },
+      { who: "ruth", text: "Y no lo restes a mano: los relojeros lo pasan todo a minutos. Hazle una función a la máquina." },
     ],
     lesson: {
       title: "Varios parámetros y return",

@@ -24,7 +24,7 @@ import { bustStyle } from "./dialog";
 import { CHAR_NAMES } from "../config";
 import { save, writeSave } from "../game/state";
 import { sfx } from "../audio/sfx";
-import { el, esc, ui, wait } from "./dom";
+import { el, esc, shuffledIdx, ui, wait } from "./dom";
 import { exampleHtml, bindPeeks, taskHtml } from "./example";
 
 const amber = HighlightStyle.define([
@@ -447,8 +447,8 @@ export function openTerminal(mission: Exercise, opts: { practice?: boolean; trai
     let predicted = practice;
     function askPrediction(): void {
       const p = mission.predict!;
-      consoleBox.innerHTML = `<div class="predict"><div class="hint">${taskHtml(p.q)}</div><div class="row">${p.options
-        .map((o, i) => `<button class="btn" data-i="${i}">${esc(o)}</button>`)
+      consoleBox.innerHTML = `<div class="predict"><div class="hint">${taskHtml(p.q)}</div><div class="row">${shuffledIdx(p.options.length)
+        .map((i) => `<button class="btn" data-i="${i}">${esc(p.options[i])}</button>`)
         .join("")}</div></div>`;
       consoleBox.querySelectorAll<HTMLButtonElement>(".predict .btn").forEach((b) => {
         b.onclick = () => {
