@@ -96,6 +96,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
 .screen-text h1 { margin: 0 0 10px; font-family: var(--title); font-weight: normal; font-size: clamp(16px, 2.4vw, 26px); line-height: 1.35; color: var(--cream); }
 .screen-text p { margin: 0 0 14px; font-size: clamp(15px, 1.5vw, 18px); }
 .screen-text small { display: block; margin-top: 12px; font-size: 14px; color: var(--muted); }
+.screen-text .start { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+.screen-text .start a { color: var(--cream); }
 
 h2 { font-family: var(--title); font-weight: normal; font-size: clamp(16px, 2vw, 22px); color: var(--amber); margin: 0 0 10px; }
 .lead { margin: 0 0 28px; color: var(--muted); max-width: 640px; }
@@ -146,11 +148,26 @@ footer p { margin: 4px 0; }
   .story { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
   .screen-text { position: static; max-width: none; border-width: 0; border-top: 3px solid #000; }
-  .bar nav a:not(.play-small) { display: none; }
+  .bar nav a:not(.play-small):not([href="/retos/"]) { display: none; }
+  .bar nav a { padding: 12px 0; }
+}
+@media (max-width: 480px) {
+  .mark { font-size: 11px; }
+  .mark span { margin-left: 4px; }
+  .bar nav { gap: 10px; font-size: 15px; }
+  .bar nav .play-small { padding: 6px 10px; }
+  .account { min-width: 0; }
+  .account .enter { padding: 4px 8px; font-size: 15px; }
+  .bar { gap: 8px; padding-left: 12px; padding-right: 12px; }
+}
+@media (max-width: 370px) {
+  .bar nav a[href="/retos/"] { display: none; }
+  .bar nav { gap: 8px; }
+  .mark { font-size: 10px; }
 }
 
 /* cuenta en la barra */
-.account { display: inline-flex; align-items: center; gap: 12px; min-height: 32px; }
+.account { display: inline-flex; align-items: center; gap: 12px; min-height: 32px; min-width: 84px; }
 .account .enter { font: 600 16px var(--ui); color: var(--cream); background: none; border: 2px solid var(--cream); padding: 4px 12px; cursor: pointer; }
 .account .enter:hover { background: var(--cream); color: var(--ink); }
 .account .me { text-decoration: none; color: var(--cream); }

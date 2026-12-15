@@ -10,6 +10,7 @@ import { TravelScene } from "./scenes/TravelScene";
 import { HouseScene } from "./scenes/HouseScene";
 import { mountHud } from "./ui/hud";
 import { applyCrt } from "./game/settings";
+import { mountMobileGate } from "./shared/mobile-gate";
 
 /**
  * Escala del juego. Busca la mayor escala en la que cada píxel de arte ocupe un
@@ -28,6 +29,7 @@ let zoom = fitZoom();
 document.documentElement.style.setProperty("--z", String(zoom));
 mountHud();
 applyCrt();
+mountMobileGate("75 Centavos");
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

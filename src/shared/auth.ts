@@ -33,9 +33,21 @@ const appearance = {
 /** Textos propios: el nombre de la colección en vez del nombre técnico del recurso. */
 const localization = {
   ...esES,
+  // tuteo en todo el modal (esES mezcla usted y tú)
+  formFieldInputPlaceholder__emailAddress: "Escribe tu correo",
+  formFieldInputPlaceholder__emailAddress_username: "Escribe tu correo o tu usuario",
+  formFieldInputPlaceholder__password: "Escribe tu contraseña",
+  formFieldInputPlaceholder__firstName: "Tu nombre",
+  formFieldInputPlaceholder__lastName: "Tu apellido",
+  formFieldInputPlaceholder__backupCode: "Escribe tu código de respaldo",
   signIn: {
     ...esES.signIn,
-    start: { ...esES.signIn?.start, title: "Entrar a Eternal Games", subtitle: "Guarda tu partida en la nube y sigue desde cualquier ordenador." },
+    start: {
+      ...esES.signIn?.start,
+      title: "Entrar a Eternal Games",
+      subtitle: "Guarda tu partida en la nube y sigue desde cualquier computador.",
+      actionLink: "Regístrate",
+    },
   },
   signUp: {
     ...esES.signUp,

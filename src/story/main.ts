@@ -9,6 +9,7 @@ import { StoryScene } from "./StoryScene";
 import { mountHud } from "../ui/hud";
 import { applyCrt } from "../game/settings";
 import { getClerk } from "../shared/auth";
+import { mountMobileGate } from "../shared/mobile-gate";
 
 function fitZoom(): number {
   const fit = Math.min(window.innerWidth / VIEW_W, window.innerHeight / VIEW_H);
@@ -22,6 +23,7 @@ let zoom = fitZoom();
 document.documentElement.style.setProperty("--z", String(zoom));
 mountHud();
 applyCrt();
+mountMobileGate(document.title.split(" —")[0]);
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,

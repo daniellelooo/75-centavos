@@ -1329,3 +1329,19 @@ a.badge-next { display: block; text-decoration: none; }
   animation: mc-pin 0.25s 0.5s steps(3) both;
 }
 @keyframes mc-pin { from { transform: translateY(calc(-14 * var(--u))); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* teléfono: el juego necesita teclado */
+html.gated #stage { display: none; }
+html.gated, html.gated body { overflow: auto; width: auto; height: auto; }
+.mobile-gate { position: fixed; inset: 0; width: 100vw; height: 100dvh; box-sizing: border-box; z-index: 100000; display: grid; place-items: center; padding: 24px; background: #0b0f1e; color: #f3e9d2; font-family: "Pixelify Sans", system-ui, sans-serif; overflow-y: auto; }
+.mobile-gate .mg-card { max-width: 360px; display: flex; flex-direction: column; gap: 14px; }
+.mobile-gate small { font-family: "Press Start 2P", monospace; font-size: 10px; color: #ffcc33; letter-spacing: 1px; }
+.mobile-gate h1 { font-family: "Press Start 2P", monospace; font-size: 20px; line-height: 1.4; margin: 0; }
+.mobile-gate p { margin: 0; font-size: 18px; line-height: 1.4; color: #c9c2b0; }
+.mobile-gate button, .mobile-gate a { font: 600 18px "Pixelify Sans", system-ui, sans-serif; min-height: 48px; padding: 10px 16px; text-align: center; text-decoration: none; cursor: pointer; border: 0; }
+.mobile-gate .mg-copy { background: #ffcc33; color: #14101c; box-shadow: inset 0 -4px 0 #c98a14; margin-top: 6px; word-break: break-all; }
+.mobile-gate .mg-home { color: #f3e9d2; border: 2px solid #f3e9d2; }
+.mobile-gate .mg-anyway { background: none; color: #8f8a7c; text-decoration: underline; font-size: 15px; font-weight: 400; }
+
+/* texto de la página para buscadores y lectores de pantalla (el juego lo pinta todo en canvas) */
+.seo-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

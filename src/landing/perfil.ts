@@ -74,7 +74,7 @@ async function showMine(): Promise<void> {
     return;
   }
   if (!clerk.isSignedIn) {
-    root.innerHTML = `<h1>Tu perfil</h1><p>Entra con Google o con tu correo para guardar tu partida en la nube, seguir desde cualquier ordenador y tener un perfil que puedes compartir.</p><button class="play" id="entrar">Entrar</button><p class="muted">Jugar sin cuenta sigue siendo posible.</p>`;
+    root.innerHTML = `<h1>Tu perfil</h1><p>Entra con Google o con tu correo para guardar tu partida en la nube, seguir desde cualquier computador y tener un perfil que puedes compartir.</p><button class="play" id="entrar">Entrar</button><p class="muted">Jugar sin cuenta sigue siendo posible.</p>`;
     (root.querySelector("#entrar") as HTMLButtonElement).onclick = () => void entrar();
     return;
   }
