@@ -62,8 +62,7 @@ export const ACT1: Mission[] = [
     clock: "09:15",
     briefing: [
       { who: "ruth", text: "Contabilidad va a llamar con lo que pagaron los usuarios. Contesta tú, que yo no me fío del teléfono." },
-      { who: "ruth", text: "Te dejo los dos números cargados en la terminal: facturado y pagado." },
-      { who: "ruth", text: "Ya dejé la resta escrita en tu terminal. Da un número negativo, raro. Será la máquina." },
+      { who: "ruth", text: "Te dejo facturado, pagado y la resta ya escrita en tu terminal. Da un número negativo, raro. Será la máquina." },
       { who: "ruth", text: "Arréglala tú. Debería dar cero. Siempre da cero." },
     ],
     lesson: {

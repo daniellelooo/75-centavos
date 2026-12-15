@@ -238,8 +238,7 @@ export const ACT2: Mission[] = [
     clock: "03:05",
     briefing: [
       { who: "narrador", text: "Medianoche en el sótano. Ruth se quedó; dice que por el café, pero no ha bebido ni una taza." },
-      { who: "ruth", text: "Busca proyectos militares. Pues démosle uno. Montones de archivos falsos con nombres jugosos." },
-      { who: "ruth", text: "Que tarde horas en leerlos. Y mientras lee, la telefónica sigue la línea." },
+      { who: "ruth", text: "Busca proyectos militares. Démosle uno: montones de archivos falsos con nombres jugosos. Mientras lee, la telefónica sigue la línea." },
       { who: "sam", text: "Un proyecto que no existe, con documentos que nadie escribió. Me gusta.", mood: "alegre" },
     ],
     lesson: {

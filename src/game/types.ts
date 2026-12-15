@@ -45,9 +45,11 @@ export interface Exercise {
   sql?: { solution: string; ordered: boolean; verify?: string };
   lesson: { title: string; body: string; example: string };
   /** Tipo de reto: escribir desde cero (por defecto), arreglar un programa roto o predecir antes de ejecutar. */
-  kind?: "fix" | "predict";
+  kind?: "fix" | "predict" | "spot";
   /** Solo "predict": pregunta que se contesta antes de la primera ejecución. */
   predict?: { q: string; options: string[]; answer: number; right: string; wrong: string; globals: Record<string, unknown> };
+  /** Solo "spot": un registro en el que hay que señalar la línea que no encaja, antes de programar. */
+  spot?: { q: string; lines: string[]; answer: number; right: string; wrong: string };
   task: string;
   starter: string;
   borrowed: string[];

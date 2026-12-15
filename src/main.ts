@@ -1,3 +1,4 @@
+import "./shared/fonts";
 import Phaser from "phaser";
 import "./style.css";
 import { VIEW_H, VIEW_W } from "./config";

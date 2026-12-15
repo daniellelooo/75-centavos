@@ -1,3 +1,4 @@
+import "../shared/fonts";
 // Arranque de las historias nuevas: la misma base que 75 Centavos (escala nítida,
 // HUD, diálogos, terminal) con la escena común de historia. Cada página dice cuál
 // cargar en <body data-story="...">.

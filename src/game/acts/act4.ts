@@ -181,6 +181,14 @@ export const ACT4: Mission[] = [
       body: "filter recibe una función que dice sí o no. La que fabrica crearFiltro es justo eso, así que puedes pasarla directamente: lista.filter(crearFiltro(\"palabra\")).",
       example: "const esCorta = (palabra) => palabra.length < 4;\nconsole.log([\"sol\", \"planeta\", \"luz\"].filter(esCorta)); // [\"sol\",\"luz\"]",
     },
+    kind: "spot",
+    spot: {
+      q: "Antes de filtrar, lee lo interceptado. ¿Qué mensaje no es de alguien curioseando?",
+      lines: ["hola, sigues ahi?", "buen viaje", "necesito mas planos", "sin novedades"],
+      answer: 2,
+      right: "Ese. Alguien pide más planos: no curiosea, encarga. Ahora busca con tu filtro los que hablan de dinero.",
+      wrong: "Ese podría escribirlo cualquiera. Busca el que encarga algo.",
+    },
     task: "Usa tu `crearFiltro` (ya está escrito arriba) y `filter` para guardar en `pagos` los mensajes de `mensajes` que contienen \"pago\". Muestra `pagos.length`.",
     starter: "function crearFiltro(palabra) {\n  return (mensaje) => mensaje.includes(palabra);\n}\n\n// usa mensajes y crearFiltro aquí\n",
     borrowed: ["mensajes = [\"hola, sigues ahi?\", ...]"],
@@ -223,8 +231,7 @@ export const ACT4: Mission[] = [
     briefing: [
       { who: "narrador", text: "Enero. Nieva sobre Berkeley, algo que casi nunca pasa." },
       { who: "ruth", text: "No me voy a casa con alguien probando claves en mi VAX.", mood: "serio" },
-      { who: "sam", text: "Alguien prueba contraseñas contra el archivo de pruebas. Si lo borra, no queda caso." },
-      { who: "sam", text: "Necesito una bóveda: que se abra con la clave correcta y se bloquee para siempre tras tres fallos." },
+      { who: "sam", text: "Alguien prueba contraseñas contra el archivo de pruebas. Necesito una bóveda: que se abra con la clave correcta y se bloquee para siempre tras tres fallos." },
     ],
     lesson: {
       title: "Objetos con estado privado",

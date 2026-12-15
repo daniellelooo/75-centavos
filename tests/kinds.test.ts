@@ -25,3 +25,13 @@ describe("m1: variable vacía", () => {
     expect(r.feedback).toContain("vacía");
   });
 });
+
+describe("retos de encontrar la línea rara", () => {
+  for (const m of MISSIONS.filter((x) => x.kind === "spot")) {
+    it(`${m.id}: la respuesta existe y las líneas no se repiten`, () => {
+      expect(m.spot).toBeTruthy();
+      expect(m.spot!.lines[m.spot!.answer]).toBeTruthy();
+      expect(new Set(m.spot!.lines).size).toBe(m.spot!.lines.length);
+    });
+  }
+});

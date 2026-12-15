@@ -1,3 +1,4 @@
+import "../shared/fonts";
 // Landing: el botón de cuenta de la barra. Sin sesión, "Entrar"; con sesión,
 // el avatar de Clerk y el enlace a tu perfil.
 import { entrar, getClerk, hasAccounts } from "../shared/auth";

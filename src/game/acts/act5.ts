@@ -93,7 +93,7 @@ export const ACT5: Mission[] = [
       if (err) return { pass: false, feedback: /is not defined|Can't find variable/.test(err) ? "Dentro de un método, nombre a secas no existe. Los datos del nodo están en this: usa this.nombre y this.ciudad." : `describir() falló: ${err}` };
       const got = p as unknown[];
       if (got[0] === undefined) return { pass: false, feedback: "describir() no devuelve nada. Falta return." };
-      if (String(got[0]).includes("${")) return { pass: false, feedback: `describir() devolvió ${show(got[0])} tal cual: con comillas normales el \${...} no se sustituye. Usa comillas invertidas: \`...\`.` };
+      if (String(got[0]).includes("${")) return { pass: false, feedback: "describir() devuelve el texto tal cual, con los ${...} sin sustituir: las comillas normales no hacen plantillas." };
       if (String(got[0]).includes("undefined")) return { pass: false, feedback: `describir() devolvió "${got[0]}": alguna propiedad no existe. Escribe this.nombre y this.ciudad igual que en el constructor.` };
       if (!same(got, ["Datex-P (Bremen)", "LBL (Berkeley)"])) return { pass: false, feedback: `describir() devolvió ${show(got[0])}; debía ser "Datex-P (Bremen)". Ojo al espacio y a los paréntesis.` };
       return { pass: true, feedback: "Cada nodo se presenta solo." };
@@ -254,8 +254,7 @@ export const ACT5: Mission[] = [
       'class Senuelos {\n  constructor(nombres) {\n    this.pendientes = nombres;\n    this.servidos = 0;\n  }\n  siguiente() {\n    if (this.pendientes.length === 0) return "FIN";\n    this.servidos++;\n    return this.pendientes.shift();\n  }\n}',
     ],
     debrief: [
-      { who: "sistema", text: "22:07 — hunter abre radares.txt" },
-      { who: "sistema", text: "22:09 — CONEXION CORTADA EN ORIGEN" },
+      { who: "sistema", text: "22:07 — hunter abre radares.txt · 22:09 — CONEXION CORTADA EN ORIGEN" },
       { who: "ruth", text: "Se cortó en Hannover. No lo cortó él." },
       { who: "sam", text: "Lo cortaron ellos. La policía está dentro.", mood: "sorpresa", giro: "La policía ya está dentro" },
     ],

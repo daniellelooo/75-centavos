@@ -1302,6 +1302,12 @@ a.badge-next { display: block; text-decoration: none; }
 
 .term .predict { display: flex; flex-direction: column; gap: calc(4 * var(--u)); }
 .term .predict .row { display: flex; gap: calc(4 * var(--u)); }
+.term .spot { display: flex; flex-direction: column; gap: calc(1.5 * var(--u)); }
+.term .spot .hint { line-height: 1.2; }
+.term .spot .reg { display: flex; flex-direction: column; }
+.term .spot .line { all: unset; cursor: pointer; font-family: var(--font-crt); font-size: calc(8 * var(--u)); line-height: 1; color: var(--amber, #fed018); padding: 0 calc(3 * var(--u)); white-space: pre; }
+.term .spot .line:hover, .term .spot .line:focus-visible { background: rgba(254, 208, 24, 0.18); outline: none; }
+.term .spot .line.wrong { color: #8a5a5a; text-decoration: line-through; cursor: default; }
 
 /* ------------------------------------------------------------ deducción con las pistas */
 .deduce { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(8 * var(--u)); padding: calc(10 * var(--u)) calc(20 * var(--u)); background: rgba(5, 4, 10, 0.78); z-index: 30; animation: fadein 0.3s steps(3) both; }
