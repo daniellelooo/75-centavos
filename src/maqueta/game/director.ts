@@ -395,7 +395,7 @@ async function mission(m: Mission) {
   persist();
 }
 const mapCtx: MapCtx = {
-  view: (s, up) => { other3D = s; upd3D = up ?? null; }, cut: (s, t) => cam.cut(s, t), screen: (v) => cam.screen(v), shake: (k) => (cam.shake = k),
+  env, view: (s, up) => { other3D = s; upd3D = up ?? null; }, cut: (s, t) => cam.cut(s, t), screen: (v) => cam.screen(v), shake: (k) => (cam.shake = k),
   talk: (l) => talk(l, { film: false }), curtain: (on, t, s) => curtain(on, t, (s ?? 0.6) * K), wait: lapse, snd, calm: CALM, auto: AUTO,
 };
 let other3D: THREE.Scene | null = null, upd3D: ((dt: number, t: number) => void) | null = null;
