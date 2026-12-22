@@ -46,6 +46,7 @@ export function goal(text: string | null, title = ""): void {
 export function showTag(label: string | null, x = 0, y = 0): void {
   tag.hidden = !label; if (!label) return;
   if (tag.dataset.l !== label) { tag.dataset.l = label; tag.innerHTML = `<kbd>E</kbd>${esc(label)}`; }
+  const w = tag.offsetWidth / 2 + 14; x = Math.min(innerWidth - w, Math.max(w, x));
   tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
 }
 
