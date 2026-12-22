@@ -8,12 +8,14 @@ const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal",
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 await p.routeWebSocket(/./, () => {});
 const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-await p.goto(`http://localhost:5190/maqueta/?auto=1&m=${from}&intro=1${slow ? "" : "&prisa=1"}`);
+await p.goto(`http://localhost:5190/maqueta/?auto=1&m=${from}&intro=1${slow ? "" : "&prisa=1"}${process.env.PRACTICA ? "&practica=1" : ""}`);
+process.on("SIGTERM", () => { console.log("cortada", errs); process.exit(1); });
 const n = (s) => +s.slice(1), end = n(to), t0 = Date.now(); let i = 0, last = "", since = Date.now(), min = 99;
 for (;;) {
   await p.waitForTimeout(+every * 1000);
   const s = await p.evaluate(() => ({ done: window.maqueta?.done ?? -1, phase: window.maqueta?.phase ?? "" }));
   if (+every > 0) await p.screenshot({ path: `${dir}/${String(i++).padStart(3, "0")}-${s.phase || "x"}.jpg`, type: "jpeg", quality: 70 });
+  if (errs.some((e) => /Uncaught|undefined|not a function/.test(e))) { console.log("ERROR en", s.phase); break; }
   if (s.phase !== last) { console.log(((Date.now() - t0) / 1000).toFixed(0) + "s", s.phase); last = s.phase; since = Date.now(); }
   if (s.phase === "fin" || n(s.phase || "m0") > end || Date.now() - since > (slow ? 200000 : 70000)) { console.log("fin en", s.phase, "resueltas", s.done, Date.now() - since > 69000 ? "ATASCADA" : ""); break; }
 }

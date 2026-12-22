@@ -8,7 +8,7 @@ import type { snd } from "../audio/sound";
 
 export type V3 = [number, number, number];
 export type P2 = [number, number];
-export type Who = "sam" | "ruth" | "kessler";
+export type Who = "sam" | "ruth" | "kessler" | "margarita" | "gus" | "rochy";
 
 /** Un plano de cámara. */
 export interface Shot {

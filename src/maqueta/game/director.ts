@@ -12,9 +12,12 @@ import { Walker } from "../actors/walker";
 import { ambiente, setMuted, snd, startAudio } from "../audio/sound";
 import { Post } from "../engine/post";
 import { canvasTex, MONO, SERIF } from "../engine/textures";
+import { MENTORS, type MentorKey } from "../../game/mentors";
+import { trainingBefore, type TrainingSet } from "../../game/training";
 import { runDeduction } from "../map/deduce";
 import { runTrace, type MapCtx } from "../map/trace";
 import { buildWorld, SCREEN, type World } from "../set/basement";
+import { buildHouse } from "../set/houses";
 import { Nav } from "../set/nav";
 import { confirmBox, cover, endCard, notebook, pauseMenu } from "../ui/menus";
 import { openTerminal, type Terminal } from "../ui/terminal";
@@ -23,11 +26,14 @@ import { Camera, V } from "./camera";
 import { chatter, windowLine } from "./charla";
 import type { Ctx, P2, Shot, V3, Who } from "./contracts";
 import { FINALES } from "./finales";
+import { MENTOR_TALK } from "./mentor-lines";
 import { AUTO, DIRECT, persist, save, TEST } from "./progress";
 import { VIGNETTES } from "./vignettes";
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAST = AUTO && new URLSearchParams(location.search).get("prisa") === "1";
+/** Las pruebas rápidas de una misión se saltan la práctica, salvo con &practica=1. */
+const SKIP = TEST && new URLSearchParams(location.search).get("practica") !== "1";
 const K = FAST ? 0.35 : 1;
 const lapse = (ms: number) => wait(ms * K);
 
@@ -38,19 +44,23 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const scene = new THREE.Scene(), post = new Post(renderer);
 let world: World, nav: Nav, T = 0;
-const figs: Record<Who, Figure> = { sam: new Figure("sam"), ruth: new Figure("ruth"), kessler: new Figure("kessler") };
+const figs: Record<Who, Figure> = { sam: new Figure("sam"), ruth: new Figure("ruth"), kessler: new Figure("kessler"), margarita: new Figure("margarita"), gus: new Figure("gus"), rochy: new Figure("rochy") };
 const walkers = {} as Record<Who, Walker>;
-const names: Who[] = ["sam", "ruth", "kessler"];
+const names: Who[] = ["sam", "ruth", "kessler", "margarita", "gus", "rochy"];
+const others = names.slice(1);
 let hits: THREE.Mesh[] = [];
 
-function mount(act: number) {
+/** Monta el sótano de un acto o la casa de un mentor. El director trata a los dos igual; lo propio
+ *  del sótano (pistas, impresora) solo se usa en misiones. */
+function mount(act: number, house?: MentorKey) {
+  for (const n of names) figs[n].root.removeFromParent(); // las figuras no se tiran con el decorado
   world?.dispose();
   scene.background = new THREE.Color("#07060a"); scene.environment = env; scene.environmentIntensity = 0.16;
-  world = buildWorld(scene, act); nav = new Nav(world.solid);
+  world = house ? (buildHouse(scene, house, act) as World) : buildWorld(scene, act); nav = new Nav(world.solid);
   nav.others = () => names.filter((n) => n !== "sam" && figs[n].root.visible).map((n) => [figs[n].position.x, figs[n].position.z]);
   for (const n of names) { scene.add(figs[n].root); walkers[n] = new Walker(figs[n], nav, () => snd.paso()); }
   hits = [...world.spots.map((s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...s.box.s)); m.position.set(...s.box.p); m.name = s.id; m.updateMatrixWorld(); return m; }),
-    ...(["ruth", "kessler"] as const).map((n) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.9)); m.name = n; return m; })];
+    ...others.map((n) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.9)); m.name = n; return m; })];
 }
 
 // ------------------------------------------------------------------ planos
@@ -86,7 +96,9 @@ function around(c: THREE.Vector3, base: number, dist: number, height: number): T
 function twoShot(a: Figure, b: Figure): () => Shot {
   const m = a.position.clone().add(b.position).multiplyScalar(0.5), d = b.position.clone().sub(a.position), gap = Math.min(3, d.length());
   let an = Math.atan2(-d.z, d.x); if (Math.cos(an) < 0) an += Math.PI; an = Math.atan2(Math.sin(an), Math.cos(an));
-  const p = around(m, THREE.MathUtils.clamp(an, -0.9, 0.9) + 0.14, 4.6 + gap * 1.3, 2.0), t0 = T;
+  const p = around(m, THREE.MathUtils.clamp(an, -0.9, 0.9) + 0.14, 4.6 + gap * 1.3, 1.9), t0 = T;
+  // cuerpo abierto hacia la cámara y la mirada en el otro: así se ven las dos caras
+  for (const [f, o] of [[a, b], [b, a]]) { const to = Math.atan2(o.position.x - f.position.x, o.position.z - f.position.z), c = Math.atan2(p.x - f.position.x, p.z - f.position.z), q = Math.atan2(Math.sin(c - to), Math.cos(c - to)); f.heading = to + q * 0.6; f.lookAt = V(o.position.x * 0.62 + p.x * 0.38, 1.15, o.position.z * 0.62 + p.z * 0.38); }
   return () => ({ pos: V(p.x + mouse.x * 0.25, p.y, p.z - (CALM ? 0 : Math.min(0.5, (T - t0) * 0.03))), look: V(m.x, 0.84, m.z), fov: 20, focus: V(m.x, 1.1, m.z), aperture: 0.9 });
 }
 /** Primer plano de quien habla, un poco de lado, con un acercamiento muy lento. */
@@ -131,7 +143,7 @@ async function talk(lines: Line[], o: { film?: boolean; gesture?: Figure["gestur
 /** Junta a Sam con quienes hablan en esas líneas (entrando por la puerta si no estaban) y habla. */
 async function scene_(lines: Line[], spots?: Partial<Record<Who, P2>>): Promise<void> {
   const cast = [...new Set<Who>(["sam", ...lines.map((l) => l.who).filter(isWho)])];
-  const base: Record<Who, P2> = { sam: [-1.45, -0.55], ruth: [-0.35, -0.95], kessler: [0.75, -0.35], ...spots };
+  const base = { sam: [-1.45, -0.55], ruth: [-0.35, -0.95], kessler: [0.75, -0.35], margarita: [-0.35, -0.95], gus: [-0.35, -0.95], rochy: [-0.35, -0.95], ...spots } as Record<Who, P2>;
   const late = cast.filter((w) => !figs[w].root.visible);
   for (const w of cast) if (!late.includes(w)) put(w, base[w], figs[w].heading);
   gather(cast.filter((w) => !late.includes(w)).map((w) => figs[w])); for (const w of cast) snap(figs[w]);
@@ -140,7 +152,7 @@ async function scene_(lines: Line[], spots?: Partial<Record<Who, P2>>): Promise<
     for (const w of late) { atMark(w, "puerta"); snd.puerta?.(); await walkers[w].walk(base[w], 3.1); }
     gather(cast.map((w) => figs[w]));
   }
-  void cut(cast.length > 1 ? twoShot(figs[cast[0]], figs[cast[cast.length - 1]]) : single(figs.sam), 0);
+  void cut(cast.length > 1 ? twoShot(figs[cast[0]], figs[cast[cast.length - 1]]) : single(figs.sam), 0); for (const w of cast) snap(figs[w]);
   await lapse(450); await talk(lines);
 }
 
@@ -293,6 +305,51 @@ async function clue(m: Mission) {
   await closeUp("cork", 0); snd.chincheta(); await world.pinClue(m.clue); await lapse(1500);
 }
 
+// ------------------------------------------------------------------ práctica con los mentores
+const optDoor = (label: string, main: boolean): Option => { const p = world.marks.puerta.p; return { id: "puerta", label, at: p, tip: V(p[0], 2.0, p[1]), reach: 1.1, main }; };
+/** Entre algunas misiones mandan a Sam a practicar: tres ejercicios en casa de un mentor. */
+async function training(m: Mission): Promise<void> {
+  const set = trainingBefore(m.id); if (!set || (save.training[set.id] ?? -1) > set.exercises.length) return;
+  const who = other(m), info = MENTORS[set.mentor];
+  if (save.training[set.id] === undefined) {
+    goal(who === "ruth" ? "Habla con Ruth." : "Habla con Kessler.", set.title);
+    for (;;) { const id = await roam(() => [optFig(who, who === "ruth" ? "Hablar con Ruth" : "Hablar con Kessler", true), ...extras([who])]); if (id === who) break; await extra(id, m); }
+    goal(null); gather([figs.sam, figs[who]]); void cut(twoShot(figs.sam, figs[who]), 1); await lapse(600); await talk(set.sendoff);
+    save.training[set.id] = 0; persist(); void cut(play, 1);
+  }
+  if (save.training[set.id] < set.exercises.length) {
+    goal(`Ve ${info.to}.`, set.title);
+    for (;;) { const id = await roam(() => [optDoor("Salir", true), ...extras()]); if (id === "puerta") break; await extra(id, m); }
+    goal(null); snd.puerta(); await curtain(true, info.travel, 0.7 * K); await lapse(1100);
+    await visit(set, m.act);
+    snd.puerta(); await curtain(true, "Vuelta al laboratorio", 0.7 * K); mount(m.act); dress(m); atMark("sam", "samInicio"); void cut(play, 0); await lapse(800); await curtain(false, "", 0.8 * K);
+  }
+  gather([figs.sam, figs[who]]); await scene_(set.back);
+  save.training[set.id] = set.exercises.length + 1; persist(); void cut(play, 0);
+}
+async function visit(set: TrainingSet, act: number): Promise<void> {
+  const who = set.mentor, talkOf = MENTOR_TALK[who], say1 = (text: string): Line => ({ who, text });
+  mount(act, who); ambiente(act, "dia"); for (const n of names) figs[n].root.visible = false;
+  atMark("sam", "samInicio"); atMark(who, "mentor"); paper.visible = false; follow.copy(figs.sam.position); void cut(wide, 0); await curtain(false, "", 0.9 * K); await lapse(900);
+  void cut(play, 2); await lapse(1300);
+  const speak = async (l: Line[]) => { gather([figs.sam, figs[who]]); void cut(twoShot(figs.sam, figs[who]), 0.9); await lapse(500); await talk(l); figs.sam.lookAt = figs[who].lookAt = null; void cut(play, 0.8); };
+  if (!save.training[set.id]) { const p = figs[who].position; await walkers.sam.walk([p.x + 0.9, p.z + 0.5], 3); await speak(set.welcome); }
+  while (save.training[set.id] < set.exercises.length) {
+    const ex = set.exercises[save.training[set.id]]; goal(`Ejercicio ${save.training[set.id] + 1} de ${set.exercises.length}: ${ex.title}`, info(who));
+    const id = await roam(() => [optSpot("terminal", true), optFig(who, `Hablar con ${info(who)}`), ...Object.entries(talkOf.flavor).filter(([k]) => world.spots.some((s) => s.id === k)).map(([k, f]) => optSpot(k, false, f.label))]);
+    if (id === who) { await speak([say1(talkOf.next(ex.title))]); continue; }
+    if (id !== "terminal") { void closeUp(id, 0.9); await lapse(400); await talk(talkOf.flavor[id].lines, { film: false }); void cut(play, 0.8); continue; }
+    if (!(await code(ex))) continue;
+    put("sam", [-1.9, -0.9], 0.5); put(who, [-0.8, -1.1], -0.4); gather([figs.sam, figs[who]]); snap(figs.sam); snap(figs[who]);
+    void cut(twoShot(figs.sam, figs[who]), 0); await lapse(400); await talk(ex.debrief.map((l) => ({ ...l, who })));
+    save.training[set.id] += 1; persist(); void cut(play, 0.8);
+  }
+  await speak(set.farewell); goal("Vuelve al laboratorio.", set.title);
+  for (;;) { const id = await roam(() => [optDoor("Salir", true), optFig(who, `Hablar con ${info(who)}`)]); if (id === "puerta") break; await speak([say1(talkOf.done)]); }
+  goal(null);
+}
+const info = (k: MentorKey) => MENTORS[k].name;
+
 // ------------------------------------------------------------------ la historia
 const present = (m: Mission): Who[] => {
   const day = m.phase === "dia", st = stageOf(m.id), says = (w: Who) => [...m.briefing, ...(st.pickup?.lines ?? [])].some((l) => l.who === w);
@@ -306,7 +363,7 @@ function dress(m: Mission) {
   world.chair.position.set(SCREEN.x, 0, -1.82); world.chair.rotation.y = 0.5; world.state.screen = [">"];
 }
 async function mission(m: Mission) {
-  if (!save.briefed) await briefing(m);
+  if (!save.briefed) { if (!SKIP) await training(m); await briefing(m); }
   await pickup(m);
   const doc = stageOf(m.id).pickup?.doc; if (doc && !paper.visible) carry(doc.title, doc.body);
   let logs: string[] | null = null;
@@ -402,7 +459,7 @@ window.addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 window.addEventListener("blur", () => keys.clear());
 window.addEventListener("pointermove", (e) => mouse.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1, 0));
 const pick = (e: PointerEvent) => {
-  for (const h of hits) if (h.name === "ruth" || h.name === "kessler") { const p = figs[h.name].position; h.position.set(p.x, 0.9, p.z); h.updateMatrixWorld(); }
+  for (const h of hits) if (isWho(h.name)) { const p = figs[h.name].position; h.position.set(p.x, 0.9, p.z); h.updateMatrixWorld(); }
   ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), cam.cam);
   const ids = new Set(options.map((a) => a.id)); return ray.intersectObjects(hits.filter((h) => ids.has(h.name)))[0]?.object.name ?? null;
 };

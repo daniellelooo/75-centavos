@@ -8,7 +8,7 @@ export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** Texto con `código` marcado. */
 export const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
-export const NAMES: Record<string, string> = { ruth: "Ruth", sam: "Sam", kessler: "Dr. Kessler" };
+export const NAMES: Record<string, string> = { ruth: "Ruth", sam: "Sam", kessler: "Dr. Kessler", margarita: "Margarita", gus: "Gus", rochy: "Rochy" };
 
 const card = el("tarjeta"), goalEl = el("objetivo"), tag = el("etiqueta"), veil = el("cortina");
 card.hidden = goalEl.hidden = tag.hidden = true;
