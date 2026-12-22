@@ -276,7 +276,8 @@ async function code(m: Mission): Promise<string[] | null> {
   await lapse(500);
   term = openTerminal(m, (v) => { world.state.vax = v.pass ? 5 : 1; world.state.alarm = v.pass ? 0 : 1; if (!v.pass) cam.shake = 1.5; setTimeout(() => (world.state.alarm = 0), 260); });
   if (AUTO) void term.solve(FAST);
-  const v = await term.done; term.destroy(); term = null; diving = false; hidden.clear();
+  const v = await term.done; term.destroy(); await wait(210); term = null; // que el cristal se apague antes de cambiar de plano
+  diving = false; hidden.clear();
   world.chair.visible = f.root.visible = true; f.typing = false; setTimeout(() => (world.state.vax = 1), 2500);
   if (!v) { put("sam", [SCREEN.x, -1.4], 0.4); world.chair.rotation.y = 0.5; void cut(play, 1.1); return null; }
   world.state.screen = ["> " + (v.logs[0] ?? ""), "", ">"]; return v.logs;
