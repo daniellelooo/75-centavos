@@ -502,7 +502,7 @@ function loop() {
     for (const f of [...ticks]) f(dt, T);
     for (const w of names) { const on = figs[w].root; if (hidden.has(w)) on.visible = false; else if (hidden.size === 0 && on.userData.oculta) on.visible = true; on.userData.oculta = hidden.has(w); if (on.visible) { walkers[w].update(dt); figs[w].update(dt); } }
     // al sentarse, la cámara entra por encima del hombro: Sam se quita justo antes de atravesarlo
-    if (diving && !term && figs.sam.root.visible && cam.cam.position.distanceTo(V(figs.sam.position.x, 1.15, figs.sam.position.z)) < 2.1) figs.sam.root.visible = world.chair.visible = false;
+    if (diving && !term && figs.sam.root.visible && cam.cam.position.distanceTo(V(figs.sam.position.x, 1.15, figs.sam.position.z)) < 3.1) figs.sam.root.visible = world.chair.visible = false;
     if (choose) follow.lerp(figs.sam.position, 1 - Math.exp(-dt * 3.2));
     world.state.dive += ((term || diving ? 1 : 0) - world.state.dive) * Math.min(1, dt * 4);
     world.dustMat.uniforms.px.value = ratio;
@@ -511,7 +511,7 @@ function loop() {
     near = null;
     if (free()) { let bd = 9; for (const a of options) { const d = Math.hypot(a.at[0] - figs.sam.position.x, a.at[1] - figs.sam.position.z) - (a.main ? 0.6 : 0); if (d < a.reach && d < bd) { bd = d; near = a; } } }
     if (near) { const [x, y] = cam.screen(near.tip); showTag(near.label, x, Math.max(90, y)); } else showTag(null);
-    for (const b of balloons) { const [x, y] = b.at(); b.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`; }
+    for (const b of balloons) { const [x, y] = b.at(), w = b.el.offsetWidth / 2 + 14, h = b.el.offsetHeight + 14; b.el.style.transform = `translate(${Math.round(Math.min(innerWidth - w, Math.max(w, x)))}px, ${Math.round(Math.max(h, y))}px) translate(-50%, -100%)`; }
     if (term) { const a = cam.screen(V(SCREEN.x - SCREEN.w / 2, SCREEN.y - 0.035 + SCREEN.h / 2, SCREEN.z - 0.02)), b = cam.screen(V(SCREEN.x + SCREEN.w / 2, SCREEN.y - 0.035 - SCREEN.h / 2, SCREEN.z - 0.02)); term.place({ x: a[0] - 5, y: a[1] - 4, w: b[0] - a[0] + 10, h: b[1] - a[1] + 8 }); }
     renderer.shadowMap.needsUpdate = n % 2 === 0; // las figuras posan a 14 por segundo: no hace falta más
     post.render(other3D ?? scene, cam.cam, T);
