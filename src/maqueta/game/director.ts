@@ -94,12 +94,16 @@ function around(c: THREE.Vector3, base: number, dist: number, height: number): T
   return fallback ?? V(c.x + 1.5, height, c.z + dist);
 }
 /** De lado a los dos, para que se vean las caras, con sitio abajo para la tarjeta. */
-function twoShot(a: Figure, b: Figure): () => Shot {
+/** Dos o tres en plano: se encuadra de un extremo al otro. */
+function group(cast: Figure[]): () => Shot {
+  const l = [...cast].sort((p, q) => p.position.x - q.position.x); return twoShot(l[0], l[l.length - 1], l.slice(1, -1));
+}
+function twoShot(a: Figure, b: Figure, mid: Figure[] = []): () => Shot {
   const m = a.position.clone().add(b.position).multiplyScalar(0.5), d = b.position.clone().sub(a.position), gap = Math.min(3, d.length());
   let an = Math.atan2(-d.z, d.x); if (Math.cos(an) < 0) an += Math.PI; an = Math.atan2(Math.sin(an), Math.cos(an));
   const p = around(m, THREE.MathUtils.clamp(an, -0.9, 0.9) + 0.14, 4.6 + gap * 1.3, 1.9), t0 = T;
   // cuerpo abierto hacia la cámara y la mirada en el otro: así se ven las dos caras
-  for (const [f, o] of [[a, b], [b, a]]) { const to = Math.atan2(o.position.x - f.position.x, o.position.z - f.position.z), c = Math.atan2(p.x - f.position.x, p.z - f.position.z), q = Math.atan2(Math.sin(c - to), Math.cos(c - to)); f.heading = to + q * 0.6; f.lookAt = V(o.position.x * 0.62 + p.x * 0.38, 1.15, o.position.z * 0.62 + p.z * 0.38); }
+  for (const [f, o] of [[a, mid[0] ?? b], [b, mid[0] ?? a], ...mid.map((m) => [m, a])]) { const to = Math.atan2(o.position.x - f.position.x, o.position.z - f.position.z), c = Math.atan2(p.x - f.position.x, p.z - f.position.z), q = Math.atan2(Math.sin(c - to), Math.cos(c - to)); f.heading = to + q * 0.6; f.lookAt = V(o.position.x * 0.62 + p.x * 0.38, 1.15, o.position.z * 0.62 + p.z * 0.38); }
   return () => ({ pos: V(p.x + mouse.x * 0.25, p.y, p.z - (CALM ? 0 : Math.min(0.5, (T - t0) * 0.03))), look: V(m.x, 0.84, m.z), fov: 20, focus: V(m.x, 1.1, m.z), aperture: 0.9 });
 }
 /** Primer plano de quien habla, un poco de lado, con un acercamiento muy lento. */
@@ -158,7 +162,7 @@ async function scene_(lines: Line[], spots?: Partial<Record<Who, P2>>): Promise<
     for (const w of late) { atMark(w, "puerta"); snd.puerta?.(); await walkers[w].walk(base[w], 3.1); }
     gather(cast.map((w) => figs[w]));
   }
-  void cut(cast.length > 1 ? twoShot(figs[cast[0]], figs[cast[cast.length - 1]]) : single(figs.sam), 0); for (const w of cast) snap(figs[w]);
+  void cut(cast.length > 1 ? group(cast.map((w) => figs[w])) : single(figs.sam), 0); for (const w of cast) snap(figs[w]);
   await lapse(450); await talk(lines);
 }
 
@@ -224,7 +228,7 @@ async function briefing(m: Mission) {
       if (id === "terminal") await talk([{ who: "sam", text: `Primero debería hablar con ${w === "ruth" ? "Ruth" : "Kessler"}. Sabe qué hay que hacer.` }], { film: false }); else await extra(id, m);
     }
     goal(null); const cast = [...new Set<Who>(["sam", w, ...m.briefing.map((l) => l.who).filter(isWho)])].filter((x) => figs[x].root.visible);
-    gather(cast.map((x) => figs[x])); void cut(twoShot(figs.sam, figs[w]), 1); await lapse(700);
+    gather(cast.map((x) => figs[x])); void cut(group(cast.map((x) => figs[x])), 1); await lapse(700);
     await talk(m.briefing);
     for (const x of cast) figs[x].lookAt = null;
     if (w === "ruth" && m.phase === "dia") { const k = world.marks.ruth; figs.ruth.heading = k.heading; figs.ruth.gesture = k.gesture ?? ""; }
