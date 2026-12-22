@@ -53,7 +53,7 @@ export function showTag(label: string | null, x = 0, y = 0): void {
 /** Globos cortos que siguen a una figura. El director los coloca en cada fotograma. */
 export const balloons = new Set<{ el: HTMLElement; at: () => [number, number] }>();
 export async function balloon(text: string, at: () => [number, number], ms: number): Promise<void> {
-  const b = { el: el("globo", esc(text)), at }; balloons.add(b);
+  const b = { el: el("globo", esc(text)), at }; { const [x, y] = at(); b.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`; } balloons.add(b);
   await wait(ms); b.el.classList.add("fuera"); await wait(220); balloons.delete(b); b.el.remove();
 }
 
