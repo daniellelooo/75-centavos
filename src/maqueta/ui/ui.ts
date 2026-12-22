@@ -1,0 +1,81 @@
+// Lo que se dibuja encima de la maqueta: diálogo, objetivo, etiqueta, globos, cortinas y tarjetas.
+import type { Line } from "../../game/types";
+import { snd } from "../audio/sound";
+
+const root = document.querySelector<HTMLDivElement>("#ui")!;
+export const el = (cls: string, html = "", tag = "div"): HTMLElement => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; root.append(e); return e; };
+export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+/** Texto con `código` marcado. */
+export const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+export const NAMES: Record<string, string> = { ruth: "Ruth", sam: "Sam", kessler: "Dr. Kessler" };
+
+const card = el("tarjeta"), goalEl = el("objetivo"), tag = el("etiqueta"), veil = el("cortina");
+card.hidden = goalEl.hidden = tag.hidden = true;
+goalEl.setAttribute("role", "status"); card.setAttribute("aria-live", "polite");
+
+let advance: (() => void) | null = null;
+export const isTalking = () => advance !== null;
+export const pressAdvance = () => advance?.();
+
+/** Una línea en la tarjeta. Con el primer toque se completa; con el segundo, sigue. */
+export async function say(line: Line, auto: boolean, onChar?: (talking: boolean) => void): Promise<void> {
+  const name = NAMES[line.who] ?? "";
+  card.className = `tarjeta ${line.who}`;
+  card.innerHTML = `${name ? `<b>${name}</b>` : ""}<p><span class="v"></span><span class="r"></span></p>${auto ? "" : "<kbd>Espacio</kbd>"}`;
+  card.hidden = false;
+  const v = card.querySelector(".v")!, r = card.querySelector(".r")!, text = line.text;
+  let done = false, skip = false;
+  const next = new Promise<void>((res) => { advance = () => (done ? res() : void (skip = true)); });
+  onChar?.(true);
+  for (let i = 0; i <= text.length && !skip; i += auto ? 4 : 1) {
+    v.textContent = text.slice(0, i); r.textContent = text.slice(i);
+    if (i % 3 === 0 && line.who !== "narrador") snd.voz(line.who);
+    await wait(/[.?!:]/.test(text[i - 1] ?? "") && !auto ? 130 : 17);
+  }
+  v.textContent = text; r.textContent = ""; done = true; card.classList.add("lista"); onChar?.(false);
+  await (auto ? wait(120 + text.length * 2) : next);
+  advance = null; card.hidden = true;
+}
+
+export function goal(text: string | null, title = ""): void {
+  goalEl.hidden = !text; if (!text) return;
+  goalEl.innerHTML = `${title ? `<small>${esc(title)}</small>` : ""}${esc(text)}`;
+  goalEl.classList.remove("entra"); void goalEl.offsetWidth; goalEl.classList.add("entra");
+}
+export function showTag(label: string | null, x = 0, y = 0): void {
+  tag.hidden = !label; if (!label) return;
+  if (tag.dataset.l !== label) { tag.dataset.l = label; tag.innerHTML = `<kbd>E</kbd>${esc(label)}`; }
+  tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+}
+
+/** Globos cortos que siguen a una figura. El director los coloca en cada fotograma. */
+export const balloons = new Set<{ el: HTMLElement; at: () => [number, number] }>();
+export async function balloon(text: string, at: () => [number, number], ms: number): Promise<void> {
+  const b = { el: el("globo", esc(text)), at }; balloons.add(b);
+  await wait(ms); b.el.classList.add("fuera"); await wait(220); balloons.delete(b); b.el.remove();
+}
+
+/** Cortina negra entre escenas, con una hora o un lugar si hace falta. */
+export async function curtain(on: boolean, text = "", secs = 0.6): Promise<void> {
+  veil.style.transitionDuration = `${secs}s`;
+  if (on) veil.innerHTML = text ? `<p>${esc(text)}</p>` : "";
+  veil.classList.toggle("on", on); await wait(secs * 1000);
+}
+
+/** Portadilla de acto. */
+export async function actCard(n: number, title: string, date: string, auto: boolean): Promise<void> {
+  const c = el("acto", `<p>Acto ${n}</p><h2>${esc(title)}</h2><p>${esc(date)}</p>`);
+  await wait(auto ? 900 : 3000); c.classList.add("fuera"); await wait(700); c.remove();
+}
+
+/** Aviso breve arriba: pista nueva, concepto nuevo. */
+export async function toast(small: string, text: string): Promise<void> {
+  const t = el("aviso", `<small>${esc(small)}</small>${esc(text)}`); await wait(3200); t.classList.add("fuera"); await wait(500); t.remove();
+}
+
+/** Espera a que se pulse uno de los botones con data-r y devuelve su valor. */
+export const pickButton = (box: HTMLElement): Promise<string> => new Promise((res) => {
+  box.querySelectorAll<HTMLButtonElement>("button[data-r]").forEach((b) => (b.onclick = () => res(b.dataset.r!)));
+  box.querySelector<HTMLButtonElement>("button[data-r]")?.focus();
+});

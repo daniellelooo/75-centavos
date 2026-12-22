@@ -21,6 +21,8 @@
     "@codemirror/language": "^6.12.4",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.43.13",
+    "@fontsource/besley": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/pixelify-sans": "^5.3.1",
     "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",

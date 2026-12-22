@@ -42,6 +42,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
+        maqueta: resolve(__dirname, "maqueta/index.html"),
         landing: resolve(__dirname, "index.html"),
         juego: resolve(__dirname, "75-centavos/index.html"),
         perfil: resolve(__dirname, "perfil/index.html"),
