@@ -1,5 +1,10 @@
 // Papeles y menús: portada, pausa, cuaderno y cierre de acto.
 import { CHEAT } from "../../game/cheats";
+import { accountAction, accountName, isConnected } from "../../game/cloud";
+import { formatTime, totalTime } from "../../game/playtime";
+import { saveSettings, settings } from "../../game/settings";
+import { hasAccounts } from "../../shared/auth";
+import { setVolume, snd } from "../audio/sound";
 import { ACTS, MISSIONS } from "../../game/missions";
 import { rankOf } from "../../game/rank";
 import type { Finale } from "../game/finales";
@@ -11,7 +16,7 @@ const close = async (e: HTMLElement) => { e.classList.add("fuera"); await wait(4
 
 export async function cover(auto: boolean): Promise<string> {
   const m = MISSIONS[save.done], started = save.done > 0 || save.briefed;
-  const c = el("portada", `<h1>75 Centavos</h1><p>Aprende JavaScript resolviendo un caso inspirado en hechos reales.</p>
+  const c = el("portada title", `<h1>75 Centavos</h1><p>Aprende JavaScript resolviendo un caso inspirado en hechos reales.</p>
     ${m && started ? `<p class="donde">Acto ${m.act}, ${esc(ACTS[m.act - 1].title)}. Misión ${save.done + 1} de ${MISSIONS.length}: ${esc(m.title)}</p>` : ""}
     <div class="fila">${m ? `<button data-r="seguir">${started ? "Continuar" : "Empezar"}</button>` : `<button data-r="cuaderno">Abrir el cuaderno</button>`}${started ? `<button class="claro" data-r="nueva">Empezar de nuevo</button>` : ""}</div>`);
   const r = auto ? (await wait(600), "seguir") : await pickButton(c);
@@ -23,10 +28,22 @@ export async function confirmBox(title: string, text: string, yes: string): Prom
   const r = await pickButton(c); void close(c); return r === "si";
 }
 
-export async function pauseMenu(muted: boolean): Promise<string> {
-  const c = el("velo", `<div class="hoja pausa"><h2>Pausa</h2><button data-r="seguir">Seguir</button><button data-r="cuaderno">Cuaderno</button><button data-r="sonido">${muted ? "Encender el sonido" : "Apagar el sonido"}</button><button data-r="portada">Volver a la portada</button></div>`);
+/** Pausa: volumen, cuenta, tiempo jugado y controles. El volumen es el mismo ajuste del juego actual. */
+export async function pauseMenu(): Promise<string> {
+  const m = MISSIONS[save.done], cuenta = () => (isConnected() ? `Cuenta: ${esc(accountName() ?? "conectada")}, guardando en la nube` : "Entrar para guardar en la nube");
+  const c = el("velo", `<div class="hoja pausa"><h2>Pausa</h2>
+    <p>${m ? `Misión ${save.done + 1} de ${MISSIONS.length}: <b>${esc(m.title)}</b>` : "Historia completada"}<br>Has jugado ${formatTime(totalTime())}.</p>
+    <button data-r="seguir">Seguir</button><button data-r="cuaderno">Cuaderno</button>
+    ${hasAccounts() ? `<button class="cuenta">${cuenta()}</button>` : ""}<button class="entera">Pantalla completa</button>
+    <label>Volumen<input type="range" min="0" max="10" value="${Math.round(settings.sfxVol * 10)}"></label>
+    <dl><dt>Flechas o clic</dt><dd>caminar</dd><dt>E o espacio</dt><dd>usar y pasar el diálogo</dd><dt>C</dt><dd>cuaderno</dd></dl>
+    <button data-r="portada">Volver a la portada</button></div>`);
+  const range = c.querySelector("input")!, acc = c.querySelector<HTMLButtonElement>(".cuenta");
+  range.oninput = () => { settings.sfxVol = +range.value / 10; setVolume(settings.sfxVol); }; range.onchange = () => { saveSettings(); snd.chincheta(); };
+  c.querySelector<HTMLButtonElement>(".entera")!.onclick = () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+  const paint = () => { if (acc) acc.textContent = cuenta(); }; if (acc) acc.onclick = () => void accountAction(); document.addEventListener("cuenta", paint);
   const key = (e: KeyboardEvent) => { if (e.key === "Escape") c.querySelector<HTMLButtonElement>("[data-r=seguir]")!.click(); };
-  window.addEventListener("keydown", key); const r = await pickButton(c); window.removeEventListener("keydown", key);
+  window.addEventListener("keydown", key); const r = await pickButton(c); window.removeEventListener("keydown", key); document.removeEventListener("cuenta", paint);
   void close(c); return r;
 }
 

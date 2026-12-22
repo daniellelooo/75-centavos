@@ -9,9 +9,10 @@ import { resetSave } from "../../game/state";
 import type { Line, Mission } from "../../game/types";
 import { Figure, type Mood } from "../actors/figure";
 import { Walker } from "../actors/walker";
-import { ambiente, setMuted, snd, startAudio } from "../audio/sound";
+import { ambiente, setVolume, snd, startAudio } from "../audio/sound";
 import { Post } from "../engine/post";
 import { canvasTex, MONO, SERIF } from "../engine/textures";
+import { settings } from "../../game/settings";
 import { MENTORS, type MentorKey } from "../../game/mentors";
 import { trainingBefore, type TrainingSet } from "../../game/training";
 import { runDeduction } from "../map/deduce";
@@ -423,7 +424,7 @@ export async function run(): Promise<void> {
   for (;;) {
     if (!TEST) {
       ambiente(first.act, first.phase); void cut(wide, 1.5);
-      const r = await cover(AUTO); startAudio(); ambiente(first.act, first.phase);
+      const r = await cover(AUTO); startAudio(); setVolume(settings.sfxVol); ambiente(first.act, first.phase);
       if (r === "cuaderno") { await notebook(); continue; }
       if (r === "nueva") { if (!(await confirmBox("Empezar de nuevo", "Se borra la partida guardada en este navegador: misiones, pistas y código escrito.", "Borrar y empezar"))) continue; resetSave(); }
     } else if (AUTO) await cover(true);
@@ -444,13 +445,13 @@ export async function run(): Promise<void> {
 }
 
 // ------------------------------------------------------------------ entrada
-let phase = "", muted = false, menu = false;
+let phase = "", menu = false;
 const keys = new Set<string>();
 const free = () => !!choose && !busy && !menu && !isTalking() && !term;
 async function pause() {
   if (!free()) return; menu = true; keys.clear();
-  const r = await pauseMenu(muted);
-  if (r === "cuaderno") await notebook(); else if (r === "sonido") setMuted((muted = !muted)); else if (r === "portada") location.reload();
+  const r = await pauseMenu();
+  if (r === "cuaderno") await notebook(); else if (r === "portada") location.reload();
   menu = false;
 }
 window.addEventListener("keydown", (e) => {

@@ -1,7 +1,7 @@
 // Todo el sonido se sintetiza aquí: ambiente de cada acto, música, voces de murmullo y efectos.
 // master -> limitador -> salida. Tres buses: efectos, ambiente y música.
 type Phase = "dia" | "noche" | "mapa";
-const LEVEL = 0.7;
+let LEVEL = 0.7;
 let ac: AudioContext | null = null, master: GainNode, fx: GainNode, amb: GainNode, mus: GainNode, echo: DelayNode, noise: AudioBuffer;
 let muted = false, scene: { act: number; phase: Phase } = { act: 1, phase: "dia" }, live = "";
 
@@ -22,6 +22,9 @@ export function startAudio(): void {
 }
 
 export function setMuted(m: boolean): void { muted = m; if (ac) master.gain.setTargetAtTime(m ? 0 : LEVEL, ac.currentTime, 0.05); }
+
+/** Volumen general, de 0 a 1. */
+export function setVolume(v: number): void { LEVEL = 0.875 * v * v; if (ac && !muted) master.gain.setTargetAtTime(LEVEL, ac.currentTime, 0.05); }
 
 // ------------------------------------------------------------ piezas
 
