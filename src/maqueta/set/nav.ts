@@ -7,7 +7,11 @@ export class Nav {
   /** Figuras que estorban el paso con las flechas. */
   others: () => P2[] = () => [];
   private bad = new Uint8Array(NX * NZ);
-  constructor(private solid: Box2[]) {
+  private firma = "";
+  constructor(private solid: Box2[]) { this.refresh(); }
+  /** Rehace la rejilla si algún mueble ha cambiado de sitio (el gato se muda entre misiones). */
+  private refresh() {
+    const f = this.solid.join(";"); if (f === this.firma) return; this.firma = f; this.bad.fill(0);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const [x, z] = this.pos(i, j); if (this.blocked(x, z)) this.bad[j * NX + i] = 1; }
   }
   private pos = (i: number, j: number): P2 => [ROOM.x0 + (i + 0.5) * C, ROOM.z0 + (j + 0.5) * C];
@@ -29,6 +33,7 @@ export class Nav {
     return best;
   }
   path(from: P2, to: P2): P2[] {
+    this.refresh();
     const [si, sj] = this.free(...from), [ti, tj] = this.free(...to), start = sj * NX + si, goal = tj * NX + ti;
     const g = new Float32Array(NX * NZ).fill(1e9), prev = new Int32Array(NX * NZ).fill(-1), open = new Set([start]); g[start] = 0;
     const h = (n: number) => Math.hypot((n % NX) - ti, Math.floor(n / NX) - tj);

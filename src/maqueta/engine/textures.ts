@@ -127,21 +127,29 @@ export function paintGreenbar(c: Ctx, w: number, h: number, lines: string[], big
   }
 }
 
-export const calendar = () =>
+const MES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const LAMINA: Record<number, [string, string, string, string]> = {
+  8: ["#26365f", "#c46a4a", "#f0b56a", "#1c2a44"], 9: ["#7a4a3a", "#d98a42", "#f3cf8a", "#5b2f22"], 12: ["#16264a", "#3f6a94", "#cfe0ea", "#eef4f8"],
+  1: ["#5f86a8", "#a9c6d8", "#eef4f8", "#f7fbfd"], 3: ["#3a4a55", "#6f8a86", "#b9cbb8", "#3f5b44"], 6: ["#2f86b0", "#8cc9c4", "#f6e2a0", "#3f7a38"],
+};
+/** Hoja del mes. En agosto de 1986 lleva rodeado el día 31, el del cierre. */
+export const calendar = (mes = 8, anio = 1986) =>
   canvasTex(512, 768, (c) => {
+    const [c0, c1, c2, monte] = LAMINA[mes] ?? LAMINA[8], dias = new Date(anio, mes, 0).getDate(), primero = (new Date(anio, mes - 1, 1).getDay() + 6) % 7;
     c.fillStyle = "#f4ecd9"; c.fillRect(0, 0, 512, 768);
     const g = c.createLinearGradient(0, 0, 0, 330);
-    g.addColorStop(0, "#26365f"); g.addColorStop(0.6, "#c46a4a"); g.addColorStop(1, "#f0b56a");
+    g.addColorStop(0, c0); g.addColorStop(0.6, c1); g.addColorStop(1, c2);
     c.fillStyle = g; c.fillRect(24, 40, 464, 290);
-    c.fillStyle = "#1c2a44"; c.beginPath(); c.moveTo(24, 330); c.lineTo(24, 250);
+    c.fillStyle = "#fff4d0"; c.beginPath(); c.arc(mes === 6 ? 380 : 140, 120, mes === 12 ? 20 : 34, 0, 7); c.fill();
+    c.fillStyle = monte; c.beginPath(); c.moveTo(24, 330); c.lineTo(24, 250);
     [[110, 200], [190, 255], [290, 170], [400, 250], [488, 205]].forEach(([x, y]) => c.lineTo(x, y)); c.lineTo(488, 330); c.fill();
     c.fillStyle = "#b5332c"; c.fillRect(24, 344, 464, 66);
-    c.fillStyle = "#fff6e6"; c.font = `800 40px ${SERIF}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("Agosto 1986", 256, 379);
+    c.fillStyle = "#fff6e6"; c.font = `800 40px ${SERIF}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(`${MES[mes - 1]} ${anio}`, 256, 379);
     c.font = `600 27px ${SERIF}`;
-    for (let d = 1; d <= 31; d++) {
-      const k = d + 3, x = 60 + (k % 7) * 65, y = 448 + Math.floor(k / 7) * 56;
+    for (let d = 1; d <= dias; d++) {
+      const k = d + primero - 1, x = 60 + (k % 7) * 65, y = 440 + Math.floor(k / 7) * 54;
       c.fillStyle = k % 7 >= 5 ? "#b5332c" : "#2c2a33"; c.fillText(String(d), x, y);
-      if (d === 31) { c.strokeStyle = "#b5332c"; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y, 29, 23, 0.2, 0, 7); c.stroke(); }
+      if (mes === 8 && d === 31) { c.strokeStyle = "#b5332c"; c.lineWidth = 5; c.beginPath(); c.ellipse(x, y, 29, 23, 0.2, 0, 7); c.stroke(); }
     }
   });
 
