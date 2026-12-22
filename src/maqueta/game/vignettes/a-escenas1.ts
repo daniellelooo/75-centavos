@@ -4,7 +4,7 @@ import { rbox, rcyl, tube, turned } from "../../engine/build";
 import { SERIF } from "../../engine/textures";
 import { stageOf } from "../../../game/stage";
 import type { Vignette } from "../contracts";
-import { AZUL, data, first, fit, LATON, mesa, PAPEL, ROJO, TINTA, VERDE } from "./a-mesa";
+import { AZUL, data, first, fit, LATON, mesa, ROJO, TINTA, VERDE } from "./a-mesa";
 
 /** Variables: una caja con nombre que guarda el valor. */
 export const m1: Vignette = mesa(async (m, c) => {
@@ -19,16 +19,15 @@ export const m1: Vignette = mesa(async (m, c) => {
   const tag = m.card("facturado", 0.5, 0.13, [0, 0.62, D / 2 + 0.02], { bg: "#f0dc8a", border: ROJO }, box, 0.014); tag.visible = false;
   const val = m.card(first(c, "2387.5"), 0.46, 0.2, [-0.25, 0.6, 0.08], { border: AZUL });
   val.visible = false;
-  const print = m.printer();
-  m.stand("sam", -1.35, -0.35); m.stand("ruth", 1.4, -0.4, "piensa");
-  await c.cut(m.shot([-0.12, 0.36, 0.1], 3.4), 0); await c.wait(450);
+  const print = m.printer([0.42, 0.03, -0.02], 0.5);
+  await c.cut(m.shot([0.02, 0.34, 0.1], 3.0, -0.22, 0.34), 0); await c.wait(350);
   tag.visible = true; await m.move(tag, [0, 0.08, D / 2 + 0.02], 0.4); c.snd.chincheta(); void m.pop(tag); await c.wait(300);
   val.visible = true; void m.pop(val); await c.wait(350); await m.move(val, [-0.25, 0.03, 0.08], 0.6); c.snd.papel(); await c.wait(150);
   await c.tween(0.45, (k) => (lid.rotation.x = -1.95 * (1 - k * k))); c.snd.puerta?.(); await c.wait(350);
   // la caja recuerda: se abre y el valor sigue ahí
-  void c.cut(m.shot([0.12, 0.32, 0.05], 3.3, 0.1), 1.0); await c.tween(0.4, (k) => (lid.rotation.x = -1.95 * k)); void m.move(val, [-0.25, 0.27, 0.0], 0.5);
+  void c.cut(m.shot([0.08, 0.28, 0.05], 2.7, -0.1, 0.3), 1.0); await c.tween(0.4, (k) => (lid.rotation.x = -1.95 * k)); void m.move(val, [-0.25, 0.27, 0.0], 0.5);
   await print(fx.print!); await m.barks(fx.barks);
-});
+}, [-2.75, 0.585, 3.1], false);
 
 /** Operaciones: una balanza; lo que sobra en un plato es la resta. */
 export const m2: Vignette = mesa(async (m, c) => {
@@ -43,74 +42,71 @@ export const m2: Vignette = mesa(async (m, c) => {
   const a = block(String(A), AZUL, 0), b = block(String(B), VERDE, 1); a.visible = b.visible = false;
   const names = [m.card("facturado", 0.34, 0.09, [G - X, 0, 0.27], { bg: "#f0dc8a" }), m.card("pagado", 0.28, 0.09, [G + X, 0, 0.27], { bg: "#f0dc8a" })]; names.forEach((n) => (n.rotation.x = -0.25));
   let tilt = 0, want = 0; const off = c.tick((dt, t) => { tilt += (want + (c.calm ? 0 : Math.sin(t * 7) * 0.012 * Math.min(1, Math.abs(want - tilt) * 14)) - tilt) * Math.min(1, dt * 5); beam.rotation.z = tilt; pans.forEach((p, i) => { const s = i ? 1 : -1; p.position.set(G + Math.cos(tilt) * X * s, HY + Math.sin(tilt) * X * s, 0); }); });
-  const print = m.printer(); m.stand("sam", -1.4, -0.35); m.stand("ruth", 1.42, -0.4);
+  const print = m.printer(); 
   await c.cut(m.shot([-0.22, 0.33, 0], 3.1, 0.1, 0.2), 0); await c.wait(300);
-  a.visible = true; await m.move(a, [0, -0.375, 0], 0.4); c.snd.chincheta(); want = 0.3; await c.wait(500);
-  b.visible = true; await m.move(b, [0, -0.375, 0], 0.4); c.snd.chincheta(); want = 0.055; await c.wait(700);
+  a.visible = true; await m.move(a, [0, -0.375, 0], 0.4); c.snd.chincheta(); want = 0.3; await c.wait(300);
+  b.visible = true; await m.move(b, [0, -0.375, 0], 0.4); c.snd.chincheta(); want = 0.055; await c.wait(400);
   // falta el mismo peso: tres monedas de 25
   for (let i = 0; i < 3; i++) {
     const q = m.kit((k) => { k.add(rcyl(0.05, 0.05, 0.014, 0.004, 32), m.mat.pintura, "#a39d8c", { r: [Math.PI / 2, 0, 0] }); }, [-0.1 + i * 0.1, 0.2, 0.12], pans[1]);
     m.sheet(0.074, 0.074, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = "#cfc8b4"; x.beginPath(); x.arc(w / 2, h / 2, w / 2, 0, 7); x.fill(); x.fillStyle = TINTA; fit(x, "25", w / 2, h * 0.54, w * 0.8, h * 0.6, SERIF, 800); }, [0, 0, 0.0155], q, { transparent: true });
-    q.rotation.x = -0.25; await m.move(q, [-0.1 + i * 0.1, -0.325, 0.115], 0.3); c.snd.tecla(); want = 0.055 * (1 - (i + 1) / 3); await c.wait(150);
+    q.rotation.x = -0.25; await m.move(q, [-0.1 + i * 0.1, -0.325, 0.115], 0.2); c.snd.tecla(); want = 0.055 * (1 - (i + 1) / 3); await c.wait(60);
   }
-  await c.wait(350); const dif = m.card(`${first(c, "0.75")}`, 0.3, 0.17, [G, 0.65, 0], { border: ROJO, ink: ROJO }); void m.pop(dif); c.snd.bien();
+  await c.wait(200); const dif = m.card(`${first(c, "0.75")}`, 0.3, 0.17, [G, 0.65, 0], { border: ROJO, ink: ROJO }); void m.pop(dif); c.snd.bien();
   void c.cut(m.shot([0.12, 0.35, 0], 3.7, 0.1, 0.2), 0.8); await print(fx.print!); await m.barks(fx.barks); off();
 });
 
-/** Textos: una plantilla con un hueco y el valor de la variable que encaja en él. */
+/** Textos: la plantilla escrita a tiza deja un hueco y el valor de la variable encaja en él. */
 export const m3: Vignette = mesa(async (m, c) => {
-  const fx = stageOf("m3").effect!, name = String(data(c).cuenta ?? "hunter"), out = first(c, `Cuenta sin dueño: ${name}`), at = out.lastIndexOf(name), pre = at > 0 ? out.slice(0, at).trim() : "Cuenta sin dueño:";
-  const W = 1.2, H = 0.3, stand = m.kit((k) => {
-    k.add(rbox(W + 0.08, 0.04, 0.24, 0.012), m.mat.madera, "#6b4228", { p: [0, 0.02, 0] }); k.add(rbox(W, 0.03, 0.03, 0.008), m.mat.metal, LATON, { p: [0, 0.052, 0.045] });
-    // la plantilla, con la ventana recortada
-    const hx = W * 0.27, hw = 0.42, hh = 0.17, col = PAPEL, L = W / 2 + hx - hw / 2, R = W / 2 - hx - hw / 2;
-    k.add(rbox(L, H, 0.024, 0.004), m.mat.mate, col, { p: [-W / 2 + L / 2, 0.06 + H / 2, 0] }); k.add(rbox(R, H, 0.024, 0.004), m.mat.mate, col, { p: [W / 2 - R / 2, 0.06 + H / 2, 0] });
-    for (const s of [-1, 1]) k.add(rbox(hw + 0.02, (H - hh) / 2, 0.024, 0.004), m.mat.mate, col, { p: [hx, 0.06 + H / 2 + s * (hh / 2 + (H - hh) / 4), 0] });
-    for (const s of [-1, 1]) { k.add(rbox(hw + 0.04, 0.014, 0.034, 0.004), m.mat.pintura, ROJO, { p: [hx, 0.06 + H / 2 + (s * hh) / 2, 0] }); k.add(rbox(0.014, hh, 0.034, 0.004), m.mat.pintura, ROJO, { p: [hx + (s * hw) / 2, 0.06 + H / 2, 0] }); }
-  }, [-0.3, 0, -0.1]);
-  m.sheet(0.68, 0.2, (x, w, h) => { x.fillStyle = PAPEL; x.fillRect(0, 0, w, h); x.fillStyle = TINTA; fit(x, pre, w / 2, h / 2, w * 0.96, h * 0.5); }, [-W / 2 + 0.35 + 0.02, 0.06 + H / 2, 0.0135], stand);
-  const hole = m.sheet(0.42, 0.17, (x, w, h) => { x.fillStyle = "#3b2c22"; x.fillRect(0, 0, w, h); x.fillStyle = "#e9c77e"; fit(x, "${cuenta}", w / 2, h / 2, w * 0.86, h * 0.5); }, [W * 0.27, 0.06 + H / 2, -0.014], stand);
-  // el valor sale de su caja
-  m.kit((k) => { k.add(rbox(0.5, 0.05, 0.2, 0.012), m.mat.madera, "#8a5a38", { p: [0, 0.025, 0] }); for (const s of [-1, 1]) k.add(rbox(0.5, 0.12, 0.018, 0.005), m.mat.madera, "#b98452", { p: [0, 0.06, s * 0.1] }); }, [-0.5, 0, 0.28]);
-  m.card("cuenta", 0.3, 0.085, [-0.5, 0.012, 0.395], { bg: "#f0dc8a" });
-  const tile = m.card(name, 0.4, 0.155, [-0.5, 0.06, 0.28], { bg: ROJO, ink: "#fff6e0" }, m.g, 0.02);
-  const print = m.printer([0.68, 0, 0.12], 0.5); m.stand("sam", -1.45, -0.4); m.stand("ruth", 1.45, -0.42, "piensa");
-  await c.cut(m.shot([-0.22, 0.26, 0.05], 2.9, 0.12, 0.26), 0); await c.wait(700);
-  await m.move(tile, [-0.5, 0.45, 0.28], 0.45); c.snd.papel(); const hx = -0.3 + W * 0.27;
-  await m.move(tile, [hx, 0.42, 0.2], 0.55, 0.05); await c.wait(120);
-  await m.move(tile, [hx, 0.06 + H / 2 - 0.0775, -0.096], 0.35); hole.visible = false; c.snd.chincheta(); void m.pop(stand, 0.05); await c.wait(550);
-  void c.cut(m.shot([0.08, 0.3, 0], 3.5, 0.12, 0.24), 0.8); await print(fx.print!); await m.barks(fx.barks);
-});
+  const fx = stageOf("m3").effect!, name = String(data(c).cuenta ?? "hunter"), out = first(c, `Cuenta sin dueño: ${name}`), at = out.lastIndexOf(name), pre = at > 0 ? out.slice(0, at).trim() : "Cuenta sin dueño:", W = 2.16, H = 1.18, hx = 0.62, hy = 0.1;
+  const draw = (n: number, full: boolean) => (x: CanvasRenderingContext2D, w: number, h: number) => {
+    const u = w / W; x.fillStyle = "#22352f"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(235,240,230,.05)"; for (let i = 0; i < 26; i++) x.fillRect((i * 97) % w, (i * 53) % h, 220, 9);
+    x.fillStyle = "#f4f0e2"; x.textAlign = "left"; x.textBaseline = "middle"; let z = 0.155 * u; x.font = `600 ${z}px ${SERIF}`; const max = 1.26 * u, tw = x.measureText(pre).width; if (tw > max) { z *= max / tw; x.font = `600 ${z}px ${SERIF}`; }
+    x.fillText(pre.slice(0, n), 0.09 * u, h / 2 - hy * u);
+    if (n >= pre.length) { x.strokeStyle = "#f3cf72"; x.lineWidth = 0.014 * u; x.setLineDash([0.05 * u, 0.03 * u]); x.strokeRect(w / 2 + (hx - 0.31) * u, h / 2 - (hy + 0.13) * u, 0.62 * u, 0.26 * u); x.setLineDash([]); if (!full) { x.fillStyle = "#f3cf72"; fit(x, "${cuenta}", w / 2 + hx * u, h / 2 - hy * u, 0.54 * u, 0.1 * u); } }
+    if (full) { x.strokeStyle = "#f4f0e2"; x.lineWidth = 0.013 * u; x.beginPath(); x.moveTo(0.1 * u, h / 2 + 0.13 * u); x.bezierCurveTo(0.7 * u, h / 2 + 0.09 * u, 1.4 * u, h / 2 + 0.17 * u, 2.02 * u, h / 2 + 0.11 * u); x.stroke(); }
+  };
+  const board = m.sheet(W, H, draw(0, false), [0, 0, 0.006]), chalk = m.kit((k) => k.add(rcyl(0.016, 0.014, 0.11, 0.004, 12), m.mat.mate, "#fbf7ea"), [-1, hy, 0.03]); chalk.rotation.set(0.9, 0, -0.6);
+  // el valor espera sujeto con un imán en la esquina, con el nombre de su variable
+  m.card("cuenta", 0.36, 0.11, [-0.72, -0.3, 0.02], { bg: "#f0dc8a" }, m.g, 0.012); const tile = m.card(name, 0.56, 0.2, [-0.72, -0.52, 0.03], { bg: ROJO, ink: "#fff6e0" }, m.g, 0.014);
+  const print = m.printer([0.66, -0.825, 0.32], 0.56);
+  await c.cut(m.shot([0, -0.08, 0], 3.35, 0.12, 0.02, 0.5), 0); await c.wait(200);
+  let n = 0; await c.tween(0.9, (k) => { const q = Math.round(k * pre.length); if (q === n) return; n = q; m.repaint(board, draw(n, false)); chalk.position.x = -0.98 + 1.2 * k; chalk.position.y = hy + (q % 2 ? 0.03 : -0.02); if (q % 3 === 0) c.snd.tecla(); });
+  void m.move(chalk, [0.95, -0.5, 0.05], 0.4); await c.wait(300);
+  await m.move(tile, [-0.4, -0.2, 0.3], 0.35); c.snd.papel(); await m.move(tile, [hx, hy - 0.1, 0.2], 0.45); await m.move(tile, [hx, hy - 0.1, 0.02], 0.16); c.snd.chincheta(); m.repaint(board, draw(pre.length, true)); void m.pop(tile, 0.08); await c.wait(350);
+  void c.cut(m.shot([0.04, -0.24, 0], 3.9, 0.08, 0.05, 0.5), 0.6); await print(fx.print!); await c.wait(200);
+  m.final = { l: [0.1, -2.7], r: [3.05, -2.6], look: [1.55, 1.3, -3.9], dist: 7.2, yaw: 0.0, pitch: 0.1 }; await m.barks(fx.barks);
+}, [1.55, 2.02, -4.41], false);
 
-/** Decisiones: cada hora llega a la compuerta; solo las de madrugada van por el lado de la campana. */
+/** Decisiones: pasan las horas por la ventana y el reloj; solo de madrugada se enciende ALERTA y suena la campana. */
 export const m4: Vignette = mesa(async (m, c) => {
   const fx = stageOf("m4").effect!, hs = [...new Set(c.mission.cases.map((_, i) => data(c, i).hora).filter((h): h is number => typeof h === "number"))].slice(0, 4), hours = hs.length > 1 ? hs : [3, 14, 6];
-  const rail = (pts: [number, number, number][], col: string) => m.kit((k) => { for (const s of [-1, 1]) k.add(tube(pts.map(([x, y, z]) => [x, y, z + s * 0.05]), 0.009, 24, 6), m.mat.metal, col); });
-  const N = 0.02, IN: [number, number, number][] = [[-0.95, N, 0], [-0.5, N, 0], [-0.22, N, 0]], UP: [number, number, number][] = [[-0.2, N, 0], [0, N, -0.06], [0.24, N, -0.2], [0.64, N, -0.22]], DN: [number, number, number][] = [[-0.2, N, 0], [0, N, 0.06], [0.2, N, 0.21], [0.85, N, 0.25]];
-  rail(IN, "#b8b1a0"); rail(UP, "#c0584a"); rail(DN, "#7fa08e");
-  m.kit((k) => {
-    for (const s of [-1, 1]) k.add(rbox(0.05, 0.42, 0.05, 0.01), m.mat.pintura, "#d9a63a", { p: [-0.3, 0.21, s * 0.15] });
-    k.add(rbox(0.07, 0.05, 0.4, 0.012), m.mat.pintura, "#d9a63a", { p: [-0.3, 0.44, 0] });
-  });
-  m.card("hora < 6", 0.46, 0.14, [-0.3, 0.46, 0.03], { bg: TINTA, ink: "#ffd98f" });
-  const sw = m.kit((k) => k.add(rbox(0.2, 0.05, 0.016, 0.006), m.mat.pintura, ROJO, { p: [0.1, 0.03, 0] }), [-0.19, 0, 0]);
-  // campana de latón
-  const bell = m.kit((k) => { k.add(turned([[0.105, 0], [0.09, 0.03], [0.07, 0.09], [0.035, 0.125], [0, 0.13]]), new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.85, roughness: 0.25, side: THREE.DoubleSide }), "#e2b04a", { p: [0, -0.13, 0] }); k.add(new THREE.SphereGeometry(0.02, 12, 10), m.mat.metal, "#8b867a", { p: [0, -0.14, 0] }); }, [0.6, 0.4, -0.24]);
-  m.kit((k) => { k.add(tube([[0.78, 0, -0.24], [0.78, 0.38, -0.24], [0.7, 0.45, -0.24], [0.6, 0.41, -0.24]], 0.014, 24), m.mat.metal, "#28322f"); k.add(rcyl(0.07, 0.05, 0.025), m.mat.metal, "#28322f", { p: [0.78, 0, -0.24] }); });
-  const lampOn = m.bulb([0.6, 0.46, -0.24], 0.035);
-  m.card("ALERTA", 0.3, 0.1, [0.12, 0, -0.38], { bg: ROJO, ink: "#fff6e0" }); const nor = m.card("normal", 0.28, 0.095, [0.62, 0.01, 0.4], { bg: VERDE, ink: "#fff6e0" }); nor.rotation.x = -0.9;
-  m.stand("sam", -1.45, -0.3); m.stand("ruth", 1.45, -0.45);
-  await c.cut(m.shot([-0.12, 0.2, 0], 3.2, 0.05, 0.42), 0); await c.wait(250);
-  let nU = 0, nD = 0; const run = (pts: [number, number, number][], o: THREE.Object3D, secs: number, to = 1) => { const cv = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); return c.tween(secs, (k) => o.position.copy(cv.getPoint(k * to))); };
+  // cielo detrás del cristal: noche con luna o día con sol
+  const plain = (col: string) => new THREE.MeshBasicMaterial({ color: col, toneMapped: false }), sky = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.1), plain("#13204a")), stars = new THREE.Group(), WX = -0.8, WY = 0.765; sky.position.set(WX, WY, -1.29); m.g.add(sky, stars);
+  for (let i = 0; i < 34; i++) { const q = new THREE.Mesh(new THREE.CircleGeometry(i % 5 ? 0.006 : 0.011, 8), plain("#f7efcf")); q.position.set(WX - 0.8 + ((i * 0.377) % 1.6), WY - 0.42 + ((i * 0.263) % 0.84), -1.28); stars.add(q); }
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(0.13, 36), plain("#f6e9bd")), bite = new THREE.Mesh(new THREE.CircleGeometry(0.115, 36), plain("#13204a")), sun = new THREE.Mesh(new THREE.CircleGeometry(0.15, 36), plain("#ffd45a")); bite.position.set(0.06, 0.03, 0.002); moon.add(bite); m.g.add(moon, sun); moon.position.set(WX, WY - 0.9, -1.275); sun.position.set(WX, WY - 0.9, -1.27);
+  const NIGHT = new THREE.Color("#13204a"), DAY = new THREE.Color("#8fc8ea"), DAWN = new THREE.Color("#f0a46a");
+  // reloj de láminas con la condición encima
+  const clock = m.kit((k) => { k.add(rbox(0.72, 0.4, 0.2, 0.04, 4), m.mat.pintura, "#e4d8bd", { p: [0, 0.2, 0] }); k.add(rbox(0.62, 0.3, 0.02, 0.01), m.mat.mate, "#1c1a19", { p: [0, 0.2, 0.096] }); }, [-0.1, 0, 0.12]);
+  const face = (h: number) => (x: CanvasRenderingContext2D, w: number, H: number) => { x.fillStyle = "#23211f"; x.fillRect(0, 0, w, H); x.fillStyle = "#fff6e0"; fit(x, `${String(h).padStart(2, "0")}:00`, w / 2, H * 0.53, w * 0.9, H * 0.82, SERIF, 800); x.fillStyle = "#0d0c0b"; x.fillRect(0, H * 0.49, w, H * 0.02); };
+  const flap = m.sheet(0.58, 0.26, face(hours[0]), [0, 0.2, 0.108], clock); m.card("hora < 6", 0.6, 0.16, [-0.1, 0.4, 0.12], { bg: TINTA, ink: "#ffd98f" });
+  // dos rótulos luminosos: o uno u otro
+  const lamp = (t: string, y: number, col: string) => { m.kit((k) => k.add(rbox(0.68, 0.22, 0.12, 0.03), m.mat.pintura, "#2b2f33", { p: [0, 0, 0] }), [0.68, y, 0.12]); const f = m.sheet(0.61, 0.165, (x, w, h) => { x.fillStyle = col; x.fillRect(0, 0, w, h); x.fillStyle = "#fff6e0"; fit(x, t, w / 2, h * 0.54, w * 0.88, h * 0.72); }, [0.68, y, 0.182]); const set = (on: boolean) => { f.material.color.setScalar(on ? 1.25 : 0.2); f.material.emissive.set(on ? col : "#000000"); f.material.emissiveIntensity = on ? 0.7 : 0; }; set(false); return set; };
+  const alerta = lamp("ALERTA", 0.35, "#c5372c"), normal = lamp("normal", 0.115, "#2f7d5b");
+  const bell = m.kit((k) => { k.add(new THREE.SphereGeometry(0.11, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2), m.mat.metal, "#e2b04a"); k.add(rcyl(0.12, 0.12, 0.018, 0.005, 30), m.mat.metal, "#c79a45", { p: [0, -0.012, 0] }); k.add(new THREE.SphereGeometry(0.018, 12, 10), m.mat.metal, "#8b867a", { p: [0, 0.118, 0] }); }, [0.68, 0.475, 0.12]);
+  await c.cut(m.shot([-0.18, 0.44, -0.3], 3.7, -0.05, 0.06, 0.35), 0);
+  let first0 = true;
   for (const h of hours) {
-    const o = m.card(`${String(h).padStart(2, "0")}:00`, 0.2, 0.15, IN[0], { border: h < 6 ? ROJO : AZUL }, m.g, 0.04); await run(IN, o, 0.42); c.snd.tecla();
-    const night = h < 6; await c.tween(0.14, (k) => (sw.rotation.y += ((night ? 0.5 : -0.5) - sw.rotation.y) * k));
-    await run(night ? UP : DN, o, 0.42, night ? 1 - nU++ * 0.22 : 1 - nD++ * 0.24);
-    if (night) { c.world.state.alarm = 1; lampOn("#ff5a3c"); c.snd.alarma?.(); await c.tween(0.55, (k) => (bell.rotation.z = Math.sin(k * 30) * 0.4 * (1 - k))); c.world.state.alarm = 0; lampOn(null); }
-    else await c.wait(140);
+    const night = h < 6, dawn = !night && h < 9, to = night ? NIGHT : dawn ? DAWN : DAY, from = sky.material.color.clone(), disc = night ? moon : sun, other = night ? sun : moon, oy = other.position.y;
+    alerta(false); normal(false); c.snd.tecla(); if (!first0) await c.tween(0.1, (k) => (flap.scale.y = Math.max(0.02, 1 - k))); m.repaint(flap, face(h)); first0 = false; void c.tween(0.14, (k) => (flap.scale.y = Math.max(0.02, k)));
+    disc.position.x = WX - 0.45; const sx = night ? -0.25 : dawn ? -0.4 : 0.05, sy = night ? 0.12 : dawn ? -0.27 : 0.16;
+    await c.tween(0.55, (k) => { sky.material.color.copy(from).lerp(to, k); bite.material.color.copy(sky.material.color); stars.visible = night ? k > 0.6 : k < 0.3; disc.position.set(WX + sx - 0.25 * (1 - k), WY - 0.8 + (0.8 + sy) * k, disc.position.z); other.position.y = oy + (WY - 0.9 - oy) * k; });
+    if (night) { alerta(true); c.world.state.alarm = 1; c.snd.alarma?.(); await c.tween(0.5, (k) => { bell.rotation.z = Math.sin(k * 34) * 0.2 * (1 - k); }); c.world.state.alarm = 0; await c.wait(80); }
+    else { normal(true); await c.wait(420); }
   }
-  const print = m.printer([-0.62, 0, -0.27], 0.5); void c.cut(m.shot([-0.1, 0.24, -0.05], 3.6, 0.02, 0.28), 0.7); await print(fx.print!); await m.barks(fx.barks);
-});
+  const print = m.printer([1.36, 0, 0.1], 0.5); void c.cut(m.shot([0.42, 0.42, -0.2], 4.1, 0, 0.06, 0.4), 0.5); await print(fx.print!); await c.wait(150);
+  m.final = { r: [5.75, -2.35], look: [4.5, 1.5, -3.2], dist: 6.6, yaw: 0.02, pitch: 0.16 }; await m.barks(fx.barks);
+}, [4.35, 1.975, -3.6], false);
 
 /** Bucles: el dedo recorre los treinta días y clava una chincheta en cada noche con conexión. */
 export const m5: Vignette = mesa(async (m, c) => {

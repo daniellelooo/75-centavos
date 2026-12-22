@@ -1,5 +1,5 @@
-// El carrito de pruebas: una mesa con ruedas en medio del sótano donde cada programa se ve funcionar.
-// Aquí están las piezas comunes; cada misión monta encima la suya.
+// Piezas comunes de las escenas: fichas, contadores, impresora de tira y cámara. Unas se montan en un
+// carrito en medio del sótano y otras en un sitio del cuarto (pizarra, archivadores, ventana, suelo).
 import * as THREE from "three";
 import { Kit, rbox, rcyl, tube, type V3 } from "../../engine/build";
 import { canvasTex, MONO, redraw, SERIF, wood, type Ctx as C2D } from "../../engine/textures";
@@ -24,12 +24,15 @@ export class Mesa {
   readonly mat;
   /** De noche el cuarto queda en penumbra: las piezas se aclaran para que se lea lo que pasa. */
   private lift: THREE.Color;
-  constructor(readonly c: Ctx, readonly at: V3 = [-0.15, TOP, -0.75], cart = true) {
+  /** Quién sale al final, a cada lado del encuadre (en el suelo del cuarto; sin `l`, solo el de la derecha), y el plano que los coge. */
+  final: { l?: [number, number]; r: [number, number]; look: V3; dist: number; yaw?: number; pitch?: number };
+  constructor(readonly c: Ctx, readonly at: V3 = [-0.15, TOP, -0.75], cart = true, readonly yaw = 0) {
+    this.final = { l: [at[0] - 1.42, at[2] - 0.38], r: [at[0] + 1.44, at[2] - 0.42], look: [at[0] + 0.06, at[1] + 0.36, at[2]], dist: 6.1 };
     this.lift = c.mission.phase === "noche" ? new THREE.Color(2.3, 2.05, 1.75) : new THREE.Color(1, 1, 1);
     const M = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ vertexColors: true, color: this.lift, ...o });
     const w = this.keep(wood());
     this.mat = { pintura: M({ roughness: 0.5 }), mate: M({ roughness: 0.92 }), metal: M({ roughness: 0.34, metalness: 0.85 }), madera: M({ roughness: 0.6, map: w, bumpMap: w, bumpScale: 0.6 }) };
-    this.g.position.set(...at); c.add(this.g);
+    this.g.position.set(...at); this.g.rotation.y = yaw; c.add(this.g);
     if (cart) this.kit((k) => {
       k.add(rbox(2.0, 0.05, 0.86, 0.02), this.mat.madera, "#a26b41", { p: [0, -0.025, 0] });
       k.add(rbox(1.88, 0.035, 0.74, 0.015), this.mat.madera, "#7a4a2c", { p: [0, -0.5, 0] });
@@ -41,6 +44,8 @@ export class Mesa {
       for (const [x, d] of [[-0.6, 0.4], [-0.1, 0.5], [0.5, 0.36]]) k.add(rbox(d, 0.2, 0.44, 0.02), this.mat.mate, x < 0 ? "#b08a5a" : "#6f7f78", { p: [x, -0.38, 0] });
     });
   }
+  /** Aclara más las piezas en los rincones a los que no llega ninguna lámpara. */
+  brighter(k: number) { this.lift.multiplyScalar(k); for (const q of Object.values(this.mat)) q.color.copy(this.lift); }
   keep<T extends THREE.Texture>(t: T): T { this.tex.push(t); return t; }
   dispose() { setTimeout(() => this.tex.forEach((t) => t.dispose()), 900); }
   /** Una pieza modelada, colgada del carrito o de otra pieza. */
@@ -106,44 +111,42 @@ export class Mesa {
         c.fillStyle = TINTA; parts.forEach((t, i) => fit(c, t, W / 2, Hh * (parts.length === 1 ? 0.42 : (i + 0.55) / (parts.length + 0.45)), W * 0.87, Hh * (parts.length > 2 ? 0.24 : 0.3)));
       }, [0, 0.13, -0.02], g, { side: THREE.DoubleSide });
       const map = sh.material.map!; map.wrapT = THREE.ClampToEdgeWrapping; sh.castShadow = true; sh.rotation.x = -0.12;
-      await this.c.tween(0.95, (k) => { const q = Math.max(0.03, Math.ceil(k * 9) / 9); if (q !== sh.userData.q) { sh.userData.q = q; if (k < 1) this.c.snd.matriz(); sh.scale.y = q; sh.position.y = 0.125 + (H * q) / 2; map.repeat.y = q; map.offset.y = 1 - q; } });
+      await this.c.tween(0.75, (k) => { const q = Math.max(0.03, Math.ceil(k * 9) / 9); if (q !== sh.userData.q) { sh.userData.q = q; if (k < 1) this.c.snd.matriz(); sh.scale.y = q; sh.position.y = 0.125 + (H * q) / 2; map.repeat.y = q; map.offset.y = 1 - q; } });
       this.c.snd.papel();
     };
   }
-  /** Coloca una figura de golpe (en un corte), mirando a un punto del carrito. */
-  stand(who: Who, x: number, z: number, gesture: Ctx["figs"]["sam"]["gesture"] = "") {
-    const f = this.c.figs[who],  [ax, , az] = this.at;
-    f.position.set(ax + x, 0, az + z); f.heading = Math.atan2(-x * 0.75, 1.0 - z); f.root.rotation.y = f.heading; f.gesture = gesture; f.sitting = f.typing = false; f.mood = "normal"; f.lookAt = this.w([0, 0.2, 0.1]);
-  }
-  /** Reparte a los que estén en el cuarto alrededor del carrito, sin tapar nada. */
-  crowd(g: Partial<Record<Who, Ctx["figs"]["sam"]["gesture"]>> = {}) {
-    this.stand("sam", -1.42, -0.38, g.sam); // Kessler se queda con el sitio de la derecha y Ruth pasa detrás
-    const k = this.c.figs.kessler.root.visible; this.stand("ruth", k ? 0.72 : 1.44, k ? -1.2 : -0.42, g.ruth); if (k) this.stand("kessler", 1.46, -0.42, g.kessler);
-  }
+  /** Fuera de cuadro mientras se ve funcionar el programa: nadie tapa ni sale a medias. */
+  clear() { (["sam", "ruth", "kessler"] as const).forEach((w, i) => { const f = this.c.figs[w]; f.position.set(1.2 + i * 0.7, 0, 4.25); f.gesture = ""; f.sitting = f.typing = false; f.mood = "normal"; f.lookAt = null; }); }
   /** Alarma del cuarto: se enciende y se apaga sola. */
   async alarm(ms = 700) { this.c.world.state.alarm = 1; this.c.snd.alarma?.(); await this.c.wait(ms); this.c.world.state.alarm = 0; }
   /** Material de vidrio. */
   glass(color = "#cfe6e0", opacity = 0.26) { return new THREE.MeshStandardMaterial({ color, transparent: true, opacity, roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false }); }
-  w(p: V3): THREE.Vector3 { return new THREE.Vector3(p[0] + this.at[0], p[1] + this.at[1], p[2] + this.at[2]); }
-  /** Plano del carrito: a dónde mira (en sus coordenadas), distancia, giro y altura en radianes. */
-  shot(look: V3, dist: number, yaw = 0.18, pitch = 0.3, aperture = 0.7): Shot {
-    const l = this.w(look);
-    return { pos: l.clone().add(new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist)), look: l, focus: this.w([look[0], look[1], look[2]]), fov: 24, aperture };
+  w(p: V3): THREE.Vector3 { return new THREE.Vector3(...p).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.yaw).add(new THREE.Vector3(...this.at)); }
+  private view(l: THREE.Vector3, dist: number, yaw: number, pitch: number, aperture: number): Shot {
+    const a = this.yaw + yaw; return { pos: l.clone().add(new THREE.Vector3(Math.sin(a) * Math.cos(pitch), Math.sin(pitch), Math.cos(a) * Math.cos(pitch)).multiplyScalar(dist)), look: l, focus: l, fov: 24, aperture };
   }
-  /** Los comentarios de la misión, sobre quien los dice, con el carrito y las caras en cuadro. */
-  async barks(list: [string, string][] | undefined, look: V3 = [0.12, 0.36, 0]) {
-    if (!list?.length) return;
-    void this.c.cut(this.shot(look, 6.1, 0.1, 0.17, 0.5), 0.9); await this.c.wait(750);
-    for (const [who, text] of list) {
-      const f = this.c.figs[who as Who]; if (!f?.root.visible) continue;
-      f.mood = "alegre"; f.lookAt = null; f.speaking = true; const b = this.c.bark(who as Who, text, 1750); await this.c.wait(900); f.speaking = false; await b; f.mood = "normal";
+  /** Plano corto: a dónde mira (en coordenadas de la pieza), distancia, giro y altura en radianes. */
+  shot(look: V3, dist: number, yaw = 0.18, pitch = 0.3, aperture = 0.7): Shot { return this.view(this.w(look), dist, yaw, pitch, aperture); }
+  /** Los comentarios de la misión: plano de los que hablan, enteros, con lo que acaba de pasar entre ellos. */
+  async barks(lines: [string, string][] | undefined) {
+    if (!lines?.length) return;
+    const f = this.final, s = this.view(new THREE.Vector3(...f.look), f.dist, f.yaw ?? 0.1, f.pitch ?? 0.17, 0.5), says = (w: Who) => lines.some(([q]) => q === w);
+    const l: Who = says("kessler") && says("ruth") ? "ruth" : "sam", r: Who = says("kessler") ? "kessler" : "ruth";
+    for (const [who, p, turn] of [[l, f.l, 0.5], [r, f.r, -0.5]] as [Who, [number, number] | undefined, number][]) {
+      if (!p) continue;
+      const q = this.c.figs[who]; q.position.set(p[0], 0, p[1]); q.heading = Math.atan2(s.pos.x - p[0], s.pos.z - p[1]) + turn; q.root.rotation.y = q.heading; if (who === "kessler") q.gesture = "brazos";
+    }
+    void this.c.cut(s, 0); await this.c.wait(200);
+    for (const [who, text] of lines) {
+      const q = this.c.figs[who as Who]; if (!q?.root.visible) continue;
+      q.mood = "alegre"; q.speaking = true; const b = this.c.bark(who as Who, text, 1650); await this.c.wait(900); q.speaking = false; await b; q.mood = "normal";
     }
   }
 }
 
 /** Monta el carrito, corre la escena y suelta las texturas al acabar. */
-export const mesa = (fn: (m: Mesa, c: Ctx) => Promise<void>, at?: V3, cart = true): Vignette => async (c) => {
-  const m = new Mesa(c, at, cart); try { await fn(m, c); } finally { c.world.state.alarm = 0; for (const f of Object.values(c.figs)) { f.lookAt = null; f.gesture = ""; f.speaking = false; } m.dispose(); }
+export const mesa = (fn: (m: Mesa, c: Ctx) => Promise<void>, at?: V3, cart = true, yaw = 0): Vignette => async (c) => {
+  const m = new Mesa(c, at, cart, yaw); m.clear(); try { await fn(m, c); } finally { c.world.state.alarm = 0; for (const f of Object.values(c.figs)) { f.lookAt = null; f.gesture = ""; f.speaking = false; } m.dispose(); }
 };
 /** Los datos con los que se probó el programa del jugador. */
 export const data = (c: Ctx, i = 0): Record<string, unknown> => { try { return c.mission.cases[i]?.globals() ?? {}; } catch { return {}; } };
