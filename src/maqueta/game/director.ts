@@ -285,11 +285,15 @@ const hidden = new Set<Who>();
 
 // ------------------------------------------------------------------ escena al resolver
 const ticks = new Set<(dt: number, t: number) => void>();
+/** Intro, espacio o clic durante la escena la aceleran: quien ya la vio no tiene que esperar. */
+let rush = 1, showing = false;
+const hurry = () => { if (showing) rush = 7; };
 function context(m: Mission, logs: string[]): { c: Ctx; end: () => void } {
   const added: THREE.Object3D[] = [], mine = new Set<(dt: number, t: number) => void>();
   const c: Ctx = {
-    mission: m, logs, world, figs, scene, snd, calm: CALM, wait: lapse, cut, talk: (l) => talk(l), closeUp,
-    tween: (secs, fn) => new Promise((r) => { if (CALM) { fn(1); r(); return; } let k = 0; const f = (dt: number) => { k = Math.min(1, k + dt / (secs * K)); fn(k * k * (3 - 2 * k)); if (k >= 1) { ticks.delete(f); mine.delete(f); r(); } }; ticks.add(f); mine.add(f); }),
+    mission: m, logs, world, figs, scene, snd, calm: CALM, cut,
+    wait: (ms) => new Promise<void>((r) => { let left = (ms * K) / 1000; const f = (dt: number) => { left -= dt * rush; if (left <= 0) { ticks.delete(f); mine.delete(f); r(); } }; ticks.add(f); mine.add(f); }), talk: (l) => talk(l), closeUp,
+    tween: (secs, fn) => new Promise((r) => { if (CALM) { fn(1); r(); return; } let k = 0; const f = (dt: number) => { k = Math.min(1, k + (dt * rush) / (secs * K)); fn(k * k * (3 - 2 * k)); if (k >= 1) { ticks.delete(f); mine.delete(f); r(); } }; ticks.add(f); mine.add(f); }),
     tick: (fn) => { ticks.add(fn); mine.add(fn); return () => { ticks.delete(fn); mine.delete(fn); }; },
     add: (o) => { scene.add(o); added.push(o); return o; },
     walk: (who, to, speed) => walkers[who].walk(to, FAST ? 9 : speed), face: (who, x, z) => face(figs[who], x, z),
@@ -301,6 +305,7 @@ function context(m: Mission, logs: string[]): { c: Ctx; end: () => void } {
 async function payoff(m: Mission, logs: string[]) {
   const { c, end } = context(m, logs), fx = stageOf(m.id).effect ?? {}, own = VIGNETTES[m.id];
   put("sam", [-2.3, -1.2], 0.6); world.chair.rotation.y = 0.5;
+  rush = 1; showing = true;
   try {
     if (own) await own(c);
     else {
@@ -309,7 +314,7 @@ async function payoff(m: Mission, logs: string[]) {
       for (const [who, text] of fx.barks ?? []) if (isWho(who) && figs[who].root.visible) { void cut(single(figs[who]), 0); figs[who].mood = "alegre"; await c.bark(who, text, 2100); figs[who].mood = "normal"; }
     }
   } catch (e) { console.error(`escena ${m.id}`, e); }
-  end();
+  showing = false; rush = 1; end();
 }
 async function clue(m: Mission) {
   await closeUp("cork", 0); snd.chincheta(); await world.pinClue(m.clue); await lapse(1500);
@@ -462,6 +467,7 @@ window.addEventListener("keydown", (e) => {
   if (term || menu || (e.target as HTMLElement).closest?.("button, input")) return; const k = e.key.toLowerCase();
   if (k.startsWith("arrow") || k === " ") e.preventDefault();
   if (isTalking()) { if ([" ", "enter", "e"].includes(k) && !e.repeat) pressAdvance(); return; }
+  if (showing && [" ", "enter", "e"].includes(k)) return hurry();
   if (!free()) return;
   if (k === "escape") return void pause();
   if (k === "c") { menu = true; void notebook().then(() => (menu = false)); return; }
@@ -478,6 +484,7 @@ const pick = (e: PointerEvent) => {
 };
 canvas.addEventListener("pointermove", (e) => (canvas.style.cursor = free() && pick(e) ? "pointer" : "default"));
 canvas.addEventListener("pointerdown", (e) => {
+  if (!isTalking()) hurry();
   startAudio(); if (isTalking()) return pressAdvance(); if (!free()) return;
   const id = pick(e); if (id) return void goTo(id);
   const p = ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), V(0, 0, 0)); if (!p) return;
