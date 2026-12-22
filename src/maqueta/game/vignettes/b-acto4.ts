@@ -45,34 +45,47 @@ const m17: Vignette = act(undefined, async (c, b) => {
 });
 
 /** Una fábrica: entra una palabra y sale un filtro que la recuerda. */
-const m18: Vignette = act(undefined, async (c, b) => {
-  b.table().crew("sam", "ruth");
+const m18: Vignette = act([1.2, 0, -3.8], async (c, b) => {
+  b.put("sam", -0.28, -3.2, 0.6, -1.6, [1.0, 1.1, -3.6]); b.put("ruth", 3.12, -3.0, 1.8, -1.3, [1.6, 1.1, -3.6]); b.put("kessler", 5.6, 2.2);
   const maquina = b.make((k, m) => {
     k.add(rbox(0.52, 0.42, 0.44, 0.04, 3), m.pintura, AZUL, { p: [0, 0.21, 0] }); k.add(rbox(0.44, 0.1, 0.34, 0.03, 3), m.pintura, "#3d8488", { p: [0, 0.46, 0] });
-    k.add(rbox(0.36, 0.02, 0.06, 0.005), m.pintura, HUMO, { p: [0, 0.505, 0] }); k.add(rbox(0.02, 0.36, 0.34, 0.005), m.pintura, HUMO, { p: [0.258, 0.2, 0] });
+    k.add(rbox(0.36, 0.02, 0.06, 0.005), m.pintura, HUMO, { p: [0, 0.505, 0] });
     for (const x of [-0.2, 0.2]) for (const y of [0.06, 0.36]) k.add(new THREE.SphereGeometry(0.014, 10, 8), m.metal, LATON, { p: [x, y, 0.22] });
-  }, [-0.8, 0, -0.05]);
-  b.label("crearFiltro", 0.44, 0.11, [0, 0.22, 0.226], { bg: CREMA, size: 0.72 }, maquina);
-  const volante = b.make((k, m) => { k.add(new THREE.TorusGeometry(0.085, 0.014, 10, 28), m.metal, LATON); for (let i = 0; i < 3; i++) k.add(rbox(0.012, 0.16, 0.012, 0.003), m.metal, LATON, { r: [0, 0, (i * Math.PI) / 3] }); }, [0.15, 0.36, 0.25], maquina); volante.scale.setScalar(0.72);
-  const fabricar = async (palabra: string, x: number) => {
-    const placa = card(b, palabra, 0.3, 0.12, [-0.8, 0.85, -0.05], { bg: "#f2d9a0", size: 0.85 }); c.snd.papel(); await c.wait(220); await slide(c, placa, [-0.8, 0.36, -0.05], 0.5); placa.visible = false;
+  }, [1.13, 1.19, -0.3]);
+  b.label("crearFiltro", 0.46, 0.125, [0, 0.17, 0.226], { bg: CREMA, size: 0.74 }, maquina);
+  const volante = b.make((k, m) => { k.add(new THREE.TorusGeometry(0.085, 0.014, 10, 28), m.metal, LATON); for (let i = 0; i < 3; i++) k.add(rbox(0.012, 0.16, 0.012, 0.003), m.metal, LATON, { r: [0, 0, (i * Math.PI) / 3] }); }, [0, 0.335, 0.25], maquina); volante.scale.setScalar(0.72);
+  // dos cajones de verdad del archivador: cada uno espera su filtro
+  const cajon = (x: number) => {
+    const g = b.make((k, m) => {
+      k.add(rbox(0.48, 0.35, 0.035, 0.012), m.pintura, "#a9b496", { p: [0, 0, 0] }); k.add(rbox(0.16, 0.024, 0.035, 0.008), m.metal, "#d5cfc0", { p: [0, -0.11, 0.03] });
+      for (const s of [-1, 1]) k.add(rbox(0.018, 0.24, 0.42, 0.005), m.pintura, "#6f7a62", { p: [s * 0.215, -0.03, -0.22] }); k.add(rbox(0.43, 0.018, 0.42, 0.005), m.pintura, "#5d6752", { p: [0, -0.14, -0.22] });
+    }, [x, 0.98, 0.03]);
+    return { g, x, luz: b.lamp([0.19, 0.125, 0.03], 0.03, g), abrir: (k: number) => (g.position.z = 0.03 + k * 0.4) };
+  };
+  const izq = cajon(-0.48), der = cajon(0.62);
+  b.make((k, m) => { k.add(rbox(0.66, 0.05, 0.42, 0.012), m.madera, "#a8713f", { p: [0, 0.475, 0] }); for (const x of [-0.27, 0.27]) for (const z of [-0.15, 0.15]) k.add(rbox(0.05, 0.45, 0.05, 0.01), m.madera, "#7b4c2a", { p: [x, 0.225, z] }); }, [1.36, 0, 0.62]);
+  const imprime = b.printer([1.36, 0.5, 0.62], -0.12);
+  const fabricar = async (palabra: string, d: typeof izq) => {
+    const ficha = card(b, palabra, 0.36, 0.15, [1.13, 1.86, -0.3], { bg: "#f2d9a0", size: 0.85 }); c.snd.papel(); await c.wait(260); await slide(c, ficha, [1.13, 1.52, -0.3], 0.4); ficha.visible = false;
     c.snd.giro(); await c.tween(0.35, (k) => { volante.rotation.z = -k * 6; maquina.scale.y = 1 - Math.sin(k * Math.PI * 3) * 0.035; });
-    const aro = b.make((k, m) => {
-      k.add(new THREE.TorusGeometry(0.21, 0.024, 12, 44), m.metal, LATON, { p: [0, 0.36, 0] }); k.add(rcyl(0.018, 0.018, 0.13, 0.004), m.metal, LATON); k.add(rcyl(0.12, 0.1, 0.03, 0.01), m.madera, "#5d3820");
-    }, [-0.5, 0, -0.05]);
-    b.label(palabra, 0.3, 0.11, [0, 0.085, 0.09], { bg: "#f2d9a0", size: 0.82 }, aro); const luz = b.lamp([0, 0.625, 0], 0.034, aro);
-    await hop(c, aro, [x, 0, -0.05], 0.36, 0.06); c.snd.chincheta();
-    return luz;
+    const placa = b.make((k, m) => k.add(rbox(0.4, 0.17, 0.02, 0.008), m.metal, LATON), [0.8, 1.35, -0.02]);
+    b.label(palabra, 0.36, 0.13, [0, 0, 0.0125], { bg: "#f2d9a0", size: 0.85 }, placa);
+    await hop(c, placa, [d.x, 0.99, 0.064], 0.42, 0.12); d.g.attach(placa); c.snd.chincheta();
   };
-  const imprime = b.printer([0.92, 0, 0.2]); void c.cut(b.shot(-0.02, 0.32, 0, [0.4, 1.3, 5.2], 17.5), 0); await c.wait(350);
-  const pago = await fabricar("pago", -0.18); const berlin = await fabricar("Berlin", 0.42);
-  const probar = async (texto: string, x: number, luz: typeof pago, si: boolean) => {
-    const t = card(b, dos(texto), 0.33, 0.17, [x, 0.27, -0.42], { bg: "#ead9b0", size: 0.76 }); t.scale.setScalar(0.9);
-    if (si) { await slide(c, t, [x, 0.27, 0.02], 0.34); luz.set(LUZ.si); c.snd.bien(); await Promise.all([hop(c, t, [x, 0.012, 0.42], 0.34, 0.06), c.tween(0.34, (k) => (t.rotation.x = -k * 0.7))]); }
-    else { await slide(c, t, [x, 0.27, -0.12], 0.3); luz.set(LUZ.no); c.snd.mal(); await c.tween(0.32, (k) => { t.position.z = -0.12 - k * 0.2; t.position.y = 0.27 - k * k * 0.24; t.rotation.x = -k * 1.4; }); }
+  await b.travel(b.shot(0.3, 1.2, 0, [0.4, 0.6, 4.6], 20), b.shot(0.22, 1.02, 0, [0.15, 0.7, 5.0], 23.5), 2.6);
+  await fabricar("pago", izq); await fabricar("Berlin", der);
+  const probar = async (texto: string, d: typeof izq, si: boolean) => {
+    void c.tween(0.35, (k) => d.abrir(k)); c.snd.silla();
+    const t = card(b, dos(texto), 0.4, 0.21, [d.x - 0.12, 1.5, 0.5], { bg: "#ead9b0", size: 0.78 }); await grow(c, t, 0.01, 1, 0.25); await c.wait(450);
+    // por encima del cajón: la placa con la palabra queda siempre a la vista
+    if (si) { await hop(c, t, [d.x, 1.13, 0.2], 0.4, 0.08); d.luz.set(LUZ.si); c.snd.bien(); }
+    else {
+      await hop(c, t, [d.x, 1.2, 0.3], 0.35, 0.06); d.luz.set(LUZ.no); c.snd.mal();
+      await Promise.all([c.tween(0.18, (k) => d.abrir(1 - k)), c.tween(0.5, (k) => { t.position.set(d.x - k * 0.54, 1.2 - k * k * 1.18, 0.3 + Math.sin(k * Math.PI) * 0.25 - k * 0.12); t.rotation.set(-Math.sin(k * Math.PI) * 1.1 - k * 0.3, 0, k * 0.08); })]); c.snd.papel();
+    }
   };
-  await Promise.all([probar("primer pago recibido", -0.18, pago, true), c.wait(250).then(() => probar("pago enviado", 0.42, berlin, false)), imprime()]); await c.wait(500);
-  void c.cut(b.shot(0.75, 0.45, 0, [-0.4, 1.0, 6.4], 17), 0.6); await b.barks();
+  await Promise.all([probar("primer pago recibido", izq, true), c.wait(500).then(() => probar("pago enviado", der, false)), c.wait(300).then(() => imprime())]); await c.wait(500);
+  void c.cut(b.shot(0.6, 1.0, 0, [-0.3, 0.7, 5.0], 21), 0.6); await b.barks();
 });
 
 /** La cinta: cada mensaje pasa bajo el arco y solo los que dicen "pago" caen en la bandeja. */

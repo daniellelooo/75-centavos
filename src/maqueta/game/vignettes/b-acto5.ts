@@ -1,7 +1,7 @@
 // Acto 5: el molde de los nodos, el télex, la cadena de saltos, la ficha que hereda y la cola de señuelos.
 import type { Vignette } from "../contracts";
 import { act, grow, hop, rbox, rcyl, slide, THREE, tube, turned, type V3 } from "./b-taller";
-import { cable, card, counter, crate, CREMA, flip, HUMO, LATON, LUZ, node, ROJO } from "./b-piezas";
+import { cable, card, counter, CREMA, flip, HUMO, LATON, LUZ, node, ROJO } from "./b-piezas";
 
 /** La prensa: un solo molde, y cada golpe deja un nodo idéntico con sus propios datos. */
 const m21: Vignette = act(undefined, async (c, b) => {
@@ -50,8 +50,10 @@ const m22: Vignette = act(undefined, async (c, b) => {
 });
 
 /** agregar(): la llamada avanza salto a salto; el contador lleva el total y la bandera marca el último. */
-const m23: Vignette = act(undefined, async (c, b) => {
-  b.table(2.7).crew("sam", "ruth");
+const m23: Vignette = act([0.3, 0.02, 0.75], async (c, b) => {
+  // en la alfombra, a lo ancho del cuarto: el hilo termina a los pies de Sam, en Berkeley
+  b.top.scale.setScalar(1.5); b.put("ruth", -1.75, -0.35, -0.6, 1.6, [0.2, 0.5, 0.7]); b.put("sam", 2.35, -0.35, 1.2, 1.6, [1.6, 0.5, 0.7]); b.put("kessler", 5.6, 2.2);
+  const gato = c.world.cat, gp = gato.position.clone(); if (gp.y < 0.1 && gp.x > -2.2 && gp.x < 2.8 && gp.z > -0.2 && gp.z < 2.4) { gato.position.set(3.05, gp.y, 0.75); b.onClose(() => gato.position.copy(gp)); }
   const sitios = ["Hannover", "Bremen", "satélite", "costa este", "Oakland", "Berkeley"], xs = sitios.map((_, i) => -1.08 + i * 0.432);
   b.make((k, m) => { // tierra, mar y tierra
     k.add(rbox(0.86, 0.06, 0.66, 0.03, 3), m.mate, "#8fa36a", { p: [-0.87, 0.03, -0.1] }); k.add(rbox(0.52, 0.035, 0.66, 0.01), m.pintura, "#4f8794", { p: [-0.18, 0.0175, -0.1] }); k.add(rbox(1.26, 0.06, 0.66, 0.03, 3), m.mate, "#b89a62", { p: [0.68, 0.03, -0.1] });
@@ -62,9 +64,9 @@ const m23: Vignette = act(undefined, async (c, b) => {
   });
   const sat = b.make((k, m) => { k.add(rbox(0.1, 0.09, 0.09, 0.012), m.metal, LATON); for (const s of [-1, 1]) k.add(rbox(0.15, 0.075, 0.008, 0.002), m.pintura, "#34548a", { p: [s * 0.14, 0, 0] }); k.add(turned([[0.0, 0], [0.04, 0.012], [0.06, 0.04]], 20), m.metal, "#e8e4da", { p: [0, -0.05, 0.03], r: [Math.PI, 0, 0] }); }, [xs[2], 0.58, -0.16]);
   const y = [0.44, 0.36, 0.7, 0.48, 0.36, 0.46], puntas = xs.map((x, i): V3 => [x, y[i], -0.03]);
-  const luces = puntas.map((p) => b.lamp(p, 0.026)), cartel = b.screen("saltos: 0", 1.5, 0.13, [0, 0.12, 0.41]);
-  b.make((k, m) => k.add(rbox(1.4, 0.05, 0.12, 0.01), m.madera, "#7b4c2a", { p: [0, 0.025, 0] }), [0, 0, 0.4]);
-  await b.travel(b.shot(-0.45, 0.36, 0, [-0.1, 1.0, 4.3], 17), b.shot(0, 0.32, 0, [0.2, 1.05, 5.4], 18), 3.4); await c.wait(250);
+  const luces = puntas.map((p) => b.lamp(p, 0.026)), cartel = b.screen("saltos: 0", 1.5, 0.14, [0, 0.12, 0.92]);
+  b.make((k, m) => k.add(rbox(1.4, 0.05, 0.12, 0.01), m.madera, "#7b4c2a", { p: [0, 0.025, 0] }), [0, 0, 0.9]);
+  await b.travel(b.shot(-0.45, 0.28, 0, [-0.9, 2.6, 4.2], 18), b.shot(0.02, 0.29, 0, [0.3, 2.4, 5.8], 24), 3.4); await c.wait(250);
   c.tick((_, t) => (sat.rotation.y = Math.sin(t) * 0.3));
   const pulso = b.lamp([0, 0, 0], 0.034); pulso.set("#fff0a0"); pulso.mesh.visible = false;
   for (let i = 0; i < 6; i++) {
@@ -74,10 +76,10 @@ const m23: Vignette = act(undefined, async (c, b) => {
       await c.tween(0.36, (k) => { mesh.geometry.setDrawRange(0, Math.floor((nn * k) / 48) * 48); pulso.mesh.position.set(a[0] + (z[0] - a[0]) * k, a[1] + (z[1] - a[1]) * k + Math.sin(k * Math.PI) * alto, -0.03); }); mesh.geometry.setDrawRange(0, Infinity);
     }
     luces[i].set(i === 5 ? LUZ.si : LUZ.espera); c.snd.chincheta(); cartel.set(`saltos: ${i + 1} · último: ${sitios[i]}`);
-    b.label(sitios[i], 0.4, 0.088, [xs[i], -0.052, 0.545], { bg: CREMA, size: 0.85 }); await c.wait(230);
+    b.label(sitios[i], 0.4, 0.088, [xs[i], 0.045, 0.34], { bg: CREMA, size: 0.85 }, b.top, [-0.75, 0, 0]); await c.wait(230);
   }
   c.snd.bien(); await c.wait(900);
-  void c.cut(b.shot(-0.75, 0.45, 0, [0.4, 1.0, 6.4], 17), 0.6); await b.barks();
+  void c.cut(b.shot(0.2, 0.42, 0, [-0.5, 1.9, 5.8], 23.5), 0.6); await b.barks();
 });
 
 /** La ficha de Usuario llega hecha; Intruso encaja detrás y añade lo suyo. */
@@ -103,34 +105,48 @@ const m24: Vignette = act(undefined, async (c, b) => {
 });
 
 /** La cola: sale el primero, los demás avanzan. Al otro lado de la línea alguien lee... hasta que la cortan. */
-const m25: Vignette = act(undefined, async (c, b) => {
-  b.table(2.6).crew("sam", "ruth");
-  const cx = [-0.28, -0.62, -0.96], archivos = ["misiles.txt", "satelites.txt", "radares.txt"];
-  crate(b, 1.14, 0.1, 0.42, [-0.64, 0, 0], "#8c5a33", 0.09); b.label("pendientes", 0.5, 0.075, [-0.64, 0.045, 0.216], { bg: CREMA, size: 0.82 });
-  const cola = archivos.map((t, i) => { const g = card(b, t.replace(".", "\n."), 0.32, 0.32, [cx[i], 0.03, 0], { bg: "#e2bd78", size: 0.46 }); g.rotation.y = 0.16; return g; });
-  const serv = counter(b, "servidos", "0", [0.2, 0, 0.34], 0.26, 0.15);
+const m25: Vignette = act([5.2, 0, -2.3], async (c, b) => {
+  b.put("sam", 3.95, -2.98, 5.2, -0.4, [5.4, 0.9, -2.2]); b.put("ruth", 6.7, -2.55, 5.6, -0.4, [5.3, 0.8, -2.0]); b.put("kessler", -5, 2.2); b.foco(0.35, 1.6, 1.6, 2);
+  const cx = [-0.62, -0.97, -1.32], B0 = 0.42, archivos = ["misiles.txt", "satelites.txt", "radares.txt"];
+  // la cola, delante de la VAX
+  b.make((k, m) => { k.add(rbox(1.16, 0.05, 0.46, 0.012), m.madera, "#a8713f", { p: [0, B0 - 0.025, 0] }); k.add(rbox(1.16, 0.11, 0.03, 0.01), m.madera, "#8c5a33", { p: [0, B0 - 0.1, 0.2] }); for (const x of [-0.52, 0.52]) for (const z of [-0.17, 0.17]) k.add(rbox(0.055, B0 - 0.05, 0.055, 0.01), m.madera, "#7b4c2a", { p: [x, (B0 - 0.05) / 2, z] }); }, [-0.97, 0, 0]);
+  b.label("pendientes", 0.56, 0.1, [-0.97, B0 - 0.1, 0.217], { bg: CREMA, size: 0.82 });
+  const cola = archivos.map((t, i) => { const g = card(b, t.replace(".", "\n."), 0.33, 0.32, [cx[i], B0 + 0.12, -0.8], { bg: "#e2bd78", size: 0.46 }); g.rotation.y = 0.12; g.visible = false; return g; });
+  b.make((k, m) => k.add(rbox(0.46, 0.66, 0.3, 0.02), m.madera, "#7b4c2a", { p: [0, 0.33, 0] }), [-0.02, 0, -0.55]);
+  const serv = counter(b, "servidos", "0", [-0.02, 0.66, -0.55], 0.32, 0.2);
   // el edificio de Hannover, con una sola ventana encendida
-  b.make((k, m) => {
-    k.add(rbox(0.56, 0.72, 0.36, 0.015), m.pintura, "#8d6a58", { p: [0, 0.36, 0] }); k.add(rbox(0.62, 0.05, 0.42, 0.01), m.mate, "#4c3a34", { p: [0, 0.74, 0] }); k.add(rbox(0.09, 0.14, 0.09, 0.01), m.mate, "#6d4638", { p: [0.16, 0.83, 0] });
-    for (const x of [-0.17, 0.17]) for (const y of [0.24, 0.5]) k.add(rbox(0.13, 0.15, 0.012, 0.004), m.pintura, "#2a2c3a", { p: [x, y, 0.181] }); k.add(rbox(0.12, 0.2, 0.014, 0.004), m.pintura, "#3b2a22", { p: [0, 0.1, 0.181] });
-  }, [0.92, 0, -0.1]);
-  b.label("Hannover", 0.46, 0.09, [0.92, 0.65, 0.085], { bg: CREMA, size: 0.8 });
-  const vent = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.15), new THREE.MeshStandardMaterial({ color: "#3a2208", emissive: "#ffb347", emissiveIntensity: 2.4 })); vent.position.set(0.75, 0.5, 0.09); b.top.add(vent);
-  const mitad = (a: V3[]) => cable(b, a, ROJO, 0.014), izq = new THREE.Group(), der = new THREE.Group(); b.top.add(izq, der);
-  izq.add(mitad([[0.0, 0.03, -0.12], [0.14, 0.24, -0.06], [0.3, 0.32, 0.0]])); der.position.set(0.63, 0.36, 0.0); der.add(mitad([[-0.33, -0.04, 0], [-0.16, 0.0, 0], [0.02, 0.02, 0]]));
-  const linea = b.lamp([0.92, 0.95, -0.1], 0.04); linea.set(LUZ.si); b.onClose(() => (c.world.state.alarm = 0));
-  void c.cut(b.shot(0.0, 0.36, 0, [0.15, 1.05, 5.2], 18.5), 0); await c.wait(300);
+  const casa = b.make((k, m) => {
+    k.add(rbox(0.96, 1.3, 0.5, 0.02), m.pintura, "#b98468", { p: [0, 0.65, 0] }); k.add(rbox(1.0, 0.1, 0.54, 0.012), m.mate, "#8a5f4c", { p: [0, 0.05, 0] }); k.add(rbox(1.06, 0.07, 0.6, 0.012), m.mate, "#5a4540", { p: [0, 1.33, 0] }); k.add(rbox(0.14, 0.2, 0.14, 0.01), m.mate, "#8a5f4c", { p: [0.3, 1.45, -0.05] });
+    for (const x of [-0.29, 0.29]) for (const y of [0.45, 0.86]) { k.add(rbox(0.25, 0.27, 0.014, 0.004), m.pintura, "#efe3c8", { p: [x, y, 0.25] }); k.add(rbox(0.21, 0.23, 0.014, 0.003), m.pintura, "#2a2c3a", { p: [x, y, 0.255] }); }
+    k.add(rbox(0.2, 0.42, 0.016, 0.004), m.pintura, "#5d3324", { p: [0, 0.23, 0.254] });
+  }, [0.68, 0, -0.38]);
+  b.label("Hannover", 0.72, 0.15, [0, 1.16, 0.258], { bg: CREMA, size: 0.82 }, casa);
+  const vent = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.23), new THREE.MeshStandardMaterial({ color: "#3a2208", emissive: "#ffb347", emissiveIntensity: 2.4 })); vent.position.set(-0.29, 0.86, 0.265); casa.add(vent);
+  // la línea, en primer término: dos postes y el tramo que se va a cortar entre ellos
+  const Z = 0.62, P = [-0.34, 0.74], H = 0.66;
+  b.make((k, m) => { for (const x of P) { k.add(rcyl(0.024, 0.02, H + 0.03, 0.005), m.madera, "#7b4c2a", { p: [x, 0, Z] }); k.add(rcyl(0.09, 0.08, 0.035, 0.01), m.madera, "#5d3820", { p: [x, 0, Z] }); k.add(rbox(0.3, 0.035, 0.035, 0.008), m.madera, "#5d3820", { p: [x, H - 0.05, Z - 0.01] }); for (const s of [-0.12, 0, 0.12]) k.add(turned([[0.022, 0], [0.026, 0.02], [0.016, 0.035], [0.02, 0.05], [0, 0.06]], 16), m.pintura, "#e8f0ec", { p: [x + s, H - (s ? 0.035 : -0.02), Z] }); } });
+  cable(b, [[-0.62, 0.03, -0.1], [-0.5, 0.03, 0.4], [-0.38, 0.2, Z - 0.02], [P[0], H, Z]], ROJO, 0.019); cable(b, [[P[1], H, Z], [0.8, 0.52, 0.35], [0.86, 0.3, 0.05], [0.88, 0.28, -0.14]], ROJO, 0.019);
+  const tramo = (x: number, s: number) => { const g = new THREE.Group(); g.position.set(x, H, Z); b.top.add(g); b.make((k, m) => { k.add(tube([[0, 0, 0], [s * 0.18, -0.045, 0], [s * 0.36, -0.07, 0], [s * 0.53, -0.075, 0]], 0.019, 40, 10), m.pintura, ROJO); }, [0, 0, 0], g); b.make((k, m) => { for (const q of [-0.014, 0, 0.014]) k.add(tube([[s * 0.52, -0.075, 0], [s * 0.545, -0.075 + q * 0.6, 0], [s * 0.57, -0.075 + q * 1.8, q]], 0.005, 8, 6), m.metal, LATON); }, [0, 0, 0], g).visible = false; return g; }, izq = tramo(P[0], 1), der = tramo(P[1], -1);
+  const linea = b.lamp([-0.32, 1.42, 0], 0.05, casa); linea.set(LUZ.si); b.onClose(() => (c.world.state.alarm = 0));
+  const plano = b.shot(-0.12, 0.72, 0, [0.25, 0.85, 3.5], 30);
+  await b.travel(b.shot(-0.5, 0.75, -0.2, [0.3, 0.75, 3.0], 27), plano, 1.6);
+  c.snd.papel(); await Promise.all(cola.map((g, i) => c.wait(i * 110).then(() => { g.visible = true; return hop(c, g, [cx[i], B0, 0], 0.45, 0.12); }))); await c.wait(200);
   for (let i = 0; i < 3; i++) {
     const g = cola[i]; c.snd.papel(); void flip(b, serv.value, String(i + 1), undefined, 0.2);
-    const va = hop(c, g, [0.72, 0.36, 0.14], 0.6, 0.16), enc = c.tween(0.6, (k) => g.scale.setScalar(1 - k * 0.75));
-    await Promise.all([va, enc, ...cola.slice(i + 1).map((h, j) => c.wait(140).then(() => slide(c, h, [cx[j], 0.03, 0], 0.35)))]); g.visible = false; c.snd.tecla(); await c.wait(170);
-    if (i === 1) { void c.cut(b.shot(0.5, 0.42, 0, [0.0, 0.85, 5.7], 20), 1.4); void b.barks(1700); await c.wait(1000); }
+    await Promise.all([hop(c, g, [0.39, 0.8, -0.1], 0.6, 0.25), c.tween(0.6, (k) => g.scale.setScalar(1 - k * 0.72)), ...cola.slice(i + 1).map((h, j) => c.wait(140).then(() => slide(c, h, [cx[j], B0, 0], 0.35)))]); g.visible = false; c.snd.tecla(); await c.wait(120);
+    if (i === 1) { void b.barks(1500); await c.wait(900); }
   }
-  await c.wait(350);
+  void c.cut(b.shot(0.2, 0.62, 0.3, [0.1, 0.45, 2.6], 27.5), 0.6); await c.wait(750);
   // la cortan en origen
   c.snd.giro(); c.snd.alarma(); c.world.state.alarm = 1; linea.set(LUZ.no); vent.material.emissiveIntensity = 0;
-  const chispa = b.lamp([0.3, 0.32, 0], 0.05); chispa.set("#fff6c8"); await Promise.all([c.tween(0.3, (k) => chispa.mesh.scale.setScalar(Math.max(0.001, (1 - k) * 1.5))), c.tween(0.45, (k) => { izq.rotation.z = -k * 0.75; der.rotation.z = k * 1.35; })]);
-  c.world.state.alarm = 0; const imprime = b.printer([-0.62, 0, 0.4], 0.05); await imprime(); await c.wait(700);
+  for (const g of [izq, der]) g.children.forEach((h) => (h.visible = true)); // asoma el cobre
+  const chispa = b.lamp([(P[0] + P[1]) / 2, H - 0.06, Z], 0.075); chispa.set("#fff6c8"); const M = new THREE.Vector3((P[0] + P[1]) / 2, H - 0.06, Z), brasas = Array.from({ length: 12 }, (_, i) => { const l = b.lamp([M.x, M.y, M.z], 0.014); l.set("#ffd070"); return { m: l.mesh, a: (i / 12) * Math.PI * 2, v: 0.35 + (i % 3) * 0.16 }; });
+  await Promise.all([
+    c.tween(0.35, (k) => chispa.mesh.scale.setScalar(Math.max(0.001, (1 - k) * 1.6))),
+    c.tween(0.7, (k) => brasas.forEach((q) => { q.m.position.set(M.x + Math.cos(q.a) * q.v * k, Math.max(0.02, M.y + Math.sin(q.a) * q.v * k - 0.75 * k * k), M.z + 0.1 * k); q.m.scale.setScalar(Math.max(0.001, 1 - k)); })),
+    c.tween(0.55, (k) => { const g = k < 0.7 ? (k / 0.7) * 1.05 : 1.05 - Math.sin(((k - 0.7) / 0.3) * Math.PI) * 0.16; izq.rotation.z = -g; der.rotation.z = g; }),
+  ]); await c.wait(450);
+  c.world.state.alarm = 0; void c.cut(plano, 0.7); const imprime = b.printer([-0.97, B0, 0.02], 0.08); await imprime(); await c.wait(600);
 });
 
 export const ACTO5 = { m21, m22, m23, m24, m25 };

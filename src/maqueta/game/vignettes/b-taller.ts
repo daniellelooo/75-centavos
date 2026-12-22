@@ -42,7 +42,7 @@ export class Bench {
   private back: (() => void)[] = [];
   private lejos = 1.56;
   private readonly noche: boolean;
-  constructor(readonly c: Ctx, readonly at: V3 = [-0.3, 0.72, 0.35]) {
+  constructor(readonly c: Ctx, readonly at: V3 = [-0.3, 0.72, 0.35], readonly giro = 0) {
     for (const w of ["sam", "ruth", "kessler"] as Who[]) {
       const f = c.figs[w], p = f.position.clone(), h = f.heading, g = f.gesture;
       this.back.push(() => { f.position.copy(p); f.heading = f.root.rotation.y = h; f.gesture = g; f.lookAt = null; f.mood = "normal"; f.speaking = false; });
@@ -51,10 +51,15 @@ export class Bench {
     // de noche se acerca la lámpara de pie: mover una luz no obliga a recompilar los materiales
     const luz = c.world.warm.find((l) => l instanceof THREE.PointLight);
     if (this.noche && luz) { const p = luz.position.clone(), q = luz.color.clone(); luz.position.set(at[0] + 0.4, at[1] + 1.5, at[2] + 1.9); luz.color.multiplyScalar(2.3); this.back.push(() => { luz.position.copy(p); luz.color.copy(q); }); }
-    this.top.position.set(...at); c.add(this.top);
+    this.top.position.set(...at); this.top.rotation.y = giro; c.add(this.top);
   }
   close() { this.back.forEach((f) => f()); this.texs.forEach((t) => t.dispose()); }
   onClose(f: () => void) { this.back.push(f); }
+  /** Trae la lámpara de la mesa de Ruth a un punto de la escena para que alumbre lo importante. */
+  foco(x: number, y: number, z: number, fuerza: number) {
+    const l = this.c.world.warm.filter((q) => q instanceof THREE.PointLight)[1]; if (!l) return;
+    const p = l.position.clone(), q = l.color.clone(); l.position.copy(this.p(x, y, z)); l.color.set("#ffe0b8").multiplyScalar(fuerza); this.back.push(() => { l.position.copy(p); l.color.copy(q); });
+  }
 
   /** La mesa con ruedas donde se monta el invento. */
   table(w = 2.3, d = 1.06) {
@@ -116,7 +121,7 @@ export class Bench {
     };
   }
   /** Coloca a alguien en un punto del cuarto, mirando a otro, al instante. */
-  put(who: Who, x: number, z: number, tx = this.at[0], tz = this.at[2] + 0.9, look: V3 | null = [this.at[0], this.at[1] + 0.25, this.at[2]]) {
+  put(who: Who, x: number, z: number, tx = this.p(0, 0, 0.9).x, tz = this.p(0, 0, 0.9).z, look: V3 | null = [this.at[0], this.at[1] + 0.25, this.at[2]]) {
     const f = this.c.figs[who]; if (!f.root.visible) return;
     f.position.set(x, 0, z); f.heading = f.root.rotation.y = Math.atan2(tx - x, tz - z); f.sitting = f.typing = false; f.gesture = ""; f.walking = 0; f.lookAt = look ? V(...look) : null;
   }
@@ -126,22 +131,22 @@ export class Bench {
     for (const w of ["sam", "ruth", "kessler"] as Who[]) if (w !== left && w !== right) this.put(w, w === "kessler" ? 5.6 : -5, 2.2);
   }
   /** Punto de la mesa en coordenadas del cuarto. */
-  p(x: number, y: number, z: number) { return V(this.at[0] + x, this.at[1] + y, this.at[2] + z); }
+  p(x: number, y: number, z: number) { return V(x, y, z).multiplyScalar(this.top.scale.x).applyAxisAngle(V(0, 1, 0), this.giro).add(V(...this.at)); }
   /** Plano sobre la mesa: a qué punto mira, desde qué lado, distancia y ángulo. */
-  shot(x: number, y: number, z: number, from: V3, fov = 22, aperture = 0.6): Shot { const l = this.p(x, y, z); return { pos: l.clone().add(V(...from)), look: l, fov: (fov * 1.13 * this.lejos) / 1.56, focus: l, aperture }; }
+  shot(x: number, y: number, z: number, from: V3, fov = 22, aperture = 0.6): Shot { const l = this.p(x, y, z); return { pos: l.clone().add(V(...from).applyAxisAngle(V(0, 1, 0), this.giro)), look: l, fov: (fov * 1.13 * this.lejos) / 1.56, focus: l, aperture }; }
   /** Corte a un plano y, desde ahí, viaje lento a otro. */
   async travel(a: Shot, z: Shot, secs: number) { void this.c.cut(a, 0); await this.c.wait(70); void this.c.cut(z, secs); }
   /** Comentarios que ya define la misión, dichos por quien toca. */
   async barks(ms = 1800) {
     for (const [who, text] of stageOf(this.c.mission.id).effect?.barks ?? []) {
       const f = this.c.figs[who as Who]; if (!f?.root.visible) continue;
-      const h = f.heading, l = f.lookAt; f.heading = Math.atan2(this.at[0] - f.position.x, this.at[2] + 2.6 - f.position.z) * 0.6; f.lookAt = this.p(0, 0.6, 5); f.mood = "alegre"; f.speaking = true; void this.c.wait(900).then(() => (f.speaking = false));
+      const h = f.heading, l = f.lookAt; const d = this.p(0, 0, 2.6).sub(f.position).applyAxisAngle(V(0, 1, 0), -this.giro); f.heading = this.giro + Math.atan2(d.x, d.z) * 0.6; f.lookAt = this.p(0, 0.6, 5); f.mood = "alegre"; f.speaking = true; void this.c.wait(900).then(() => (f.speaking = false));
       await this.c.bark(who as Who, text, ms); f.mood = "normal"; f.heading = h; f.lookAt = l;
     }
   }
 }
 /** Envuelve una escena para que siempre devuelva a la gente a su sitio y suelte sus texturas. */
-export const act = (at: V3 | undefined, fn: (c: Ctx, b: Bench) => Promise<void>): Vignette => async (c) => { const b = new Bench(c, at); try { await fn(c, b); } finally { b.close(); } };
+export const act = (at: V3 | undefined, fn: (c: Ctx, b: Bench) => Promise<void>, giro = 0): Vignette => async (c) => { const b = new Bench(c, at, giro); try { await fn(c, b); } finally { b.close(); } };
 
 export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 /** Salto en arco de un punto a otro. */
