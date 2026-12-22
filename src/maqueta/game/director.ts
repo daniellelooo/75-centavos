@@ -105,6 +105,11 @@ function twoShot(a: Figure, b: Figure): () => Shot {
 function single(f: Figure): () => Shot {
   const h = V(f.position.x, 1.18, f.position.z), an = f.root.rotation.y, d = Math.atan2(Math.sin(an), Math.cos(an));
   const p = around(h, d + (Math.cos(d + 0.45) > Math.cos(d - 0.45) ? 0.45 : -0.45), 3.7, 1.42), t0 = T, dir = h.clone().sub(p).normalize();
+  // si el único hueco para la cámara queda a su espalda, se gira hasta que se le vea la cara
+  const c = Math.atan2(p.x - h.x, p.z - h.z), q = Math.atan2(Math.sin(an - c), Math.cos(an - c));
+  if (Math.abs(q) > 0.75) { f.heading = c + Math.sign(q) * 0.55; snap(f); f.lookAt = null; }
+  // y si la cabeza miraba a otra parte (el monitor, la ventana), vuelve al frente
+  if (f.lookAt) { const l = Math.atan2(f.lookAt.x - h.x, f.lookAt.z - h.z); if (Math.abs(Math.atan2(Math.sin(l - c), Math.cos(l - c))) > 1.3) f.lookAt = null; }
   return () => { const k = CALM ? 0 : Math.min(0.45, (T - t0) * 0.05); return { pos: V(p.x + dir.x * k + mouse.x * 0.1, p.y, p.z + dir.z * k), look: V(h.x, 0.98, h.z), fov: 20, focus: h, aperture: 1 }; };
 }
 
@@ -368,6 +373,9 @@ async function mission(m: Mission) {
   const doc = stageOf(m.id).pickup?.doc; if (doc && !paper.visible) carry(doc.title, doc.body);
   let logs: string[] | null = null;
   void cut(play, 1);
+  // nadie se queda plantado delante de la silla
+  const seat = spot("terminal").stand;
+  for (const w of ["ruth", "kessler"] as const) { const p = figs[w].position; if (figs[w].root.visible && Math.hypot(p.x - seat[0], p.z - seat[1]) < 1.35) void walkers[w].walk(w === "ruth" ? [0.1, -0.7] : [0.9, -0.2], 2.6).then(() => { face(figs[w], seat[0], seat[1]); figs[w].lookAt = null; }); }
   while (!logs) {
     goal("Siéntate a la terminal.", m.title);
     const id = await roam(() => [optSpot("terminal", true), ...extras()]);
@@ -488,13 +496,15 @@ function loop() {
     else if (held) { walkers.sam.dir = [0, 0]; held = false; }
     for (const f of [...ticks]) f(dt, T);
     for (const w of names) { const on = figs[w].root; if (hidden.has(w)) on.visible = false; else if (hidden.size === 0 && on.userData.oculta) on.visible = true; on.userData.oculta = hidden.has(w); if (on.visible) { walkers[w].update(dt); figs[w].update(dt); } }
+    // al sentarse, la cámara entra por encima del hombro: Sam se quita justo antes de atravesarlo
+    if (diving && !term && figs.sam.root.visible && cam.cam.position.distanceTo(V(figs.sam.position.x, 1.15, figs.sam.position.z)) < 2.1) figs.sam.root.visible = world.chair.visible = false;
     if (choose) follow.lerp(figs.sam.position, 1 - Math.exp(-dt * 3.2));
     world.state.dive += ((term || diving ? 1 : 0) - world.state.dive) * Math.min(1, dt * 4);
     world.dustMat.uniforms.px.value = ratio;
     if (other3D) upd3D?.(dt, T); else world.update(dt, T);
     cam.update(dt, post);
     near = null;
-    if (free()) { let bd = 9; for (const a of options) { const d = Math.hypot(a.at[0] - figs.sam.position.x, a.at[1] - figs.sam.position.z) - (a.main ? 0.25 : 0); if (d < a.reach && d < bd) { bd = d; near = a; } } }
+    if (free()) { let bd = 9; for (const a of options) { const d = Math.hypot(a.at[0] - figs.sam.position.x, a.at[1] - figs.sam.position.z) - (a.main ? 0.6 : 0); if (d < a.reach && d < bd) { bd = d; near = a; } } }
     if (near) { const [x, y] = cam.screen(near.tip); showTag(near.label, x, Math.max(90, y)); } else showTag(null);
     for (const b of balloons) { const [x, y] = b.at(); b.el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`; }
     if (term) { const a = cam.screen(V(SCREEN.x - SCREEN.w / 2, SCREEN.y - 0.035 + SCREEN.h / 2, SCREEN.z - 0.02)), b = cam.screen(V(SCREEN.x + SCREEN.w / 2, SCREEN.y - 0.035 - SCREEN.h / 2, SCREEN.z - 0.02)); term.place({ x: a[0] - 5, y: a[1] - 4, w: b[0] - a[0] + 10, h: b[1] - a[1] + 8 }); }
