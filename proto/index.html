@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>75 Centavos: tres versiones de la primera misión</title>
+<style>
+  body { margin: 0; background: #15130f; color: #f1e8d5; font: 600 16px/1.5 Charter, Georgia, serif; }
+  main { max-width: 1760px; margin: 0 auto; padding: 28px 28px 48px; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 0 0 24px; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  @media (max-width: 1050px) { .tres { grid-template-columns: 1fr; } }
+  video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+  h2 { font-size: 24px; margin: 14px 0 4px; }
+  p { margin: 0 0 10px; color: #d8ccb4; }
+  p b { color: #f1e8d5; }
+  a { display: inline-block; margin-top: 4px; padding: 10px 18px; background: #f0a030; color: #15130f; text-decoration: none; }
+  a:hover, a:focus-visible { background: #ffc061; }
+</style>
+</head>
+<body>
+<main>
+  <h1>La misma misión en tres versiones</h1>
+  <div class="tres">
+    <article>
+      <video src="./media/maqueta.mp4" poster="./media/maqueta.jpg" autoplay muted loop playsinline controls></video>
+      <h2>A. La maqueta</h2>
+      <p><b>A favor:</b> caminas por el cuarto, los personajes tienen cuerpo y gestos, y el formato sirve para las cinco historias.</p>
+      <p><b>En contra:</b> es la menos tensa, y de lejos las caras se ven pequeñas.</p>
+      <a href="./maqueta/index.html">Jugar la A</a>
+    </article>
+    <article>
+      <video src="./media/silla.mp4" poster="./media/silla.jpg" autoplay muted loop playsinline controls></video>
+      <h2>B. La silla de Sam</h2>
+      <p><b>A favor:</b> es la que más te mete en 1986, y programar en ese monitor se siente de verdad.</p>
+      <p><b>En contra:</b> los personajes casi no se ven, y no caminas libremente.</p>
+      <a href="./silla/index.html">Jugar la B</a>
+    </article>
+    <article>
+      <video src="./media/tinta.mp4" poster="./media/tinta.jpg" autoplay muted loop playsinline controls></video>
+      <h2>C. Tinta</h2>
+      <p><b>A favor:</b> es la de más personalidad y la que mejor cuenta la historia.</p>
+      <p><b>En contra:</b> cada pose y cada escena se dibujan aparte, y son 30 misiones.</p>
+      <a href="./tinta/index.html">Jugar la C</a>
+    </article>
+  </div>
+</main>
+</body>
+</html>

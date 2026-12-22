@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>75 Centavos: la silla de Sam</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="vista" tabindex="0" aria-label="El sótano, visto desde la silla de Sam. Flechas para mirar las cosas, Intro para acercarse, Escape para volver."></canvas>
+    <div id="fundido"></div>
+    <p id="nombre" aria-hidden="true"></p>
+    <div id="voz" role="status" aria-live="polite"></div>
+    <button id="portada" type="button"><span class="titulo">75 Centavos</span><span class="siga">Haz clic para sentarte</span></button>
+    <button id="sonido" type="button" aria-pressed="false" hidden>Silenciar</button>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

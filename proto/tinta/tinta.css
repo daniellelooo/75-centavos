@@ -1,0 +1,22 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #efe4cb; color: #14100f; }
+#papel { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#lectura { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#capa { position: fixed; width: 1440px; height: 810px; transform: scale(var(--s, 1)); transform-origin: 0 0; pointer-events: none; }
+.crt { position: absolute; left: 478px; top: 88px; width: 850px; height: 616px; display: flex; flex-direction: column; gap: 14px; pointer-events: auto; color: #ffb13d; font: 25px/1.22 VT323, monospace; transition: opacity .2s; }
+.crt.off { opacity: 0; pointer-events: none; }
+.crt p { margin: 0; color: #f3e8cf; font-size: 27px; }
+.crt b { font-weight: 400; color: #ffb13d; }
+.crt .ed { height: 212px; flex: none; border-top: 3px solid #8a5a1c; border-bottom: 3px solid #8a5a1c; font-size: 30px; padding: 6px 0; }
+.crt .row { display: flex; align-items: center; gap: 12px; }
+.crt .row .muted { margin-left: auto; }
+.crt button { font: 28px/1 VT323, monospace; padding: 9px 20px 11px; border: 3px solid #ffb13d; background: none; color: #ffb13d; cursor: pointer; }
+.crt button.run { background: #ffb13d; color: #14100f; }
+.crt button:hover, .crt button:focus-visible { background: #f3e8cf; border-color: #f3e8cf; color: #14100f; outline: none; }
+.crt button:disabled { opacity: .5; }
+.crt .con { flex: 1; min-height: 0; overflow: auto; scrollbar-color: #8a5a1c transparent; }
+.crt .con pre { margin: 6px 0 0; font: inherit; color: #9fc6e6; white-space: pre-wrap; }
+.crt .muted { color: #c79a55; font-size: 23px; }
+.crt .log::before { content: "> "; }
+.crt .bad { color: #f3e8cf; margin-top: 4px; }
+.crt .good { color: #9fc6e6; }
