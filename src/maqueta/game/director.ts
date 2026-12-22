@@ -153,7 +153,7 @@ async function talk(lines: Line[], o: { film?: boolean; gesture?: Figure["gestur
 /** Junta a Sam con quienes hablan en esas líneas (entrando por la puerta si no estaban) y habla. */
 async function scene_(lines: Line[], spots?: Partial<Record<Who, P2>>): Promise<void> {
   const cast = [...new Set<Who>(["sam", ...lines.map((l) => l.who).filter(isWho)])];
-  const base = { sam: [-1.45, -0.55], ruth: [-0.35, -0.95], kessler: [0.75, -0.35], margarita: [-0.35, -0.95], gus: [-0.35, -0.95], rochy: [-0.35, -0.95], ...spots } as Record<Who, P2>;
+  const base = { sam: [-1.45, -0.55], ruth: [-0.35, -0.95], kessler: cast.includes("ruth") ? [0.75, -0.35] : [-0.25, -0.75], margarita: [-0.35, -0.95], gus: [-0.35, -0.95], rochy: [-0.35, -0.95], ...spots } as Record<Who, P2>;
   const late = cast.filter((w) => !figs[w].root.visible);
   for (const w of cast) if (!late.includes(w)) put(w, base[w], figs[w].heading);
   gather(cast.filter((w) => !late.includes(w)).map((w) => figs[w])); for (const w of cast) snap(figs[w]);

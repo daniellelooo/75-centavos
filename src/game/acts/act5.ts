@@ -142,7 +142,7 @@ export const ACT5: Mission[] = [
       const got = p as unknown[];
       if (got[0] === 4) return { pass: false, feedback: "Las dos rutas comparten saltos. El array debe crearse en el constructor con this.saltos = []." };
       if (!same(got, [3, "Berkeley", 1, "Oakland"])) return { pass: false, feedback: `Obtuve ${show(got)} y debía ser [3,"Berkeley",1,"Oakland"]. ultimo() es this.saltos[this.saltos.length - 1].` };
-      return { pass: true, feedback: "Tres saltos, de Hannover a Berkeley, en un solo objeto." };
+      return { pass: true, feedback: "De Hannover a Berkeley, salto a salto, en un solo objeto." };
     },
     hints: [
       "Cada método trabaja con this.saltos: agregar lo llena con push, total pregunta su length y ultimo lee la última posición.",
