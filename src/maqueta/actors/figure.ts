@@ -51,14 +51,14 @@ const paint = (color: string, roughness = 0.4) => new THREE.MeshStandardMaterial
 
 export type Mood = "normal" | "sorpresa" | "serio" | "alegre" | "preocupado" | "risa";
 type Who = "sam" | "ruth" | "kessler";
-interface Face { iris: string; luz: string; brow: string; browW: number; lash: boolean; blush: string; lip: string; freckles?: boolean; old?: boolean; suave?: boolean; barba?: boolean; mouthY: number; eye: number; tono?: string }
+interface Face { iris: string; luz: string; brow: string; browW: number; lash: boolean; blush: string; lip: string; freckles?: boolean; old?: boolean; suave?: boolean; barba?: boolean; /** párpado en reposo, inclinación del ojo, ancho y boca propia: el carácter */ lid?: number; cae?: number; ancho?: number; boca?: "duda" | "lista" | "seca" | "dulce" | "bigote" | "ladeada"; mouthY: number; eye: number; tono?: string }
 const FACES: Record<Who | Mentor, Face> = {
-  sam: { iris: "#5a351d", luz: "#b87a42", brow: "#2a2850", browW: 12, lash: false, blush: "rgba(226,92,62,.34)", lip: "#8a3a2c", mouthY: 388, eye: 1 },
-  ruth: { iris: "#1f6a4e", luz: "#6fc598", brow: "#a8411c", browW: 9, lash: true, blush: "rgba(236,84,74,.42)", lip: "#b23f38", freckles: true, mouthY: 386, eye: 1.04 },
-  kessler: { iris: "#35527e", luz: "#86aad2", brow: "", browW: 0, lash: false, blush: "rgba(224,88,60,.38)", lip: "#8c4234", old: true, mouthY: 416, eye: 0.84 },
-  margarita: { iris: "#573783", luz: "#a987d6", brow: "#a3a3b8", browW: 10, lash: true, blush: "rgba(232,92,82,.36)", lip: "#b0433e", suave: true, mouthY: 387, eye: 0.98 },
-  gus: { iris: "#47632f", luz: "#9cb673", brow: "", browW: 0, lash: false, blush: "rgba(222,78,48,.4)", lip: "#8c4234", old: true, mouthY: 393, eye: 0.84 },
-  rochy: { iris: "#4b2e18", luz: "#a9743f", brow: "#4f331f", browW: 14, lash: false, blush: "rgba(232,96,64,.38)", lip: "#94453a", barba: true, mouthY: 392, eye: 0.92 },
+  sam: { iris: "#5a351d", luz: "#b87a42", brow: "#2a2850", browW: 12, lash: false, blush: "rgba(226,92,62,.34)", lip: "#8a3a2c", mouthY: 388, eye: 1.12, lid: 6, cae: 0.1, boca: "duda" },
+  ruth: { iris: "#1f6a4e", luz: "#6fc598", brow: "#a8411c", browW: 9, lash: true, blush: "rgba(236,84,74,.42)", lip: "#b23f38", freckles: true, mouthY: 386, eye: 1.2, lid: 0, cae: -0.1, ancho: 1.06, boca: "lista" },
+  kessler: { iris: "#35527e", luz: "#86aad2", brow: "", browW: 0, lash: false, blush: "rgba(224,88,60,.38)", lip: "#8c4234", old: true, mouthY: 416, eye: 0.86, lid: 21, cae: 0.12, boca: "seca" },
+  margarita: { iris: "#573783", luz: "#a987d6", brow: "#a3a3b8", browW: 10, lash: true, blush: "rgba(232,92,82,.36)", lip: "#b0433e", suave: true, mouthY: 387, eye: 1.06, lid: 8, cae: 0.06, ancho: 1.04, boca: "dulce" },
+  gus: { iris: "#47632f", luz: "#9cb673", brow: "", browW: 0, lash: false, blush: "rgba(222,78,48,.4)", lip: "#8c4234", old: true, mouthY: 393, eye: 0.9, lid: 13, cae: 0.04, boca: "bigote" },
+  rochy: { iris: "#4b2e18", luz: "#a9743f", brow: "#4f331f", browW: 14, lash: false, blush: "rgba(232,96,64,.38)", lip: "#94453a", barba: true, mouthY: 392, eye: 1.08, lid: 25, cae: 0.05, ancho: 1.08, boca: "ladeada" },
 };
 /** Formas de la boca al hablar: cerrada, entreabierta, a, e, o. */
 type Mouth = 0 | 1 | 2 | 3 | 4;
@@ -91,13 +91,13 @@ function paintFace(c: Ctx, f: Face, mood: Mood, blink: boolean, mouth: Mouth, ga
     const warm = mood === "alegre" || mood === "risa" ? 1 : 0.72, g = c.createRadialGradient(s * 34, 74, 2, s * 34, 74, 56);
     g.addColorStop(0, f.blush); g.addColorStop(1, "rgba(220,90,70,0)"); c.globalAlpha = warm; c.fillStyle = g; c.fillRect(-100, 10, 200, 140); c.globalAlpha = 1;
     if (f.freckles) { c.fillStyle = "rgba(176,82,44,.55)"; for (const [x, y, r] of [[14, 60, 3.4], [30, 70, 3], [44, 58, 3.2], [24, 84, 2.6], [2, 72, 2.6]]) { c.beginPath(); c.arc(s * x, y, r, 0, 7); c.fill(); } }
-    c.strokeStyle = ink; c.scale(f.eye, f.eye);
+    c.strokeStyle = ink; c.rotate(s * (f.cae ?? 0)); c.scale(f.eye * (f.ancho ?? 1), f.eye);
     if (mood === "risa") { c.lineWidth = 10; c.beginPath(); c.arc(0, 22, 34, Math.PI * 1.13, Math.PI * 1.87); c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(s * 34, 8); c.lineTo(s * 46, 0); c.stroke(); }
     else if (blink) { c.lineWidth = 9; c.beginPath(); c.arc(0, -12, 34, Math.PI * 0.16, Math.PI * 0.84); c.stroke(); }
     else {
       c.scale(1, tall);
       // cuánto baja el párpado de arriba y cuánto sube el de abajo
-      const lid = f.old ? (mood === "sorpresa" ? 2 : mood === "serio" ? 24 : 15) : mood === "serio" ? 19 : mood === "preocupado" ? 7 : 3, low = mood === "alegre" ? 20 : 0;
+      const own = f.lid ?? 3, lid = mood === "sorpresa" ? 0 : mood === "serio" ? Math.max(own, 21) : mood === "preocupado" ? own * 0.6 + 3 : own, low = mood === "alegre" ? 20 : 0;
       const pup = mood === "sorpresa" ? 0.8 : 1, px = -s * 2 + gaze * 8, py = mood === "preocupado" ? 5 : 3, W = 36, H = 45;
       const forma = () => { c.beginPath(); c.moveTo(-W, 4); c.bezierCurveTo(-W, -H * 0.86 + lid, -W * 0.5, -H + lid, 0, -H + lid); c.bezierCurveTo(W * 0.5, -H + lid, W, -H * 0.86 + lid, W, 4); c.bezierCurveTo(W, H * 0.8 - low, W * 0.55, H - low * 1.6, 0, H - low * 1.6); c.bezierCurveTo(-W * 0.55, H - low * 1.6, -W, H * 0.8 - low, -W, 4); c.closePath(); };
       c.save(); forma(); c.clip();
@@ -145,6 +145,11 @@ function paintFace(c: Ctx, f: Face, mood: Mood, blink: boolean, mouth: Mouth, ga
     if (mood === "alegre") { c.moveTo(-31, -9); c.quadraticCurveTo(0, 23, 31, -9); c.stroke(); c.lineWidth = 5; c.beginPath(); c.moveTo(-36, -8); c.lineTo(-27, -13); c.moveTo(36, -8); c.lineTo(27, -13); }
     else if (mood === "serio") { c.moveTo(-19, 4); c.quadraticCurveTo(0, -1, 19, 4); }
     else if (mood === "preocupado") { c.moveTo(-20, 7); c.quadraticCurveTo(-11, -6, -1, 2); c.quadraticCurveTo(9, 9, 20, 0); }
+    else if (f.boca === "lista") { c.moveTo(-24, -6); c.quadraticCurveTo(4, 17, 28, -9); c.moveTo(31, -13); c.lineTo(26, -4); }
+    else if (f.boca === "seca") { c.moveTo(-20, 5); c.quadraticCurveTo(0, -4, 20, 5); }
+    else if (f.boca === "dulce") { c.moveTo(-23, -5); c.quadraticCurveTo(0, 15, 23, -5); c.moveTo(-28, -6); c.lineTo(-20, -9); c.moveTo(28, -6); c.lineTo(20, -9); }
+    else if (f.boca === "ladeada") { c.moveTo(-22, 5); c.quadraticCurveTo(8, 9, 30, -9); c.moveTo(34, -13); c.lineTo(28, -3); }
+    else if (f.boca === "duda") { c.moveTo(-22, 2); c.quadraticCurveTo(-8, -5, 2, 1); c.quadraticCurveTo(12, 6, 24, -4); }
     else { c.moveTo(-20, -3); c.quadraticCurveTo(2, 10, 23, -6); }
     c.stroke();
   }
@@ -181,6 +186,9 @@ function reach(shoulder: number, target: V3, low: boolean): [x: number, y: numbe
 
 /** Pelo peinado de la trenza, atado a la cabeza pero con caída propia. */
 interface Braid { g: THREE.Object3D; ax: number; az: number; vx: number; vz: number }
+
+/** Talla de cada uno: [ancho, alto]. */
+const TALLA: Record<Who | Mentor, [number, number]> = { sam: [0.97, 1.05], ruth: [0.95, 0.95], kessler: [1.02, 0.97], margarita: [0.91, 0.89], gus: [1.1, 1.08], rochy: [1.03, 0.99] };
 
 export class Figure {
   readonly root = new THREE.Group();
@@ -222,6 +230,7 @@ export class Figure {
 
   constructor(readonly who: Who | Mentor) {
     const M = moldes.get(who); if (!M) throw new Error(`Falta cargar la figura ${who}`); const m = M.m;
+    this.root.scale.set(TALLA[who][0], TALLA[who][1], TALLA[who][0]);
     this.mold = who; this.sx = m.sx; this.heavy = m.pesado; this.belly = m.rz - 0.145; this.face = { ...FACES[who], tono: m.tono };
     const bone = (parent: THREE.Object3D, x: number, y: number, z: number) => { const b = new THREE.Bone(); b.position.set(x, y, z); parent.add(b); return b; };
     // ---- huesos, en el mismo orden que tools/maqueta/esculpir/disenos.mjs
@@ -264,8 +273,9 @@ export class Figure {
     if (this.mold === "kessler") { this.to(g, "L", -0.02, 0.5, -0.24); this.to(g, "R", 0.02, 0.47, -0.25); g.lean = -0.03; g.bob += Math.max(0, Math.sin(t * 0.8)) * 0.004; }
     else if (this.mold === "margarita") { this.to(g, "L", 0.02, 0.56, 0.21); this.to(g, "R", 0.0, 0.54, 0.23); g.tilt += 0.03; }
     else if (this.mold === "gus" && Math.sin(t * 0.21) > -0.1) { this.to(g, "L", -0.1, 0.62, 0.23); this.to(g, "R", -0.07, 0.68, 0.245); g.lean = -0.04; }
-    else if (this.mold === "rochy") { g.lean = 0.05; g.pitch += 0.05; g.armLz += 0.1; g.armRz += 0.1; }
-    else if (this.mold === "ruth" && Math.sin(t * 0.23) > -0.2) this.to(g, "L", 0.2, 0.52, 0.09);
+    else if (this.mold === "rochy") { g.lean = 0.09; g.pitch += 0.02; g.tilt += 0.09; g.roll += 0.05; g.shift += 0.02; g.armLz += 0.1; this.to(g, "R", 0.27, 0.5, 0.12); }
+    else if (this.mold === "ruth") { g.tilt -= 0.07; g.roll -= 0.045; g.shift -= 0.018; g.lean = -0.02; if (Math.sin(t * 0.23) > -0.4) this.to(g, "L", 0.2, 0.52, 0.09); }
+    else if (this.mold === "sam") { g.tilt += 0.08; g.pitch += 0.03; g.roll += 0.035; g.shift += 0.015; g.lean = 0.03; if (Math.sin(t * 0.19) > -0.3) this.to(g, "R", 0.13, 0.44, 0.12); }
   }
 
   /** Manos al hablar: cada par de segundos cambia de gesto, según el ánimo y la persona. */

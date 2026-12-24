@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { molde } from "./arcilla.mjs";
-import { CADERA, CUELLO, CY, FIGURAS, HOMBRO, RODILLA } from "./disenos.mjs";
+import { CADERA, CUELLO, CY, deforma, FIGURAS, HOMBRO, RODILLA } from "./disenos.mjs";
 
 const OUT = fileURLToPath(new URL("../../../public/maqueta/figuras/", import.meta.url)), args = process.argv.slice(2);
 if (args.length !== 1) { // una por proceso, de tres en tres
@@ -38,6 +38,13 @@ async function hacer(quien) {
       }
     }
   }
+  // la forma propia de la cabeza, con sus normales (jacobiano por diferencias)
+  const D = deforma(quien), e = 1e-3;
+  for (const v of V) {
+    const [x, y, z] = v.p, q = D(v.p), dx = D([x + e, y, z]).map((a, k) => (a - q[k]) / e), dy = D([x, y + e, z]).map((a, k) => (a - q[k]) / e), dz = D([x, y, z + e]).map((a, k) => (a - q[k]) / e);
+    const X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], A = X(dy, dz), B = X(dz, dx), C = X(dx, dy), m = [0, 1, 2].map((k) => A[k] * v.n[0] + B[k] * v.n[1] + C[k] * v.n[2]), l = Math.hypot(...m) || 1;
+    v.p = q; v.n = m.map((a) => a / l);
+  }
   // formato: cabecera JSON + por vértice: pos i16x4, normal i8x4, color u8x4, uv i16x2, huesos u8x4, pesos u8x4, (tipo, brillo, ao, 0) u8x4
   const n = V.length, buf = Buffer.alloc(n * 32); if (n > 65535) throw new Error("demasiados vértices");
   const srgb = (v) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055)));
@@ -47,7 +54,7 @@ async function hacer(quien) {
     const h = v.h.sort((a, b) => b[1] - a[1]).slice(0, 4), s = h.reduce((a, b) => a + b[1], 0); let rest = 255; h.forEach(([b, w], k) => { const q = k === h.length - 1 ? rest : Math.min(rest, Math.round((w / s) * 255)); rest -= q; buf.writeUInt8(b, o + 20 + k); buf.writeUInt8(q, o + 24 + k); });
     buf.writeUInt8(v.tipo, o + 28); buf.writeUInt8(Math.round(v.r * 255), o + 29); buf.writeUInt8(Math.round(v.ao * 255), o + 30);
   });
-  const head = Buffer.from(JSON.stringify({ n, i: I.length, sx: F.sx, rz: F.rz, lx: F.lx, tono: F.tono, pesado: !!F.pesado, falda: !!F.falda, trenza: F.trenza ?? null, cejas: F.cejas ?? null, hombro: HOMBRO, cadera: CADERA, rodilla: RODILLA, cuello: CUELLO }).padEnd(508, " ")), len = Buffer.alloc(4); len.writeUInt32LE(508);
+  const head = Buffer.from(JSON.stringify({ n, i: I.length, sx: F.sx, rz: F.rz, lx: F.lx, tono: F.tono, pesado: !!F.pesado, falda: !!F.falda, trenza: F.trenza ? D(F.trenza) : null, cejas: F.cejas ? D(F.cejas) : null, hombro: HOMBRO, cadera: CADERA, rodilla: RODILLA, cuello: CUELLO }).padEnd(508, " ")), len = Buffer.alloc(4); len.writeUInt32LE(508);
   mkdirSync(OUT, { recursive: true }); writeFileSync(OUT + quien + ".bin", Buffer.concat([len, head, buf, Buffer.from(new Uint16Array(I).buffer)]));
   console.log(quien, n, "vértices", I.length / 3, "triángulos", ((n * 32 + I.length * 2) / 1024) | 0, "KB", ((Date.now() - t0) / 1000).toFixed(1) + "s");
 }

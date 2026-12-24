@@ -25,7 +25,7 @@ function cabeza(o) {
 }
 /** Base del pelo: el cráneo algo más grande, con la ventana de la cara y las orejas abiertas. */
 function pelo(o) {
-  const p = new Pieza("pelo", { color: o.color, tris: o.tris ?? 3600, paso: 0.0055, brillo: o.brillo ?? 0.42, hueso: o.hueso ?? CABEZA });
+  const p = new Pieza("pelo", { color: o.color, tris: o.tris ?? 3600, paso: 0.0055, brillo: o.brillo ?? 0.6, hueso: o.hueso ?? CABEZA });
   const k = o.k ?? 1.07; p.mas(elip([CR[0], CR[1] + 0.004, CR[2] - 0.004], RR.map((v) => v * k)));
   p.menos(elip([0, o.frente ?? 1.03, 0.27], [o.ancho ?? 0.236, (o.linea ?? 1.235) - (o.frente ?? 1.03), 0.265]), 0.015);
   p.menos(caja([0, (o.nuca ?? 1.0) - 0.3, 0.1], [1, 0.6, 1.2], 0.02), 0.03);
@@ -109,7 +109,7 @@ function sam() {
   const V = pieza("ribete", rib, { brillo: 0.92, tris: 900 }), full = secciones(sec);
   for (const s of S) V.mas(cinta([[s * 0.0, 0.655], [s * 0.034, 0.735], [s * 0.066, 0.805], [s * 0.076, 0.845]].map(([x, y]) => pegar(full, [x, y, 0], "delante", 0.002)).concat([[s * 0.07, 0.868, -0.015], [0, 0.872, -0.064]]), 0.0125, 0.0085, full, { n: 26 }), 0.004);
   V.mas(secciones([[0.333, 0.152, 0.118], [0.374, 0.156, 0.121]], 0.009), 0.002);
-  return { tono, sx, lx, rz: 0.12, piezas: [cabeza({ tono, dentro: "#c97a58", mand: [0.178, 0.142, 0.18], nariz: [0.021, 1.072, 0.25] }), H, gafas({ color: "#1d1928", w: 0.083, h: 0.079, e: 2.15, r: 0.0088 }),
+  return { tono, sx, lx, rz: 0.12, piezas: [cabeza({ tono, dentro: "#c97a58", mand: [0.178, 0.142, 0.18], nariz: [0.026, 1.062, 0.262] }), H, gafas({ color: "#1d1928", w: 0.083, h: 0.079, e: 2.15, r: 0.0088 }),
     J, C, V, corbata(C.f, "#a8322f", 0.68), cuelloCamisa(C.f, "#fbf3e0"), manga({ sx, color: lana }), puno({ sx, color: rib, canale: true }), mano({ sx, tono }),
     tronco("cadera", "#3a3f5c", [[0.27, 0.1, 0.08], [0.33, 0.138, 0.104], [0.39, 0.14, 0.106]], { tris: 300 }), pantalon({ lx, color: "#3a3f5c" }), dobladillo({ lx, color: "#444a6b", w: 1 }), zapato({ lx, color: "#6b3a20" })] };
 }
@@ -123,7 +123,7 @@ function ruth() {
     for (const [a, e] of [[0.25, 0.7], [0.65, 0.35], [0.95, 0.0]]) H.mas(mecha([cab(Math.PI - s * 0.06, e + 0.35, 1.05), cab(Math.PI - s * a, e, 1.12), cab(Math.PI - s * (a + 0.45), -0.12, 1.12), [s * 0.262, 1.045, -0.03]], [0.03, 0.066, 0.058, 0.028], [0.02, 0.026, 0.026, 0.022]), 0.012);
   }
   // trenzas: gajos cruzados, cada vez más pequeños, goma y pincel
-  const T = new Pieza("trenza", { color: naranja, tris: 1500, paso: 0.0048, brillo: 0.42, espejo: true, hueso: () => [[12, 1]] }), tx = 0.27, tz = -0.004, ty = 1.03;
+  const T = new Pieza("trenza", { color: naranja, tris: 1500, paso: 0.0048, brillo: 0.6, espejo: true, hueso: () => [[12, 1]] }), tx = 0.27, tz = -0.004, ty = 1.03;
   for (let i = 0; i < 6; i++) { const k = 1 - i * 0.055, y = ty - 0.03 - i * 0.048; for (const s of S) T.mas(elip([tx + s * 0.02 * k, y - (s > 0 ? 0 : 0.024), tz + 0.006], [0.021 * k, 0.04 * k, 0.031 * k], [0, 0, s * 0.62]), 0.005); }
   const fin = ty - 0.33; for (let k = 0; k < 5; k++) { const a = k * 1.257, c = Math.cos(a), d = Math.sin(a); T.mas(cinta([[tx + c * 0.006, fin, tz + d * 0.006], [tx + c * 0.017, fin - 0.034, tz + d * 0.017], [tx + c * 0.008, fin - 0.075, tz + d * 0.008]], [0.012, 0.017, 0.003], [0.012, 0.014, 0.003], null, { n: 8 }), 0.004); }
   const goma = (y, r) => secciones([[y - 0.009, r, r], [y + 0.009, r, r]], 0.008, tx); T.mas((x, y, z) => goma(ty, 0.036)(x, y, z - tz), 0.001, "#f7c21a").mas((x, y, z) => goma(fin + 0.004, 0.026)(x, y, z - tz), 0.001, "#f7c21a");
@@ -134,7 +134,7 @@ function ruth() {
   for (const s of S) D.mas(cinta([[s * 0.08, 0.66], [s * 0.082, 0.73]].map((q) => pegar((x, y, z) => Math.min(full(x, y, z), B.f(x, y, z)), [...q, 0], "delante", 0.004)).concat([pegar(B.f, [s * 0.08, 0.79, 0], "delante", 0.004), pegar(B.f, [s * 0.078, 0, 0.0], "arriba", 0.005), pegar(B.f, [s * 0.075, 0.78, 0], "atras", 0.004), pegar(B.f, [s * 0.07, 0.7, 0], "atras", 0.005)]), 0.019, 0.0065, B.f, { n: 24 }), 0.004);
   const X = pieza("cinto", "#6a371f", { brillo: 0.4, tris: 500 }).mas(secciones([[0.487, 0.128, 0.109], [0.517, 0.128, 0.109]], 0.007)); X.mas(caja([0, 0.502, 0.111], [0.04, 0.038, 0.01], 0.006), 0.001, "#e0aa38"); for (const s of S) boton(X, D.f, s * 0.08, 0.678, 0.0115, "#e0aa38");
   const M = mangaCorta({ sx, color: "#f8efdc", hasta: 0.1, w: 1.12, boca: 0.056, hombro: 0.058 });
-  return { tono, sx, lx, rz: 0.114, falda: true, trenza: [tx, ty, tz], piezas: [cabeza({ tono, dentro: "#dc9274", mand: [0.168, 0.138, 0.175], nariz: [0.018, 1.076, 0.249] }), H, T, gafas({ color: "#eeb021", w: 0.083, h: 0.074, e: 3, r: 0.0092 }),
+  return { tono, sx, lx, rz: 0.114, falda: true, trenza: [tx, ty, tz], piezas: [cabeza({ tono, dentro: "#dc9274", mand: [0.168, 0.138, 0.175], nariz: [0.017, 1.084, 0.254] }), H, T, gafas({ color: "#eeb021", w: 0.083, h: 0.074, e: 3, r: 0.0092 }),
     B, D, X, cuelloCamisa(B.f, "#fff8e8", { a: 0.94, y: 0.868 }), M, vuelta({ sx, color: "#fff8e8", hasta: 0.108, r: 0.054 }), mano({ sx, tono, mano: 0.94, desde: 0.08, brazo: 0.03 }),
     piernaDesnuda({ lx, tono }), media({ lx, color: "#f6ecd6" }), zapato({ lx, color: "#8a3a22" })] };
 }
@@ -163,7 +163,7 @@ function kessler() {
 
 function margarita() {
   const sx = 0.15, lx = 0.064, tono = "#f5cfae", plata = "#dfe0ec", caida = (q) => { const k = q[2] > 0.03 ? paso(0.8, 0.98, q[1]) : paso(0.72, 1.0, q[1]); return [[1, k], [0, 1 - k]]; };
-  const H = pelo({ color: plata, linea: 1.27, nuca: 0.96, ancho: 0.224, tris: 4600, hueso: caida, orejas: false, brillo: 0.36 });
+  const H = pelo({ color: plata, linea: 1.27, nuca: 0.96, ancho: 0.224, tris: 4600, hueso: caida, orejas: false, brillo: 0.58 });
   for (const [a0, a1, e, w] of [[-0.12, -0.85, 0.08, 0.06], [-0.08, -0.5, 0.2, 0.064], [0, -0.14, 0.24, 0.066], [0.06, 0.24, 0.22, 0.066], [0.12, 0.6, 0.16, 0.064], [0.2, 0.92, 0.04, 0.056]]) H.mas(mecha([cab(a0, 1.28, 1.05), cab((a0 + a1) / 2, 0.95, 1.12), cab(a1, 0.55, 1.145), cab(a1 + Math.sign(a1) * 0.08, e, 1.09)], [0.03, w, w, w * 0.75, 0.008], [0.02, 0.025, 0.025, 0.018, 0.007]), 0.011);
   for (const s of S) for (const [a, y1, w, z] of [[1.12, 0.72, 0.042, 0.075], [1.45, 0.64, 0.054, 0.03], [1.85, 0.6, 0.064, -0.05]]) { const r = [Math.sin(a) * 0.3, Math.cos(a) * 0.29]; H.mas(mecha([cab(s * a * 0.7, 1.1, 1.05), cab(s * a, 0.6, 1.14), cab(s * a, -0.05, 1.17), [s * r[0] * 0.94, 0.93, r[1] * 0.94], [s * r[0] * 0.82, 0.82, z], [s * r[0] * 0.7, y1, z]], [0.03, w, w * 1.08, w, w * 0.85, 0.01], [0.02, 0.027, 0.03, 0.028, 0.022, 0.008], 3, 20), 0.012); }
   for (const [a, y1] of [[-0.95, 0.6], [-0.58, 0.55], [-0.2, 0.58], [0.2, 0.54], [0.58, 0.58], [0.95, 0.55]]) H.mas(mecha([cab(Math.PI + a * 0.6, 1.1, 1.05), cab(Math.PI + a, 0.45, 1.12), cab(Math.PI + a, -0.25, 1.13), [-Math.sin(a) * 0.24, 0.9, -Math.cos(a) * 0.12 - 0.09], [-Math.sin(a) * 0.21, 0.74, -Math.cos(a) * 0.07 - 0.095], [-Math.sin(a) * 0.17, y1, -Math.cos(a) * 0.06 - 0.09]], [0.03, 0.072, 0.074, 0.066, 0.056, 0.012], [0.02, 0.026, 0.03, 0.03, 0.024, 0.008], 3, 20), 0.012);
@@ -200,7 +200,7 @@ function gus() {
 }
 
 function rochy() {
-  const sx = 0.212, lx = 0.098, tono = "#f2c49a", F = cabeza({ tono, dentro: "#d18f68", mand: [0.215, 0.155, 0.195, 1.025], mejX: 0.13, mej: 1.25, nariz: [0.026, 1.07, 0.256, 1.1], oreja: 1.05, orejaX: 0.272, cuello: 0.075 }), H = pelo({ color: "#6f4a2e", linea: 1.262, nuca: 0.99, ancho: 0.23 });
+  const sx = 0.212, lx = 0.098, tono = "#f2c49a", F = cabeza({ tono, dentro: "#d18f68", mand: [0.215, 0.155, 0.195, 1.025], mejX: 0.13, mej: 1.25, nariz: [0.034, 1.074, 0.258, 1.15], oreja: 1.05, orejaX: 0.272, cuello: 0.075 }), H = pelo({ color: "#6f4a2e", linea: 1.262, nuca: 0.99, ancho: 0.23 });
   // revuelto: cada mechón va por su lado, con volumen arriba
   for (const [a0, a1, e, w] of [[0.3, -1.0, 0.2, 0.058], [0.4, -0.62, 0.15, 0.064], [-0.3, -0.3, 0.27, 0.06], [0.5, 0.02, 0.16, 0.066], [-0.3, 0.42, 0.25, 0.062], [0.1, 0.72, 0.13, 0.062], [0.3, 1.04, 0.16, 0.052]]) H.mas(mecha([cab(a0, 1.2, 1.08), cab((a0 + a1) / 2, 0.95, 1.2), cab(a1, 0.6, 1.19), cab(a1 + 0.13, e, 1.1)], [0.03, w, w, w * 0.65, 0.006], [0.022, 0.032, 0.03, 0.02, 0.006]), 0.013);
   for (const [a, e, l, g] of [[0.5, 1.15, 1.42, 0.5], [-0.8, 1.05, 1.38, -0.5], [2.2, 1.0, 1.4, 0.5], [-2.3, 1.05, 1.36, -0.4], [1.4, 0.85, 1.33, 0.4], [-1.5, 0.75, 1.32, -0.4], [3.1, 0.65, 1.32, 0.3]]) H.mas(mecha([cab(a, e, 1.03), cab(a + g * 0.3, e + 0.02, 1.2), cab(a + g, e - 0.02, l)], [0.046, 0.042, 0.004], [0.032, 0.027, 0.004], 2), 0.026);
@@ -210,6 +210,24 @@ function rochy() {
   const L = pieza("logo", "#fed018", { brillo: 0.5, tris: 500, paso: 0.0036 }), q = pegar(C.f, [0, 0.67, 0], "delante", 0.001), inc = [-0.3, 0, 0]; L.mas(caja(q, [0.104, 0.062, 0.014], 0.006, inc)); for (const s of S) L.mas(elip([s * 0.026, q[1] + 0.005, q[2] + 0.007], [0.0105, 0.0105, 0.005], inc), 0.001, "#3a5030"); L.mas(caja([0, q[1] - 0.02, q[2] + 0.0135], [0.06, 0.012, 0.006], 0.003, inc), 0.001, "#c98a10");
   return { tono, sx, lx, rz: 0.19, pesado: true, piezas: [F, H, gafas({ color: "#45406b", w: 0.086, h: 0.066, e: 5, r: 0.0105, z: 0.276 }), C, R, L, mangaCorta({ sx, color: verde, hasta: 0.13, w: 1.18, boca: 0.06 }), vuelta({ sx, color: "#3f6737", hasta: 0.136, r: 0.0695 }), mano({ sx, tono, mano: 1.08, desde: 0.1, brazo: 0.042 }),
     tronco("cadera", "#4a5f92", [[0.27, 0.13, 0.1], [0.33, 0.178, 0.132, 0.004], [0.42, 0.2, 0.17, 0.018]], { tris: 400 }), pantalon({ lx, color: "#4a5f92", w: 1.18 }), dobladillo({ lx, color: "#6c82b4", w: 1.18 }), zapato({ lx, color: "#c8433a", puntera: "#f6efe0", suela: "#f6efe0", cordon: "#fffaf0" })] };
+}
+/** Forma de cada cabeza. Se aplica a todo lo que va en ella (cara, pelo, gafas) después de esculpir:
+ *  alto = estirón vertical, sien / mejilla / barbilla = ancho a cada altura, fondo = nuca. */
+const CABEZAS = {
+  sam: { alto: 1.1, sien: 0.98, mejilla: 0.94, barbilla: 0.8, fondo: 0.98 },
+  ruth: { alto: 0.97, sien: 1.07, mejilla: 1.02, barbilla: 0.72, fondo: 1.02 },
+  kessler: { alto: 1.13, sien: 0.86, mejilla: 1.02, barbilla: 1.12, fondo: 1 },
+  margarita: { alto: 0.96, sien: 0.98, mejilla: 1.03, barbilla: 0.86, fondo: 1 },
+  gus: { alto: 1.04, sien: 1.02, mejilla: 1.03, barbilla: 1.2, fondo: 1.04 },
+  rochy: { alto: 0.95, sien: 0.96, mejilla: 1.13, barbilla: 1.18, fondo: 1.03 },
+};
+const mezcla = (a, b, t) => a + (b - a) * t;
+export function deforma(quien) {
+  const k = CABEZAS[quien];
+  return ([x, y, z]) => {
+    const t = paso(0.87, 0.97, y), w = y < 1.1 ? mezcla(k.barbilla, k.mejilla, paso(0.9, 1.1, y)) : mezcla(k.mejilla, k.sien, paso(1.1, 1.36, y));
+    return [x * mezcla(1, w, t), y > 0.92 ? 0.92 + (y - 0.92) * k.alto : y, z * mezcla(1, mezcla(1, w, 0.35) * (z < 0 ? k.fondo : 1), t)];
+  };
 }
 export const FIGURAS = { sam, ruth, kessler, margarita, gus, rochy };
 void clamp;
