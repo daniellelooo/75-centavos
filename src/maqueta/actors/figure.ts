@@ -51,14 +51,24 @@ const paint = (color: string, roughness = 0.4) => new THREE.MeshStandardMaterial
 
 export type Mood = "normal" | "sorpresa" | "serio" | "alegre" | "preocupado" | "risa";
 type Who = "sam" | "ruth" | "kessler";
+/** Los de las otras historias, que salen en la portada. */
+export type Otro = "lena" | "wes" | "nora" | "pat" | "iris" | "penrose" | "camilo" | "beatriz";
 interface Face { iris: string; luz: string; brow: string; browW: number; lash: boolean; blush: string; lip: string; freckles?: boolean; old?: boolean; suave?: boolean; barba?: boolean; /** párpado en reposo, inclinación del ojo, ancho y boca propia: el carácter */ lid?: number; cae?: number; ancho?: number; boca?: "duda" | "lista" | "seca" | "dulce" | "bigote" | "ladeada"; mouthY: number; eye: number; tono?: string }
-const FACES: Record<Who | Mentor, Face> = {
+const FACES: Record<Who | Mentor | Otro, Face> = {
   sam: { iris: "#5a351d", luz: "#b87a42", brow: "#2a2850", browW: 12, lash: false, blush: "rgba(226,92,62,.34)", lip: "#8a3a2c", mouthY: 388, eye: 1.12, lid: 6, cae: 0.1, boca: "duda" },
   ruth: { iris: "#1f6a4e", luz: "#6fc598", brow: "#a8411c", browW: 9, lash: true, blush: "rgba(236,84,74,.42)", lip: "#b23f38", freckles: true, mouthY: 386, eye: 1.2, lid: 0, cae: -0.1, ancho: 1.06, boca: "lista" },
   kessler: { iris: "#35527e", luz: "#86aad2", brow: "", browW: 0, lash: false, blush: "rgba(224,88,60,.38)", lip: "#8c4234", old: true, mouthY: 416, eye: 0.86, lid: 21, cae: 0.12, boca: "seca" },
   margarita: { iris: "#573783", luz: "#a987d6", brow: "#a3a3b8", browW: 10, lash: true, blush: "rgba(232,92,82,.36)", lip: "#b0433e", suave: true, mouthY: 387, eye: 1.06, lid: 8, cae: 0.06, ancho: 1.04, boca: "dulce" },
   gus: { iris: "#47632f", luz: "#9cb673", brow: "", browW: 0, lash: false, blush: "rgba(222,78,48,.4)", lip: "#8c4234", old: true, mouthY: 393, eye: 0.9, lid: 13, cae: 0.04, boca: "bigote" },
   rochy: { iris: "#4b2e18", luz: "#a9743f", brow: "#4f331f", browW: 14, lash: false, blush: "rgba(232,96,64,.38)", lip: "#94453a", barba: true, mouthY: 392, eye: 1.08, lid: 25, cae: 0.05, ancho: 1.08, boca: "ladeada" },
+  lena: { iris: "#2f6a55", luz: "#7cc4a4", brow: "#4a2f1e", browW: 10, lash: true, blush: "rgba(236,92,74,.42)", lip: "#b23f38", lid: 0, cae: -0.06, ancho: 1.06, boca: "lista", mouthY: 387, eye: 1.18 },
+  wes: { iris: "#4a3480", luz: "#9c84dc", brow: "#1b8378", browW: 13, lash: false, blush: "rgba(232,92,70,.34)", lip: "#94453a", lid: 8, cae: -0.12, boca: "ladeada", mouthY: 388, eye: 1.05 },
+  nora: { iris: "#6a4220", luz: "#c08a4c", brow: "#8a4626", browW: 9, lash: true, blush: "rgba(236,92,74,.4)", lip: "#b5483c", lid: 4, cae: 0.05, ancho: 1.03, boca: "dulce", mouthY: 387, eye: 1.12 },
+  pat: { iris: "#2c2a44", luz: "#6d6a9c", brow: "#2a2638", browW: 9, lash: true, blush: "rgba(232,92,82,.36)", lip: "#b4504a", lid: 16, cae: -0.06, ancho: 1.08, boca: "ladeada", mouthY: 387, eye: 1.1 },
+  iris: { iris: "#3c6236", luz: "#8fbc78", brow: "#4a2f1e", browW: 10, lash: true, blush: "rgba(236,92,74,.38)", lip: "#a8443a", lid: 7, cae: -0.08, boca: "lista", mouthY: 387, eye: 1.1 },
+  penrose: { iris: "#40577e", luz: "#8fb0d8", brow: "#94794e", browW: 12, lash: false, blush: "rgba(232,92,70,.34)", lip: "#94453a", lid: 5, cae: 0.12, boca: "duda", mouthY: 390, eye: 1.02 },
+  camilo: { iris: "#3a2214", luz: "#99663c", brow: "#241d2c", browW: 14, lash: false, blush: "rgba(206,72,46,.36)", lip: "#7e3426", lid: 0, cae: 0.02, boca: "duda", mouthY: 388, eye: 1.12 },
+  beatriz: { iris: "#4e301e", luz: "#a87448", brow: "#4a2c20", browW: 11, lash: true, blush: "rgba(232,86,74,.42)", lip: "#c02f3c", suave: true, lid: 12, cae: -0.04, ancho: 1.05, boca: "dulce", mouthY: 389, eye: 1.0 },
 };
 /** Formas de la boca al hablar: cerrada, entreabierta, a, e, o. */
 type Mouth = 0 | 1 | 2 | 3 | 4;
@@ -188,7 +198,7 @@ function reach(shoulder: number, target: V3, low: boolean): [x: number, y: numbe
 interface Braid { g: THREE.Object3D; ax: number; az: number; vx: number; vz: number }
 
 /** Talla de cada uno: [ancho, alto]. */
-const TALLA: Record<Who | Mentor, [number, number]> = { sam: [0.97, 1.05], ruth: [0.95, 0.95], kessler: [1.02, 0.97], margarita: [0.91, 0.89], gus: [1.1, 1.08], rochy: [1.03, 0.99] };
+const TALLA: Record<Who | Mentor | Otro, [number, number]> = { lena: [0.95, 0.94], wes: [0.98, 1.06], nora: [0.96, 1.02], pat: [0.95, 0.98], iris: [0.95, 0.96], penrose: [0.97, 1.1], camilo: [0.97, 1.0], beatriz: [1.0, 0.97], sam: [0.97, 1.05], ruth: [0.95, 0.95], kessler: [1.02, 0.97], margarita: [0.91, 0.89], gus: [1.1, 1.08], rochy: [1.03, 0.99] };
 
 export class Figure {
   readonly root = new THREE.Group();
@@ -205,7 +215,7 @@ export class Figure {
   private t = rnd(0, 9);
   private nextBlink = this.t + rnd(0.8, 3.5);
   private sx: number;
-  private mold: Who | Mentor;
+  private mold: Who | Mentor | Otro;
   private heavy: boolean;
   private belly: number;
   private solved = new Map<string, [number, number, number, number]>();
@@ -228,7 +238,7 @@ export class Figure {
   lookAt: THREE.Vector3 | null = null;
   heading = 0;
 
-  constructor(readonly who: Who | Mentor) {
+  constructor(readonly who: Who | Mentor | Otro) {
     const M = moldes.get(who); if (!M) throw new Error(`Falta cargar la figura ${who}`); const m = M.m;
     this.root.scale.set(TALLA[who][0], TALLA[who][1], TALLA[who][0]);
     this.mold = who; this.sx = m.sx; this.heavy = m.pesado; this.belly = m.rz - 0.145; this.face = { ...FACES[who], tono: m.tono };
@@ -253,7 +263,7 @@ export class Figure {
     add(hs, tube([[0, 0.085, 0], [0.03, 0.06, 0], [0.036, 0, 0], [0.03, -0.06, 0], [0, -0.085, 0]], 0.0175, 22, 10), bake);
     for (const e of [-1, 1]) add(hs, turned([[0, 0], [0.03, 0], [0.034, 0.012], [0.026, 0.03], [0, 0.034]], 20), bake, [-0.022, e * 0.086, 0], [0, 0, -Math.PI / 2]);
     const hold = new THREE.Group(); hold.add(hs); hold.scale.setScalar(1.1); hold.position.set(this.heavy ? -0.325 : -0.318, 0.215, who === "ruth" ? 0.1 : 0.06); hold.rotation.set(0.42, Math.PI, -0.1); hold.visible = false; this.head.add(hold); this.handset = hold;
-    const mug = new THREE.Group(), clay = paint({ sam: "#2f6f8f", ruth: "#e2b23a", kessler: "#a8322a", margarita: "#efe6cf", gus: "#3f5a46", rochy: "#fed018" }[who], 0.25); clay.side = THREE.DoubleSide;
+    const mug = new THREE.Group(), clay = paint({ sam: "#2f6f8f", ruth: "#e2b23a", kessler: "#a8322a", margarita: "#efe6cf", gus: "#3f5a46", rochy: "#fed018" }[who as Who | Mentor] ?? "#efe6cf", 0.25); clay.side = THREE.DoubleSide;
     add(mug, turned([[0, -0.045], [0.034, -0.045], [0.038, -0.038], [0.038, 0.045], [0.034, 0.045], [0.033, -0.036]], 24), clay); add(mug, tube([[0.036, 0.026, 0], [0.066, 0.02, 0], [0.066, -0.018, 0], [0.036, -0.026, 0]], 0.0075, 14, 8), clay);
     add(mug, new THREE.CircleGeometry(0.034, 22), paint("#3a1d10", 0.2), [0, 0.03, 0], [-Math.PI / 2, 0, 0]); mug.position.set(0.056, -0.056, 0.012); mug.scale.setScalar(1.2); mug.visible = false; this.arm.R.hand.add(mug); this.mug = mug;
   }
