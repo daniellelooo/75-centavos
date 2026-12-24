@@ -7,7 +7,7 @@ const U = { rellenoC: { value: new THREE.Color("#ffd9b4") }, rellenoI: { value: 
 const listos = new WeakSet<THREE.Material>();
 
 function prepara(m: THREE.Material) {
-  if (listos.has(m) || !(m instanceof THREE.MeshPhysicalMaterial)) return;
+  if (listos.has(m) || !(m instanceof THREE.MeshPhysicalMaterial || m.userData.figura)) return;
   listos.add(m); const antes = m.onBeforeCompile, clave = m.customProgramCacheKey();
   m.onBeforeCompile = (s, r) => {
     antes.call(m, s, r); Object.assign(s.uniforms, U);

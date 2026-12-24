@@ -8,10 +8,12 @@ export interface Settings {
   track: number;
   /** Filtro de monitor antiguo (líneas de barrido y viñeta). */
   crt: boolean;
+  /** Calidad de imagen de la maqueta. En automático se ajusta sola al equipo. */
+  graficos: "auto" | "alta" | "ligera";
 }
 
 const KEY = "75centavos.settings.v1";
-const DEFAULTS: Settings = { music: false, musicVol: 0.6, sfxVol: 0.8, track: 0, crt: false };
+const DEFAULTS: Settings = { music: false, musicVol: 0.6, sfxVol: 0.8, track: 0, crt: false, graficos: "auto" };
 
 function load(): Settings {
   try {

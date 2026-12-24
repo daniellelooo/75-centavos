@@ -13,7 +13,8 @@ export const rnd = (a = 0, b = 1) => {
   return a + ((seed - 1) / 2147483646) * (b - a);
 };
 
-export const rbox = (w: number, h: number, d: number, r = 0.02, seg = 2): THREE.BufferGeometry =>
+/** Los cantos de menos de un centímetro y medio van con un solo corte: la normal ya los redondea. */
+export const rbox = (w: number, h: number, d: number, r = 0.02, seg = r > 0.015 ? 2 : 1): THREE.BufferGeometry =>
   new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
 
 /** Pieza torneada: pares [radio, altura] de abajo arriba. */

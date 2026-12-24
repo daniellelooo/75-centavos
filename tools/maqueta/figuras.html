@@ -3,7 +3,7 @@
 // Banco de figuras: ?quien=kessler&animo=risa&gesto=cafe&giro=0.4&habla=1&plano=cara|cuerpo&fila=1
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { Figure } from "/src/maqueta/actors/figure.ts";
+import { cargarFiguras, Figure } from "/src/maqueta/actors/figure.ts";
 import { Post } from "/src/maqueta/engine/post.ts";
 const Q = new URLSearchParams(location.search), g = (k, d) => Q.get(k) ?? d;
 const r = new THREE.WebGLRenderer({ canvas: document.querySelector("#c") }); r.setSize(innerWidth, innerHeight); r.autoClear = false; r.shadowMap.enabled = true;
@@ -12,6 +12,7 @@ s.add(new THREE.HemisphereLight("#6f8bc4", "#4a3222", 0.6));
 const l = new THREE.SpotLight("#ffcf9a", 330, 34, 0.5, 0.8, 1.6); l.position.set(6, 9, 9); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.normalBias = 0.02; l.shadow.bias = -0.0002; s.add(l);
 const l2 = new THREE.PointLight("#8fb4ff", 5, 8); l2.position.set(-2, 2, -1.6); s.add(l2);
 const f = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#8f8a70" })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
+await cargarFiguras();
 const list = (v) => v.split(","), quien = list(g("quien", "sam,ruth,kessler")), an = list(g("animo", "normal")), ge = list(g("gesto", "")), gi = list(g("giro", "0")).map(Number), n = Math.max(quien.length, an.length, ge.length, gi.length);
 const figs = [...Array(n)].map((_, i) => { const q = new Figure(quien[i % quien.length]); q.position.x = (i - (n - 1) / 2) * +g("paso", "1.05"); q.mood = an[i % an.length]; q.gesture = ge[i % ge.length]; q.heading = q.root.rotation.y = gi[i % gi.length]; q.speaking = g("habla", "0") === "1"; q.walking = +g("anda", "0"); s.add(q.root); return q; });
 const cara = g("plano", "cuerpo") === "cara", cam = new THREE.PerspectiveCamera(20, innerWidth / innerHeight, 0.5, 60), y = cara ? 1.12 : 0.78, dist = (cara ? 0.95 : 1.85) / 2 / Math.tan(Math.PI / 18); const D = Math.max(dist, (n * +g("paso", "1.05")) / cam.aspect / 2 / Math.tan(Math.PI / 18));

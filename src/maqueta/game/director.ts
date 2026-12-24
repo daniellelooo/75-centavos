@@ -7,10 +7,10 @@ import { ACTS, MISSIONS } from "../../game/missions";
 import { stageOf } from "../../game/stage";
 import { resetSave } from "../../game/state";
 import type { Line, Mission } from "../../game/types";
-import { Figure, type Mood } from "../actors/figure";
+import { cargarFiguras, Figure, type Mood } from "../actors/figure";
 import { Walker } from "../actors/walker";
 import { ambiente, setVolume, snd, startAudio } from "../audio/sound";
-import { Post } from "../engine/post";
+import { Post, turnosDeSombra } from "../engine/post";
 import { canvasTex, MONO, SERIF } from "../engine/textures";
 import { settings } from "../../game/settings";
 import { MENTORS, type MentorKey } from "../../game/mentors";
@@ -43,8 +43,9 @@ const canvas = document.querySelector<HTMLCanvasElement>("#vista")!;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false; renderer.shadowMap.autoUpdate = false;
 const env = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-const scene = new THREE.Scene(), post = new Post(renderer);
+const scene = new THREE.Scene(), post = new Post(renderer), sombras = turnosDeSombra(renderer);
 let world: World, nav: Nav, T = 0;
+await cargarFiguras();
 const figs: Record<Who, Figure> = { sam: new Figure("sam"), ruth: new Figure("ruth"), kessler: new Figure("kessler"), margarita: new Figure("margarita"), gus: new Figure("gus"), rochy: new Figure("rochy") };
 const walkers = {} as Record<Who, Walker>;
 const names: Who[] = ["sam", "ruth", "kessler", "margarita", "gus", "rochy"];
@@ -55,7 +56,7 @@ let hits: THREE.Mesh[] = [];
  *  del sótano (pistas, impresora) solo se usa en misiones. */
 function mount(act: number, house?: MentorKey) {
   for (const n of names) figs[n].root.removeFromParent(); // las figuras no se tiran con el decorado
-  world?.dispose();
+  world?.dispose(); sombras.olvida();
   scene.background = new THREE.Color("#07060a"); scene.environment = env; scene.environmentIntensity = 0.16;
   world = house ? (buildHouse(scene, house, act) as World) : buildWorld(scene, act); nav = new Nav(world.solid);
   nav.others = () => names.filter((n) => n !== "sam" && figs[n].root.visible).map((n) => [figs[n].position.x, figs[n].position.z]);
@@ -494,15 +495,28 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 
 // ------------------------------------------------------------------ bucle
-let ratio = Math.min(devicePixelRatio, 2), slow = 0.0167, n = 0, held = false;
-const resize = () => { const W = innerWidth, H = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); cam.cam.aspect = W / H; post.resize(Math.round(W * ratio), Math.round(H * ratio), ratio > 1.3); };
+/** Escalones de calidad, de más a menos: [píxeles por punto, ligero]. Se empieza por el que toca a la pantalla. */
+const CALIDAD: [number, number][] = ([[1.5, 0], [1.25, 0], [1, 0], [1, 1], [0.8, 1], [0.8, 2], [0.65, 2]] as [number, number][]).filter(([r]) => r <= Math.max(1, devicePixelRatio));
+/** Para medir: `?fijo=1` deja quieto el primer escalón de calidad (2 el segundo...) y no limita los fotogramas. */
+const FIJO = +(new URLSearchParams(location.search).get("fijo") ?? 0);
+const nivelIni = () => (settings.graficos === "ligera" ? CALIDAD.findIndex(([, l]) => l) : 0);
+let nivel = FIJO ? FIJO - 1 : nivelIni(), ratio = 1, slow = 0.0167, n = 0, held = false, antes = 0, pintado = 0, calma = 0, subidas = 0;
+const resize = () => { const W = innerWidth, H = innerHeight, [r, ligero] = CALIDAD[nivel]; ratio = r; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); cam.cam.aspect = W / H; post.resize(renderer.domElement.width, renderer.domElement.height, ratio > 1.3, ligero); sombras.cada = ligero + 1; };
+const calidad = (a: number) => { nivel = a; slow = 0.0167; n = 0; calma = 0; resize(); };
 window.addEventListener("resize", resize);
+document.addEventListener("graficos", () => { subidas = 0; calidad(nivelIni()); });
 function loop() {
   resize(); const clock = new THREE.Timer();
   renderer.setAnimationLoop((ms) => {
+    // en pantallas de 120 Hz o más se pinta uno de cada dos: se ve igual y el equipo no se calienta
+    const paso = ms - antes; antes = ms; if (!FIJO && paso < 9.6 && ms - pintado < 12.5) return; pintado = ms;
     clock.update(ms); const raw = clock.getDelta(), dt = Math.min(raw, 0.05); T += dt; n++;
-    // si el equipo no llega, se baja la resolución antes que los fotogramas
-    if (n > 45) { slow += (Math.min(raw, 0.05) - slow) * 0.03; if (n > 110 && slow > 0.0183 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); slow = 0.0167; n = 0; resize(); } }
+    // si el equipo no llega, se baja la calidad antes que los fotogramas; si luego va sobrado, se prueba a volver
+    if (!FIJO && settings.graficos === "auto" && n > 30) {
+      slow += (Math.min(raw, 0.05) - slow) * 0.04; calma = slow < 0.0175 ? calma + raw : 0;
+      if (n > 70 && slow > 0.0186 && nivel < CALIDAD.length - 1) calidad(nivel + 1);
+      else if (calma > 25 && nivel > 0 && subidas < 2) { subidas++; calidad(nivel - 1); }
+    }
     // flechas, relativas a la cámara; al soltarlas se para
     const r = +(keys.has("arrowright") || keys.has("d")) - +(keys.has("arrowleft") || keys.has("a")), u = +(keys.has("arrowup") || keys.has("w")) - +(keys.has("arrowdown") || keys.has("s"));
     if (free() && (r || u)) { const a = Math.atan2(7.2, 14.6), l = Math.hypot(r, u); walkers.sam.dir = [(r * Math.cos(a) - u * Math.sin(a)) / l, (-r * Math.sin(a) - u * Math.cos(a)) / l]; walkers.sam.speed = 2.7; held = true; }
@@ -521,9 +535,9 @@ function loop() {
     if (near) { const [x, y] = cam.screen(near.tip); showTag(near.label, x, Math.max(90, y)); } else showTag(null);
     for (const b of balloons) { const [x, y] = b.at(), w = b.el.offsetWidth / 2 + 14, h = b.el.offsetHeight + 14; b.el.style.transform = `translate(${Math.round(Math.min(innerWidth - w, Math.max(w, x)))}px, ${Math.round(Math.max(h, y))}px) translate(-50%, -100%)`; }
     if (term) { const a = cam.screen(V(SCREEN.x - SCREEN.w / 2, SCREEN.y - 0.035 + SCREEN.h / 2, SCREEN.z - 0.02)), b = cam.screen(V(SCREEN.x + SCREEN.w / 2, SCREEN.y - 0.035 - SCREEN.h / 2, SCREEN.z - 0.02)); term.place({ x: a[0] - 5, y: a[1] - 4, w: b[0] - a[0] + 10, h: b[1] - a[1] + 8 }); }
-    renderer.shadowMap.needsUpdate = n % 2 === 0; // las figuras posan a 14 por segundo: no hace falta más
+    sombras.toca(other3D ?? scene);
     post.render(other3D ?? scene, cam.cam, T);
   });
 }
 /** Para las pruebas: en qué punto va la partida. */
-Object.assign(window, { maqueta: { get phase() { return phase; }, get done() { return save.done; }, get ratio() { return ratio; }, get options() { return options.map((o) => o.id); }, get info() { return renderer.info.render; }, goTo, figs, get world() { return world; }, cam } });
+Object.assign(window, { maqueta: { get phase() { return phase; }, get done() { return save.done; }, get ratio() { return ratio; }, get options() { return options.map((o) => o.id); }, get info() { return renderer.info.render; }, goTo, figs, get world() { return world; }, cam, renderer, post, scene } });

@@ -36,10 +36,12 @@ export async function pauseMenu(): Promise<string> {
     <button data-r="seguir">Seguir</button><button data-r="cuaderno">Cuaderno</button>
     ${hasAccounts() ? `<button class="cuenta">${cuenta()}</button>` : ""}<button class="entera">Pantalla completa</button>
     <label>Volumen<input type="range" min="0" max="10" value="${Math.round(settings.sfxVol * 10)}"></label>
+    <label>Gráficos<select>${[["auto", "Automáticos"], ["alta", "Altos"], ["ligera", "Ligeros"]].map(([v, t]) => `<option value="${v}"${settings.graficos === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
     <dl><dt>Flechas o clic</dt><dd>caminar</dd><dt>E o espacio</dt><dd>usar y pasar el diálogo</dd><dt>C</dt><dd>cuaderno</dd></dl>
     <button data-r="portada">Volver a la portada</button></div>`);
   const range = c.querySelector("input")!, acc = c.querySelector<HTMLButtonElement>(".cuenta");
   range.oninput = () => { settings.sfxVol = +range.value / 10; setVolume(settings.sfxVol); }; range.onchange = () => { saveSettings(); snd.chincheta(); };
+  const gra = c.querySelector("select")!; gra.onchange = () => { settings.graficos = gra.value as typeof settings.graficos; saveSettings(); document.dispatchEvent(new Event("graficos")); };
   c.querySelector<HTMLButtonElement>(".entera")!.onclick = () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   const paint = () => { if (acc) acc.textContent = cuenta(); }; if (acc) acc.onclick = () => void accountAction(); document.addEventListener("cuenta", paint);
   const key = (e: KeyboardEvent) => { if (e.key === "Escape") c.querySelector<HTMLButtonElement>("[data-r=seguir]")!.click(); };

@@ -18,7 +18,7 @@ export function jardin(act: number, { k, dyn, mat, glow, bulb }: Taller) {
   soil(-9.7, 7.35, -8.4, -4.85); soil(-9.7, -7.35, -4.85, 4.85);
   const sendero = (x: number, z: number) => Math.abs(z + 7.1 + Math.sin(x * 0.4) * 0.12) < 0.42;
   // hierba
-  const blade = new THREE.ConeGeometry(0.016, 0.16, 4, 1); blade.translate(0, 0.07, 0);
+  const blade = new THREE.ConeGeometry(0.016, 0.16, 3, 1, true); blade.translate(0, 0.07, 0);
   const NG = 15000, grass = new THREE.InstancedMesh(blade, new THREE.MeshStandardMaterial({ roughness: 0.9 }), NG), mx = new THREE.Matrix4(), col = new THREE.Color(), q = new THREE.Quaternion();
   const [H, S, Li] = L.hierba, largo = act === 6 ? 1.35 : nieve ? 0.62 : 1;
   for (let i = 0; i < NG; i++) {
