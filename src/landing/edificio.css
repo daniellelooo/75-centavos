@@ -1,0 +1,122 @@
+/* Portada de Eternal Games: el edificio va detrás, fijo, y los textos son sus placas. */
+:root { --tinta: #1b1036; --crema: #fff8ea; --amarillo: #ffcc1a; --rojo: #ff4d38; --cielo: #4fc6ff; --t: var(--rojo); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--cielo); color: var(--tinta); font: 500 18px/1.5 "Gabarito Variable", system-ui, sans-serif; overflow-x: clip; }
+a { color: inherit; }
+h1, h2, .marca { font-family: "Bungee", "Arial Black", sans-serif; font-weight: 400; line-height: 1; text-wrap: balance; }
+b { font-weight: 800; }
+:focus-visible { outline: 4px solid var(--tinta); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+
+#edificio { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; display: block; opacity: 0; transition: opacity .5s; touch-action: pan-y; }
+#edificio.listo { opacity: 1; }
+.sin3d body { background: #4fc6ff; }
+.sin3d body::before { content: ""; position: fixed; inset: 0; background: url("/img/portada/edificio.webp") 76% center / cover; }
+
+/* ---- barra */
+.barra { position: fixed; z-index: 5; top: 16px; left: clamp(16px, 4vw, 64px); right: clamp(16px, 4vw, 64px); display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 8px 8px 8px 22px; background: var(--crema); border-radius: 20px; box-shadow: 0 5px 0 var(--tinta); }
+.marca { font-size: 20px; text-decoration: none; }
+.barra nav { display: flex; align-items: center; gap: 6px; }
+.barra nav > a, .cuenta .me, .cuenta .enter { padding: 9px 14px; border-radius: 13px; text-decoration: none; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; cursor: pointer; white-space: nowrap; }
+.barra nav > a:hover, .cuenta .me:hover, .cuenta .enter:hover { background: #ffe9a8; }
+.barra nav > .jugar { background: var(--rojo); color: var(--tinta); }
+.barra nav > .jugar:hover { background: #ff6a57; }
+.cuenta { display: flex; align-items: center; gap: 8px; }
+
+/* ---- botonera del ascensor */
+.botonera { position: fixed; z-index: 4; right: clamp(10px, 1.6vw, 26px); top: 50%; transform: translateY(-50%); display: grid; gap: 9px; padding: 11px; background: var(--tinta); border-radius: 22px; }
+.botonera a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #4a3b78; color: #fff; font: 400 18px/1 "Bungee", sans-serif; text-decoration: none; transition: background .2s, transform .12s; }
+.botonera a:hover { background: #6a58a3; }
+.botonera a:active { transform: scale(.92); }
+.botonera a[aria-current] { background: var(--amarillo); color: var(--tinta); }
+.botonera a:focus-visible { outline-color: var(--amarillo); box-shadow: none; }
+
+/* ---- tramos */
+main { position: relative; z-index: 2; pointer-events: none; }
+.tramo { height: 165vh; padding-left: clamp(24px, 5vw, 84px); }
+.portada { height: 130vh; }
+.tramo > * { pointer-events: auto; position: sticky; top: calc(50vh + 34px); transform: translateY(-50%); width: min(36vw, 540px); }
+.portada > .texto { top: clamp(104px, 15vh, 170px); transform: none; width: min(42vw, 640px); }
+.texto h1 { font-size: clamp(38px, 4.3vw, 68px); }
+.texto p { margin-top: 18px; max-width: 32em; font-size: clamp(18px, 1.4vw, 21px); }
+.texto .nota { font-size: 17px; }
+.nota a { font-weight: 800; text-underline-offset: 3px; }
+
+.placa { background: var(--crema); padding: clamp(22px, 2.2vw, 34px); border-radius: 30px; box-shadow: 0 9px 0 var(--tinta); }
+.placa h2 { font-size: clamp(29px, 2.7vw, 42px); }
+/* el botón del ascensor de cada piso, junto al nombre de la historia */
+article.placa h2 { display: flex; align-items: center; gap: 14px; }
+article.placa h2::before { content: var(--piso); flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--t); font-size: 24px; }
+article.t0 { --piso: "S"; } .t1 { --piso: "1"; } .t2 { --piso: "2"; } .t3 { --piso: "3"; } .t4 { --piso: "4"; }
+.placa p { margin-top: 13px; font-size: 17.5px; line-height: 1.45; }
+.placa .donde { margin-top: 7px; font-weight: 800; font-size: 19px; }
+.t0 { --t: #17a589; } .t1 { --t: #ff6fae; } .t2 { --t: #1d9fc4; } .t3 { --t: #f0563c; } .t4 { --t: #8d78ff; } .t5 { --t: #ff8c5a; }
+code { font: 600 .92em "IBM Plex Mono", monospace; background: #ffe9a8; padding: 1px 6px; border-radius: 6px; }
+
+.boton { display: inline-block; margin-top: 20px; padding: 14px 24px 13px; background: var(--amarillo); color: var(--tinta); font: 400 19px/1.1 "Bungee", sans-serif; text-decoration: none; border-radius: 17px; box-shadow: 0 6px 0 var(--tinta); transition: transform .09s, box-shadow .09s; }
+.boton:hover { background: #ffd84f; }
+.boton:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--tinta); }
+.grande { font-size: 24px; padding: 19px 30px 18px; margin-top: 26px; }
+
+.directorio { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 4px; }
+.directorio a { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 14px; padding: 6px 12px 6px 6px; border-radius: 16px; text-decoration: none; }
+.directorio a:hover { background: #ffe9a8; }
+.directorio b { display: grid; place-items: center; height: 46px; border-radius: 50%; background: var(--t); font: 400 20px/1 "Bungee", sans-serif; }
+.directorio span { font-weight: 800; font-size: 21px; }
+.directorio i { font-style: normal; font-size: 16px; }
+
+.tubo { margin-top: 15px; padding: 17px 19px; border-radius: 20px; background: var(--tinta); color: #fff; }
+.tubo p { margin: 0 0 11px; font-size: 16.5px; }
+.codigo { display: flex; align-items: center; font: 600 16px/1.4 "IBM Plex Mono", monospace; color: #7dffb0; }
+.codigo label { white-space: pre; }
+.codigo input { flex: 1; min-width: 0; font: inherit; color: #fff; background: #3a2b66; border: 0; border-radius: 9px; padding: 8px 10px; }
+.codigo input:focus { outline: 3px solid var(--amarillo); outline-offset: 0; box-shadow: none; }
+.correr { display: flex; align-items: center; gap: 15px; margin-top: 13px; min-height: 52px; }
+.correr output { font-size: 16px; line-height: 1.3; }
+.correr output b { display: block; font: 600 17px "IBM Plex Mono", monospace; color: #7dffb0; }
+.correr button, .juguete button { flex: none; font: 800 17px/1 "Gabarito Variable", sans-serif; color: var(--tinta); background: var(--amarillo); border: 0; border-radius: 13px; padding: 13px 17px; cursor: pointer; }
+.correr button:active, .juguete button:active { transform: translateY(2px); }
+.juguete { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 15px; padding: 11px 11px 11px 17px; border-radius: 18px; background: var(--tinta); color: #fff; }
+.juguete p { margin: 0; }
+.juguete .cable { font: 600 16px/1.35 "IBM Plex Mono", monospace; color: #7dffb0; }
+.niveles { list-style: none; padding: 0; margin-top: 13px; display: grid; gap: 7px; font-size: 17px; line-height: 1.4; }
+
+/* ---- pie: la calle de noche */
+footer { position: relative; z-index: 6; background: var(--tinta); color: #fff; display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 40px; padding: 60px clamp(24px, 5vw, 84px) 56px; }
+footer .marca { font-size: 34px; color: var(--amarillo); }
+footer p { margin-top: 14px; max-width: 44ch; }
+footer nav { display: grid; gap: 9px; justify-items: start; align-content: start; }
+footer nav b { font-size: 20px; color: var(--amarillo); }
+footer nav a { text-decoration: none; }
+footer nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+footer :focus-visible { outline-color: var(--amarillo); }
+
+/* pantallas bajas: la placa no cabe quieta, así que pasa con la página */
+@media (min-width: 900px) and (max-height: 779px) {
+  .tramo { height: auto; padding-block: 96px 60vh; }
+  .portada { height: 120vh; padding-block: 0; }
+  .portada > .texto { top: 96px; }
+  .texto h1 { font-size: clamp(32px, 3.5vw, 46px); }
+  .texto p { margin-top: 13px; font-size: 18px; }
+  .texto .grande { margin-top: 16px; font-size: 21px; padding: 15px 26px 14px; }
+  .tramo:not(.portada) > * { position: relative; top: 0; transform: none; }
+}
+/* media ventana y teléfono: el edificio arriba, las placas pasan por debajo */
+@media (max-width: 899px) {
+  html { scroll-padding-top: 52svh; }
+  #edificio { height: 52svh; z-index: 3; border-bottom: 6px solid var(--tinta); }
+  .barra { top: 10px; left: 10px; right: 10px; padding: 6px 6px 6px 16px; border-radius: 17px; }
+  .barra nav > a:not(.jugar) { display: none; }
+  .marca { font-size: 17px; }
+  .botonera { top: calc(52svh - 3px); right: 12px; transform: translateY(-50%); grid-auto-flow: column; direction: rtl; gap: 5px; padding: 6px; border-radius: 26px; }
+  .botonera a { width: 40px; height: 40px; font-size: 16px; }
+  .tramo, .portada { height: auto; padding: 0 14px 34px; }
+  .portada { padding-top: calc(52svh + 44px); padding-inline: 20px; }
+  .tramo > *, .portada > .texto { position: static; transform: none; width: auto; max-width: 620px; margin-inline: auto; }
+  .texto h1 { font-size: clamp(31px, 8.6vw, 50px); }
+  .texto .boton { margin-top: 20px; }
+  footer { grid-template-columns: 1fr; gap: 30px; padding: 44px 24px 60px; }
+  .juguete { flex-wrap: wrap; }
+}
+@media (max-width: 420px) { .directorio i { display: none; } .codigo { display: block; } .codigo label { display: block; } .codigo input { width: calc(100% - 18px); margin-top: 6px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script type="module">
+import "@fontsource/bungee/latin-400.css";
+import { edificio } from "/src/landing/edificio.ts";
+await document.fonts.load("40px Bungee"); const p = new URLSearchParams(location.search).get("p") ?? "calle"; window.E = await edificio(document.querySelector("#c"), console.log); E.va(p, p, 0);
+</script>

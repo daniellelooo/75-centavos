@@ -20,9 +20,13 @@ function retosPrerender(): Plugin {
             .map((r, i) => `<li><a href="#/${r.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="tit">${esc(r.titulo)}</span>${r.clasico ? `<span class="tag">CLÁSICO DE ENTREVISTA</span>` : ""}<span class="st"></span></a></li>`)
             .join("")}</ol></section>`;
       }).join("")}`;
+  // en la portada: un nivel por mentor
+  const quien = { margarita: "Margarita, que enseñó a programar a Ruth en 1971.", gus: "Gus, un radioaficionado que habla con medio mundo desde su garaje.", rochy: "Rochy, un genio al que le da pereza enseñarte, pero te enseña." };
+  const portada = `<ol class="niveles">${NIVELES.map((nv) => `<li><b>${esc(nv.titulo)}</b> Con ${esc(quien[nv.personaje])}</li>`).join("")}</ol>`;
   return {
     name: "retos-prerender",
     transformIndexHtml(page, ctx) {
+      if (page.includes("<!--RETOS-->")) return page.replace("<!--RETOS-->", portada);
       if (!ctx.filename.replace(/\\/g, "/").endsWith("retos/index.html")) return page;
       return page.replace('<p class="muted">Cargando...</p>', html);
     },

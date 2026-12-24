@@ -1,6 +1,7 @@
 // Esculpe a los personajes y los guarda listos para el juego: node tools/maqueta/esculpir/esculpir.mjs [quien...]
 import { spawn } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { molde } from "./arcilla.mjs";
@@ -55,6 +56,6 @@ async function hacer(quien) {
     buf.writeUInt8(v.tipo, o + 28); buf.writeUInt8(Math.round(v.r * 255), o + 29); buf.writeUInt8(Math.round(v.ao * 255), o + 30);
   });
   const head = Buffer.from(JSON.stringify({ n, i: I.length, sx: F.sx, rz: F.rz, lx: F.lx, tono: F.tono, pesado: !!F.pesado, falda: !!F.falda, trenza: F.trenza ? D(F.trenza) : null, cejas: F.cejas ? D(F.cejas) : null, hombro: HOMBRO, cadera: CADERA, rodilla: RODILLA, cuello: CUELLO }).padEnd(508, " ")), len = Buffer.alloc(4); len.writeUInt32LE(508);
-  mkdirSync(OUT, { recursive: true }); writeFileSync(OUT + quien + ".bin", Buffer.concat([len, head, buf, Buffer.from(new Uint16Array(I).buffer)]));
+  mkdirSync(OUT, { recursive: true }); writeFileSync(OUT + quien + ".fig", gzipSync(Buffer.concat([len, head, buf, Buffer.from(new Uint16Array(I).buffer)]), { level: 9 }));
   console.log(quien, n, "vértices", I.length / 3, "triángulos", ((n * 32 + I.length * 2) / 1024) | 0, "KB", ((Date.now() - t0) / 1000).toFixed(1) + "s");
 }

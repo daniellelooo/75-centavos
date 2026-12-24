@@ -12,8 +12,8 @@ const moldes = new Map<string, { m: Molde; g: THREE.BufferGeometry }>();
 /** Trae las figuras esculpidas; hay que esperarla antes de crear ninguna Figure. */
 export async function cargarFiguras(quien: string[] = ["sam", "ruth", "kessler", "margarita", "gus", "rochy"]): Promise<void> {
   await Promise.all(quien.filter((w) => !moldes.has(w)).map(async (w) => {
-    const r = await fetch(`${import.meta.env.BASE_URL}maqueta/figuras/${w}.bin`); if (!r.ok) throw new Error(`No se pudo cargar la figura ${w}`);
-    const b = await r.arrayBuffer(), h = new DataView(b).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h))) as Molde, o = 4 + h, end = o + m.n * 32;
+    const r = await fetch(`${import.meta.env.BASE_URL}maqueta/figuras/${w}.fig`); if (!r.ok) throw new Error(`No se pudo cargar la figura ${w}`);
+    const b = await new Response(r.body!.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(), h = new DataView(b).getUint32(0, true), m = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, h))) as Molde, o = 4 + h, end = o + m.n * 32;
     const g = new THREE.BufferGeometry(), i8 = new THREE.InterleavedBuffer(new Int8Array(b, o, m.n * 32), 32), u8 = new THREE.InterleavedBuffer(new Uint8Array(b, o, m.n * 32), 32), i16 = new THREE.InterleavedBuffer(new Int16Array(b, o, m.n * 16), 16);
     const at = (d: THREE.InterleavedBuffer, n: number, k: number, norm: boolean) => new THREE.InterleavedBufferAttribute(d, n, k, norm);
     g.setAttribute("position", at(i16, 3, 0, true)); g.setAttribute("normal", at(i8, 3, 8, true)); g.setAttribute("color", at(u8, 3, 12, true)); g.setAttribute("uv", at(i16, 2, 8, true));

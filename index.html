@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Eternal Games — juegos para aprender a programar, en español y gratis</title>
-    <meta name="description" content="Cinco historias en pixel art que se resuelven programando: JavaScript desde cero, el DOM, SQL y bases de datos, textos y fechas. En español, gratis y desde el navegador." />
-    <meta name="theme-color" content="#0f1424" />
+    <meta name="description" content="Cinco historias que se resuelven programando: JavaScript desde cero, el DOM, SQL y bases de datos, textos y fechas. En español, gratis y desde el navegador." />
+    <meta name="theme-color" content="#4fc6ff" />
     <link rel="canonical" href="https://75-centavos.vercel.app/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -13,13 +13,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Eternal Games" />
     <meta property="og:title" content="Eternal Games — juegos para aprender a programar" />
-    <meta property="og:description" content="Historias en pixel art que se resuelven escribiendo código de verdad. Gratis, en español y desde el navegador." />
+    <meta property="og:description" content="Historias que se resuelven escribiendo código de verdad. Gratis, en español y desde el navegador." />
     <meta property="og:url" content="https://75-centavos.vercel.app/" />
-    <meta property="og:image" content="https://75-centavos.vercel.app/og-eternal-games.png" />
+    <meta property="og:image" content="https://75-centavos.vercel.app/og-eternal-games.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://75-centavos.vercel.app/og-eternal-games.png" />
+    <meta name="twitter:image" content="https://75-centavos.vercel.app/og-eternal-games.jpg" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -34,7 +34,7 @@
             "@type": "VideoGame",
             "name": "75 Centavos",
             "url": "https://75-centavos.vercel.app/75-centavos/",
-            "description": "Juego pixel art para aprender JavaScript desde cero resolviendo un caso en Berkeley, 1986.",
+            "description": "Juego para aprender JavaScript desde cero resolviendo un caso en Berkeley, 1986.",
             "inLanguage": "es",
             "genre": ["Educativo", "Aventura", "Misterio"],
             "gamePlatform": "Navegador web",
@@ -90,136 +90,146 @@
         ]
       }
     </script>
-    <link rel="stylesheet" href="/src/landing/landing.css" />
+    <link rel="stylesheet" href="/src/landing/edificio.css" />
   </head>
   <body>
-    <header class="bar">
-      <a class="mark" href="/">ETERNAL<span>GAMES</span></a>
+    <header class="barra">
+      <a class="marca" href="#calle">Eternal Games</a>
       <nav>
         <a href="#historias">Historias</a>
         <a href="#como">Cómo se juega</a>
         <a href="/retos/">Retos</a>
-        <a class="play-small" href="/75-centavos/">Jugar</a>
-        <span id="cuenta" class="account"></span>
+        <span id="cuenta" class="cuenta"></span>
+        <a class="jugar" href="/maqueta/">Jugar</a>
       </nav>
     </header>
 
+    <canvas id="edificio" role="img" aria-label="Un edificio de juguete partido por la mitad: el sótano de 75 Centavos, los pisos de Diez días, La consulta, Código Cuervo y Medianoche, y los tres mentores en la azotea."></canvas>
+
+    <nav class="botonera" aria-label="Pisos">
+      <a href="#retos" data-p="azotea" aria-label="Azotea: retos de programación">A</a>
+      <a href="#medianoche" data-p="p4" aria-label="Piso 4: Medianoche">4</a>
+      <a href="#codigo-cuervo" data-p="p3" aria-label="Piso 3: Código Cuervo">3</a>
+      <a href="#la-consulta" data-p="p2" aria-label="Piso 2: La consulta">2</a>
+      <a href="#diez-dias" data-p="p1" aria-label="Piso 1: Diez días">1</a>
+      <a href="#setenta-y-cinco" data-p="sotano" aria-label="Sótano: 75 Centavos">S</a>
+    </nav>
+
     <main>
-      <section class="hero">
-        <div class="screen">
-          <img src="/img/laboratorio.webp" width="1296" height="722" alt="El laboratorio de 75 Centavos: Sam, Ruth y el Dr. Kessler en el sótano, con la computadora VAX al fondo." />
-          <div class="screen-text">
-            <h1>Aprende a programar resolviendo un caso</h1>
-            <p>Berkeley, 1986. Las cuentas del laboratorio no cuadran por 75 centavos y alguien se está colando en la computadora. Cada pista la consigues escribiendo JavaScript de verdad.</p>
-            <a class="play" href="/75-centavos/">Jugar 75 Centavos</a>
-            <small>Gratis · En español · Desde el navegador, sin instalar nada</small>
-            <p class="start">¿Ya sabes algo de programación? <a href="/retos/">Prueba los retos</a> o <a href="#historias">elige otra historia</a>.</p>
-          </div>
+      <section class="tramo portada" id="calle" data-p="calle">
+        <div class="texto">
+          <h1>Aprende a programar resolviendo un caso</h1>
+          <p>Berkeley, 1986. Las cuentas del laboratorio no cuadran por 75 centavos y alguien se está colando en la computadora. Cada pista la consigues escribiendo JavaScript de verdad.</p>
+          <a class="boton grande" href="/maqueta/">Jugar 75 Centavos</a>
+          <p class="nota">Gratis, en español y desde el navegador, sin instalar nada. ¿Ya sabes algo de programación? <a href="/retos/">Prueba los retos</a> o <a href="#historias">elige otra historia</a>.</p>
         </div>
       </section>
 
-      <section id="historias" class="stories">
-        <h2>Las historias</h2>
-        <p class="lead">Cinco historias, cinco épocas, cinco lugares. Cada una es un nivel: empiezas sin saber programar con 75 Centavos y en cada historia aprendes algo nuevo, de JavaScript a las bases de datos.</p>
-
-        <article class="story">
-          <a class="cover" href="/75-centavos/"><img src="/img/viaje.webp" width="1440" height="810" alt="Sam en bicicleta por una calle de Berkeley, camino a una sesión de práctica." loading="lazy" /></a>
-          <div class="story-text">
-            <div class="level">NIVEL 1 · BERKELEY, 1986</div>
-            <h3>75 Centavos</h3>
-            <p>Sam es astrónomo, se le acabó la beca y lo mandan al sótano a cuidar la computadora. Un descuadre de 75 centavos en la factura lo lleva hasta un espía al otro lado del océano. Inspirada en un caso real, con personajes ficticios.</p>
-            <p class="learn">Aprendes: variables · condiciones · bucles · funciones · arrays y objetos · filter y map · closures · clases · async y promesas</p>
-            <p class="meta">6 actos · 30 misiones · 24 ejercicios con tres mentores · unas 5 a 7 horas</p>
-            <a class="play" href="/75-centavos/">Jugar</a>
-          </div>
-        </article>
-
-        <article class="story">
-          <a class="cover" href="/diez-dias/"><img src="/img/diez-dias.webp" width="806" height="453" alt="Lena en la oficina de Nébula, con Kraus en su escritorio y Wes junto a su terminal." loading="lazy" /></a>
-          <div class="story-text">
-            <div class="level">NIVEL 2 · MOUNTAIN VIEW, 1995</div>
-            <h3>Diez días</h3>
-            <p>Lena acaba de entrar en Nébula, una empresa que hace un navegador. Tienen diez días para que las páginas web, hasta ahora papel quieto, respondan a los clics. Tu código transforma una página de 1995 y la ves cambiar en la terminal. Inspirada en cómo nació JavaScript.</p>
-            <p class="learn">Aprendes: el DOM · querySelector · clases y estilos · eventos · formularios · crear y borrar elementos</p>
-            <p class="meta">3 actos · 12 misiones · alrededor de una hora</p>
-            <a class="play" href="/diez-dias/">Jugar</a>
-          </div>
-        </article>
-
-        <article class="story">
-          <a class="cover" href="/la-consulta/"><img src="/img/la-consulta.webp" width="806" height="453" alt="Nora en el laboratorio de 1974, con las unidades de cinta al fondo y el archivo de tarjetas de Pat." loading="lazy" /></a>
-          <div class="story-text">
-            <div class="level">NIVEL 3 · SAN JOSÉ, 1974</div>
-            <h3>La consulta</h3>
-            <p>Los datos viven en cintas y tarjetas perforadas, y cada pregunta cuesta un programa nuevo. Un matemático propone guardarlo todo en tablas y preguntar en un idioma casi humano. Nora tiene que demostrarlo antes de que la aerolínea pierda la paciencia. Con SQL de verdad, sin instalar nada.</p>
-            <p class="learn">Aprendes: tablas · SELECT · WHERE · ORDER BY · COUNT, SUM y AVG · GROUP BY · JOIN · UPDATE</p>
-            <p class="meta">3 actos · 12 misiones · alrededor de una hora</p>
-            <a class="play" href="/la-consulta/">Jugar</a>
-          </div>
-        </article>
-
-        <article class="story">
-          <a class="cover" href="/codigo-cuervo/"><img src="/img/codigo-cuervo.webp" width="806" height="453" alt="Iris en Hawthorn Hall, con Penrose junto a la radio de escucha y el comandante Hale ante la carta de los convoyes." loading="lazy" /></a>
-          <div class="story-text">
-            <div class="level">NIVEL 4 · INGLATERRA, 1941</div>
-            <h3>Código Cuervo</h3>
-            <p>Iris ganó un concurso de crucigramas y la reclutaron sin decirle para qué. En una mansión del campo llegan mensajes cifrados que esconden la ruta de los convoyes. Descifrarlos a tiempo es cuestión de horas, y de saber trabajar con textos.</p>
-            <p class="learn">Aprendes: recorrer textos · mayúsculas y búsquedas · objetos como contadores · ordenar · split y join · funciones que usan funciones</p>
-            <p class="meta">3 actos · 12 misiones · alrededor de una hora</p>
-            <a class="play" href="/codigo-cuervo/">Jugar</a>
-          </div>
-        </article>
-
-        <article class="story">
-          <a class="cover" href="/medianoche/"><img src="/img/medianoche.webp" width="806" height="453" alt="Camilo en la sala de cómputo del banco, con doña Beatriz, Wilson, los servidores y el arbolito de Navidad." loading="lazy" /></a>
-          <div class="story-text">
-            <div class="level">NIVEL 5 · BOGOTÁ, 1999</div>
-            <h3>Medianoche</h3>
-            <p>En el Banco Cafetero del Sur los programas guardan el año con dos cifras. Cuando el reloj pase de 99 a 00, el sistema creerá que es 1900. Camilo, el practicante, tiene hasta la medianoche del 31 de diciembre para que nada se rompa.</p>
-            <p class="learn">Aprendes: fechas · split y padStart · años bisiestos · Date · toFixed · try y catch · ordenar · probar el código</p>
-            <p class="meta">3 actos · 12 misiones · alrededor de una hora</p>
-            <a class="play" href="/medianoche/">Jugar</a>
-          </div>
-        </article>
-
+      <section class="tramo" id="historias" data-p="calle">
+        <div class="placa">
+          <h2>Las historias</h2>
+          <p>Cinco historias, cinco épocas, cinco lugares. Cada una es un nivel: empiezas sin saber programar con 75 Centavos y en cada historia aprendes algo nuevo, de JavaScript a las bases de datos.</p>
+          <ol class="directorio">
+            <li><a href="#medianoche"><b class="t4">4</b><span>Medianoche</span><i>Bogotá, 1999</i></a></li>
+            <li><a href="#codigo-cuervo"><b class="t3">3</b><span>Código Cuervo</span><i>Inglaterra, 1941</i></a></li>
+            <li><a href="#la-consulta"><b class="t2">2</b><span>La consulta</span><i>San José, 1974</i></a></li>
+            <li><a href="#diez-dias"><b class="t1">1</b><span>Diez días</span><i>Mountain View, 1995</i></a></li>
+            <li><a href="#setenta-y-cinco"><b class="t0">S</b><span>75 Centavos</span><i>Berkeley, 1986</i></a></li>
+          </ol>
+        </div>
       </section>
 
-      <section id="retos" class="retos-teaser">
-        <div class="rt-faces" aria-hidden="true">
-          <div class="r-face" style="--col:0;--fila:3"></div>
-          <div class="r-face" style="--col:3;--fila:4"></div>
-          <div class="r-face" style="--col:2;--fila:5"></div>
+      <section class="tramo" id="setenta-y-cinco" data-p="sotano">
+        <article class="placa t0">
+          <h2>75 Centavos</h2>
+          <p class="donde">Nivel 1. Berkeley, 1986</p>
+          <p>Sam es astrónomo, se le acabó la beca y lo mandan al sótano a cuidar la computadora. Un descuadre de 75 centavos en la factura lo lleva hasta un espía al otro lado del océano. Inspirada en un caso real, con personajes ficticios.</p>
+          <p><b>Aprendes</b> variables, condiciones, bucles, funciones, arrays y objetos, filter y map, closures, clases, async y promesas.</p>
+          <p>6 actos, 30 misiones y 24 ejercicios con tres mentores. Unas 5 a 7 horas.</p>
+          <a class="boton" href="/maqueta/">Jugar 75 Centavos</a>
+        </article>
+      </section>
+
+      <section class="tramo" id="como" data-p="terminal">
+        <div class="placa t0">
+          <h2>Cómo se juega</h2>
+          <p>Ruth o Kessler te piden algo y lo resuelves en la terminal. Si falla, el error te dice qué pasó y en qué línea, en palabras normales. Pruébalo aquí:</p>
+          <form class="tubo" id="tubo" autocomplete="off">
+            <p>El programa de Ruth da un número negativo. Algo está al revés: arréglalo.</p>
+            <div class="codigo">
+              <label for="linea">let diferencia = </label><input id="linea" name="linea" value="pagado - facturado" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Valor de la variable diferencia" /><span>;</span>
+            </div>
+            <div class="correr"><button type="submit">Ejecutar</button><output id="salida" for="linea"><b>&gt; -0.75</b></output></div>
+          </form>
+          <p>Todo queda en tu cuaderno: cada concepto con su ejemplo, una pregunta rápida para repasar y tu credencial, que sube de rango con cada acto.</p>
         </div>
-        <div>
+      </section>
+
+      <section class="tramo" id="diez-dias" data-p="p1">
+        <article class="placa t1">
+          <h2>Diez días</h2>
+          <p class="donde">Nivel 2. Mountain View, 1995</p>
+          <p>Lena acaba de entrar en Nébula, una empresa que hace un navegador. Tienen diez días para que las páginas web, hasta ahora papel quieto, respondan a los clics. Tu código transforma una página de 1995 y la ves cambiar en la terminal. Inspirada en cómo nació JavaScript.</p>
+          <div class="juguete"><p>Eres el visitante número <b id="contador">1041</b></p><button type="button" id="visitar">Firmar visita</button></div>
+          <p><b>Aprendes</b> el DOM, querySelector, clases y estilos, eventos, formularios, y crear y borrar elementos.</p>
+          <p>3 actos, 12 misiones, alrededor de una hora.</p>
+          <a class="boton" href="/diez-dias/">Jugar Diez días</a>
+        </article>
+      </section>
+
+      <section class="tramo" id="la-consulta" data-p="p2">
+        <article class="placa t2">
+          <h2>La consulta</h2>
+          <p class="donde">Nivel 3. San José, 1974</p>
+          <p>Los datos viven en cintas y tarjetas perforadas, y cada pregunta cuesta un programa nuevo. Un matemático propone guardarlo todo en tablas y preguntar en un idioma casi humano. Nora tiene que demostrarlo antes de que la aerolínea pierda la paciencia. Con SQL de verdad, sin instalar nada.</p>
+          <p><b>Aprendes</b> tablas, SELECT, WHERE, ORDER BY, COUNT, SUM y AVG, GROUP BY, JOIN y UPDATE.</p>
+          <p>3 actos, 12 misiones, alrededor de una hora.</p>
+          <a class="boton" href="/la-consulta/">Jugar La consulta</a>
+        </article>
+      </section>
+
+      <section class="tramo" id="codigo-cuervo" data-p="p3">
+        <article class="placa t3">
+          <h2>Código Cuervo</h2>
+          <p class="donde">Nivel 4. Inglaterra, 1941</p>
+          <p>Iris ganó un concurso de crucigramas y la reclutaron sin decirle para qué. En una mansión del campo llegan mensajes cifrados que esconden la ruta de los convoyes. Descifrarlos a tiempo es cuestión de horas, y de saber trabajar con textos.</p>
+          <div class="juguete"><p id="cable" class="cable" aria-live="polite">ALBA AL SALE CONVOY EL</p><button type="button" id="descifrar">Descifrar</button></div>
+          <p><b>Aprendes</b> a recorrer textos, mayúsculas y búsquedas, objetos como contadores, ordenar, split y join, y funciones que usan funciones.</p>
+          <p>3 actos, 12 misiones, alrededor de una hora.</p>
+          <a class="boton" href="/codigo-cuervo/">Jugar Código Cuervo</a>
+        </article>
+      </section>
+
+      <section class="tramo" id="medianoche" data-p="p4">
+        <article class="placa t4">
+          <h2>Medianoche</h2>
+          <p class="donde">Nivel 5. Bogotá, 1999</p>
+          <p>En el Banco Cafetero del Sur los programas guardan el año con dos cifras. Cuando el reloj pase de 99 a 00, el sistema creerá que es 1900. Camilo, el practicante, tiene hasta la medianoche del 31 de diciembre para que nada se rompa.</p>
+          <p><b>Aprendes</b> fechas, split y padStart, años bisiestos, Date, toFixed, try y catch, ordenar y probar el código.</p>
+          <p>3 actos, 12 misiones, alrededor de una hora.</p>
+          <a class="boton" href="/medianoche/">Jugar Medianoche</a>
+        </article>
+      </section>
+
+      <section class="tramo" id="retos" data-p="azotea">
+        <div class="placa t5">
           <h2>Retos de programación</h2>
           <p>Fuera de la historia, ejercicios cortos para practicar: del primer <code>if</code> a los clásicos de las pruebas técnicas, como FizzBuzz, palíndromos, Two Sum, números romanos o búsqueda binaria. Escribes una función y las pruebas te dicen al momento en qué caso falla.</p>
-          <p class="meta">24 retos en 3 niveles, uno con cada mentor</p>
-          <a class="play" href="/retos/">Ver los retos</a>
-        </div>
-      </section>
-
-      <section id="como" class="how">
-        <h2>Cómo se juega</h2>
-        <div class="steps">
-          <figure>
-            <img src="/img/terminal.webp" width="1280" height="713" alt="La terminal del juego con una misión resuelta y el sello de aceptado." loading="lazy" />
-            <figcaption><b>1. Un encargo, una terminal.</b> Ruth o Kessler te piden algo y lo resuelves en la terminal. Si falla, el error te dice qué pasó y en qué línea, en palabras normales.</figcaption>
-          </figure>
-          <figure>
-            <img src="/img/mentores.webp" width="960" height="600" alt="Los tres mentores en sus casas: el salón de Margarita, el garaje de Gus y el cuarto de Rochy." loading="lazy" />
-            <figcaption><b>2. Práctica con tres mentores.</b> Antes de los encargos difíciles vas en bici a practicar: con Margarita, que enseñó a programar a Ruth en 1971; con Gus, un radioaficionado que habla con medio mundo desde su garaje; y con Rochy, un genio al que le da pereza enseñarte, pero te enseña.</figcaption>
-          </figure>
-          <figure>
-            <img src="/img/cuaderno.webp" width="1224" height="680" alt="El cuaderno de Sam con su credencial del laboratorio y la lista de conceptos aprendidos." loading="lazy" />
-            <figcaption><b>3. Todo queda en tu cuaderno.</b> Cada concepto con su ejemplo, una pregunta rápida para repasar y tu credencial, que sube de rango con cada acto.</figcaption>
-          </figure>
+          <p>Son 24 retos en 3 niveles, uno con cada mentor.</p>
+          <!--RETOS-->
+          <a class="boton" href="/retos/">Ver los retos</a>
         </div>
       </section>
     </main>
 
     <footer>
-      <p>Eternal Games es un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
-      <p>Las historias se inspiran en hechos reales; los personajes y los nombres son ficticios.</p>
+      <div>
+        <a class="marca" href="#calle">Eternal Games</a>
+        <p>Un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
+        <p>Las historias se inspiran en hechos reales; los personajes y los nombres son ficticios.</p>
+      </div>
+      <nav aria-label="Historias"><b>Historias</b><a href="/maqueta/">75 Centavos</a><a href="/diez-dias/">Diez días</a><a href="/la-consulta/">La consulta</a><a href="/codigo-cuervo/">Código Cuervo</a><a href="/medianoche/">Medianoche</a></nav>
+      <nav aria-label="Practicar"><b>Practicar</b><a href="/retos/">Retos de programación</a><a href="#como">Cómo se juega</a><a href="/perfil/">Tu perfil</a></nav>
     </footer>
     <script type="module" src="/src/landing/main.ts"></script>
   </body>
