@@ -25,6 +25,34 @@ export class Resorte3 {
   }
 }
 
+/** De una pose a otra en un solo trazo: arranca y llega suave, sin pasarse ni temblar, y si cambia el destino
+ *  a mitad de camino sigue desde la velocidad que llevaba. n números a la vez. */
+export class Trazo {
+  readonly y: number[]; readonly v: number[]; readonly a: number[]; readonly fin: number[];
+  private c: number[][] = []; private u = 1; private T = 1;
+  constructor(n: number) { this.y = Array(n).fill(0); this.v = Array(n).fill(0); this.a = Array(n).fill(0); this.fin = Array(n).fill(1e9); }
+  get listo() { return this.u >= this.T; }
+  /** Cuánto falta para llegar, de 1 a 0. */
+  get falta() { return clamp(1 - this.u / this.T, 0, 1); }
+  fija(x: number[]) { x.forEach((q, i) => { this.y[i] = this.fin[i] = q; this.v[i] = this.a[i] = 0; }); this.u = this.T = 1; }
+  va(x: number[], T: number) {
+    this.T = T; this.u = 0; this.c = x.map((q, i) => { // quíntica: posición, velocidad y aceleración casan al salir; al llegar todo es cero
+      const p = this.y[i], v = this.v[i] * T, a = this.a[i] * T * T, d = q - p; this.fin[i] = q;
+      return [p, v, a / 2, 10 * d - 6 * v - 1.5 * a, -15 * d + 8 * v + 1.5 * a, 6 * d - 3 * v - 0.5 * a];
+    });
+  }
+  paso(dt: number) {
+    if (this.u >= this.T) return; this.u = Math.min(this.T, this.u + dt); const k = this.u / this.T, T = this.T;
+    this.c.forEach((c, i) => {
+      this.y[i] = c[0] + k * (c[1] + k * (c[2] + k * (c[3] + k * (c[4] + k * c[5]))));
+      this.v[i] = (c[1] + k * (2 * c[2] + k * (3 * c[3] + k * (4 * c[4] + k * 5 * c[5])))) / T;
+      this.a[i] = (2 * c[2] + k * (6 * c[3] + k * (12 * c[4] + k * 20 * c[5]))) / (T * T);
+    });
+  }
+}
+/** Campana suave: 0, sube a 1 a mitad y vuelve a 0. */
+export const campana = (u: number) => (u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2);
+
 const D = V(), N = V(), K = V(), Y = V(), Z = V(), X = V(), M = new THREE.Matrix4();
 /** Articulación de dos tramos. Pone en q el giro del primero, y devuelve cuánto dobla el segundo y el estirón.
  *  polo = hacia dónde apunta el codo o la rodilla; lado = 1 si el segundo tramo dobla contra el polo (codo), -1 si no (rodilla). */
@@ -34,7 +62,7 @@ export function doblar(a: THREE.Vector3, b: THREE.Vector3, polo: THREE.Vector3, 
   N.copy(polo).addScaledVector(D, -polo.dot(D)); if (N.lengthSq() < 1e-9) N.set(0, 0, codo ? -1 : 1).addScaledVector(D, -N.dot(D)); N.normalize();
   const x = (A * A - B * B + d * d) / (2 * d), h = Math.sqrt(Math.max(0, A * A - x * x));
   K.copy(D).multiplyScalar(x).addScaledVector(N, h); // codo o rodilla, desde a
-  Y.copy(K).multiplyScalar(-1 / A); Z.copy(N).multiplyScalar(codo ? -1 : 1); Z.addScaledVector(Y, -Z.dot(Y)).normalize(); X.crossVectors(Y, Z);
+  Y.copy(K).multiplyScalar(-1 / A); X.crossVectors(D, N).multiplyScalar(codo ? 1 : -1); Z.crossVectors(X, Y); // el eje sale del plano del brazo: no se da la vuelta aunque el codo se cierre del todo
   q.setFromRotationMatrix(M.makeBasis(X, Y, Z));
   const cos = clamp((d * d - A * A - B * B) / (2 * A * B), -1, 1);
   return [Math.acos(cos) * (codo ? -1 : 1), s];

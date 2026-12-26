@@ -2,7 +2,7 @@
 // pintada en un lienzo que cambia con el ánimo. La pose que toca la persiguen resortes (cuerpo.ts), con los
 // pies clavados al suelo, para que el movimiento tenga peso.
 import * as THREE from "three";
-import { ciclo, clamp, doblar, Pie, pisada, Resorte, Resorte3, suave, type Andar } from "./cuerpo";
+import { campana, ciclo, clamp, doblar, Pie, pisada, Resorte, Resorte3, suave, Trazo, type Andar } from "./cuerpo";
 import { rnd, tube, turned, type V3 } from "../engine/build";
 import { canvasTex, checks, redraw, type Ctx } from "../engine/textures";
 
@@ -172,13 +172,15 @@ export interface Pose {
   elbL: number; elbR: number; yaw: number; pitch: number; tilt: number; lean: number; twist: number; roll: number; bob: number; shift: number;
   /** hombros arriba, palma hacia arriba y punta del pie que zapatea */
   hombros: number; palmL: number; palmR: number; toque: number;
+  /** lo que se mueve la mano sobre su sitio: hacia fuera, arriba y adelante */
+  masL: V3; masR: V3;
 }
-const REST: Pose = { legL: 0, legR: 0, kneeL: 0, kneeR: 0, armLx: 0.05, armRx: 0.05, armLy: 0, armRy: 0, armLz: 0.16, armRz: 0.16, elbL: -0.22, elbR: -0.22, yaw: 0, pitch: 0, tilt: 0, lean: 0, twist: 0, roll: 0, bob: 0, shift: 0, hombros: 0, palmL: 0, palmR: 0, toque: 0 };
+const REST: Pose = { legL: 0, legR: 0, kneeL: 0, kneeR: 0, armLx: 0.05, armRx: 0.05, armLy: 0, armRy: 0, armLz: 0.16, armRz: 0.16, elbL: -0.22, elbR: -0.22, yaw: 0, pitch: 0, tilt: 0, lean: 0, twist: 0, roll: 0, bob: 0, shift: 0, hombros: 0, palmL: 0, palmR: 0, toque: 0, masL: [0, 0, 0], masR: [0, 0, 0] };
 export type Gesture = "" | "senala" | "piensa" | "celebra" | "papel" | "brazos" | "telefono" | "mira-reloj" | "cafe" | "asombro" | "cruzado" | "saluda" | "encoge" | "rasca" | "espalda" | "tirantes" | "silencio";
 
 const LR = ["L", "R"] as const, PELVIS = 0.4, PECHO = 0.56, CAD = 0.38, TOBILLO = 0.075, MUSLO = 0.17, TIBIA = 0.135;
-/** Rapidez y freno del resorte de cada parte: la cabeza va suelta, el tronco pesa. */
-const RITMO = { yaw: [2.1, 0.82], pitch: [2.8, 0.7], tilt: [2, 0.75], lean: [2, 0.72], twist: [2.2, 0.8], roll: [1.7, 0.85], bob: [5, 0.7], shift: [1.5, 0.9], hombros: [4.5, 0.7], palmL: [3, 0.85], palmR: [3, 0.85], toque: [9, 0.8] } as const satisfies Partial<Record<keyof Pose, readonly [number, number]>>;
+/** Rapidez del resorte de cada parte, todos sin rebote: la cabeza va primero, el tronco la sigue. */
+const RITMO = { yaw: 1.5, pitch: 1.7, tilt: 1.3, lean: 1.35, twist: 1.3, roll: 0.95, bob: 3, shift: 0.95, hombros: 2.4, palmL: 1.7, palmR: 1.7, toque: 6 } as const satisfies Partial<Record<keyof Pose, number>>;
 const SUELTOS = Object.keys(RITMO) as (keyof typeof RITMO)[];
 const v3 = () => new THREE.Vector3(), q4 = () => new THREE.Quaternion(), EU = new THREE.Euler(), QA = q4(), QB = q4(), QC = q4(), QP = q4(), A0 = v3(), B0 = v3(), D0 = v3(), E0 = v3(), H0 = v3(), N0 = v3(), P0 = v3(), V0 = v3();
 const ANDAR: Andar = { ritmo: 1, cadera: 1, brazos: 1, rebote: 1, codo: 1, tronco: 1 };
@@ -196,7 +198,7 @@ function reach(shoulder: number, target: V3, low: boolean): [x: number, y: numbe
     q.setFromEuler(e.set(p[0], p[1], p[2])); a.set(0, -UPPER, 0).applyQuaternion(q).add(b.set(shoulder, 0.782, 0));
     const el = a.clone(); b.set(0, -LOWER * Math.cos(p[3]), -LOWER * Math.sin(p[3])).applyQuaternion(q); a.add(b);
     const into = Math.max(0, 1 - (el.x / 0.25) ** 2 - (el.z / 0.18) ** 2);
-    return a.distanceToSquared(goal) * 60 + into * 0.5 + Math.max(0, el.y - (low ? 0.5 : 0.74)) * 0.6 + p[1] ** 2 * 0.012 + Math.max(0, -el.x + 0.12) * 0.8;
+    return a.distanceToSquared(goal) * 60 + into * 0.5 + Math.max(0, el.y - (low ? 0.5 : target[1] > 0.84 ? 0.74 : 0.63)) * (low || target[1] > 0.84 ? 0.6 : 1.5) + p[1] ** 2 * 0.012 + Math.max(0, -el.x + 0.12) * 0.8;
   };
   let best = [0, 0, 0, 0], bc = 1e9;
   for (const s of [[-0.6, 0, 0.3, -1.2], [-1.5, -0.6, 0.4, -1.6], [0.4, 0.3, 0.3, -0.9], [-1.2, 0.6, 0.6, -2]]) {
@@ -225,20 +227,29 @@ export class Figure {
   private browY = 0;
   private tex: THREE.CanvasTexture;
   private res = Object.fromEntries(SUELTOS.map((k) => [k, new Resorte()])) as Record<(typeof SUELTOS)[number], Resorte>;
-  private brazo = { L: { h: new Resorte3(), e: new Resorte3() }, R: { h: new Resorte3(), e: new Resorte3() } };
+  private brazo = { L: { t: new Trazo(6), arco: new THREE.Vector3(), abre: 0, n: new THREE.Vector3(), mas: new Resorte3(), h: new THREE.Vector3(), e: new THREE.Vector3(), v: new THREE.Vector3() }, R: { t: new Trazo(6), arco: new THREE.Vector3(), abre: 0, n: new THREE.Vector3(), mas: new Resorte3(), h: new THREE.Vector3(), e: new THREE.Vector3(), v: new THREE.Vector3() } };
   private salto = new Resorte();
+  private vuelta = new Resorte();
+  private entra = new Resorte();
+  /** Recién colocado en una escena: la pose ya está hecha, sin transición. */
+  private corte = true;
+  private gesto: Gesture = "";
+  private gt = 0;
+  private desfase = rnd(0, 0.16);
   private asiento = new Resorte();
   private pie = { L: new Pie(), R: new Pie() };
   /** Cada pie respecto al cuerpo: x, altura, z, punta y giro. */
   private pieLocal: Record<"L" | "R", number[]> = { L: [0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0] };
   private sobra: Record<"L" | "R", number[]> = { L: [0, 0, 0, 0, 0], R: [0, 0, 0, 0, 0] };
+  /** Dónde pisó cada pie al andar: ahí se queda hasta que se levanta. */
+  private huella = { L: { x: 0, z: 0, g: 0, pisa: false }, R: { x: 0, z: 0, g: 0, pisa: false } };
+  private suelta: Record<"L" | "R", number[]> = { L: [0, 0, 0], R: [0, 0, 0] };
   private marcha = { anda: false, f: 0, e: 0, corre: 0, cos: 0, sen: 0, sube: 0 };
   private antes = { x: 1e9, z: 0, r: 0 };
   private andar: Andar;
   private lx: number;
   private rapido = 0;
   private vel = 0;
-  private gira = 0;
   private want = 0;
   private peso = Math.random() < 0.5 ? 0.7 : -0.7;
   private nextPeso = 0;
@@ -306,7 +317,7 @@ export class Figure {
     const bake = paint("#8a2320", 0.25), hs = new THREE.Group();
     add(hs, tube([[0, 0.085, 0], [0.03, 0.06, 0], [0.036, 0, 0], [0.03, -0.06, 0], [0, -0.085, 0]], 0.0175, 22, 10), bake);
     for (const e of [-1, 1]) add(hs, turned([[0, 0], [0.03, 0], [0.034, 0.012], [0.026, 0.03], [0, 0.034]], 20), bake, [-0.022, e * 0.086, 0], [0, 0, -Math.PI / 2]);
-    const hold = new THREE.Group(); hold.add(hs); hold.scale.setScalar(1.1); hold.position.set(this.heavy ? -0.325 : -0.318, 0.215, who === "ruth" ? 0.1 : 0.06); hold.rotation.set(0.42, Math.PI, -0.1); hold.visible = false; this.head.add(hold); this.handset = hold;
+    const hold = new THREE.Group(); hold.add(hs); hold.scale.setScalar(1.1); hold.position.set(this.heavy ? -0.325 : -0.3, 0.215, who === "ruth" ? 0.1 : 0.06); hold.rotation.set(0.42, Math.PI, -0.1); hold.visible = false; this.head.add(hold); this.handset = hold;
     const mug = new THREE.Group(), clay = paint({ sam: "#2f6f8f", ruth: "#e2b23a", kessler: "#a8322a", margarita: "#efe6cf", gus: "#3f5a46", rochy: "#fed018" }[who as Who | Mentor] ?? "#efe6cf", 0.25); clay.side = THREE.DoubleSide;
     add(mug, turned([[0, -0.045], [0.034, -0.045], [0.038, -0.038], [0.038, 0.045], [0.034, 0.045], [0.033, -0.036]], 24), clay); add(mug, tube([[0.036, 0.026, 0], [0.066, 0.02, 0], [0.066, -0.018, 0], [0.036, -0.026, 0]], 0.0075, 14, 8), clay);
     add(mug, new THREE.CircleGeometry(0.034, 22), paint("#3a1d10", 0.2), [0, 0.03, 0], [-Math.PI / 2, 0, 0]); mug.position.set(0.056, -0.056, 0.012); mug.scale.setScalar(1.2); mug.visible = false; this.arm.R.hand.add(mug); this.mug = mug;
@@ -315,11 +326,11 @@ export class Figure {
   get position() { return this.root.position; }
 
   /** Lleva la palma a un punto del cuerpo: x hacia fuera de ese brazo, z hacia delante. */
-  private to(g: Pose, side: "L" | "R", x: number, y: number, z: number, wobble = 0, w2 = 0, low = false) {
+  private to(g: Pose, side: "L" | "R", x: number, y: number, z: number, low = false) {
     if (Math.abs(z) > 0.15 && y < 0.8) { z += Math.sign(z) * this.belly; if (x > 0.15) x += this.belly * 0.7; }
     if (y >= 0.85) { y = 0.89 + (y - 0.87) * 0.9; z -= Math.sign(z) * 0.045; x *= 0.84; } // a la altura de la cabeza
     const id = `${x},${y},${z}`; let a = this.solved.get(id); if (!a) this.solved.set(id, (a = reach(this.sx, [x, y, z], low)));
-    if (side === "L") { g.armLx = a[0] + wobble; g.armLy = a[1]; g.armLz = a[2]; g.elbL = a[3] + w2; } else { g.armRx = a[0] + wobble; g.armRy = a[1]; g.armRz = a[2]; g.elbR = a[3] + w2; }
+    if (side === "L") { g.armLx = a[0]; g.armLy = a[1]; g.armLz = a[2]; g.elbL = a[3]; } else { g.armRx = a[0]; g.armRy = a[1]; g.armRz = a[2]; g.elbR = a[3]; }
   }
   private palma(g: Pose, a = 0.9, side?: "L" | "R") { if (side !== "R") g.palmL = a; if (side !== "L") g.palmR = a; }
 
@@ -333,54 +344,57 @@ export class Figure {
     else if (this.mold === "sam") { g.tilt += 0.08; g.pitch += 0.03; g.roll += 0.035; g.shift += 0.015; g.lean = 0.03; if (Math.sin(t * 0.19) > -0.3) this.to(g, "R", 0.13, 0.44, 0.12); }
   }
 
-  /** Manos al hablar: cada gesto se sostiene un rato, marca los acentos de la frase y a veces descansa. */
+  /** Al hablar: un gesto por idea, sostenido, y la cabeza y el pecho marcan los acentos con las manos detrás. */
   private talkHands(g: Pose, t: number) {
-    if (!this.spoke || t > this.beatEnd) { this.beat = this.spoke && this.beat < 5 && Math.random() < 0.3 ? 5 : (this.beat + 1 + Math.floor(Math.random() * 3)) % 5; this.beatEnd = t + (this.beat === 5 ? rnd(0.8, 1.5) : rnd(1.3, 2.5)); }
-    if (t > this.nextGolpe) { this.golpeT = t; this.golpeF = rnd(0.45, 1); this.nextGolpe = t + rnd(0.45, 1.15); }
-    const u = t - this.golpeT, k = (this.golpe = (u < 0.12 ? suave(0, 0.12, u) : Math.exp((0.12 - u) * 5.5)) * this.golpeF), b = this.beat, A = b % 2 ? "L" : "R", B = b % 2 ? "R" : "L", kes = this.mold === "kessler", s = k * 0.34, q = -k * 0.45;
-    g.pitch = g.pitch * 0.4 + k * 0.13; g.tilt += Math.sin(t * 0.9) * 0.05; g.twist = b === 5 ? 0 : (A === "L" ? -1 : 1) * 0.07; g.lean += k * 0.025;
+    if (!this.spoke) { this.beat = Math.floor(Math.random() * 5); this.beatEnd = t + rnd(2.4, 3.4); this.nextGolpe = t + 0.35; }
+    else if (t > this.beatEnd) { this.beat = this.beat < 5 && Math.random() < 0.4 ? 5 : (this.beat + 1 + Math.floor(Math.random() * 3)) % 5; this.beatEnd = t + (this.beat === 5 ? rnd(1.4, 2.2) : rnd(2.6, 3.8)); this.nextGolpe = t + 0.55; }
+    if (t > this.nextGolpe) { this.golpeT = t; this.golpeF = rnd(0.6, 1); this.nextGolpe = t + rnd(1.3, 2.3); }
+    const k = (this.golpe = campana((t - this.golpeT) / 0.62) * this.golpeF), late = campana((t - this.golpeT - 0.07) / 0.66) * this.golpeF, b = this.beat, A = b % 2 ? "L" : "R", B = b % 2 ? "R" : "L", lado = A === "L" ? 1 : -1, kes = this.mold === "kessler";
+    g.pitch = g.pitch * 0.4 + k * 0.1; g.tilt = g.tilt * 0.5 + (b === 5 ? 0 : lado * -0.05); g.yaw += b === 5 ? 0 : lado * 0.06; g.twist = b === 5 ? 0 : lado * -0.06; g.lean += 0.015 + k * 0.03;
     if (b === 5) return;
-    const free = (side: "L" | "R") => { if (kes) this.to(g, side, 0.0, 0.48, -0.24); };
+    const free = (side: "L" | "R") => { if (kes) this.to(g, side, 0.0, 0.48, -0.24); }, marca = (side?: "L" | "R", x = 0.012, y = -0.03, z = 0.022) => { if (side !== "R") g.masL = [late * x, late * y, late * z]; if (side !== "L") g.masR = [late * x, late * y, late * z]; };
+    const abiertas = () => { this.to(g, "L", 0.27, 0.66, 0.24); this.to(g, "R", 0.27, 0.66, 0.24); this.palma(g, 0.85); marca(); }, una = (y = 0.72) => { this.to(g, A, 0.23, y, 0.28); this.palma(g, 0.7, A); marca(A); free(B); }, juntas = () => { this.to(g, "L", 0.02, 0.6, 0.25); this.to(g, "R", 0.02, 0.585, 0.25); marca(undefined, 0.02, -0.012, 0.02); }, tirantes = () => { this.to(g, "L", 0.12, 0.64, 0.23); this.to(g, "R", 0.12, 0.64, 0.23); };
     switch (this.mood) {
-      case "serio": if (b < 3) { this.to(g, A, 0.12, 0.9, 0.29, s * 0.7, 0); free(B); } else if (kes) { this.to(g, "L", 0.12, 0.64, 0.23); this.to(g, "R", 0.12, 0.64, 0.23); } else { this.to(g, "L", -0.1, 0.63, 0.23); this.to(g, "R", -0.07, 0.68, 0.24); } g.lean = 0.05; break;
-      case "preocupado": g.hombros += 0.008; if (b < 2) { this.to(g, A, 0.12, 0.98, -0.2, 0, Math.sin(t * 6) * 0.06); free(B); } else { this.to(g, "L", -0.02, 0.66, 0.27, s * 0.5); this.to(g, "R", -0.01, 0.62, 0.25, s * 0.5); } g.pitch += 0.1; break;
-      case "sorpresa": this.to(g, "L", 0.27, 0.82, 0.24, s * 0.5); this.to(g, "R", 0.27, 0.86, 0.22, s * 0.5); this.palma(g, 0.4); g.hombros += 0.014; g.lean = -0.07; break;
-      case "alegre": if (b < 3) { this.to(g, "L", 0.33, 0.7, 0.24, s, q); this.to(g, "R", 0.33, 0.72, 0.24, s, q); this.palma(g); } else { this.to(g, A, 0.2, 0.86, 0.28, s, q); free(B); } g.bob += k * 0.008; break;
-      case "risa": this.to(g, A, 0.02, 0.56, 0.27); if (b > 2) this.to(g, B, 0.04, 0.9, 0.35); else free(B); { const j = Math.abs(Math.sin(t * 9.5)); g.hombros += j * 0.018; g.bob += j * 0.008; } g.lean = b % 2 ? -0.1 : 0.09; g.pitch = b % 2 ? -0.12 : 0.08; break;
-      default: if (b === 0) { this.to(g, "L", 0.27, 0.68, 0.27, s, q); this.to(g, "R", 0.27, 0.68, 0.27, s, q); this.palma(g, 0.85); } else if (b === 3) { this.to(g, A, -0.03, 0.7, 0.24, 0, s * 0.4); free(B); } else if (b === 4 && !kes) { this.to(g, "L", -0.02, 0.66, 0.27, s * 0.6); this.to(g, "R", -0.01, 0.62, 0.25, s * 0.6); } else if (b === 4) { this.to(g, "L", 0.12, 0.64, 0.23); this.to(g, "R", 0.12, 0.64, 0.23); } else { this.to(g, A, 0.21, 0.74, 0.3, s, q); this.palma(g, 0.7, A); free(B); }
+      case "serio": if (b < 3) { this.to(g, A, 0.14, 0.84, 0.29); marca(A, 0, -0.05, 0.02); free(B); } else if (kes) tirantes(); else { this.to(g, "L", -0.1, 0.62, 0.23); this.to(g, "R", -0.07, 0.68, 0.245); } g.lean += 0.03; break;
+      case "preocupado": g.hombros += 0.008; if (b < 2) { this.to(g, A, 0.0, 0.7, 0.24); marca(A, 0, 0.01, 0.01); free(B); } else juntas(); g.pitch += 0.08; break;
+      case "sorpresa": this.to(g, "L", 0.27, 0.8, 0.24); this.to(g, "R", 0.27, 0.8, 0.24); this.palma(g, 0.4); marca(); g.hombros += 0.014; g.lean -= 0.07; break;
+      case "alegre": if (b < 3) { this.to(g, "L", 0.31, 0.7, 0.22); this.to(g, "R", 0.31, 0.7, 0.22); this.palma(g); marca(undefined, 0.02, 0.03, 0.01); } else una(0.8); break;
+      case "risa": { const j = Math.sin(t * 7) * 0.5 + 0.5; this.to(g, A, 0.02, 0.56, 0.27); free(B); g.hombros += j * 0.012; g.lean = (b % 2 ? -0.07 : 0.07) + j * 0.012; g.pitch = (b % 2 ? -0.1 : 0.08) + j * 0.02; break; }
+      default: if (b === 0) abiertas(); else if (b === 3) { this.to(g, A, -0.02, 0.68, 0.24); marca(A, 0, 0.012, 0.012); free(B); } else if (b === 4) (kes ? tirantes : juntas)(); else una();
     }
-    if (kes) { g.pitch *= 0.6; g.tilt *= 0.5; }
+    if (kes) { g.pitch *= 0.7; g.tilt *= 0.6; }
   }
 
   private act(g: Pose, t: number) {
     const e = this.gesture;
     if (e === "senala") { g.armRx = -1.45; g.elbR = -0.1; g.armRz = 0.12; g.lean = 0.04; }
-    if (e === "piensa") { this.to(g, "R", 0.06, 0.86, 0.29, 0, Math.max(0, Math.sin(t * 1.3) - 0.6) * Math.sin(t * 14) * 0.1, true); this.to(g, "L", -0.08, 0.6, 0.23); g.tilt = 0.1; g.pitch = 0.06; }
+    if (e === "piensa") { this.to(g, "R", 0.06, 0.86, 0.29, true); this.to(g, "L", -0.08, 0.6, 0.23); { const u = (this.gt % 4.2) - 1.6; g.masR = [0, -0.012 * (campana(u / 0.42) + campana((u - 0.42) / 0.42)), 0.01 * (campana(u / 0.42) + campana((u - 0.42) / 0.42))]; } g.tilt = 0.1; g.pitch = 0.06; }
     if (e === "brazos") { this.to(g, "L", 0.2, 0.53, 0.09); this.to(g, "R", 0.2, 0.53, 0.09); g.lean = -0.03; }
     if (e === "celebra") { this.to(g, "L", 0.42, 1.12, 0.08); this.to(g, "R", 0.42, 1.12, 0.08); g.pitch = -0.08; g.shift = g.roll = 0; }
     if (e === "papel") { g.armLx = g.armRx = -0.85; g.elbL = g.elbR = -0.9; g.armLz = g.armRz = -0.08; g.pitch = 0.24; }
     if (e === "telefono") { this.to(g, "R", 0.425, 1.03, 0.1); if (!this.speaking) this.to(g, "L", -0.02, 0.6, 0.23); g.tilt = -0.09 + Math.sin(t * 0.9) * 0.02; g.pitch = 0.05; }
     if (e === "mira-reloj") { this.to(g, "L", -0.01, 0.75, 0.3); g.pitch = 0.32; g.yaw = 0.05; }
-    if (e === "cafe") { const k = (t % 5.5) / 5.5, sip = k > 0.55 && k < 0.8; if (sip) this.to(g, "R", 0.06, 0.9, 0.33, 0, 0, true); else this.to(g, "R", 0.08, 0.7, 0.29); g.pitch = sip ? -0.12 : 0.04; }
+    if (e === "cafe") { const k = (this.gt % 5.5) / 5.5, sip = k > 0.55 && k < 0.8; if (sip) this.to(g, "R", 0.06, 0.9, 0.33, true); else this.to(g, "R", 0.08, 0.7, 0.29); g.pitch = sip ? -0.12 : 0.04; }
     if (e === "asombro") { g.hombros += 0.014; this.to(g, "L", 0.22, 0.92, 0.32); this.to(g, "R", 0.22, 0.92, 0.32); g.lean = -0.08; g.pitch = -0.05; }
     if (e === "cruzado") { this.to(g, "L", -0.1, 0.62, 0.23); this.to(g, "R", -0.07, 0.68, 0.245); g.lean = -0.04; }
-    if (e === "saluda") { this.to(g, "R", 0.42, 1.08, 0.1, 0, Math.sin(t * 9) * 0.4); g.tilt = -0.09; g.roll += 0.03; g.palmR = 0.5; }
-    if (e === "encoge") { this.to(g, "L", 0.34, 0.72, 0.2); this.to(g, "R", 0.34, 0.72, 0.2); g.tilt = 0.14; g.hombros += 0.026; this.palma(g, 1.1); }
-    if (e === "rasca") { this.to(g, "R", 0.2, 1.13, -0.27, 0, Math.sin(t * 13) * 0.16); g.tilt = -0.1; g.pitch = 0.1; }
+    if (e === "saluda") { this.to(g, "R", 0.5, 1.0, 0.16); { const u = this.gt % 3.2, k = suave(0.35, 0.7, u) * (1 - suave(2, 2.5, u)); g.masR = [Math.sin((u - 0.35) * 10.5) * 0.06 * k, -Math.abs(Math.sin((u - 0.35) * 10.5)) * 0.012 * k, 0]; } g.tilt = -0.08; g.roll += 0.02; g.palmR = 0.5; }
+    if (e === "encoge") { this.to(g, "L", 0.31, 0.64, 0.2); this.to(g, "R", 0.31, 0.64, 0.2); g.tilt = 0.14; g.hombros += 0.026; this.palma(g, 1.1); }
+    if (e === "rasca") { this.to(g, "R", 0.2, 1.13, -0.27); g.masR = this.rascado(this.gt); g.tilt = -0.1; g.pitch = 0.1; }
     if (e === "espalda") { this.to(g, "L", -0.02, 0.5, -0.24); this.to(g, "R", 0.02, 0.47, -0.25); g.lean = -0.03; }
-    if (e === "tirantes") { this.to(g, "L", 0.12, 0.64, 0.23); this.to(g, "R", 0.12, 0.64, 0.23); g.lean = -0.06; g.bob += Math.max(0, Math.sin(t * 1.6)) * 0.008; }
-    if (e === "silencio") { this.to(g, "R", 0.03, 0.9, 0.31, 0, 0, true); g.lean = 0.07; }
+    if (e === "tirantes") { this.to(g, "L", 0.12, 0.64, 0.23); this.to(g, "R", 0.12, 0.64, 0.23); g.lean = -0.06; }
+    if (e === "silencio") { this.to(g, "R", 0.03, 0.9, 0.31, true); g.lean = 0.07; }
   }
 
+  private rascado(u: number): V3 { const k = suave(0.7, 0.95, u) * (1 - suave(1.7, 2, u)); return [0, Math.sin((u - 0.7) * 15) * 0.014 * k, 0]; }
   /** Movimientos pequeños de cada quien cuando lleva rato parado. */
   private mania(g: Pose, t: number) {
     if (this.still < 6 || t < this.nextTic) { if (this.still < 6) this.nextTic = Math.max(this.nextTic, t + 4); return; }
-    const u = t - this.nextTic, fin = this.mold === "ruth" ? 2.6 : 2.2; if (u > fin) { this.nextTic = t + rnd(18, 36); return; }
+    const u = t - this.nextTic, fin = 2.8; if (u > fin) { this.nextTic = t + rnd(18, 36); return; }
     switch (this.mold) {
-      case "sam": case "camilo": this.to(g, "R", 0.27, 1.12, 0.12, 0, u > 0.7 && u < 1.1 ? -0.12 : 0); g.pitch += 0.1; break; // se acomoda las gafas por la patilla
-      case "ruth": case "iris": g.toque = Math.max(0, Math.sin(u * 10)) * 0.32; this.to(g, "L", 0.2, 0.52, 0.09); this.to(g, "R", 0.2, 0.52, 0.09); g.tilt += 0.06; break; // zapatea
+      case "sam": case "camilo": this.to(g, "R", 0.27, 1.12, 0.12); g.masR = [0, campana((u - 0.9) / 0.6) * 0.016, 0]; g.pitch += 0.08; break; // se acomoda las gafas por la patilla
+      case "ruth": case "iris": g.toque = Math.max(0, Math.sin((u - 0.5) * 8)) * 0.28 * suave(0.5, 0.7, u) * (1 - suave(2.2, 2.5, u)); this.to(g, "L", 0.2, 0.52, 0.09); this.to(g, "R", 0.2, 0.52, 0.09); g.tilt += 0.06; break; // zapatea
       case "kessler": this.to(g, "L", 0.12, 0.64, 0.23); this.to(g, "R", 0.12, 0.64, 0.23); g.lean = -0.07; g.bob += Math.sin(Math.min(1, u / 1.4) * Math.PI) * 0.012; break; // tirantes
-      case "gus": this.to(g, "R", 0.2, 1.13, -0.27, 0, Math.sin(t * 13) * 0.16); g.tilt -= 0.12; g.pitch += 0.08; break; // se rasca
+      case "gus": this.to(g, "R", 0.2, 1.13, -0.27); g.masR = this.rascado(u); g.tilt -= 0.12; g.pitch += 0.08; break; // se rasca
       case "rochy": { const k = suave(0, 0.8, u) * (1 - suave(1.6, 2.2, u)); g.lean -= 0.12 * k; g.pitch -= 0.16 * k; this.to(g, "L", 0.42, 0.86, -0.12); this.to(g, "R", 0.42, 0.86, -0.12); g.hombros += 0.02 * k; break; } // se estira
       default: this.to(g, "R", 0.1, 0.6, 0.24); this.to(g, "L", 0.06, 0.57, 0.23); g.yaw += u < 1.1 ? 0.35 : -0.25; // junta las manos y mira alrededor
     }
@@ -389,24 +403,22 @@ export class Figure {
   /** La pose que tocaría ahora mismo; los resortes de sim() la persiguen. */
   private objetivo(t: number, anda: boolean): Pose {
     const g: Pose = { ...REST }, sopla = Math.sin(t * 1.75);
-    g.armLz += sopla * 0.01; g.armRz += sopla * 0.01; g.hombros = sopla * 0.0028; g.lean = -sopla * 0.006;
+    g.masL = [sopla * 0.003, sopla * 0.0035, 0]; g.masR = [sopla * 0.003, sopla * 0.0035, 0]; g.hombros = sopla * 0.0028; g.lean = -sopla * 0.006;
     if (anda) {
-      const { cos, e, corre } = this.marcha, A = this.andar, f = A.brazos * (0.32 + corre * 0.5);
-      g.armLx = cos * f * e; g.armRx = -cos * f * e; g.elbL = -(0.4 + corre * 0.75) * A.codo + Math.min(0, cos) * -0.1 - Math.max(0, -cos) * 0.4 * corre; g.elbR = -(0.4 + corre * 0.75) * A.codo - Math.max(0, cos) * 0.4 * corre;
-      g.armLz = g.armRz = 0.15 + corre * 0.06; g.armLy = g.armRy = -0.18 * corre; g.lean = (0.035 + corre * 0.1) * A.tronco; g.pitch = -0.02;
+      const { corre } = this.marcha; g.lean = (0.035 + corre * 0.1) * this.andar.tronco; g.pitch = -0.02; g.masL = [0, 0, 0]; g.masR = [0, 0, 0];
       if (this.mood === "preocupado") g.pitch += 0.06;
       return g;
     }
     // de pie: el peso descansa en una pierna y cada tanto pasa a la otra
-    if (t > this.nextPeso) { this.nextPeso = t + rnd(4.5, 9); this.peso = (this.peso > 0 ? -1 : 1) * rnd(0.45, 1); }
-    if (t > this.nextMira) { this.nextMira = t + rnd(2.2, 5.5); const q = Math.random(); this.mira = q < 0.45 ? [0, 0] : [rnd(-0.42, 0.42), rnd(-0.07, 0.1)]; }
+    if (t > this.nextPeso) { this.nextPeso = t + rnd(8, 14); this.peso = (this.peso > 0 ? -1 : 1) * rnd(0.45, 1); }
+    if (t > this.nextMira) { this.nextMira = t + rnd(3.5, 8); const q = Math.random(); this.mira = q < 0.45 ? [0, 0] : [rnd(-0.42, 0.42), rnd(-0.07, 0.1)]; }
     g.shift = this.peso * 0.017; g.roll = this.peso * 0.034; g.tilt = this.peso * 0.022;
     const quieta = this.speaking || this.gesture ? 0.35 : 1; g.yaw = this.mira[0] * quieta; g.pitch = this.mira[1] * quieta;
     if (!this.sitting) this.idle(g, t);
     if (this.speaking && !this.sitting) this.talkHands(g, t);
     else if (!this.gesture && !this.sitting) {
       if (this.mood === "sorpresa") { g.lean = -0.07; g.hombros += 0.012; this.to(g, "R", 0.18, 0.78, 0.28); }
-      else if (this.mood === "risa") { const j = Math.abs(Math.sin(t * 9.5)); g.hombros += j * 0.014; g.bob += j * 0.006; g.pitch -= 0.05; }
+      else if (this.mood === "risa") { const j = Math.sin(t * 7) * 0.5 + 0.5; g.hombros += j * 0.011; g.lean += j * 0.012; g.pitch -= 0.05 - j * 0.02; }
       else if (this.mood === "normal" && !this.lookAt) this.mania(g, t);
     }
     if (this.gesture) this.act(g, t);
@@ -414,25 +426,36 @@ export class Figure {
     if (this.sitting) { g.lean = 0.06 - sopla * 0.006; g.shift = g.roll = 0; }
     if (this.typing) {
       if (t > this.nextTecla) { this.nextTecla = t + (Math.random() < 0.12 ? rnd(0.5, 1.1) : rnd(0.09, 0.19)); this.tecla[Math.random() < 0.5 ? 0 : 1] = 1; this.mano = [rnd(-0.03, 0.03), rnd(-0.03, 0.03)]; }
-      g.armLy = this.mano[0]; g.armRy = this.mano[1]; g.armLx = g.armRx = -0.72; g.elbL = g.elbR = -0.95; g.armLz = g.armRz = -0.02; g.pitch = 0.07; g.yaw *= 0.3; this.palma(g, -1.15);
+      g.masL = [this.mano[0] * 0.3, 0, 0]; g.masR = [this.mano[1] * 0.3, 0, 0]; g.armLx = g.armRx = -0.72; g.elbL = g.elbR = -0.95; g.armLz = g.armRz = -0.02; g.pitch = 0.07; g.yaw *= 0.3; this.palma(g, -1.15);
     }
     return g;
+  }
+
+  /** El brazo al andar, según en qué punto del paso va. */
+  private braceo(punto: (x: number, y: number, z: number, el: number, k: "L" | "R") => unknown, k: "L" | "R") {
+    const { cos, corre } = this.marcha, A = this.andar, c = k === "L" ? cos : -cos, f = A.brazos * (0.32 + corre * 0.34), atras = suave(-1, 1, -c);
+    punto(c * f, -0.18 * corre, 0.15 + corre * 0.06, -(0.34 + corre * 0.75) * A.codo - atras * (0.12 + 0.2 * corre), k);
   }
 
   /** Lleva los pies: ciclo de paso si avanza, clavados y con pasitos de ajuste si está de pie. */
   private camina(dt: number, anda: boolean, sx: number, sz: number) {
     const m = this.marcha, R = this.root, giro = R.rotation.y, c = Math.cos(giro), s = Math.sin(giro), A = this.andar;
-    m.e += ((anda ? 1 : 0) - m.e) * (1 - Math.exp(-dt * 13));
+    m.e = clamp(this.entra.paso(anda ? 1 : 0, dt, 2.3, 1), 0, 1);
     const mundo = (x: number, z: number, h = giro): [number, number] => { const C = Math.cos(h), S = Math.sin(h); return [R.position.x + (x * C * sx + z * S * sz), R.position.z + (-x * S * sx + z * C * sz)]; };
     const local = (x: number, z: number): [number, number] => { const a = x - R.position.x, b = z - R.position.z; return [(a * c - b * s) / sx, (a * s + b * c) / sz]; };
     if (anda) {
       const q = ciclo(this.vel, A.ritmo);
-      if (!m.anda) { const l = local(this.pie.L.x, this.pie.L.z)[1], r = local(this.pie.R.x, this.pie.R.z)[1]; m.f = l < r ? q.apoyo * 0.92 : q.apoyo * 0.92 + 0.5; for (const k of LR) { const [x, z] = local(this.pie[k].x, this.pie[k].z); this.sobra[k] = [x, z, this.pie[k].y, this.pie[k].punta, 1]; } }
+      if (!m.anda) { const l = local(this.pie.L.x, this.pie.L.z)[1], r = local(this.pie.R.x, this.pie.R.z)[1]; m.f = l < r ? q.apoyo * 0.92 : q.apoyo * 0.92 + 0.5; for (const k of LR) { const [x, z] = local(this.pie[k].x, this.pie[k].z); this.sobra[k] = [x, z, this.pie[k].y, this.pie[k].punta, 1]; this.huella[k].pisa = false; } }
       const antes = m.f; m.f += dt / q.dura; m.corre += (q.corre - m.corre) * (1 - Math.exp(-dt * 8)); if (Math.floor(antes * 2) !== Math.floor(m.f * 2)) this.pisadas++;
       const w = m.f - (q.apoyo - 0.5) / 2; m.cos = Math.cos(w * Math.PI * 2); m.sen = Math.sin(w * Math.PI * 2); m.sube = Math.cos((m.f - q.apoyo / 2) * Math.PI * 4);
       for (const k of LR) {
         const d = k === "L" ? 1 : -1, [z, y, p] = pisada(m.f + (d < 0 ? 0.5 : 0), q.apoyo, q.largo, 0.045 + m.corre * 0.05), o = this.sobra[k], x = d * this.lx * (1 - m.corre * 0.3); o[4] *= Math.exp(-dt * 14);
-        const e = o[4], F = this.pieLocal[k]; F[0] = x + (o[0] - x) * e; F[1] = y + (o[2] - y) * e; F[2] = z + 0.012 + (o[1] - z) * e; F[3] = p + (o[3] - p) * e; F[4] = d * 0.05;
+        const e = o[4], F = this.pieLocal[k]; F[0] = x + (o[0] - x) * e; F[1] = y + (o[2] - y) * e; F[2] = z + 0.012 + (o[1] - z) * e; F[3] = p + (o[3] - p) * e; F[4] = d * 0.05 + (o[5] ?? 0) * e;
+        const f0 = m.f + (d < 0 ? 0.5 : 0), pisa = f0 - Math.floor(f0) < q.apoyo && e < 0.35, U = this.huella[k];
+        if (pisa && !U.pisa) { [U.x, U.z] = mundo(F[0], F[2]); U.g = giro + F[4]; }
+        if (pisa) { const [lx, lz] = local(U.x, U.z), dg = Math.atan2(Math.sin(U.g - giro), Math.cos(U.g - giro)), lejos = suave(0.12, 0.34, Math.hypot(lx - F[0], lz - F[2])); F[0] += (lx - F[0]) * (1 - lejos); F[2] += (lz - F[2]) * (1 - lejos); F[4] = clamp(dg, -0.7, 0.7); }
+        else if (U.pisa) { const [lx, lz] = this.suelta[k]; this.sobra[k] = [lx, lz, F[1], F[3], 1, this.suelta[k][2] - d * 0.05]; F[0] = lx; F[2] = lz; F[4] = this.suelta[k][2]; }
+        U.pisa = pisa; this.suelta[k] = [F[0], F[2], F[4]];
       }
     } else {
       const ancho = this.lx + 0.008 + (this.heavy ? 0.01 : 0);
@@ -457,44 +480,62 @@ export class Figure {
   }
   /** Pone los dos pies en su sitio, sin pasos. */
   private planta() {
-    const R = this.root, h = R.rotation.y; this.marcha.anda = false; this.marcha.e = 0; this.vel = 0;
+    const R = this.root, h = R.rotation.y; this.marcha.anda = false; this.marcha.e = this.entra.y = this.entra.v = this.vuelta.v = 0; this.vel = 0; this.corte = true;
     for (const k of LR) { const d = k === "L" ? 1 : -1, x = d * (this.lx + 0.008) * R.scale.x; this.pie[k].planta(R.position.x + x * Math.cos(h), R.position.z - x * Math.sin(h), h + d * 0.12); }
   }
 
   private sim(dt: number) {
     const t = (this.t += dt), R = this.root, S = this.res, anda = this.walking > 0.3 && this.rapido > 0.12 && !this.sitting;
-    const va = anda ? this.rapido : 0, acel = va - this.vel; this.vel += acel * (1 - Math.exp(-dt * 9)); if (anda) this.still = 0; else this.still += dt;
+    const va = anda ? this.rapido : 0, acel = va - this.vel; this.vel += acel * (1 - Math.exp(-dt * 24)); if (anda) this.still = 0; else this.still += dt;
     // giro: al andar enseguida; parado, con arranque y frenada
     const falta = Math.atan2(Math.sin(this.heading - R.rotation.y), Math.cos(this.heading - R.rotation.y));
-    this.gira += (clamp(falta * (anda ? 11 : 7.5), -9, 9) - this.gira) * (1 - Math.exp(-dt * (anda ? 22 : 13))); R.rotation.y += this.gira * dt;
+const gira = this.vuelta; if (anda) { gira.v += (clamp(falta * 10, -9, 9) - gira.v) * (1 - Math.exp(-dt * 16)); R.rotation.y += gira.v * dt; } else { gira.y = 0; R.rotation.y += gira.paso(falta, dt, 1.55, 1); gira.y = 0; }
     this.camina(dt, anda, R.scale.x, R.scale.z);
 
+    if (this.gesto !== this.gesture) { this.gesto = this.gesture; this.gt = -this.desfase; } this.gt += dt;
     const g = this.objetivo(t, anda); this.spoke = this.speaking; this.want = 0;
     if (this.lookAt) {
       const v = D0.copy(this.lookAt).sub(R.position), a = Math.atan2(v.x, v.z) - R.rotation.y, y = Math.atan2(Math.sin(a), Math.cos(a));
       g.yaw = clamp(y * 0.85, -1, 1); this.want = clamp((y - S.yaw.y) * 2.5, -1, 1); g.pitch += clamp(-(v.y - 1.2) * 0.25, -0.35, 0.3);
     } else if (Math.abs(g.yaw - S.yaw.y) > 0.22) this.want = Math.sign(g.yaw - S.yaw.y) * 0.8; // los ojos llegan antes que la cabeza
     if (Math.abs(g.yaw - S.yaw.y) > 0.5 && t > this.nextBlink - 1.2) this.nextBlink = Math.min(this.nextBlink, t);
-    g.lean += clamp(acel * 0.05, -0.12, 0.14); // arranca echándose adelante, frena echándose atrás
-    g.roll += clamp(-this.gira * this.vel * 0.012, -0.16, 0.16);
-    for (const k of SUELTOS) S[k].paso(g[k], dt, RITMO[k][0], RITMO[k][1]);
+    g.lean += clamp(acel * 0.12, -0.1, 0.12); // arranca echándose adelante, frena echándose atrás
+    g.roll += clamp(-this.vuelta.v * this.vel * 0.012, -0.16, 0.16);
+    for (const k of SUELTOS) if (this.corte) { S[k].y = g[k]; S[k].v = 0; } else S[k].paso(g[k], dt, RITMO[k], 1);
 
-    // brazos: se persigue el punto de la mano en el espacio, y el codo llega un poco después
+    // brazos: la mano va de una pose a otra en un trazo que rodea el cuerpo, y encima lleva el braceo o el acento
+    const a = 0.158 + this.belly * 0.6, b = 0.13 + this.belly, m = this.marcha;
+    const punto = (x: number, y: number, z: number, el: number, k: "L" | "R") => { QA.setFromEuler(EU.set(x, y, z)); E0.set(0, -UPPER, 0).applyQuaternion(QA); H0.set(0, -LOWER * Math.cos(el), -LOWER * Math.sin(el)).applyQuaternion(QA).add(E0); E0.x += this.sx; H0.x += this.sx; E0.y += 0.782; H0.y += 0.782; return k; };
     for (const k of LR) {
-      const B = this.brazo[k], l = k === "L"; EU.set(l ? g.armLx : g.armRx, l ? g.armLy : g.armRy, l ? g.armLz : g.armRz); QA.setFromEuler(EU); const el = l ? g.elbL : g.elbR;
-      E0.set(0, -UPPER, 0).applyQuaternion(QA); H0.set(0, -LOWER * Math.cos(el), -LOWER * Math.sin(el)).applyQuaternion(QA).add(E0); E0.x += this.sx; H0.x += this.sx; E0.y += 0.782; H0.y += 0.782;
-      const f = anda ? 5.5 : this.gesture === "celebra" ? 4.6 : this.speaking ? 3 : 2.5; B.h.paso(H0, dt, f, anda ? 0.9 : 0.74); B.e.paso(E0, dt, f * 0.82, 0.92);
-      // que no atraviese ni el tronco ni la cabeza por el camino
-      const p = B.h.y, a = 0.158 + this.belly * 0.6, b = 0.13 + this.belly, nivel = (q: THREE.Vector3) => Math.hypot(q.x / a, q.z / b);
-      if (p.y < 0.86) { const quiere = Math.min(1.08, nivel(H0)), hay = nivel(p); if (hay < quiere) { if (Math.abs(p.x) < 0.03) p.x += 0.02; const q = quiere / Math.max(0.2, hay), u = suave(0.88, 0.8, p.y); p.x *= 1 + (q - 1) * u; p.z *= 1 + (q - 1) * u; } }
-      else { P0.set(0, 1.13, 0); const quiere = Math.min(0.3, H0.distanceTo(P0)), hay = p.distanceTo(P0); if (hay < quiere) p.sub(P0).multiplyScalar(quiere / Math.max(0.05, hay)).add(P0); }
+      const B = this.brazo[k], l = k === "L", T = B.t, antes = P0.copy(B.h);
+      if (anda) punto(REST.armLx, 0, REST.armLz, REST.elbL, k); else punto(l ? g.armLx : g.armRx, l ? g.armLy : g.armRy, l ? g.armLz : g.armRz, l ? g.elbL : g.elbR, k);
+      let an = Math.atan2(H0.x / a, H0.z / b); if (an < -Math.PI / 2) an += Math.PI * 2; const ra = Math.hypot(H0.x / a, H0.z / b);
+      if (this.corte) { T.fija([an, ra, H0.y, E0.x, E0.y, E0.z]); B.mas.y.set(0, 0, 0); B.mas.v.set(0, 0, 0); }
+      else if (Math.abs(T.fin[0] - an) * ra * 0.14 + Math.abs(T.fin[1] - ra) * 0.14 + Math.abs(T.fin[2] - H0.y) > 0.006) {
+        const lejos = Math.hypot((T.y[0] - an) * 0.15 * (ra + T.y[1]) * 0.5, (T.y[1] - ra) * 0.145, T.y[2] - H0.y), prisa = this.gesture === "celebra" ? 0.68 : this.gesture === "asombro" ? 0.7 : this.speaking ? 0.95 : 1.08;
+        // si el camino roza el hombro, se abre por delante y por fuera
+        B.arco.set(0, 0, 0); let cerca = 0.27;
+        for (let i = 1; i < 10; i++) { const u = i / 10, q = T.y[0] + (an - T.y[0]) * u, w = T.y[1] + (ra - T.y[1]) * u; V0.set(Math.sin(q) * w * a - this.sx, T.y[2] + (H0.y - T.y[2]) * u - 0.782, Math.cos(q) * w * b); const d = V0.length(); if (d < cerca) { cerca = d; B.arco.copy(V0).multiplyScalar(0.5).add(N0.set(0.07, 0, 0.15)).setLength((0.27 - d) * 1.25); } }
+        B.abre = B.arco.length() * 0.7 + clamp(Math.abs(T.y[0] - an) - 0.9, 0, 1) * 0.18;
+        T.va([an, ra, H0.y, E0.x, E0.y, E0.z], (0.3 + Math.min(0.55, lejos * 0.8)) * prisa * (l ? 1.07 : 1));
+      }
+      T.paso(dt); const [q0, q1, q2, q3, q4_, q5] = T.y; B.h.set(Math.sin(q0) * q1 * a, q2, Math.cos(q0) * q1 * b); B.e.set(q3, q4_, q5);
+      if (m.e > 0.001) { const w = m.e * m.e * (3 - 2 * m.e); this.braceo(punto, k); B.h.lerp(H0, w); B.e.lerp(E0, w); }
+      // de abajo arriba, la mano pasa por delante del hombro
+      V0.set(...(l ? g.masL : g.masR)); { const k = campana(1 - T.falta); V0.addScaledVector(B.arco, k); B.e.x += B.abre * 0.2 * k; B.e.y -= B.abre * 0.4 * k; B.e.z -= B.abre * k; }
+      if (this.corte) B.mas.y.copy(V0); else B.mas.paso(V0, dt, 5, 1); B.h.add(B.mas.y);
+      if (B.h.y >= 0.86) { D0.set(0, 1.13, 0); const hay = B.h.distanceTo(D0); if (hay < 0.3 && !T.listo) B.h.sub(D0).multiplyScalar(1 + (0.3 / Math.max(0.05, hay) - 1) * suave(0.86, 0.95, B.h.y) * Math.sin(Math.PI * T.falta)).add(D0); }
+      // hacia dónde apunta el codo: cambia poco a poco, aunque el brazo pase estirado
+      V0.set(this.sx, 0.782, 0); D0.copy(B.h).sub(V0).normalize(); V0.subVectors(B.e, V0); V0.addScaledVector(D0, -V0.dot(D0)); if (this.corte) B.n.copy(V0); else B.n.lerp(V0, 1 - Math.exp(-dt * 18));
+      if (this.corte) B.v.set(0, 0, 0); else B.v.lerp(V0.copy(B.h).sub(antes).divideScalar(dt), 1 - Math.exp(-dt * 20));
       this.tecla[l ? 0 : 1] *= Math.exp(-dt * 16);
     }
+    this.corte = false;
     this.salto.paso(this.gesture === "celebra" && !this.sitting ? 1 : 0, dt, 3, 1); this.asiento.paso(this.sitting ? 1 : 0, dt, 2.6, 1);
 
     // trenzas: péndulo con freno, que nota los giros de cabeza, los pasos y los saltos
     if (this.braids.length) {
-      const turn = clamp(S.yaw.v + this.gira, -7, 7), sube = clamp(S.bob.v * 12, -3, 3) + this.marcha.sube * this.marcha.e * 7;
+      const turn = clamp(S.yaw.v + this.vuelta.v, -7, 7), sube = clamp(S.bob.v * 12, -3, 3) + this.marcha.sube * this.marcha.e * 7;
       for (const [i, b] of this.braids.entries()) {
         const s = i ? 1 : -1; b.vz += (-b.az * 90 - b.vz * 7.5 + (turn * -0.6 + s * sube) * 1.6) * dt; b.vx += (-b.ax * 90 - b.vx * 7.5 - s * turn * 3 + this.marcha.e * this.vel * 4) * dt;
         b.az = clamp(b.az + b.vz * dt, -0.34, 0.34); b.ax = clamp(b.ax + b.vx * dt, -0.4, 0.4);
@@ -504,7 +545,7 @@ export class Figure {
 
   /** Pasa el estado de los resortes a los huesos. */
   private arma() {
-    const S = this.res, m = this.marcha, A = this.andar, e = m.e, J = this.salto.y, u = ((this.t * 1.42) % 1), sit = this.asiento.y;
+    const S = this.res, m = this.marcha, A = this.andar, e = m.e, J = this.salto.y, gc = Math.max(0, this.gt - 0.12) % 3, u = gc < 1.44 ? (gc / 0.72) % 1 : 0, sit = this.asiento.y;
     // salto de celebrar: se agacha, sube y cae
     const agacha = u < 0.26 ? Math.sin((u / 0.26) * Math.PI) : u > 0.72 ? Math.sin(((u - 0.72) / 0.28) * Math.PI) * 0.8 : 0, w = clamp((u - 0.24) / 0.5, 0, 1), aire = 4 * w * (1 - w) * 0.1 * J;
     const lean = S.lean.y, roll = S.roll.y + m.sen * 0.045 * A.cadera * e, twist = S.twist.y, shift = S.shift.y + m.sen * 0.012 * A.cadera * e;
@@ -526,16 +567,15 @@ export class Figure {
       QB.copy(L.up.quaternion).multiply(L.low.quaternion).invert(); QC.setFromEuler(EU.set(p, F[4], 0, "YXZ")); EU.order = "XYZ"; L.foot.quaternion.copy(QB.multiply(QC)); if (sit > 0.01) L.foot.quaternion.slerp(QC.setFromEuler(EU.set(0.12, 0, 0)), Math.min(1, sit));
     }
     for (const k of LR) {
-      const d = k === "L" ? 1 : -1, a = this.arm[k], B = this.brazo[k], sube = S.hombros.y; A0.set(this.sx, 0.782 + sube, 0); H0.copy(B.h.y); E0.copy(B.e.y).sub(A0); E0.z -= 0.012; E0.x += 0.004;
-      if (J > 0.01) { const alto = suave(0.2, 0.42, u) * (1 - suave(0.74, 0.96, u)); H0.y -= (1 - alto) * 0.16 * J; H0.x += (1 - alto) * 0.06 * J; H0.z += (1 - alto) * 0.05 * J; }
+      const d = k === "L" ? 1 : -1, a = this.arm[k], B = this.brazo[k], sube = S.hombros.y; A0.set(this.sx, 0.782 + sube, 0); H0.copy(B.h); E0.copy(B.n); E0.z -= 0.012; E0.x += 0.004;
+      if (J > 0.01) { const baja = campana((u - 0.02) / 0.4) + campana((u - 0.66) / 0.34) * 0.7; H0.y -= baja * 0.09 * J; H0.x += baja * 0.03 * J; H0.z += baja * 0.03 * J; }
       const [dobla, largo] = doblar(A0, H0, E0, UPPER, LOWER, true, 1.04, QA);
       a.up.quaternion.set(QA.x, QA.y * d, QA.z * d, QA.w); a.up.position.y = 0.782 - PECHO + sube; a.low.rotation.set(dobla, 0, 0); a.low.position.y = -UPPER * largo;
       // la muñeca se queda un poco atrás respecto a la mano
-      QB.copy(QA).multiply(QC.setFromEuler(EU.set(dobla, 0, 0))).invert(); V0.copy(B.h.v).applyQuaternion(QB); const T = this.tecla[k === "L" ? 0 : 1], palma = k === "L" ? S.palmL.y : S.palmR.y;
-      a.hand.rotation.set(clamp(V0.z * 0.16, -0.42, 0.42) + (this.typing ? 0.25 - T * 0.5 : 0), palma * d, clamp(-V0.x * 0.12, -0.3, 0.3) * d, "YXZ");
+      QB.copy(QA).multiply(QC.setFromEuler(EU.set(dobla, 0, 0))).invert(); V0.copy(B.v).applyQuaternion(QB); const T = this.tecla[k === "L" ? 0 : 1], palma = k === "L" ? S.palmL.y : S.palmR.y;
+      a.hand.rotation.set(clamp(V0.z * 0.14, -0.3, 0.3) + (this.typing ? 0.25 - T * 0.5 : 0), palma * d, clamp(-V0.x * 0.12, -0.25, 0.25) * d, "YXZ");
     }
-    this.handset.visible = this.gesture === "telefono";
-    this.mug.visible = this.gesture === "cafe";
+    { const T = this.brazo.R.t, k = suave(0.42, 0.12, T.falta); for (const [o, si, s0] of [[this.handset, this.gesture === "telefono", 1.1], [this.mug, this.gesture === "cafe", 1.2]] as const) { const crece = si ? Math.max(o.visible ? o.scale.x / s0 : 0, k) : 0; o.visible = crece > 0.02; if (o.visible) o.scale.setScalar(s0 * crece); } }
     if (this.mug.visible) { // la taza siempre derecha, salvo al beber
       this.root.updateMatrixWorld(true); const q = this.arm.R.hand.getWorldQuaternion(new THREE.Quaternion()).invert(), r = this.root.getWorldQuaternion(new THREE.Quaternion());
       this.mug.quaternion.copy(q.multiply(r).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.7 * suave(-0.02, -0.1, S.pitch.y), 0.9, 0))));
@@ -547,7 +587,7 @@ export class Figure {
     const t = this.t; let blink = false;
     if (t > this.nextBlink) { blink = true; if (t > this.nextBlink + 0.13) this.nextBlink = t + (Math.random() < 0.18 ? 0.25 : 1.8 + Math.random() * 3); }
     if (t > this.nextGaze) { this.nextGaze = t + 0.9 + Math.random() * 2.6; this.gaze = Math.random() < 0.55 ? 0 : Math.random() < 0.5 ? -0.5 : 0.5; }
-    const look = Math.round((this.want || this.gaze) * 2) / 2, mouth = (this.speaking ? [1, 2, 0, 3, 1, 4, 3, 0, 2, 1, 4, 2, 0, 3][Math.floor(t * 9.5) % 14] : 0) as Mouth;
+    const look = Math.round((this.want || this.gaze) * 2) / 2, mouth = (this.speaking ? [1, 2, 0, 3, 1, 4, 3, 0, 2, 1, 4, 2, 0, 3][Math.floor(t * 8) % 14] : 0) as Mouth;
     const id = `${this.mood}${blink}${mouth}${look}`;
     if (id !== this.lastFace) { this.lastFace = id; redraw(this.tex, (c) => paintFace(c, this.face, this.mood, blink, mouth, look)); }
     for (const [i, b] of this.brows.entries()) { const s = i ? 1 : -1, [turn, up] = BROWS[this.mood], k = this.speaking ? this.golpe * 0.004 : 0; b.rotation.z += (s * turn * 0.8 - b.rotation.z) * 0.2; b.position.y += (this.browY + up * 0.0011 + k - b.position.y) * 0.25; }
