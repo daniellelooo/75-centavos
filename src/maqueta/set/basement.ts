@@ -496,7 +496,7 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
   let ledT = 0, scrT = 0, cur = false, lastScreen = "";
 
   return {
-    spots, solid, marks, act, chair, cat, sheet, clue, bill, crtLight, rainMat: fuera.rainMat, dustMat, state, warm,
+    spots, solid, marks, act, chair, cat, michi, sheet, clue, bill, crtLight, rainMat: fuera.rainMat, dustMat, state, warm,
     screenMesh: scr,
     setPrint(lines: string[]) { T.redraw(sheetTex, (c, w, h) => T.paintGreenbar(c, w, h, lines, true)); },
     /** Pone el cuarto como toca en esa misión: hora, luz, papeles que ya hay. `done` son las misiones resueltas. */

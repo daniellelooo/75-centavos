@@ -4,16 +4,17 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { MeshoptSimplifier } from "meshoptimizer";
-import { molde } from "./arcilla.mjs";
+import { molde, paso } from "./arcilla.mjs";
 import { CADERA, CUELLO, CY, deforma, FIGURAS, HOMBRO, RODILLA } from "./disenos.mjs";
+import { GATO } from "./gato.mjs";
 
 const OUT = fileURLToPath(new URL("../../../public/maqueta/figuras/", import.meta.url)), args = process.argv.slice(2);
 if (args.length !== 1) { // una por proceso, de tres en tres
-  const cola = args.length ? args : Object.keys(FIGURAS); const uno = () => { const w = cola.shift(); if (w) spawn(process.execPath, [fileURLToPath(import.meta.url), w], { stdio: "inherit" }).on("exit", (c) => { if (c) process.exitCode = c; uno(); }); }; for (let i = 0; i < 3; i++) uno();
+  const cola = args.length ? args : [...Object.keys(FIGURAS), ...Object.keys(GATO)]; const uno = () => { const w = cola.shift(); if (w) spawn(process.execPath, [fileURLToPath(import.meta.url), w], { stdio: "inherit" }).on("exit", (c) => { if (c) process.exitCode = c; uno(); }); }; for (let i = 0; i < 3; i++) uno();
 } else await hacer(args[0]);
 
 async function hacer(quien) {
-  await MeshoptSimplifier.ready; const t0 = Date.now(), F = FIGURAS[quien](), V = [], I = [], caja = { pecho: [[-0.4, 0.1, -0.35], [0.4, 1.6, 0.4]] };
+  await MeshoptSimplifier.ready; const t0 = Date.now(), F = (FIGURAS[quien] ?? GATO[quien])(), V = [], I = [], caja = { pecho: F.caja ?? [[-0.4, 0.1, -0.35], [0.4, 1.6, 0.4]] };
   const brazo = new Set(["manga", "mano", "puno", "vuelta"]);
   for (const p of F.piezas) {
     // caja de cada pieza: se busca gruesa y se ajusta
@@ -28,9 +29,9 @@ async function hacer(quien) {
       ao[i] = Math.max(0.3, 1 - o / 8.5);
     }
     const nueva = (i, s, uv, cara) => { V.push({ p: [m.pos[i * 3] * s, m.pos[i * 3 + 1], m.pos[i * 3 + 2]], n: [m.nor[i * 3] * s, m.nor[i * 3 + 1], m.nor[i * 3 + 2]], c: [0, 1, 2].map((k) => m.col[i * 3 + k]), ao: ao[i], uv, tipo: uv ? p.tipo * cara : 0, r: p.brillo, h: hueso(p, m.pos.slice(i * 3, i * 3 + 3), s) }); return V.length - 1; };
-    const hueso = (p, q, s) => p.hueso(q).filter((h) => h[1] > 0.004).map(([h, w]) => [s < 0 ? { 2: 5, 3: 6, 4: 7, 8: 10, 9: 11, 12: 13 }[h] ?? h : h, w]);
+    const hueso = (p, q, s) => p.hueso(q).flatMap(([h, w]) => { if (h || F.huesos) return [[h, w]]; const t = paso(0.46, 0.62, q[1]); return [[0, w * (1 - t)], [16, w * t]]; }).filter((h) => h[1] > 0.004).map(([h, w]) => [s < 0 ? { 2: 5, 3: 6, 4: 7, 8: 10, 9: 11, 12: 13, 17: 18 }[h] ?? h : h, w]);
     for (const s of p.espejo ? [1, -1] : [1]) {
-      const id = new Map(), da = (i, w) => { const k = i + (w ? n : 0); let q = id.get(k); if (q === undefined) { const P = m.pos.slice(i * 3, i * 3 + 3); let uv = null, cara = 1; if (p.tipo === 1) { uv = [0.5 + P[0] / 0.56, 0.5 + (P[1] - CY) / 0.56]; cara = m.nor[i * 3 + 2] > 0.12 && P[2] > 0.06 && P[1] > 0.885 ? 1 : 0; } if (p.tipo === 2) { const u = p.uv(P); uv = [u[0] + (w ? u[2] : 0), u[1]]; } q = nueva(i, s, uv, cara); id.set(k, q); } return q; };
+      const id = new Map(), da = (i, w) => { const k = i + (w ? n : 0); let q = id.get(k); if (q === undefined) { const P = m.pos.slice(i * 3, i * 3 + 3); let uv = null, cara = 1; if (p.cara) { uv = p.uv(P); cara = p.cara(m.nor.slice(i * 3, i * 3 + 3), P); } else if (p.tipo === 1) { uv = [0.5 + P[0] / 0.56, 0.5 + (P[1] - CY) / 0.56]; cara = m.nor[i * 3 + 2] > 0.12 && P[2] > 0.06 && P[1] > 0.885 ? 1 : 0; } if (p.tipo === 2) { const u = p.uv(P); uv = [u[0] + (w ? u[2] : 0), u[1]]; } q = nueva(i, s, uv, cara); id.set(k, q); } return q; };
       for (let t = 0; t < m.idx.length; t += 3) {
         let [a, b, c] = m.idx.slice(t, t + 3); const E = (i, k) => m.pos[i * 3 + k], u = [0, 1, 2].map((k) => E(b, k) - E(a, k)), v = [0, 1, 2].map((k) => E(c, k) - E(a, k)), f = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
         if (f[0] * (m.nor[a * 3] + m.nor[b * 3] + m.nor[c * 3]) + f[1] * (m.nor[a * 3 + 1] + m.nor[b * 3 + 1] + m.nor[c * 3 + 1]) + f[2] * (m.nor[a * 3 + 2] + m.nor[b * 3 + 2] + m.nor[c * 3 + 2]) < 0) [b, c] = [c, b];
@@ -40,7 +41,7 @@ async function hacer(quien) {
     }
   }
   // la forma propia de la cabeza, con sus normales (jacobiano por diferencias)
-  const D = deforma(quien), e = 1e-3;
+  const D = F.huesos ? (q) => q : deforma(quien), e = 1e-3;
   for (const v of V) {
     const [x, y, z] = v.p, q = D(v.p), dx = D([x + e, y, z]).map((a, k) => (a - q[k]) / e), dy = D([x, y + e, z]).map((a, k) => (a - q[k]) / e), dz = D([x, y, z + e]).map((a, k) => (a - q[k]) / e);
     const X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], A = X(dy, dz), B = X(dz, dx), C = X(dx, dy), m = [0, 1, 2].map((k) => A[k] * v.n[0] + B[k] * v.n[1] + C[k] * v.n[2]), l = Math.hypot(...m) || 1;
@@ -55,7 +56,7 @@ async function hacer(quien) {
     const h = v.h.sort((a, b) => b[1] - a[1]).slice(0, 4), s = h.reduce((a, b) => a + b[1], 0); let rest = 255; h.forEach(([b, w], k) => { const q = k === h.length - 1 ? rest : Math.min(rest, Math.round((w / s) * 255)); rest -= q; buf.writeUInt8(b, o + 20 + k); buf.writeUInt8(q, o + 24 + k); });
     buf.writeUInt8(v.tipo, o + 28); buf.writeUInt8(Math.round(v.r * 255), o + 29); buf.writeUInt8(Math.round(v.ao * 255), o + 30);
   });
-  const head = Buffer.from(JSON.stringify({ n, i: I.length, sx: F.sx, rz: F.rz, lx: F.lx, tono: F.tono, pesado: !!F.pesado, falda: !!F.falda, trenza: F.trenza ? D(F.trenza) : null, cejas: F.cejas ? D(F.cejas) : null, hombro: HOMBRO, cadera: CADERA, rodilla: RODILLA, cuello: CUELLO }).padEnd(508, " ")), len = Buffer.alloc(4); len.writeUInt32LE(508);
+  const head = Buffer.from(JSON.stringify(F.huesos ? { n, i: I.length, huesos: F.huesos } : { n, i: I.length, sx: F.sx, rz: F.rz, lx: F.lx, tono: F.tono, pesado: !!F.pesado, falda: !!F.falda, trenza: F.trenza ? D(F.trenza) : null, cejas: F.cejas ? D(F.cejas) : null, hombro: HOMBRO, cadera: CADERA, rodilla: RODILLA, cuello: CUELLO }).padEnd(508, " ")), len = Buffer.alloc(4); len.writeUInt32LE(508);
   mkdirSync(OUT, { recursive: true }); writeFileSync(OUT + quien + ".fig", gzipSync(Buffer.concat([len, head, buf, Buffer.from(new Uint16Array(I).buffer)]), { level: 9 }));
   console.log(quien, n, "vértices", I.length / 3, "triángulos", ((n * 32 + I.length * 2) / 1024) | 0, "KB", ((Date.now() - t0) / 1000).toFixed(1) + "s");
 }

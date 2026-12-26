@@ -2,9 +2,9 @@
 // Rasgos, pelo y ropa salen de tools/art/portraits.py.
 import { aro, caja, cinta, clamp, elip, paso, pegar, Pieza, secciones, tramo } from "./arcilla.mjs";
 
-// huesos: 0 cuerpo · 1 cabeza · 2-4 brazo izquierdo · 5-7 derecho · 8-9 pierna izquierda · 10-11 derecha · 12-13 trenzas · 14-15 cejas
+// huesos: 0 cuerpo · 1 cabeza · 2-4 brazo izquierdo · 5-7 derecho · 8-9 pierna izquierda · 10-11 derecha · 12-13 trenzas · 14-15 cejas · 16 pecho (sale solo del 0, por altura) · 17-18 pies
 export const HOMBRO = 0.782, CADERA = 0.38, RODILLA = 0.21, CUELLO = 0.87, CY = 1.15;
-const CR = [0, 1.17, -0.01], RR = [0.262, 0.25, 0.25], craneo = elip(CR, RR), CABEZA = () => [[1, 1]], CUERPO = () => [[0, 1]];
+const CR = [0, 1.17, -0.01], RR = [0.262, 0.25, 0.25], craneo = elip(CR, RR), CABEZA = () => [[1, 1]], CUERPO = (q) => { const k = 0.55 * paso(0.45, 0.35, q[1]), l = paso(-0.05, 0.05, q[0]); return [[0, 1 - k], [8, k * l], [10, k * (1 - l)]]; }; // el borde de la ropa acompaña al muslo
 /** Punto sobre la cabeza: a = giro (0 delante), e = altura en radianes, k = separación. */
 const cab = (a, e, k = 1.1) => [CR[0] + Math.sin(a) * Math.cos(e) * RR[0] * k, CR[1] + Math.sin(e) * RR[1] * k, CR[2] + Math.cos(a) * Math.cos(e) * RR[2] * k];
 const S = [1, -1];
@@ -63,15 +63,15 @@ function mangaCorta(o) {
 const vuelta = (o) => new Pieza("vuelta", { color: o.color, tris: 300, paso: 0.0055, brillo: 0.9, espejo: true, hueso: pesoBrazo }).mas(secciones([[HOMBRO - o.hasta - 0.012, o.r, o.r * 1.04], [HOMBRO - o.hasta + 0.016, o.r * 1.02, o.r * 1.06]], 0.007, o.sx));
 
 // ---- piernas y zapatos, también en espejo
-const pesoPierna = (q) => { const c = paso(0.35, 0.4, q[1]) * 0.6, a = paso(0.17, 0.25, q[1]); return [[0, c], [8, (1 - c) * a], [9, (1 - c) * (1 - a)]]; };
+const pesoPierna = (q) => { const c = paso(0.31, 0.4, q[1]) * 0.94, a = paso(0.17, 0.25, q[1]); const f = paso(0.1, 0.062, q[1]); return [[0, c], [8, (1 - c) * a], [9, (1 - c) * (1 - a) * (1 - f)], [17, (1 - c) * (1 - a) * f]]; };
 function pantalon(o) {
   const x = o.lx, w = o.w ?? 1, p = new Pieza("pantalon", { color: o.color, tris: 1000, paso: 0.0068, brillo: 0.88, espejo: true, hueso: pesoPierna });
-  p.mas(tramo([x * 0.92, 0.365, 0], [x, 0.21, 0.004], 0.084 * w, 0.068 * w)).mas(tramo([x, 0.21, 0.004], [x, 0.105, -0.002], 0.066 * w, 0.064 * w), 0.02).menos(caja([x, -0.03, 0], [0.5, 0.2, 0.5], 0.004), 0.014).relieve((px, y, z) => 0.003 * Math.sin(y * 105 + Math.atan2(px - x, z) * 1.3) * Math.exp(-(((y - 0.115) / 0.045) ** 2)));
+  p.mas(tramo([x * 0.88, 0.362, 0], [x, 0.21, 0.004], 0.076 * w, 0.068 * w)).mas(tramo([x, 0.21, 0.004], [x, 0.105, -0.002], 0.066 * w, 0.064 * w), 0.02).menos(caja([x, -0.03, 0], [0.5, 0.2, 0.5], 0.004), 0.014).relieve((px, y, z) => 0.003 * Math.sin(y * 105 + Math.atan2(px - x, z) * 1.3) * Math.exp(-(((y - 0.115) / 0.045) ** 2)));
   return p;
 }
 const dobladillo = (o) => new Pieza("dobladillo", { color: o.color, tris: 300, paso: 0.006, brillo: 0.88, espejo: true, hueso: () => [[9, 1]] }).mas(secciones([[0.068, 0.069 * o.w, 0.072 * o.w], [0.104, 0.071 * o.w, 0.074 * o.w]], 0.009, o.lx));
 function zapato(o) {
-  const x = o.lx, g = [0, 0.13, 0], p = new Pieza("zapato", { color: o.color, tris: 800, paso: 0.0055, brillo: 0.3, espejo: true, hueso: () => [[9, 1]] });
+  const x = o.lx, g = [0, 0.13, 0], p = new Pieza("zapato", { color: o.color, tris: 800, paso: 0.0055, brillo: 0.3, espejo: true, hueso: () => [[17, 1]] });
   p.mas(elip([x + 0.008, 0.042, 0.066], [0.058, 0.044, 0.066], g)).mas(elip([x, 0.05, -0.012], [0.05, 0.05, 0.056]), 0.04).mas(tramo([x, 0.055, -0.01], [x, 0.092, -0.012], 0.045, 0.04), 0.03);
   p.menos(caja([x, -0.1, 0], [0.4, 0.236, 0.6], 0.004), 0.004).mas(secciones([[0.002, 0.057, 0.106, 0.034, 2.6], [0.019, 0.06, 0.109, 0.034, 2.6]], 0.005, x + 0.003), 0.002, o.suela ?? "#241814");
   if (o.puntera) p.mas(elip([x + 0.01, 0.034, 0.088], [0.054, 0.034, 0.05], g), 0.004, o.puntera);
@@ -144,7 +144,7 @@ function ruth() {
     piernaDesnuda({ lx, tono }), media({ lx, color: "#f6ecd6" }), zapato({ lx, color: "#8a3a22" })] };
 }
 const piernaDesnuda = (o) => new Pieza("pierna", { color: o.tono, tris: 420, paso: 0.0062, brillo: o.brillo ?? 0.55, espejo: true, hueso: (q) => pesoPierna([q[0], Math.min(q[1], 0.34), q[2]]) }).mas(tramo([o.lx, 0.37, 0], [o.lx, 0.21, 0.004], 0.05, 0.041)).mas(tramo([o.lx, 0.21, 0.004], [o.lx, 0.07, -0.006], 0.041, 0.033), 0.02);
-const media = (o) => new Pieza("media", { color: o.color, tris: 360, paso: 0.0055, brillo: 0.9, espejo: true, hueso: () => [[9, 1]] }).mas(secciones([[0.06, 0.041, 0.043, -0.006], [0.1, 0.041, 0.043, -0.004], [0.145, 0.046, 0.048]], 0.006, o.lx)).mas(secciones([[0.13, 0.0515, 0.0535], [0.156, 0.0515, 0.0535]], 0.007, o.lx), 0.002);
+const media = (o) => new Pieza("media", { color: o.color, tris: 360, paso: 0.0055, brillo: 0.9, espejo: true, hueso: (q) => { const f = paso(0.1, 0.062, q[1]); return [[9, 1 - f], [17, f]]; } }).mas(secciones([[0.06, 0.041, 0.043, -0.006], [0.1, 0.041, 0.043, -0.004], [0.145, 0.046, 0.048]], 0.006, o.lx)).mas(secciones([[0.13, 0.0515, 0.0535], [0.156, 0.0515, 0.0535]], 0.007, o.lx), 0.002);
 
 const cejas = (color, w, o = {}) => S.map((s) => { // con bulto propio: se mueven con el ánimo
   const p = new Pieza("ceja" + s, { color, tris: 320, paso: 0.004, brillo: 0.8, hueso: () => [[s > 0 ? 14 : 15, 1]] }), cara = o.sobre;

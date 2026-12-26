@@ -11,13 +11,18 @@ const s = new THREE.Scene(); s.background = new THREE.Color("#39443a"); s.enviro
 s.add(new THREE.HemisphereLight("#6f8bc4", "#4a3222", 0.6));
 const l = new THREE.SpotLight("#ffcf9a", 330, 34, 0.5, 0.8, 1.6); l.position.set(6, 9, 9); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.normalBias = 0.02; l.shadow.bias = -0.0002; s.add(l);
 const l2 = new THREE.PointLight("#8fb4ff", 5, 8); l2.position.set(-2, 2, -1.6); s.add(l2);
-const f = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: "#8f8a70" })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
+function cuadros() { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#8f8a70"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#a09a7d"; x.fillRect(0, 0, 32, 32); x.fillRect(32, 32, 32, 32); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(75, 75); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ map: cuadros() })); f.rotation.x = -Math.PI / 2; f.receiveShadow = true; s.add(f);
 await cargarFiguras([...new Set((Q.get("quien") ?? "sam,ruth,kessler").split(","))]);
 const list = (v) => v.split(","), quien = list(g("quien", "sam,ruth,kessler")), an = list(g("animo", "normal")), ge = list(g("gesto", "")), gi = list(g("giro", "0")).map(Number), n = Math.max(quien.length, an.length, ge.length, gi.length);
 const figs = [...Array(n)].map((_, i) => { const q = new Figure(quien[i % quien.length]); q.position.x = (i - (n - 1) / 2) * +g("paso", "1.05"); q.mood = an[i % an.length]; q.gesture = ge[i % ge.length]; q.heading = q.root.rotation.y = gi[i % gi.length]; q.speaking = g("habla", "0") === "1"; q.walking = +g("anda", "0"); s.add(q.root); return q; });
+// ?gato=sentado|enroscado&acto=lava&giro=0.4: solo Byte, de cerca
+if (Q.get("gato")) { const { gato } = await import("/src/maqueta/set/gato.ts"), b = gato(); await cargarFiguras(["byte-cabeza", "byte-sentado", "byte-rosca"]); await 0; for (const q of figs.splice(0)) s.remove(q.root); b.put({ p: [0, 0, 0], ry: +g("giro", "0"), pose: Q.get("gato") }); s.add(b.cat); figs.push({ position: b.cat.position, heading: 0, update: (dt) => b.update(dt, 0) }); window.byte = b; }
 const cara = g("plano", "cuerpo") === "cara", cam = new THREE.PerspectiveCamera(20, innerWidth / innerHeight, 0.5, 60), y = cara ? 1.12 : 0.78, dist = (cara ? 0.95 : 1.85) / 2 / Math.tan(Math.PI / 18); const D = Math.max(dist, (n * +g("paso", "1.05")) / cam.aspect / 2 / Math.tan(Math.PI / 18));
-cam.position.set(0, y + 0.25, D); cam.lookAt(0, y, 0);
-const post = new Post(r); post.resize(innerWidth, innerHeight); post.focus = D; post.aperture = 0.3;
-let last = performance.now(); window.figs = figs;
-r.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - last) / 1000); last = t; for (const q of figs) q.update(dt); post.render(s, cam, t / 1000); window.llamadas = r.info.render.calls; });
+cam.position.set(0, y + 0.25, D); cam.lookAt(0, y, 0); if (Q.get("gato")) { cam.position.set(0, 0.75, 2.9); cam.lookAt(0, 0.3, 0); }
+const post = new Post(r); post.resize(innerWidth, innerHeight); post.focus = Q.get("gato") ? 2.9 : D; post.aperture = 0.3;
+let last = performance.now(); window.figs = figs; const V = +g("vel", "0"); // ?reloj=1: se avanza con window.avanza(seg)
+const mueve = (dt) => { for (const q of figs) { if (V) { q.walking = 1; q.position.x += Math.sin(q.heading) * V * dt; q.position.z += Math.cos(q.heading) * V * dt; } q.update(dt); } if (V && g("sigue", "1") === "1") { const x = figs.reduce((a, q) => a + q.position.x, 0) / n, z = figs.reduce((a, q) => a + q.position.z, 0) / n; cam.position.x = x; cam.position.z = z + D; } };
+window.avanza = (seg) => { for (let k = Math.round(seg * 60); k > 0; k--) mueve(1 / 60); post.render(s, cam, 1); }; window.cam = cam;
+r.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - last) / 1000); last = t; window.llamadas = 1; if (Q.get("reloj")) return; mueve(dt); post.render(s, cam, t / 1000); window.llamadas = r.info.render.calls; });
 </script>

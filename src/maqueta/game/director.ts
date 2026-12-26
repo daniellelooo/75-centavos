@@ -489,8 +489,8 @@ canvas.addEventListener("pointerdown", (e) => {
   if (!isTalking()) hurry();
   startAudio(); if (isTalking()) return pressAdvance(); if (!free()) return;
   const id = pick(e); if (id) return void goTo(id);
+  if (ray.ray.intersectsBox(world.michi.caja(new THREE.Box3()))) { snd.gato(); world.michi.saluda(); return; }
   const p = ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), V(0, 0, 0)); if (!p) return;
-  if (Math.hypot(p.x - world.cat.position.x, p.z - world.cat.position.z) < 0.5) snd.gato();
   void walkers.sam.walk([p.x, p.z], 3);
 });
 

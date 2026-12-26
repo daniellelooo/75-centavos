@@ -6,7 +6,7 @@ import type { Figure } from "./figure";
 export class Walker {
   private path: P2[] = [];
   private arrive: (() => void) | null = null;
-  private stepT = 0;
+  private oidas = 0;
   speed = 2.4;
   /** Dirección pedida con las flechas, ya en coordenadas del cuarto. */
   dir: P2 = [0, 0];
@@ -30,7 +30,7 @@ export class Walker {
     if (moving) {
       const s = this.speed * dt, p = this.path.length ? ([f.position.x + dx * s, f.position.z + dz * s] as P2) : this.nav.step(f.position.x, f.position.z, dx * s, dz * s);
       f.position.x = p[0]; f.position.z = p[1]; f.heading = Math.atan2(dx, dz); f.lookAt = null; f.gesture = "";
-      this.stepT += dt; if (this.stepT > 0.3) { this.stepT = 0; this.onStep(); }
+      if (f.pisadas !== this.oidas) { this.oidas = f.pisadas; this.onStep(); }
     }
     f.walking += ((moving ? 1 : 0) - f.walking) * Math.min(1, dt * 14);
   }

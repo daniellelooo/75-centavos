@@ -136,7 +136,7 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   ck.add(rbox(1.5, 0.1, 1.9, 0.03), mat.pintura, ROJO, { p: [0, 0.05, 0] }); ck.add(rbox(1.5, 0.14, 1.9, 0.05), mat.pintura, ROJO, { p: [0, 2.42, 0] }); ck.add(rbox(1.5, 2.3, 0.08, 0.02), mat.pintura, AMARILLO, { p: [0, 1.22, -0.9] }); ck.add(rbox(0.08, 2.3, 0.3, 0.02), mat.pintura, AMARILLO, { p: [-0.71, 1.22, -0.75] });
   for (const x of [-0.7, 0.7]) ck.add(rbox(0.09, 2.36, 0.09, 0.02), mat.pintura, ROJO, { p: [x, 1.22, 0.88] }); for (let i = 0; i < 5; i++) ck.add(rcyl(0.05, 0.05, 0.04, 0.01, 14), mat.plastico, i === 2 ? "#fff" : ROJO, { p: [0.42, 0.95 + i * 0.16, -0.85], r: [Math.PI / 2, 0, 0] });
   ck.add(rbox(1.2, 0.08, 0.5, 0.03), mat.madera, "#b5713a", { p: [-0.08, 0.62, -0.45] }); for (const x of [-0.55, 0.4]) ck.add(rcyl(0.03, 0.03, 0.55), mat.madera, "#8a4f24", { p: [x, 0.08, -0.45] });
-  cabina.add(ck.build()); const cable = new THREE.Mesh(new THREE.BoxGeometry(0.04, 30, 0.04), new THREE.MeshStandardMaterial({ color: "#b9bde0" })); cable.position.y = 17.5; const byte = gato(); byte.cat.scale.setScalar(1.5); byte.put({ p: [-0.08, 0.66, -0.35], ry: 0.25, pose: "sentado" }); cabina.add(byte.cat); cabina.position.set(ax, 0, 0.55); scene.add(cabina);
+  cabina.add(ck.build()); const cable = new THREE.Mesh(new THREE.BoxGeometry(0.04, 30, 0.04), new THREE.MeshStandardMaterial({ color: "#b9bde0" })); cable.position.y = 17.5; const byte = gato(); byte.cat.scale.setScalar(0.94); byte.put({ p: [-0.08, 0.66, -0.35], ry: 0.25, pose: "sentado" }); cabina.add(byte.cat); cabina.position.set(ax, 0, 0.55); scene.add(cabina);
   scene.add(cable); cable.position.set(ax, 0, 0.55); tick.push((dt, t) => { byte.update(dt, t); cable.scale.y = Math.max(0.01, (RT - cabina.position.y - 2.4) / 30); cable.position.y = (RT + cabina.position.y + 2.4) / 2; });
 
   // ---------------------------------------------------------------- calle, tierra y cielo
@@ -258,7 +258,7 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   const v3 = new THREE.Vector3(), rayo = new THREE.Raycaster(), cajas = (Object.keys(PISO) as Parada[]).filter((p) => p !== "calle" && p !== "terminal").map((p) => ({ p, b: new THREE.Box3(new THREE.Vector3(X0 - SHAFT, PISO[p] * P, Z0), new THREE.Vector3(X1, PISO[p] * P + (p === "azotea" ? 4.5 : H), Z1)) }));
   const apunta = (e: PointerEvent | MouseEvent) => { const b = canvas.getBoundingClientRect(); rayo.setFromCamera(new THREE.Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), cam); let mejor: Parada | null = null, d = 1e9; for (const c of cajas) { const i = rayo.ray.intersectBox(c.b, v3); if (i && i.distanceTo(cam.position) < d) { d = i.distanceTo(cam.position); mejor = c.p; } } return mejor; };
   let encima: Parada | null = null, ultima = 0, viva = true, color = "", fps = 60, primera = true;
-  canvas.addEventListener("click", (e) => { const p = apunta(e); if (p) alPulsar(p); });
+  canvas.addEventListener("click", (e) => { apunta(e); if (rayo.ray.intersectsBox(byte.caja(new THREE.Box3()))) return byte.saluda(); const p = apunta(e); if (p) alPulsar(p); });
   addEventListener("pointermove", (e: PointerEvent) => { puntero.x = (e.clientX / innerWidth) * 2 - 1; puntero.y = (e.clientY / innerHeight) * 2 - 1; encima = e.target === canvas ? apunta(e) : null; canvas.style.cursor = encima ? "pointer" : ""; }, { passive: true });
 
   function cuadro(ms: number) {
@@ -271,7 +271,7 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
     const tan = Math.tan((cam.fov * Math.PI) / 360), dist = Math.max(q.h / alto / 2 / tan, q.w / hueco / 2 / tan / cam.aspect), yaw = q.yaw + (quieto ? 0 : puntero.sx * 0.07), pit = q.pitch + (quieto ? 0 : puntero.sy * 0.025);
     cam.position.set(q.c.x + Math.sin(yaw) * Math.cos(pit) * dist, q.c.y + Math.sin(pit) * dist, q.c.z + Math.cos(yaw) * Math.cos(pit) * dist); cam.lookAt(q.c); cam.far = dist + 90; cam.near = Math.max(1, dist - 25);
     cam.setViewOffset(w, h, (-sx * w) / 2, (-sy * h) / 2, w, h);
-    const piso = PISO[e > 0.5 ? de.b : de.a] * P, dy = piso - cabina.position.y; cabina.position.y += primera || quieto ? dy : Math.sign(dy) * Math.min(Math.abs(dy), dt * Math.max(1.2, Math.min(9, Math.abs(dy) * 3)));
+    const piso = PISO[e > 0.5 ? de.b : de.a] * P, dy = piso - cabina.position.y; cabina.position.y += primera || quieto ? dy : Math.sign(dy) * Math.min(Math.abs(dy), dt * Math.max(1.2, Math.min(9, Math.abs(dy) * 3))); byte.sube = quieto || primera ? 0 : dy;
     sol.intensity = 2.7 - q.noche * 1.75; hemi.intensity = 1.15 - q.noche * 0.35; sol.color.set("#fff0d0").lerp(fa.set("#a9b4ff"), q.noche); calida.intensity = 26 * q.noche; calida.position.set(0.6, q.c.y + 0.9, 2.9); nubes.visible = q.noche < 0.6; nubes.position.y = q.noche * 26; em.opacity = q.noche; scene.environmentIntensity = 0.42 - q.noche * 0.16;
     for (const f of tick) f(dt, t);
     const lejos = q.h > 14; for (const { f, p, g, m } of figs) { const cerca = Math.abs(PISO[p] * P + 1.5 - q.c.y) < q.h * 0.72; f.root.visible = lejos || Math.abs(PISO[p] * P + 1.5 - q.c.y) < q.h * 1.1 + 2; if (!cerca && !lejos) continue; const s = encima === p && lejos; f.gesture = lluvia >= 0 && p === "sotano" ? "celebra" : s ? "saluda" : g; f.mood = lluvia >= 0 && p === "sotano" ? "risa" : m; f.update(dt); }
