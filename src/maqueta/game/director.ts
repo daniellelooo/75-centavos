@@ -290,7 +290,7 @@ let term: Terminal | null = null, diving = false;
 /** Sentarse y programar. Devuelve lo que imprimió el programa, o null si se levanta. */
 async function code(m: Mission): Promise<string[] | null> {
   const f = figs.sam; goal(null); snd.silla(); diving = true;
-  put("sam", [SCREEN.x, -1.8], Math.PI); world.chair.rotation.y = 0; world.chair.position.set(SCREEN.x, 0, -1.82); f.sitting = f.typing = true; paper.visible = false;
+  put("sam", [SCREEN.x, -2.14], Math.PI); world.chair.rotation.y = 0; world.chair.position.set(SCREEN.x, 0, -2.14); f.sitting = f.typing = true; paper.visible = false;
   world.state.screen = ["LBL-VAX", "", ">"]; void cut(desk, 1.7); await lapse(1150);
   world.chair.visible = f.root.visible = false; if (figs.ruth.position.distanceTo(V(SCREEN.x, 0, -1.6)) < 1.9) hidden.add("ruth");
   await lapse(500);
@@ -638,4 +638,4 @@ function loop() {
   });
 }
 /** Para las pruebas: en qué punto va la partida. */
-Object.assign(window, { maqueta: { get phase() { return phase; }, get done() { return save.done; }, get ratio() { return ratio; }, get options() { return options.map((o) => o.id); }, get info() { return renderer.info.render; }, goTo, figs, get world() { return world; }, cam, renderer, post, scene, get otra() { return other3D; } } });
+Object.assign(window, { maqueta: { get phase() { return phase; }, get done() { return save.done; }, get ratio() { return ratio; }, get options() { return options.map((o) => o.id); }, get main() { return options.find((o) => o.main)?.id ?? null; }, get libre() { return free(); }, get info() { return renderer.info.render; }, goTo, figs, get world() { return world; }, cam, renderer, post, scene, get otra() { return other3D; } } });

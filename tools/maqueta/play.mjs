@@ -4,7 +4,7 @@ import { mkdirSync } from "node:fs";
 import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
 const [dir, from = "m1", to = from, every = "2", slow] = process.argv.slice(2);
 mkdirSync(dir, { recursive: true });
-const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] });
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] });
 const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
 await p.routeWebSocket(/./, () => {});
 const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
