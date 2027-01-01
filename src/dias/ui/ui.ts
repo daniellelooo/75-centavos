@@ -3,13 +3,15 @@ import { h, boton, suena } from "../pc/escritorio";
 import type { Persona } from "../gente/persona";
 import "./ui.css";
 
-export const espera = (s: number) => new Promise<void>((r) => setTimeout(r, s * 1000));
+/** Divide las esperas; las pruebas automáticas lo suben. */
+export const PRISA = { k: 1 };
+export const espera = (s: number) => new Promise<void>((r) => setTimeout(r, (s * 1000) / PRISA.k));
 const NOMBRES: Record<string, string> = { wes: "Wes", kraus: "Kraus", dot: "Dot", grant: "Grant", lena: "Lena", moka: "moka", prensa: "Una periodista" };
 /** Ajustes de quien juega. */
 export const AJUSTES = { volumen: 0.7, musica: 0.5, letra: 1, ...(() => { try { return JSON.parse(localStorage.getItem("eternal.dias.ajustes") ?? "{}") as object; } catch { return {}; } })() };
 export const guardaAjustes = () => { try { localStorage.setItem("eternal.dias.ajustes", JSON.stringify(AJUSTES)); } catch { /* sin almacenamiento */ } };
 
-const ICO = { ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="#2a1550" stroke-width="3" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg>', libreta: '<svg viewBox="0 0 24 24" fill="none" stroke="#2a1550" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h13v18H6zM3 7h5M3 12h5M3 17h5M11 8h5M11 13h4"/></svg>', silla: '<svg viewBox="0 0 24 24" fill="none" stroke="#2a1550" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg>' };
+export const ICO = { ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="#2a1550" stroke-width="3" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg>', libreta: '<svg viewBox="0 0 24 24" fill="none" stroke="#2a1550" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h13v18H6zM3 7h5M3 12h5M3 17h5M11 8h5M11 13h4"/></svg>', silla: '<svg viewBox="0 0 24 24" fill="none" stroke="#2a1550" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg>' };
 
 export class UI {
   readonly el = h("div", "ui");

@@ -84,7 +84,7 @@ const missions: StoryMission[] = [
     },
     task: 'Hay un párrafo escrito con la misma tinta gris del fondo. Encuéntralo con la lupa. Quítale la clase fantasma, ponle la clase aviso y haz que su letra sea "red". Si tiene otras clases, no se las borres.',
     starter: STARTER, borrowed: [], capture: [],
-    cases: CLASES.map((c, i) => caso(i ? "otra nota, con más clases" : "la nota de hoy", portada({ titular: "Faltan 9", nota: "no somos diez.  -- moka", claseNota: c }))),
+    cases: CLASES.map((c, i) => caso(i ? "otra nota, con más clases" : "la nota de hoy", portada({ titular: "Faltan 9", fecha: "Sábado 6 de mayo de 1995", nota: "no somos diez.  -- moka", claseNota: c }))),
     probe: '(() => { const n = document.querySelector("#nota"); return { c: n.className.split(/\\s+/), color: String(n.style.color || "") }; })()',
     check: (outs) => cada(outs, (p, _o, i) => {
       const c = p.c as string[], otras = CLASES[i].split(" ").filter((x) => x !== "fantasma");
@@ -120,7 +120,7 @@ const missions: StoryMission[] = [
     },
     task: 'Muestra con console.log el src que tiene hoy el logo: esa es la prueba. Después haz que salga de nuestra casa: la carpeta "imagenes/" seguida del nombre del archivo, que está en su alt. Al final, cambia el alt por "Logo de Nébula".',
     starter: STARTER, borrowed: [], capture: [],
-    cases: LOGOS.map((l, i) => caso(i ? "otro logo prestado" : "la portada de hoy", portada({ titular: "Faltan 8", logo: l }))),
+    cases: LOGOS.map((l, i) => caso(i ? "otro logo prestado" : "la portada de hoy", portada({ titular: "Faltan 8", fecha: "Domingo 7 de mayo de 1995", logo: l }))),
     probe: '(() => { const l = document.querySelector("#logo"); return { src: l.getAttribute("src"), alt: l.getAttribute("alt") }; })()',
     check: (outs) => cada(outs, (p, o, i) => {
       const [src, archivo] = LOGOS[i], bien = `imagenes/${archivo}`, s = String(p.src);

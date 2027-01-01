@@ -18,6 +18,8 @@ export interface StorySave {
   playMs: number;
   /** Grupos de conceptos ya descubiertos (tarjetas del álbum). */
   concepts?: string[];
+  /** Lo propio de cada historia (teorías, escenas a medias). */
+  extra?: Record<string, string>;
 }
 
 export const freshStory = (): StorySave => ({
@@ -72,7 +74,7 @@ export class StoryState {
   }
 
   reset(): void {
-    Object.assign(this.data, freshStory(), { playMs: this.data.playMs, concepts: [] });
+    Object.assign(this.data, freshStory(), { playMs: this.data.playMs, concepts: [], extra: {} });
     this.write();
   }
 

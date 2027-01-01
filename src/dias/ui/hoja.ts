@@ -12,7 +12,8 @@ export class Hoja {
   private pistas = h("div", "ho-p");
   alPista: (n: number) => void = () => {};
   alEjemplo: () => void = () => {};
-  constructor() { this.el.setAttribute("aria-label", "Encargo y manual"); this.el.append(this.cuerpo, this.pistas); }
+  readonly cab = h("header", "ho-h", "<span>Tu trabajo</span>");
+  constructor() { this.el.setAttribute("aria-label", "Encargo y manual"); this.el.append(this.cab, this.cuerpo, this.pistas); }
   pon(m: StoryMission, n: number, usadas: number, dia: string) {
     this.cuerpo.replaceChildren(); this.cuerpo.scrollTop = 0;
     const nota = h("div", "ho-n", `<b>${mod(m.title)}</b><p>${conCodigo(m.task)}</p>`), man = h("div", "ho-m", `<small>Manual de Moka, borrador. Hoja ${n + 1}</small><h2>${mod(m.lesson.title)}</h2><p>${conCodigo(m.lesson.body)}</p><pre>${mod(m.lesson.example)}</pre>`); nota.dataset.dia = dia;

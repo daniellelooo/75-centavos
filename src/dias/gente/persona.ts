@@ -7,7 +7,7 @@ import { pinta, POSTURA, type Animo, type Boca, type Gesto, type Postura, type Q
 
 const PX = Math.min(2, devicePixelRatio) > 1.3 ? 1280 : 1000, PASO = 1 / 14, BORDE = TABIQUE.y + 0.034;
 /** Tamaño en el decorado y cuánto pelo asoma al pasar por detrás. */
-const TALLA: Record<Quien, [number, number]> = { wes: [0.92, 0.47], kraus: [0.96, 0.55], dot: [0.9, 0.5], grant: [0.98, 0.6] };
+const TALLA: Record<Quien, [number, number]> = { wes: [0.84, 0.47], kraus: [0.88, 0.55], dot: [0.85, 0.5], grant: [0.89, 0.6] };
 const BOCAS: Record<string, Boca> = { a: 2, á: 2, e: 3, é: 3, i: 3, í: 3, o: 4, ó: 4, u: 4, ú: 4 };
 const rebote = (t: number) => { const c = 1.55, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
 const suave = (t: number) => t * t * (3 - 2 * t);

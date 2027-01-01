@@ -21,8 +21,10 @@ const TONOS: Record<Hora, Tono> = {
 /** Sitios desde los que mira Lena. El del PC depende de la forma de la ventana. */
 export const SITIOS = {
   silla: sitio([0, 1.25, 1.08], [-0.01, 1.13, -0.6], 48, 0.55, 0.2),
-  charla: sitio([0, 1.36, 0.64], [0, 1.47, -0.95], 42, 0.2, 0.07),
-  corcho: sitio([-0.36, 1.1, 0.24], [-1.24, 1.07, 0.22], 46, 0, 0),
+  charla: sitio([0, 1.37, 0.7], [0, 1.53, -0.95], 45, 0.2, 0.07),
+  /** La portada: el PC a la derecha y sitio para el título. */
+  portada: sitio([-0.3, 1.3, 1.3], [-0.4, 1.29, -0.6], 48, 0.16, 0.05),
+  corcho: sitio([-0.4, 1.085, 0.225], [-1.24, 1.07, 0.22], 43, 0, 0),
   atras: sitio([0, 1.62, 0.1], [0.2, 1.7, -5], 46, 0.3, 0.1),
 };
 /** De pie ante la pantalla: el cristal a la izquierda y la hoja del manual a la derecha. */
@@ -50,6 +52,8 @@ export class Oficina {
   antes: (dt: number, t: number) => void = () => {};
   /** Fotogramas por segundo como mucho; delante del PC casi nada se mueve. */
   ritmo = 60;
+  /** Solo para las pruebas: todo pasa más deprisa. */
+  prisa = 1;
   W = 1; H = 1;
   constructor(canvas: HTMLCanvasElement) {
     const r = (this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" })); r.autoClear = false; r.shadowMap.enabled = true; r.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -57,7 +61,7 @@ export class Oficina {
     this.vidrio.position.set(...PANTALLA.c); this.hoja.position.set(...HOJA.c); const t = this.cub.tablero; this.corcho.position.set(t.p[0] + 0.02, t.p[1], t.p[2]); this.corcho.rotation.y = Math.PI / 2; this.s.add(this.vidrio, this.hoja, this.corcho);
     this.gente = { wes: new Persona("wes", this.L), kraus: new Persona("kraus", this.L), dot: new Persona("dot", this.L), grant: new Persona("grant", this.L) };
     this.cam.actual = { ...SITIOS.silla, p: SITIOS.silla.p.clone() }; this.ambiente("manana", 0); this.tam(); addEventListener("resize", () => this.tam());
-    let a = performance.now(), pend = 0; r.setAnimationLoop((ms) => { const dt = Math.min(0.06, (ms - a) / 1000); a = ms; pend += dt; if (this.ritmo < 50 && pend < 1 / this.ritmo - 0.004) return; const d = Math.min(0.1, pend); pend = 0; this.toca(d, ms / 1000); });
+    let a = performance.now(), pend = 0; r.setAnimationLoop((ms) => { const dt = Math.min(0.06, (ms - a) / 1000); a = ms; pend += dt; if (this.ritmo < 50 && pend < 1 / this.ritmo - 0.004) return; const d = Math.min(0.1, pend) * this.prisa; pend = 0; this.toca(d, ms / 1000); });
   }
   tam() {
     const W = (this.W = innerWidth), H = (this.H = innerHeight), d = Math.min(devicePixelRatio || 1, Math.max(1, Math.min(2, 2200 / Math.max(W, 1)))); this.r.setPixelRatio(d); this.r.setSize(W, H); this.L.resize(Math.round(W * d), Math.round(H * d)); this.cam.tam(W, H);
@@ -74,6 +78,8 @@ export class Oficina {
     return new Promise((ok) => { this.cruce = { t: 0, d: seg, a: this.est, b, fin: () => { this.est = b; this.cruce = null; this.aplica(b); ok(); } }; });
   }
   aire(si: boolean) { this.ventilador = si; }
+  /** Lo que se ve ahora mismo, como imagen. */
+  foto(): string { this.L.render(this.s, this.cam.cam); return this.r.domElement.toDataURL("image/jpeg", 0.86); }
   private toca(dt: number, t: number) {
     const c = this.cruce; if (c) { c.t = Math.min(1, c.t + dt / c.d); this.aplica(entre(c.a, c.b, c.t * c.t * (3 - 2 * c.t))); if (c.t >= 1) c.fin(); }
     this.cub.mueve(t, dt, this.ventilador); for (const p of Object.values(this.gente)) p.toca(dt, t); this.cam.toca(dt, t); this.cam.cam.updateMatrixWorld(); this.antes(dt, t); this.L.render(this.s, this.cam.cam);

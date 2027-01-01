@@ -23,7 +23,7 @@
 .ven-c{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .pc.arrastra iframe{pointer-events:none}
 .barra{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:8px;padding:5px 12px 6px;background:var(--gris);border-top:2px solid var(--ink);box-shadow:inset 0 2px 0 #fff;z-index:5000}
-.b95,.tarea,.inicio{display:inline-flex;align-items:center;gap:7px;border:2px solid var(--ink);background:var(--gris);box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 var(--osc);padding:3px 12px;cursor:pointer;min-height:34px;white-space:nowrap}
+.b95,.tarea,.inicio{color:var(--ink);display:inline-flex;align-items:center;gap:7px;border:2px solid var(--ink);background:var(--gris);box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 var(--osc);padding:3px 12px;cursor:pointer;min-height:34px;white-space:nowrap}
 .b95:hover,.tarea:hover,.inicio:hover{background:#e9e3f4}
 .b95:active,.tarea.on,.ven-k:active,.b95.on{box-shadow:inset 2px 2px 0 var(--osc),inset -1px -1px 0 #fff;background:#cdc3e2}
 .b95:disabled{color:#7d70a0;cursor:default;background:var(--gris)}
@@ -70,7 +70,7 @@
 .b95.corre:disabled{background:#8fc4a3;color:#fff}
 .ed-x{margin-left:auto;font-size:15.5px;color:#55428a}
 .ed-c{flex:1;min-height:90px;border:2px solid var(--ink);background:#fffdf6;overflow:hidden;position:relative;user-select:text;-webkit-user-select:text}
-.ed-c .cm-editor{height:100%;font:18px/1.5 "Anonymous Pro",ui-monospace,Menlo,monospace}
+.ed-c .cm-editor{height:100%;font:calc(18px*var(--letra,1))/1.5 "Anonymous Pro",ui-monospace,Menlo,monospace}
 .ed-c .cm-scroller{font-family:inherit;line-height:inherit}
 .ed-c .cm-gutters{background:#efe8fb;color:#6d5ca3;border-right:2px solid #cdc0e8;font-size:16px}
 .ed-c .cm-activeLine{background:#fff3d2}
@@ -132,3 +132,6 @@
 .mia{display:grid;grid-template-rows:auto 1fr auto 1fr auto;gap:5px;flex:1;min-height:0;padding-top:5px}
 .mia label{font-weight:700}.mia textarea{resize:none;border:2px solid var(--ink);background:#fffdf6;padding:8px 10px;font:17px/1.4 "Anonymous Pro",monospace;width:100%}
 .mia div{display:flex;gap:8px}
+.pc .b95,.pc .tarea,.pc .inicio{color:var(--ink)}
+.pc .b95.corre,.pc .b95.lupa.on{color:#fff}
+.pc .b95:disabled{color:#5d4f86}

@@ -66,5 +66,5 @@ export class Escritorio {
       d.append(b, c, p); d.style.zIndex = String(++this.z + 1000); d.style.left = `${o.x ?? 300}px`; d.style.top = `${o.y ?? 250}px`; this.zona.append(d); suena.fn(o.tipo === "error" ? "mal" : o.tipo === "bien" ? "bien" : "aviso"); d.animate([{ transform: "translateY(14px) scale(.94)" }, { transform: "none" }], { duration: 150, easing: "cubic-bezier(.3,1.6,.5,1)" }); (p.firstElementChild as HTMLButtonElement).focus({ preventScroll: true });
     });
   }
-  limpia() { for (const v of this.lista) { v.el.remove(); v.tarea.remove(); } this.zona.querySelectorAll(".aviso").forEach((n) => n.remove()); }
+  limpia() { for (const v of this.lista) { if (v.op.fija) { v.el.hidden = true; continue; } v.el.remove(); v.tarea.remove(); } this.zona.querySelectorAll(".aviso").forEach((n) => n.remove()); }
 }

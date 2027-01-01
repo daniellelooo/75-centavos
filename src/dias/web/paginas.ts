@@ -2,7 +2,7 @@
 // Cada mano escribe el HTML a su manera, y esa letra es una pista: moka va en minúsculas, con comillas y dos espacios;
 // el espía, en MAYÚSCULAS, sin comillas y sin cerrar los párrafos; Wes vive en <font>; lo de Kraus lo hizo un asistente.
 
-const BASE = `body { background: #c0c0c0; color: #000; font: 17px/1.35 "Times New Roman", Times, serif; margin: 14px }
+const BASE = `body { background: #c0c0c0; color: #000; font: 18px/1.35 "Times New Roman", Times, serif; margin: 14px }
 h1 { font-size: 31px; margin: 6px 0 }
 h2 { font-size: 21px; margin: 12px 0 4px }
 a { color: #0000ee }
@@ -55,7 +55,7 @@ export const cebo = (n = "0", nombre = "Plan secreto de Nébula") => pagina("Car
 <font face="Arial">Veces que alguien tocó el botón: <b id="contador">${n}</b></font>
 </center>
 <hr>
-<font size="2">superTitulo2_final_AHORASI.html, hecho por wes</font>`);
+<font size="3">superTitulo2_final_AHORASI.html, hecho por wes</font>`);
 
 /** La página de la demo, con su interruptor y la tinta que solo se ve a oscuras. */
 export const demoNoche = (noche = false, oculto = "miren la cafetera después de medianoche.  -- moka") => pagina("Demo, versión 1",
