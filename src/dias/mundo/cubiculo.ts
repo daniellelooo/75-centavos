@@ -7,7 +7,7 @@ import { alfombrilla, COL, corcho, lienzo, moqueta, paisaje, tela, vaso, type Ct
 /** Medidas que comparten la cámara y el PC. */
 export const PANTALLA = { c: [-0.13, 1.045, -0.02] as V3, w: 0.4, h: 0.3 };
 /** La hoja del manual, colgada tapando el marco derecho. */
-export const HOJA = { c: [0.157, 1.045, 0.02] as V3, w: 0.15, h: 0.3 };
+export const HOJA = { c: [0.1655, 1.045, -0.003] as V3, w: 0.175, h: 0.3 };
 export const TABIQUE = { y: 1.3, z: -0.64 };
 
 const letra = (c: Ctx, t: string, x: number, y: number, f: string, col: string, a: CanvasTextAlign = "center") => { c.font = f; c.fillStyle = col; c.textAlign = a; c.textBaseline = "middle"; c.fillText(t, x, y); };

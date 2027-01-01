@@ -142,3 +142,75 @@ li { margin: 5px 0; font-size: 18px }`,
 <ul id="archivos">
 ${archivos.map((a) => `  <li>${a}</li>`).join("\n")}
 </ul>`);
+
+// ---------------------------------------------------------------- páginas por las que se puede pasear
+export const kraus = () => pagina("El jefe", `body { background: #ffffff }`,
+  `<!-- Página hecha por el asistente del Sr. Kraus. Revisada por el Sr. Kraus. Revisada otra vez. -->
+<h1 align="center">Barnaby Kraus</h1>
+<p align="center"><i>Fundador, presidente, visionario y dueño del microondas</i></p>
+<hr>
+<table align="center">
+  <tr><td><b>Empresas fundadas</b></td><td>4</td></tr>
+  <tr><td><b>Empresas que siguen abiertas</b></td><td>1 (esta)</td></tr>
+  <tr><td><b>Ingenieros a su cargo</b></td><td>10 (diez)</td></tr>
+  <tr><td><b>Frase favorita</b></td><td>"El fin de semana es un concepto"</td></tr>
+</table>
+<p align="center"><img src="imagenes/premio.gif" alt="premio"><br>Premio al Mejor Apretón de Manos, feria de Las Vegas, 1993</p>
+<p align="center"><a href="portada.html">Volver</a></p>`);
+export const wes = () => pagina("~*~ LA PAGINA DE WES ~*~", `body { background: #101040; color: #ffffff }\na { color: #ffd800 }`,
+  `<center>
+<font face="Comic Sans MS" color="#ff66cc" size="6">~*~ WES ~*~</font><br>
+<font color="#66ff99" size="4">diseñador / DJ / casi dentista</font><br><br>
+<img src="imagenes/fuego.gif"><img src="imagenes/fuego.gif"><font color="#ffd800" size="5"> EN OBRAS </font><img src="imagenes/fuego.gif"><img src="imagenes/fuego.gif"><br>
+<img src="imagenes/obras.gif">
+<br><br>
+<font color="#ffffff">Mi color de pelo esta semana: <b>pregunta mejor mañana</b></font>
+<br><br>
+<font color="#66ff99">LIBRO DE VISITAS</font><br>
+<font size="3">"linda pagina hijo" -- mamá<br>"quita el fuego" -- D.<br>"linda pagina hijo" -- mamá, otra vez</font>
+<br><br>
+<a href="portada.html"><font color="#ffd800">volver a lo aburrido</font></a>
+</center>`);
+export const dot = () => pagina("servidores", `body { background: #ffffff }`,
+  `<!-- ojo:  si lees esto, ya eres de las mías. -->
+<p id="aviso">servidores.</p>
+<p id="horario">horario:  sí.</p>
+<p>si algo falla, no fui yo.  si algo funciona, tampoco.</p>
+<p>la taza roja es mía.  ya sé que está rota.  por eso sé que es la mía.</p>
+<!-- ojo:  la cafetera se llena sola a las 00:14.  o eso cree kraus. -->
+<p><a href="portada.html">volver</a></p>`);
+export const cafetera = (texto = "Ahora mismo: medio llena") => pagina("La cafetera", `body { background: #000000; color: #c0c0c0 }\na { color: #8fe0cf }`,
+  `<center>
+<h2>La cafetera, en directo</h2>
+<p id="camara"></p>
+<p id="estado">${texto}</p>
+<p>Recarga la página para ver si hay café sin levantarte.</p>
+<p><a href="portada.html">Volver</a></p>
+</center>`);
+/** La casa de Coloso: la misma letra que los anuncios. */
+export const coloso = () => pagina("COLOSO", `body { background: #ffffff }`,
+  `<CENTER>
+<H1>COLOSO</H1>
+<P><B>PAGINAS QUIETAS DESDE 1991</B>
+<HR WIDTH=60%>
+<P>UNA PAGINA QUE SE MUEVE ES UNA PAGINA QUE SE ROMPE.
+<P>PROXIMAMENTE: EL 15 DE MAYO, UNA GRAN NOTICIA.
+<P><A HREF=portada.html>SALIR</A>
+</CENTER>`);
+/** El informe que Grant mandó adjunto. */
+export const informe = () => pagina("INFORME", `body { background: #ffffff }`,
+  `<H2>INFORME DE VISITA</H2>
+<P>Estimados:
+<P>La empresa va bien. El jefe sonríe mucho. Hay diez sillas de ingeniero y ninguna está gastada.
+<TABLE WIDTH=90%>
+<TR><TD>Empleados vistos<TD>4
+<TR><TD>Hora de salida del consultor<TD>18:00
+</TABLE>
+<P>Atentamente, G. HOLLIS`);
+export const noHay = (u: string) => pagina("404", "", `<h1>404</h1>
+<p>No hay ninguna página en <b>${u.replace(/[<>&]/g, "")}</b>.</p>
+<p>Si buscabas algo, alguien ya lo apagó.</p>
+<p><a href="portada.html">Volver a la portada</a></p>`);
+/** La página vacía de la jugadora. */
+export const MIA = { html: `<h1 id="titulo">Mi página</h1>\n<p id="texto">Hola, internet.</p>\n<button id="boton">Tócame</button>`, moka: `let boton = document.querySelector("#boton");\nlet titulo = document.querySelector("#titulo");\n\nboton.addEventListener("click", () => {\n  titulo.textContent = "Funciona";\n  document.body.style.background = "gold";\n});` };
+export const mia = (html: string) => pagina("Mi página", `body { background: #ffffff }`, html);

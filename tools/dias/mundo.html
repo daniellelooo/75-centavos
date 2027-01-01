@@ -1,16 +1,10 @@
 <!doctype html><meta charset="utf-8"><style>body{margin:0;background:#222;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
-// Banco del decorado: ?sitio=silla|charla|corcho|pc&hora=manana
+// Banco del decorado: ?sitio=silla|charla|corcho|pc|atras&hora=manana|tarde|ocaso|noche|apagon|alba&gente=kraus:0.45:alegre:senala,wes:-0.5
 import "@fontsource/chango"; import "@fontsource/righteous"; import "@fontsource/patrick-hand";
-import * as THREE from "three";
-import { cubiculo } from "/src/dias/mundo/cubiculo.ts";
-import { Lienzo, LUZ } from "/src/dias/mundo/dibujo.ts";
-import { Camara, sitio } from "/src/dias/mundo/camara.ts";
-const Q = new URLSearchParams(location.search), r = new THREE.WebGLRenderer({ canvas: document.querySelector("#c"), antialias: false }); r.setPixelRatio(+(Q.get("dpr") ?? Math.min(devicePixelRatio, 2))); r.setSize(innerWidth, innerHeight); r.autoClear = false; r.shadowMap.enabled = true; r.outputColorSpace = THREE.LinearSRGBColorSpace;
-const s = new THREE.Scene(), C = cubiculo(); s.add(C.grupo);
-const sol = new THREE.DirectionalLight("#fff", 1); sol.position.set(1.7, 3.6, 2.9); sol.target.position.set(0, 0.8, -0.3); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: 0.5, far: 9 }); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.012; s.add(sol, sol.target); LUZ.uSol.value.copy(sol.position).sub(sol.target.position).normalize();
-const L = new Lienzo(r); L.resize(innerWidth * r.getPixelRatio(), innerHeight * r.getPixelRatio());
-const K = new Camara(); K.tam(innerWidth, innerHeight); const S = { silla: sitio([0, 1.24, 1.12], [0, 1.1, -0.6], 48), charla: sitio([0, 1.34, 0.62], [0, 1.42, -0.95], 42), corcho: sitio([-0.35, 1.2, 0.5], [-1.37, 1.07, 0.24], 42), pc: sitio([-0.02, 1.045, 0.44], [-0.02, 1.045, 0], 38), atras: sitio([0, 1.9, 0.3], [0, 1.6, -5], 50) };
-K.actual = S[Q.get("sitio") ?? "silla"]; window.K = K; window.LUZ = LUZ; window.C = C; window.L = L; let a = performance.now();
-r.setAnimationLoop((t) => { const dt = Math.min(0.05, (t - a) / 1000); a = t; C.mueve(t / 1000, dt, true); K.toca(dt, t / 1000); L.render(s, K.cam); window.info = r.info.render; });
+await Promise.all(["20px Chango", "20px Righteous", "20px 'Patrick Hand'"].map((f) => document.fonts.load(f)));
+const { Oficina, SITIOS, sitioPC } = await import("/src/dias/mundo/escena.ts");
+const Q = new URLSearchParams(location.search), O = new Oficina(document.querySelector("#c")); window.O = O;
+const n = Q.get("sitio") ?? "silla"; O.cam.actual = n === "pc" ? sitioPC(O.aspecto) : { ...SITIOS[n], p: SITIOS[n].p.clone() }; O.ambiente(Q.get("hora") ?? "manana", 0);
+for (const g of (Q.get("gente") ?? "").split(",").filter(Boolean)) { const [q, x, a, ge] = g.split(":"), p = O.gente[q]; if (ge === "pasa") void p.pasa(-1.2, 1.2); else void p.asoma(+x).then(() => { p.animo(a || "normal"); if (ge) p.gesto(ge); if (Q.get("habla")) p.habla("Hola, esto es una frase bastante larga para mover la boca un buen rato y ver cómo queda todo"); }); }
 </script>
