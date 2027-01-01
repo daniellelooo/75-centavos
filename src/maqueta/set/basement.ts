@@ -504,7 +504,7 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
   const ponGato = (n: number) => { const r = RINCONES[n % RINCONES.length], [x, , y] = r.p; michi.put(r); const suelo = r.p[1] < 0.1; Object.assign(catBox, suelo ? [x - 0.3, y - 0.25, x + 0.3, y + 0.25] : [99, 99, 99, 99]); };
   luces(z); reloj("09:15"); ponGato(0);
 
-  const state = { alarm: 0, print: -1, printLen: 0.3, ring: 0, vax: 1, screen: [">"] as string[], calOpen: 0, calTarget: 0, billTaken: false, flicker: 0, dive: 0, offHook: false, flash: 0 };
+  const state = { alarm: 0, print: -1, printLen: 0.3, ring: 0, vax: 1, screen: [">"] as string[], calOpen: 0, calTarget: 0, billTaken: false, flicker: 0, dive: 0, offHook: false, flash: 0, /** De 0 a 1: hay una cara de cerca bajo la lámpara del escritorio. */ cerca: 0 };
   let ledT = 0, scrT = 0, cur = false, lastScreen = "";
 
   return {
@@ -541,7 +541,7 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
       warm.forEach((l, i) => (l.intensity = warmBase[i] * (state.flicker > 0 ? 0.35 + 0.65 * Math.round(Math.random()) : 1)));
       crtLight.intensity = (1.5 + Math.sin(t * 31) * 0.06) * (1 - state.dive) + state.alarm * 1.2 + fich.activo * 0.3;
       fich.update(dt); crtLight.position.set(SCREEN.x + fich.activo * 0.5, 1.16 + fich.activo * 0.06, -2.6 + fich.activo * 0.45);
-      flexo.intensity = flexo.intensity * (1 - state.dive * 0.62);
+      flexo.intensity = flexo.intensity * (1 - state.dive * 0.62) * (1 - state.cerca * 0.76);
       const g = scr.material; g.specularIntensity = 0.35 * (1 - state.dive);
       secs.rotation.z = -Math.floor(t) * (Math.PI / 30);
       if (state.print >= 0) { state.print += dt; const tgt = Math.min(0.86, 0.12 + Math.floor(state.print * 9) * 0.045); if (tgt !== state.printLen) { state.printLen = tgt; setSheet(tgt); } }

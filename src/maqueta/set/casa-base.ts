@@ -208,7 +208,7 @@ export function casa(scene: THREE.Scene, act: number, o: Obra) {
     /** Cierra la obra: funde las piezas y devuelve lo que el director espera de un decorado. */
     fin(marks: Record<string, Mark>): Place {
       scene.add(k.build(), dyn);
-      const state: World["state"] = { alarm: 0, print: -1, printLen: 0.3, ring: 0, vax: 1, screen: [">"], calOpen: 0, calTarget: 0, billTaken: false, flicker: 0, dive: 0, offHook: false, flash: 0 };
+      const state: World["state"] = { alarm: 0, print: -1, printLen: 0.3, ring: 0, vax: 1, screen: [">"], calOpen: 0, calTarget: 0, billTaken: false, flicker: 0, dive: 0, offHook: false, flash: 0, cerca: 0 };
       let scrT = 0, cur = false, last = "", flash = 0, prox = 5;
       const dirI = sol.intensity, hemiI = hemi.intensity;
       return {
@@ -220,7 +220,7 @@ export function casa(scene: THREE.Scene, act: number, o: Obra) {
           fuera.update(t, flash); for (const f of ticks) f(dt, t);
           scrT += dt; if (scrT > 0.5) { scrT = 0; cur = !cur; } const id = state.screen.join("\n") + cur; if (id !== last) { last = id; T.redraw(scrTex, (c, w, h) => T.paintScreen(c, w, h, state.screen, cur)); }
           fich.update(dt); crtLight.position.set(SCREEN.x + fich.activo * 0.5, 1.14 + fich.activo * 0.06, -2.35 + fich.activo * 0.2);
-          crtLight.intensity = (2.0 + Math.sin(t * 31) * 0.05) * (1 - state.dive) + state.alarm * 1.2 + fich.activo * 0.3; flexo.intensity = 21 * (1 - state.dive * 0.62); scr.material.specularIntensity = 0.35 * (1 - state.dive);
+          crtLight.intensity = (2.0 + Math.sin(t * 31) * 0.05) * (1 - state.dive) + state.alarm * 1.2 + fich.activo * 0.3; flexo.intensity = 21 * (1 - state.dive * 0.62) * (1 - state.cerca * 0.7); scr.material.specularIntensity = 0.35 * (1 - state.dive);
         },
       };
     },

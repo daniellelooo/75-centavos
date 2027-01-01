@@ -18,7 +18,7 @@ export async function cover(auto: boolean): Promise<string> {
   const medio = porCerrar(), m = medio ? MISSIONS[save.done - 1] : MISSIONS[save.done], started = save.done > 0 || save.briefed;
   const c = el("portada title", `<h1>75 Centavos</h1><p>Aprende JavaScript resolviendo un caso inspirado en hechos reales.</p>
     ${m && started ? `<p class="donde">Acto ${m.act}, ${esc(ACTS[m.act - 1].title)}. ${medio ? "Queda el rastreo." : `Misión ${save.done + 1} de ${MISSIONS.length}: ${esc(m.title)}`}</p>` : ""}
-    <div class="fila">${m ? `<button data-r="seguir">${started ? "Continuar" : "Empezar"}</button>` : `<button data-r="recibo">Ver el recibo</button><button data-r="cuaderno">Abrir el cuaderno</button>`}${started ? `<button class="claro" data-r="nueva">Empezar de nuevo</button>` : ""}</div>`);
+    <div class="fila">${m ? `<button data-r="seguir">${started ? "Continuar" : "Empezar"}</button>` : `<button data-r="recibo">Ver el recibo</button><button class="claro" data-r="cuaderno">Abrir el cuaderno</button>`}${started ? `<button class="claro" data-r="nueva">Empezar de nuevo</button>` : ""}</div>`);
   const r = auto ? (await wait(600), "seguir") : await pickButton(c);
   void close(c); return r;
 }

@@ -62,7 +62,9 @@ let ultFase = "", ultDone = -1, firma = "", desde = Date.now(), pulsada = false,
 await entra(); await foto("portada"); await p.click(".portada button[data-r=seguir]");
 for (;;) {
   const s = await mira();
-  if (s.fase !== ultFase) { di(s.fase, `(${Math.round((Date.now() - tInicio) / 1000)} s la anterior)`); tInicio = Date.now(); ultFase = s.fase; if (hasta !== "fin" && +s.fase.slice(1) > +hasta.slice(1)) break; }
+  if (s.fase !== ultFase) {
+    const q = await p.evaluate(() => ({ ...window.maqueta.renderer.info.memory, mb: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1048576) })); // por si algo se queda sin soltar
+    di(s.fase, `(${Math.round((Date.now() - tInicio) / 1000)} s la anterior; ${q.geometries} geometrías, ${q.textures} texturas, ${q.mb} MB)`); tInicio = Date.now(); ultFase = s.fase; if (hasta !== "fin" && +s.fase.slice(1) > +hasta.slice(1)) break; }
   if (s.acto && actos.at(-1) !== s.acto) { actos.push(s.acto); await foto(`acto-${actos.length}`); }
   if (errores.length && !s.avisado) for (const e of errores.splice(0)) { di("  ERROR", e.slice(0, 200)); raro.push("consola: " + e.slice(0, 200)); }
   const f = JSON.stringify([s.fase, s.main, s.tarjeta, s.elige, s.hoja, s.ficha, s.rubrica, s.portada, s.cristal, s.guia, s.corre]); if (f !== firma) { firma = f; desde = Date.now(); }

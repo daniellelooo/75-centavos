@@ -167,7 +167,7 @@ async function charla(clave: string, lines: Line[], o: { film?: boolean } = {}):
   const hasta = Math.min(q.tras, l.length), antes = [...l.slice(0, hasta), ...(q.antes ?? [])], resto = l.slice(hasta + q.quita); let i = save.decisiones?.respuestas?.[q.id];
   if (i !== undefined) return talk([...antes, q.opciones[i].dice, ...q.opciones[i].replica, ...resto], o);
   await talk(antes, o); const s = figs.sam; void cut(single(s), o.film === false ? 0.6 : 0);
-  i = await elige(q.opciones.map((x) => x.dice.text), AUTO, (on) => { s.mood = (on ? q.opciones[i ?? 0].dice.mood ?? "normal" : "normal") as Mood; s.speaking = on; });
+  i = await elige(q.opciones.map((x) => x.dice.text), AUTO, (on) => { s.mood = (on ? q.opciones[i ?? 0].dice.mood ?? "normal" : "normal") as Mood; s.speaking = on; }, antes.filter((x) => x.who !== "sam").at(-1));
   const d = (save.decisiones ??= {}); (d.respuestas ??= {})[q.id] = i; if (q.id === "frase") d.frase = q.opciones[i].dice.text; persist();
   const r = q.opciones[i].replica, w = r[0].who; if (isWho(w) && figs[w].root.visible) void cut(single(figs[w]), 0); await talk([...r, ...resto], o);
 }
@@ -593,6 +593,7 @@ const CALIDAD: [number, number][] = ([[1.5, 0], [1.25, 0], [1, 0], [1, 1], [0.8,
 /** Para medir: `?fijo=1` deja quieto el primer escalón de calidad (2 el segundo...) y no limita los fotogramas. */
 const FIJO = +(new URLSearchParams(location.search).get("fijo") ?? 0);
 const nivelIni = () => (settings.graficos === "ligera" ? CALIDAD.findIndex(([, l]) => l) : 0);
+const LAMPARA = V(-3.78, 1.42, -2.72), lim = (x: number) => Math.min(1, Math.max(0, x));
 let lejos = 0, nivel = FIJO ? FIJO - 1 : nivelIni(), ratio = 1, slow = 0.0167, n = 0, held = false, antes = 0, pintado = 0, calma = 0, subidas = 0;
 const resize = () => { const W = innerWidth, H = innerHeight, [r, ligero] = CALIDAD[nivel]; ratio = r; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); cam.cam.aspect = W / H; post.resize(renderer.domElement.width, renderer.domElement.height, ratio > 1.3, ligero); sombras.cada = ligero + 1; };
 /** Una imagen suelta a otro tamaño: se cambia el lienzo, se pinta, se copia y se deja como estaba, todo antes del siguiente fotograma. */
@@ -626,7 +627,9 @@ function loop() {
     if (diving && !term && figs.sam.root.visible && cam.cam.position.distanceTo(V(figs.sam.position.x, 1.15, figs.sam.position.z)) < 3.1) figs.sam.root.visible = world.chair.visible = false;
     if (choose) follow.lerp(figs.sam.position, 1 - Math.exp(-dt * 3.2));
     world.state.dive += ((term || diving ? 1 : 0) - world.state.dive) * Math.min(1, dt * 4);
-    world.dustMat.uniforms.px.value = ratio;
+    // en los planos cortos, la lámpara del escritorio quemaría la cara de quien esté debajo: se baja como haría un fotógrafo
+    let cerca = 0; for (const w of names) if (figs[w].root.visible) { const p = figs[w].position; cerca = Math.max(cerca, lim((2.1 - Math.hypot(p.x - LAMPARA.x, 1.15 - LAMPARA.y, p.z - LAMPARA.z)) / 0.8) * lim((7.5 - cam.cam.position.distanceTo(p)) / 3)); }
+    world.state.cerca = cerca; world.dustMat.uniforms.px.value = ratio;
     if (other3D) upd3D?.(dt, T); else world.update(dt, T);
     cam.update(dt, post);
     near = null;
