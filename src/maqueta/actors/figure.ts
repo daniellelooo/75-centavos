@@ -53,7 +53,7 @@ const paint = (color: string, roughness = 0.4) => new THREE.MeshStandardMaterial
 export type Mood = "normal" | "sorpresa" | "serio" | "alegre" | "preocupado" | "risa";
 type Who = "sam" | "ruth" | "kessler";
 /** Los de las otras historias, que salen en la portada. */
-export type Otro = "lena" | "wes" | "nora" | "pat" | "iris" | "penrose" | "camilo" | "beatriz" | "kraus" | "dot" | "grant" | "vogel";
+export type Otro = "lena" | "wes" | "nora" | "pat" | "iris" | "penrose" | "camilo" | "beatriz" | "kraus" | "dot" | "grant" | "vogel" | "comisaria";
 interface Face { iris: string; luz: string; brow: string; browW: number; lash: boolean; blush: string; lip: string; freckles?: boolean; old?: boolean; suave?: boolean; barba?: boolean; ojeras?: boolean; /** párpado en reposo, inclinación del ojo, ancho y boca propia: el carácter */ lid?: number; cae?: number; ancho?: number; boca?: "duda" | "lista" | "seca" | "dulce" | "bigote" | "ladeada"; mouthY: number; eye: number; tono?: string }
 const FACES: Record<Who | Mentor | Otro, Face> = {
   sam: { iris: "#5a351d", luz: "#b87a42", brow: "#2a2850", browW: 12, lash: false, blush: "rgba(226,92,62,.34)", lip: "#8a3a2c", mouthY: 388, eye: 1.12, lid: 6, cae: 0.1, boca: "duda" },
@@ -73,6 +73,7 @@ const FACES: Record<Who | Mentor | Otro, Face> = {
   kraus: { iris: "#3d2a18", luz: "#b98748", brow: "#4a2b1a", browW: 15, lash: false, blush: "rgba(230,92,58,.44)", lip: "#94453a", lid: 0, cae: -0.1, ancho: 1.04, boca: "lista", mouthY: 389, eye: 1.04 },
   dot: { iris: "#4c5b6a", luz: "#a9bccb", brow: "#56515e", browW: 9, lash: false, blush: "rgba(224,88,72,.3)", lip: "#a04a44", suave: true, lid: 21, cae: 0.05, ancho: 1.02, boca: "seca", mouthY: 391, eye: 1.0 },
   vogel: { iris: "#3f5f78", luz: "#a5c8d8", brow: "#7a5a33", browW: 11, lash: false, blush: "rgba(226,100,84,.34)", lip: "#934a3e", ojeras: true, lid: 11, cae: 0.13, ancho: 1.03, boca: "duda", mouthY: 388, eye: 1.13 },
+  comisaria: { iris: "#4b5a4a", luz: "#a9bd9a", brow: "#6f6a70", browW: 11, lash: true, blush: "rgba(222,92,74,.28)", lip: "#9c443c", ojeras: true, lid: 15, cae: 0.02, ancho: 1.02, boca: "seca", mouthY: 390, eye: 1.02 },
   grant: { iris: "#3f6a84", luz: "#a8cfe0", brow: "#a0743a", browW: 10, lash: false, blush: "rgba(232,104,80,.26)", lip: "#a85a4c", lid: 12, cae: -0.05, boca: "ladeada", mouthY: 389, eye: 0.96 },
 };
 /** Formas de la boca al hablar: cerrada, entreabierta, a, e, o. */
@@ -223,7 +224,7 @@ function reach(shoulder: number, target: V3, low: boolean): [x: number, y: numbe
 interface Braid { g: THREE.Object3D; ax: number; az: number; vx: number; vz: number }
 
 /** Talla de cada uno: [ancho, alto]. */
-const TALLA: Record<Who | Mentor | Otro, [number, number]> = { lena: [0.95, 0.94], wes: [0.98, 1.06], nora: [0.96, 1.02], pat: [0.95, 0.98], iris: [0.95, 0.96], penrose: [0.97, 1.1], camilo: [0.97, 1.0], beatriz: [1.0, 0.97], kraus: [1.04, 1.0], dot: [0.97, 0.93], grant: [0.98, 1.09], vogel: [0.97, 1.03], sam: [0.97, 1.05], ruth: [0.95, 0.95], kessler: [1.02, 0.97], margarita: [0.91, 0.89], gus: [1.1, 1.08], rochy: [1.03, 0.99] };
+const TALLA: Record<Who | Mentor | Otro, [number, number]> = { lena: [0.95, 0.94], wes: [0.98, 1.06], nora: [0.96, 1.02], pat: [0.95, 0.98], iris: [0.95, 0.96], penrose: [0.97, 1.1], camilo: [0.97, 1.0], beatriz: [1.0, 0.97], kraus: [1.04, 1.0], dot: [0.97, 0.93], grant: [0.98, 1.09], vogel: [0.97, 1.03], comisaria: [0.98, 1.07], sam: [0.97, 1.05], ruth: [0.95, 0.95], kessler: [1.02, 0.97], margarita: [0.91, 0.89], gus: [1.1, 1.08], rochy: [1.03, 0.99] };
 
 export class Figure {
   readonly root = new THREE.Group();

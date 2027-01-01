@@ -376,6 +376,18 @@ function vogel() {
     tronco("cadera", "#5a4836", [[0.27, 0.1, 0.08], [0.33, 0.138, 0.104], [0.38, 0.14, 0.106]], { tris: 300 }), pantalon({ lx, color: "#5a4836", w: 1.04 }), dobladillo({ lx, color: "#67543f", w: 1.02 }), zapato({ lx, color: "#8a3f34", suela: "#e6d6b2", cordon: "#8a3f34" })] };
 }
 
+/** La comisaria que sube la escalera: gabardina con cinturón, melena corta gris y cara de no haber dormido tampoco. */
+function comisaria() {
+  const sx = 0.17, lx = 0.078, tono = "#f0c6a0", gris = "#8f8b92", H = pelo({ color: gris, linea: 1.275, nuca: 0.96, ancho: 0.222, k: 1.09, tris: 3800, orejas: false, brillo: 0.5 });
+  for (const [a0, a1, a2, e, w] of [[0.5, 0.2, -0.16, 0.5, 0.056], [0.55, 0.05, -0.55, 0.38, 0.062], [0.6, -0.15, -0.95, 0.2, 0.064], [0.66, 0.9, 1.05, 0.25, 0.056]]) H.mas(mecha([cab(a0, 0.95, 1.06), cab((a0 + a1) / 2, 0.98, 1.18), cab((a1 + a2) / 2, 0.72, 1.2), cab(a2, e, 1.1)], [0.028, w, w, 0.014], [0.02, 0.03, 0.028, 0.009], 4, 18), 0.011);
+  for (const s of S) for (const [a, e, w] of [[1.16, -0.5, 0.054], [1.5, -0.68, 0.064], [1.95, -0.78, 0.07], [2.45, -0.82, 0.074], [2.95, -0.84, 0.072]]) H.mas(mecha([cab(s * a * 0.85, 1.05, 1.08), cab(s * a, 0.6, 1.19), cab(s * a, 0.0, 1.22), cab(s * a, e * 0.6, 1.2), cab(s * (a - 0.1), e, 1.08)], [0.03, w, w * 1.04, w * 0.95, 0.016], [0.022, 0.032, 0.034, 0.03, 0.01]), 0.012);
+  const piel = "#b8935c", oscuro = "#9a7844", faldon = [[0.2, 0.2, 0.166], [0.27, 0.19, 0.157], [0.36, 0.177, 0.147], [0.45, 0.167, 0.139], [0.53, 0.165, 0.137]], F = tronco("faldon", piel, faldon, { tris: 900, brillo: 0.8 }).menos((x, y, z) => Math.max(Math.abs(x + 0.03) - 0.0032, y - 0.49, -z), 0.006).relieve((x, y, z) => 0.003 * Math.sin(Math.atan2(x, z) * 9 + y * 3) * paso(0.46, 0.24, y));
+  const C = pieza("cinto", oscuro, { brillo: 0.7, tris: 700 }).mas(secciones([[0.487, 0.172, 0.146], [0.517, 0.172, 0.146]], 0.006)), pl = secciones([[0.487, 0.173, 0.147], [0.517, 0.173, 0.147]], 0.006);
+  C.mas(caja(pegar(pl, [0.012, 0.502, 0], "delante", 0.003), [0.05, 0.044, 0.012], 0.006), 0.001, "#4a3524"); for (const s of S) for (const y of [0.7, 0.6]) C.mas(elip(pegar(secciones([[0.55, 0.166, 0.136], [0.68, 0.18, 0.13], [0.77, 0.182, 0.112]]), [s * 0.085, y, 0], "delante", 0.004), [0.0125, 0.0125, 0.007]), 0.001, "#4a3524");
+  const P = traje({ tono, saco: piel, solapa: "#a98350", camisa: "#35504b", cuello: "#35504b", corbata: "#35504b", listas: null, pantalon: "#3d3a44", zapato: "#33231c", boton: "#4a3524", sx, lx, k: 0.93, abajo: 0.56, mano: 0.95 });
+  return { tono, sx, lx, rz: 0.15, piezas: [cabeza({ tono, dentro: "#cf8a66", mand: [0.208, 0.15, 0.194], nariz: [0.0225, 1.07, 0.256, 1.02] }), H, F, C, ...P] };
+}
+
 /** Forma de cada cabeza. Se aplica a todo lo que va en ella (cara, pelo, gafas) después de esculpir:
  *  alto = estirón vertical, sien / mejilla / barbilla = ancho a cada altura, fondo = nuca. */
 const CABEZAS = { // caras redondas: la barbilla casi tan ancha como la mejilla, nunca en punta
@@ -390,7 +402,7 @@ const CABEZAS = { // caras redondas: la barbilla casi tan ancha como la mejilla,
   gus: { alto: 1.04, sien: 1.02, mejilla: 1.03, barbilla: 1.2, fondo: 1.04 },
   rochy: { alto: 0.95, sien: 0.96, mejilla: 1.13, barbilla: 1.18, fondo: 1.03 },
   kraus: { alto: 0.99, sien: 0.98, mejilla: 1.07, barbilla: 1.13, fondo: 1 }, dot: { alto: 0.96, sien: 1.01, mejilla: 1.05, barbilla: 1.05, fondo: 1 }, grant: { alto: 1.05, sien: 0.97, mejilla: 0.99, barbilla: 1.02, fondo: 1 },
-  vogel: { alto: 1.0, sien: 0.99, mejilla: 1.03, barbilla: 1.05, fondo: 1 },
+  vogel: { alto: 1.0, sien: 0.99, mejilla: 1.03, barbilla: 1.05, fondo: 1 }, comisaria: { alto: 0.98, sien: 1.0, mejilla: 1.04, barbilla: 1.04, fondo: 1 },
 };
 const mezcla = (a, b, t) => a + (b - a) * t;
 export function deforma(quien) {
@@ -400,5 +412,5 @@ export function deforma(quien) {
     return [x * mezcla(1, w, t), y > 0.92 ? 0.92 + (y - 0.92) * k.alto : y, z * mezcla(1, mezcla(1, w, 0.35) * (z < 0 ? k.fondo : 1), t)];
   };
 }
-export const FIGURAS = { sam, ruth, kessler, margarita, gus, rochy, lena, wes, nora, pat, iris, penrose, camilo, beatriz, kraus, dot, grant, vogel };
+export const FIGURAS = { sam, ruth, kessler, margarita, gus, rochy, lena, wes, nora, pat, iris, penrose, camilo, beatriz, kraus, dot, grant, vogel, comisaria };
 void clamp;
