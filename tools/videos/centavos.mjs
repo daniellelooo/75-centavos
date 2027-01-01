@@ -1,0 +1,38 @@
+// Las tomas A a J de la hoja de grabación. node tools/videos/centavos.mjs <carpeta> <letras, p. ej. ABG> [borrador]
+import { mkdirSync } from "node:fs";
+import { abre } from "./camara.mjs";
+const [dir, letras = "ABCDEFHIJ", modo] = process.argv.slice(2), B = modo === "borrador"; mkdirSync(dir, { recursive: true });
+const CUAD = { ancho: 540, alto: 526, dpr: B ? 1 : 2, fps: B ? 10 : 30 }, VERT = { ancho: 540, alto: 960, dpr: B ? 1 : 2, fps: B ? 10 : 30 };
+/** ¿Se lee esto en la pantalla? */
+const SE_LEE = (t) => [...document.querySelectorAll("#ui *")].some((e) => !e.children.length && e.getClientRects().length && +getComputedStyle(e).opacity > 0.05 && e.textContent.includes(t)), mudo = { mudo: true };
+// la cámara decide cuánto tarda en contestarse sola una pregunta del rastreo (en el juego son 420 ms)
+const PAUSA = () => { const s = window.setTimeout; window.__pausa = 0; window.setTimeout = (f, d, ...a) => s(f, d === 420 && window.__pausa && /sheet/.test(new Error().stack) ? window.__pausa : d, ...a); };
+const juego = async (o, q, limpio = false) => { const c = await abre({ ...o, dir, antes: PAUSA }); await c.ve(`/maqueta/?${q}`); await c.p.waitForFunction("window.maqueta", null, { timeout: 20000 }); await c.p.waitForTimeout(2500); if (limpio) await c.p.addStyleTag({ content: "#ui{visibility:hidden!important}" }); return c; };
+const fin = async (c) => { console.log(c.resumen.join("  "), c.errores.length ? c.errores : ""); await c.cierra(); }, pausa = (c, ms) => c.p.evaluate((v) => { window.__pausa = v; }, ms);
+const las2 = [["cuadrada", CUAD], ["vertical", VERT]];
+
+const TOMAS = {
+  // la balanza, de la primera pesa a «Nueve segundos sin pagar»; y después el corcho
+  async A() { const c = await juego(CUAD, "auto=1&m=m2&intro=0"); await c.hasta(SE_LEE, "Continuar", 30, mudo); await c.hasta((t) => window.maqueta.phase && ![...document.querySelectorAll("#ui *")].some((e) => !e.children.length && e.getClientRects().length && e.textContent.includes(t)), "Continuar", 10, mudo); await c.corre(0.2, mudo); await c.empieza("A-balanza-cuadrada"); await c.corre(1); await c.hasta(SE_LEE, "Nueve segundos", 14); await c.corre(1.6); await c.corta();
+    await c.hasta(SE_LEE, "Un redondeo", 8, mudo); await c.hasta((t) => ![...document.querySelectorAll("#ui *")].some((e) => !e.children.length && e.getClientRects().length && e.textContent.includes(t)), "Un redondeo", 8, mudo); await c.empieza("G-corcho-cuadrada"); await c.corre(4); await c.corta(); await fin(c); },
+  async B() { const c = await juego(VERT, "auto=1&m=m5&intro=0"); await pausa(c, 1500); await c.hasta(SE_LEE, "Cuántas veces entró", 60, mudo); await c.hasta((t) => ![...document.querySelectorAll("#ui *")].some((e) => !e.children.length && e.getClientRects().length && /Pregunta \d/.test(e.textContent)), "", 20, mudo); await c.corre(3.2, mudo); await c.empieza("B-rastreo-vertical"); await c.corre(31); await c.corta(); await fin(c); },
+  async C() { for (const [n, o] of las2) { const c = await juego(n === "cuadrada" ? { ...o, ancho: 720, alto: 702, dpr: B ? 1 : 1.5 } : o, "auto=1&m=m5&intro=0"); await c.hasta(SE_LEE, "Salto 2", 90, mudo); await pausa(c, 30000); await c.empieza(`C-pregunta-${n}`); await c.hasta(SE_LEE, "nombre del nodo", 8);
+      // el juego baraja las respuestas; en el guion van en este orden
+      await c.p.evaluate(() => { const o = [...document.querySelectorAll("#ui button")].filter((b) => b.getClientRects().length && /(W6|W42|6)$/.test(b.textContent.trim())), q = ["W6", "W42", "6"]; o.forEach((b, i) => { const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let n, u; while ((n = w.nextNode())) if (n.data.trim()) u = n; if (u && q[i]) u.data = q[i]; }); });
+      await c.corre(9); await c.corta(); await fin(c); } },
+  async D() { const c = await juego({ ...CUAD, ancho: 760, alto: 740, dpr: B ? 1 : 1.5 }, "m=m2&en=codigo"); await c.corre(1, mudo); await c.p.evaluate(() => { void window.maqueta.goTo(window.maqueta.main); }); await c.hasta(() => [...document.querySelectorAll(".cm-line")].some((x) => /diferencia =/.test(x.textContent)), null, 20, mudo); await c.corre(1.4, mudo); await c.p.evaluate(() => { const l = [...document.querySelectorAll(".cm-line")].find((x) => /diferencia =/.test(x.textContent)); const s = getSelection(), r = document.createRange(); r.selectNodeContents(l); r.collapse(false); document.querySelector(".cm-content").focus(); s.removeAllRanges(); s.addRange(r); }); await c.corre(0.3, mudo);
+    await c.empieza("D-terminal-cuadrada"); await c.corre(1.1); const resta = await c.p.evaluate(() => [...document.querySelectorAll(".cm-line")].find((x) => /diferencia =/.test(x.textContent)).textContent.split("= ")[1].length); for (let i = 0; i < resta; i++) await c.tecla("Backspace", 0.05); await c.corre(0.4); await c.escribe("facturado - pagado;", 0.1); await c.corre(0.5); await c.tecla("Meta+Enter", 0.1); await c.corre(4.2); await c.corta(); await fin(c); },
+  async E() { for (const [n, o] of las2) { const c = await juego(o, "auto=1&m=m1&intro=1", true); await c.corre(2.4, mudo); await c.empieza(`E1-maqueta-${n}`); await c.corre(4.6); await c.corta(); await fin(c); const d = await juego(o, "auto=1&m=m2&intro=0", true); await d.hasta(SE_LEE, "Da un número negativo", 20, mudo); await d.corre(1.6, mudo); await d.empieza(`E2-sam-${n}`); await d.corre(5.4); await d.corta(); await fin(d); } },
+  async F() { const c = await juego(CUAD, "auto=1&m=m5&intro=0", true); await c.corre(0.8, mudo); await c.empieza("F-noche-cuadrada"); await c.corre(6); await c.corta(); await fin(c); },
+  // el gato: en el sótano, quieto y luego con un clic; y en el ascensor de la portada
+  async I() { const c = await juego(CUAD, "m=m2&en=codigo", true); await c.corre(2.5, mudo);
+    await c.p.evaluate(() => { const g = window.maqueta.world.cat.position, v = (x, y, z) => g.clone().set(x, y, z); void window.maqueta.cam.cut({ pos: v(g.x + 0.5, 0.72, g.z + 1.7), look: v(g.x, 0.24, g.z), fov: 24 }, 0); }); await c.corre(0.4, mudo);
+    await c.empieza("I1-gato-sotano-cuadrada"); await c.corre(2.4); await c.p.mouse.click(270, 300); await c.corre(4.4); await c.corta(); await fin(c); },
+  // la portada sola: del sótano a la azotea, parando en cada piso
+  async J() { const c = await abre({ ...CUAD, ancho: 2000, alto: 1053, dpr: 1, vf: "crop=1080:1052:840:0", dir }); await c.ve("/"); await c.p.addStyleTag({ content: "body *{visibility:hidden!important}body canvas{visibility:visible!important}html{scroll-behavior:auto!important}" }); await c.p.waitForTimeout(5000); const ys = await c.p.evaluate(() => { const v = {}; for (const e of document.querySelectorAll("section[data-p], [data-p]")) { const r = e.getBoundingClientRect(); if (r.height > 200) v[e.dataset.p] = Math.round(r.top + scrollY + r.height / 2 - innerHeight / 2); } return v; });
+    const baja = (y) => c.p.evaluate((v) => scrollTo(0, v), y), fps = CUAD.fps; await baja(ys.sotano); await c.corre(3, mudo); await c.empieza("J-ascensor-cuadrada"); await c.corre(1.6); let y = ys.sotano;
+    for (const q of ["p1", "p2", "p3", "p4", "azotea"]) { const a = y, b = ys[q], n = Math.round(1.5 * fps); for (let i = 1; i <= n; i++) { const t = i / n; await baja(a + (b - a) * (t * t * (3 - 2 * t))); await c.corre(1 / fps); } y = b; await c.corre(2.2); } await c.corta(); await fin(c); },
+  async H() { const c = await juego(CUAD, ""); await c.corre(1, mudo); await c.empieza("H-inicio-cuadrada"); await c.corre(8); await c.corta(); await fin(c); },
+};
+// de a dos, para no ahogar el equipo
+const cola = [...letras].filter((l) => TOMAS[l]); await Promise.all([0, 1].map(async () => { for (let l; (l = cola.shift()); ) await TOMAS[l]().catch((e) => console.log("toma", l, "falló:", e.message.split("\n")[0])); }));

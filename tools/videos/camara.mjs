@@ -26,19 +26,19 @@ const RELOJ = () => {
   window.__reloj = { avanza, manual(si) { manual = si; if (!si) for (const [a] of vivas) a.play(); vivas.clear(); } };
 };
 
-export async function abre({ ancho = 540, alto = 526, dpr = 2, fps = 30, dir = "/tmp/tomas", antes, movil = false, calidad = 93 } = {}) {
+export async function abre({ ancho = 540, alto = 526, dpr = 2, fps = 30, dir = "/tmp/tomas", antes, movil = false, calidad = 93, vf = "" } = {}) {
   mkdirSync(dir, { recursive: true }); const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio", "--hide-scrollbars"] });
   const x = await b.newContext({ viewport: { width: ancho, height: alto }, deviceScaleFactor: dpr, hasTouch: movil, isMobile: movil }), p = await x.newPage(), errores = []; p.on("pageerror", (e) => errores.push(e.message));
   await p.routeWebSocket(/localhost:5190/, () => {}); await p.addInitScript(RELOJ); await p.addInitScript(() => { try { localStorage["eternal.mobile-ok"] = "1"; } catch { /* marco sin almacenamiento */ } }); if (antes) await p.addInitScript(antes); const s = await x.newCDPSession(p);
   let ff = null, n = 0, nombre = ""; const resumen = [];
-  const foto = async () => { const { data } = await s.send("Page.captureScreenshot", { format: "jpeg", quality: calidad, optimizeForSpeed: true, clip: { x: 0, y: 0, width: ancho, height: alto, scale: dpr } }); n++; if (!ff.stdin.write(Buffer.from(data, "base64"))) await new Promise((r) => ff.stdin.once("drain", r)); };
+  const foto = async (sx = 0, sy = 0) => { const { data } = await s.send("Page.captureScreenshot", { format: "jpeg", quality: calidad, optimizeForSpeed: true, clip: { x: sx, y: sy, width: ancho, height: alto, scale: dpr } }); n++; if (!ff.stdin.write(Buffer.from(data, "base64"))) await new Promise((r) => ff.stdin.once("drain", r)); };
   const c = {
     p, errores, resumen, get cuadros() { return n; },
     async ve(ruta) { await p.goto(ruta.startsWith("http") ? ruta : "http://localhost:5190" + ruta); await p.evaluate(() => document.fonts.ready.then(() => undefined)); },
     /** Empieza un archivo: desde aquí el tiempo solo avanza con `corre`. */
-    async empieza(nom) { nombre = `${dir}/${nom}.mp4`; n = 0; await p.evaluate(() => window.__reloj.manual(true)); ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "15", "-movflags", "+faststart", nombre], { stdio: ["pipe", "inherit", "inherit"] }); },
+    async empieza(nom) { nombre = `${dir}/${nom}.mp4`; n = 0; await p.evaluate(() => window.__reloj.manual(true)); ff = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-framerate", String(fps), "-c:v", "mjpeg", "-i", "-", "-vf", (vf ? vf + "," : "") + "scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p", "-c:v", "libx264", "-preset", "fast", "-crf", "15", "-movflags", "+faststart", nombre], { stdio: ["pipe", "inherit", "inherit"] }); },
     /** Deja pasar segundos del juego, con una foto por cuadro. Con `mudo` no se graba (para adelantar). */
-    async corre(seg, { mudo = false } = {}) { const k = Math.max(1, Math.round(seg * fps)); for (let i = 0; i < k; i++) { await p.evaluate((d) => window.__reloj.avanza(d), 1000 / fps); if (ff && !mudo) await foto(); } },
+    async corre(seg, { mudo = false } = {}) { const k = Math.max(1, Math.round(seg * fps)); for (let i = 0; i < k; i++) { const [sx, sy] = await p.evaluate((d) => { window.__reloj.avanza(d); return [scrollX, scrollY]; }, 1000 / fps); if (ff && !mudo) await foto(sx, sy); } },
     /** Corre hasta que se cumpla algo en la página (o se acabe el plazo). */
     async hasta(f, arg, max = 12, o) { for (let i = 0; i < max * 5; i++) { if (await p.evaluate(f, arg)) return true; await c.corre(0.2, o); } return false; },
     async clic(sel, tras = 0.3) { await p.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((z) => z.getClientRects().length); if (!e) throw new Error("no está " + q); const r = e.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, button: 0, pointerId: 1, pointerType: "mouse", isPrimary: true, view: window }; for (const [T, k] of [[PointerEvent, "pointerdown"], [MouseEvent, "mousedown"], [PointerEvent, "pointerup"], [MouseEvent, "mouseup"], [MouseEvent, "click"]]) e.dispatchEvent(new T(k, o)); }, sel); await c.corre(tras); },
