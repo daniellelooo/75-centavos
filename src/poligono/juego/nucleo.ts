@@ -27,7 +27,7 @@ export class Juego {
   /** otra escena entera, como la puerta que se abre */ otra: Vista | null = null; /** algo que se mira de cerca, en su propio recuadro */ lamina: (() => Vista | null) | null = null;
   private tiempos: { t: number; ok: () => void }[] = []; private pasos: { t: number; d: number; f: (k: number) => void; ok: () => void }[] = []; readonly cada = new Set<(dt: number, t: number) => void>(); private esperas: { f: () => boolean; ok: () => void }[] = [];
   private tec = new Set<string>(); private base = 0; private baseDe = ""; private bot = new Map<string, { b: HTMLButtonElement; p: Punto }>(); cerca: Punto | null = null; private yendo = 0;
-  meta = ""; minutos = 17 * 60 + 55; limiteMin = 17 * 60 + 58; private reloj = 0; banderas: Set<string>; pistas: string[]; alPista: (id: string) => void = () => {}; ant = performance.now(); cuadros = 0; temblor = 0;
+  meta = ""; /** lo que toca hacer ahora, según vaya la cosa */ metaDe: (() => string) | null = null; minutos = 17 * 60 + 55; limiteMin = 17 * 60 + 58; private reloj = 0; banderas: Set<string>; pistas: string[]; alPista: (id: string) => void = () => {}; ant = performance.now(); cuadros = 0; temblor = 0;
   constructor(lienzo: HTMLCanvasElement, readonly st: StoryState) {
     this.c = new Consola(lienzo); const x = st.data.extra ?? {}; this.banderas = new Set(JSON.parse(x.ban ?? "[]") as string[]); this.pistas = JSON.parse(x.pis ?? "[]") as string[]; window.addEventListener("resize", () => this.c.mide());
     this.yo.alPisar = () => son("paso", this.yo.vel > 2.2 ? 0.9 : 0.6); this.entradas(lienzo); requestAnimationFrame(this.bucle);
@@ -38,6 +38,8 @@ export class Juego {
   marca(f: string) { if (!this.banderas.has(f)) { this.banderas.add(f); this.guarda(); } }
   guarda() { this.ex.ban = JSON.stringify([...this.banderas]); this.ex.pis = JSON.stringify(this.pistas); if (this.sala && this.modo !== "fuera") this.ex.sala = this.sala.d.id; this.st.write(); }
   apunta(id: string) { if (this.pistas.includes(id)) return; this.pistas.push(id); this.guarda(); this.alPista(id); }
+  /** La partida cambió por fuera: llegó de la cuenta o se empezó de nuevo. */
+  relee() { const x = this.ex; this.banderas = new Set(JSON.parse(x.ban ?? "[]") as string[]); this.pistas = JSON.parse(x.pis ?? "[]") as string[]; }
   get hechas() { return this.st.data.done; }
   // ---- cuartos
   trae(id: string): Cuarto { let c = this.salas.get(id); if (!c) { c = new Cuarto(this.defs[id]); this.salas.set(id, c); } if (!c.hecho) { const i = this.cola.findIndex((q) => q[0] === c); if (i >= 0) { const g = this.cola.splice(i, 1)[0][1]; for (const _ of g) void _; } else c.armaYa(); } return c; }
@@ -134,14 +136,14 @@ export class Juego {
     requestAnimationFrame(this.bucle); const ya = performance.now(), cr = Math.min(0.05, (ya - this.ant) / 1000), dt = cr * Math.min(4, PRISA.k), t = (G.uT.value += cr); this.ant = ya; this.cuadros++;
     if (this.cola.length) { const fin = ya + (this.c.negro >= 1 || this.otra ? 22 : 0); do { if (this.cola[0][1].next().done) this.cola.shift(); } while (this.cola.length && performance.now() < fin); }
     for (const x of [...this.tiempos]) { x.t -= cr * PRISA.k; if (x.t <= 0) { this.tiempos.splice(this.tiempos.indexOf(x), 1); x.ok(); } } for (const x of [...this.pasos]) { x.t += cr * PRISA.k; const k = Math.min(1, x.t / x.d); x.f(k); if (k >= 1) { this.pasos.splice(this.pasos.indexOf(x), 1); x.ok(); } }
-    if (!this.sala) return; this.mueveYo(dt); for (const f of this.cada) f(dt, t);
+    if (!this.sala) { if (this.otra) this.c.pinta([this.otra]); return; } this.mueveYo(dt); for (const f of this.cada) f(dt, t);
     if (this.modo === "libre" && this.minutos < this.limiteMin) { const a = Math.floor(this.minutos); this.minutos = Math.min(this.limiteMin, this.minutos + dt / 11); if (Math.floor(this.minutos) !== a) this.relojes(); }
     const S = new Set<Cuarto>([this.sala]); if (this.pip) S.add(this.pip.c); for (const s of S) { s.toca(dt, t); this.lugares[s.d.id]?.toca?.(this, s, dt, t); for (const p of s.gente) { p.paso2(dt, t); s.alumbra(p, dt); } }
     if (this.modo === "libre") for (const x of [...this.esperas]) if (x.f()) { this.esperas.splice(this.esperas.indexOf(x), 1); x.ok(); }
     const k = this.sala.camara(this.yo.pos.x, this.yo.pos.z), T = this.toma ?? { p: k.p, a: k.a, f: k.f }; this.ult = T; this.pon(this.cam, T);
     const vis: Vista[] = [], vista = (c: Cuarto, cam: THREE.PerspectiveCamera, z: Zona | null = null): Vista => ({ esc: c.esc, cam, zona: z, espejo: c.d.reflejo ? c.raiz : null, antes: () => { c.activa(t); this.linterna(c === this.sala); } });
     if (this.otra) vis.push(this.otra); else if (this.zona && this.tomaT) { this.pon(this.camT, this.tomaT); vis.push(vista(this.sala, this.camT, this.zona())); } else { vis.push(vista(this.sala, this.cam)); if (this.pip) { const b = this.pip.el.getBoundingClientRect(); this.pon(this.camP, this.pip.toma); vis.push(vista(this.pip.c, this.camP, { x: b.left + 5, y: b.top + 5, w: b.width - 10, h: b.height - 10 })); } }
-    const la = this.lamina?.(); if (la) vis.push(la); this.c.pinta(vis); this.ponPuntos(); this.reloj += cr; if (this.reloj > 0.12) { this.reloj = 0; this.ui.pinta(this.horaTxt, this.lugar?.piso ?? "", this.meta); }
+    const la = this.lamina?.(); if (la) vis.push(la); this.c.pinta(vis); this.ponPuntos(); this.reloj += cr; if (this.reloj > 0.12) { this.reloj = 0; this.ui.pinta(this.horaTxt, this.lugar?.piso ?? "", this.metaDe?.() ?? this.meta); }
   };
   /** La linterna sale del pecho de Camilo y alumbra hacia donde camina. */
   luzMano = 0; private lin = new THREE.Vector3(); private ld = new THREE.Vector3(0, 0, 1);

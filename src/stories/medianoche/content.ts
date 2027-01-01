@@ -756,7 +756,6 @@ const missions: StoryMission[] = [
     ],
     debrief: [
       { who: "narrador", text: "Por primera vez en todo el día, el tablero de turnos avanza." },
-      { who: "beatriz", text: "Falta una sola cosa, Camilo. El cierre del año. Y ese no se puede repetir.", mood: "serio" },
     ],
   },
   {

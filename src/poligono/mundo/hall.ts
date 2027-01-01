@@ -1,5 +1,5 @@
 // Primer piso y segundo: el hall de mármol con la calle mojada detrás del vidrio, las oficinas de las doce ventanas y la cabina del ascensor.
-import { azar, type V3 } from "../motor/base";
+import { azar } from "../motor/base";
 import { lluvia } from "../motor/motas";
 import type { Obra, Op } from "../motor/obra";
 import { arbolito, cajon, carton, citofono, crt, emergencia, fluorescente, frusto, guirnalda, lampara, mesa, silla, teclado, telefono } from "./cosas";
@@ -79,7 +79,7 @@ export const OFICINAS: DefCuarto = {
     // ascensor en la pared izquierda, con su placa y su consola
     ascensor(o, -5.94, -1.2, Math.PI / 2, "asc"); fondoCabina(o, -6.02, -1.2, Math.PI / 2, L.pilo); repisa(o, -6, 0.75, Math.PI / 2, L.pant); o.caja(-5.95, 1.56, 0.75, 0.05, 0.62, 1.22, { ...S, c: "#e0b24a" }); o.caja(-5.93, 2.16, -1.2, 0.05, 0.24, 0.9, { ...S, c: "#1b1d20" });
     // tablero de fusibles
-    o.caja(-4.55, 1.18, 3.0, 0.7, 0.9, 0.1, { ...S, c: "#8a94a8" }); o.caja(5.9, 1.05, -0.35, 0.1, 0.95, 0.72, { t: "metal", c: "#aab2c8", c2: "#5c6480", seg: 0.5, s: false }); o.caja(5.84, 1.9, -0.35, 0.03, 0.05, 0.3, { ...S, c: "#ffb04a", g: L.pilo, f: 1.4 }); o.caja(5.84, 1.1, -0.35, 0.02, 0.82, 0.58, { ...S, c: "#3c4460" });
+    o.caja(5.9, 1.05, -0.35, 0.1, 0.95, 0.72, { t: "metal", c: "#aab2c8", c2: "#5c6480", seg: 0.5, s: false }); o.caja(5.84, 1.9, -0.35, 0.03, 0.05, 0.3, { ...S, c: "#ffb04a", g: L.pilo, f: 1.4 }); o.caja(5.84, 1.1, -0.35, 0.02, 0.82, 0.58, { ...S, c: "#3c4460" });
     // escritorios con divisiones
     for (const [x, z, r, k] of [[-2.9, 0.5, 0.05, "#7c2f6a"], [0.4, 0.55, -0.05, "#2f5f8a"], [3.3, 0.45, 0.04, "#8a4a2a"]] as const) { mesa(o, x, z, Math.PI, 1.5, 0.76, "#e8c8b0"); crt(o, x - 0.1, 0.765, z + 0.02, 0.1 + r, { g: L.pant, f: 0.8 }); teclado(o, x - 0.06, 0.765, z + 0.32, 0.05); silla(o, x - 0.1, z + 0.98, 3 + r * 6, k); o.caja(x, 0, z - 0.5, 1.9, 1.24, 0.06, { t: "panelOf", c: "#ffffff", c2: "#a898c0", seg: 0.5 }); o.choca(x, z - 0.5, 1.9, 0.1); lampara(o, x + 0.55, 0.765, z + 0.05, -0.7, L.lamp, "#8a2f5a"); o.luz(L.lamp, [x + 0.5, 1.02, z + 0.12], 1.2, 2.5); o.luz(L.pant, [x - 0.1, 1.05, z + 0.5], 0.4, 1.8); o.halo([x + 0.53, 1.02, z + 0.1], 0.28, "#ffffff", L.lamp, 0.5); } carton(o, 1.55, 0, 1.9, 0.4, 0.5, 0.38, 0.44, "cajaBanco"); cajon(o, -1.6, 2.5, Math.PI, 1, "#a898c8"); telefono(o, 0.95, 0.765, 0.5, -0.4, "#c2406a");
     // terminal de la fachada, cartel de nudillos, escalera
@@ -107,4 +107,3 @@ export const CABINA: DefCuarto = {
     o.torno(0, H - 0.05, -0.05, [[0, 0.3], [0.05, 0.34]], 12, { c: "#fff2c8", g: L.techo, f: 1.7, s: false }); o.luz(L.techo, [0, H - 0.35, 0.1], 1.5, 4); o.halo([0, H - 0.12, 0], 0.55, "#ffe6a8", L.techo, 0.5); o.caja(-0.75, H - 0.12, -d + 0.08, 0.16, 0.08, 0.08, { c: "#ff9a80", g: L.emer, f: 2, s: false }); o.luz(L.emer, [-0.5, H - 0.4, 0.2], 1.7, 4); o.halo([-0.75, H - 0.08, -d + 0.14], 0.4, "#ff6a40", L.emer, 0.9);
   },
 };
-export const centro: V3 = [0, 1, 0];

@@ -18,7 +18,7 @@ export interface Mision {
   antes?: (j: Partida) => Promise<unknown>; efecto: (j: Partida, v: Veredicto) => Promise<void>; /** lo que se dice al terminar, si no basta con el relato */ despues?: (j: Partida) => Promise<unknown>;
 }
 export interface RetoSala { toma: Toma; rotulo: string; datos: { t: string; x: string }[]; n: number; efecto: (j: Partida, v: Veredicto) => Promise<void> }
-export interface Etapa { id: string; sala: string; en: [number, number, number]; corre: (j: Partida) => Promise<void> }
+export interface Etapa { id: string; sala: string; en: [number, number, number]; corre: (j: Partida) => Promise<void>; /** lo que queda hecho cuando se acaba: sirve para partidas viejas y para saltar */ deja: { ban?: string[]; pis?: string[]; obj?: string[]; done?: number } }
 export type Puerta = "metal" | "vidrio" | "asc";
 export const MS = CONTENT.missions;
 export const lineas = (ls: Line[]): Linea[] => ls.map((l) => [l.who === "sistema" ? "genaro" : l.who, l.text, (l.mood ?? "normal") as Gesto]);
@@ -27,6 +27,7 @@ export class Partida extends Juego {
   readonly taller: Taller = new Taller(this); misiones: Record<string, Mision> = {}; retos: Record<string, RetoSala> = {}; etapas: Etapa[] = []; private camD = new THREE.PerspectiveCamera(40, 1.6, 0.05, 20); temaYa = "";
   /** lo que se ve y se oye al cambiar de etapa */ alCambiar: () => void = () => {};
   get etapa() { return this.ex.etapa ?? "intro"; }
+  /** La juega un programa, a toda velocidad. */ get rapido() { return PRISA.k > 3; }
   private cual(id: string) { return this.etapas.findIndex((x) => x.id === id); }
   /** La noche ya pasó por ahí. */ tras(id: string) { return this.cual(this.etapa) > this.cual(id); }
   /** La noche va exactamente ahí. */ va(id: string) { return this.etapa === id; }
@@ -60,7 +61,7 @@ export class Partida extends Juego {
     const falta = M.pide.find(([p]) => !this.pistas.includes(p)); if (falta) { await this.genaro(falta[1]); return false; }
     if (!d.briefed) { await this.di(lineas(m.briefing), { deja: true }); d.briefed = true; this.guarda(); } await M.antes?.(this);
     const ok = await this.taller.abre({ m, n: i + 1, toma: M.toma, rotulo: M.rotulo, datos: M.datos(this), efecto: (v) => M.efecto(this, v) }); if (!ok) { this.lugares[this.sala.d.id]?.estado?.(this, this.sala); return false; }
-    if (d.done === i) { d.done = i + 1; d.briefed = false; d.concepts = [...new Set([...(d.concepts ?? []), m.concept])]; } this.guarda(); this.toma = M.toma; await this.espera(0.35); await this.di(lineas(m.debrief), { deja: true }); await M.despues?.(this); this.puntosYa(); return true;
+    if (d.done === i) { d.done = i + 1; d.briefed = false; d.concepts = [...new Set([...(d.concepts ?? []), m.concept])]; } this.guarda(); this.lugar?.estado?.(this, this.sala); this.toma = M.toma; await this.espera(0.35); await this.di(lineas(m.debrief), { deja: true }); await M.despues?.(this); this.puntosYa(); return true;
   }
   async reto(id: string): Promise<boolean> { const R = this.retos[id], r = RETOS[id], ok = await this.taller.abre({ reto: r, n: R.n, toma: R.toma, rotulo: R.rotulo, datos: R.datos, efecto: (v) => R.efecto(this, v), repaso: this.ya(`reto.${id}`) }); if (ok) this.marca(`reto.${id}`); this.puntosYa(); return ok; }
   /** Antes de programar: ¿qué crees que va a pasar? Después la máquina lo hace. */
@@ -72,6 +73,10 @@ export class Partida extends Juego {
   async mira(t: Toma, s = 1.1) { this.toma = t; await this.espera(s); }
   // ---- la noche
   async corre() { for (;;) { const i = this.etapas.findIndex((x) => x.id === this.etapa), e = this.etapas[i]; if (!e) return; await e.corre(this); const s = this.etapas[i + 1]; if (!s) return; this.ex.etapa = s.id; this.guarda(); this.alCambiar(); } }
+  /** Deja todo como si la noche hubiera llegado hasta aquí. */
+  salta(id: string) { const k = this.cual(id); if (k < 0) return; const d = this.st.data; d.introSeen = k > 0; for (const e of this.etapas.slice(0, k)) { for (const b of e.deja.ban ?? []) this.banderas.add(b); for (const p of e.deja.pis ?? []) if (!this.pistas.includes(p)) this.pistas.push(p); this.ex.obj = JSON.stringify([...new Set([...this.objetos, ...(e.deja.obj ?? [])])]); if (e.deja.done) d.done = Math.max(d.done, e.deja.done); } this.ex.etapa = id; if (id === "libre") d.finished = true; d.briefed = false; this.guarda(); }
+  /** Una partida de la versión anterior solo trae cuántas misiones lleva. */
+  alDia() { const d = this.st.data; if (this.ex.etapa || (!d.done && !d.finished)) return; const f = d.finished; this.salta(f ? "libre" : d.done >= 12 ? "final" : `mn${d.done + 1}`); d.finished = f; }
   /** Entra a la partida donde quedó. */
   entra() { const e = this.etapas.find((x) => x.id === this.etapa) ?? this.etapas[0]; this.ponSala(e.sala, ...e.en); this.ex.sala = e.sala; }
 }

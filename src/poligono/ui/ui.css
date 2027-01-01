@@ -207,3 +207,12 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:26px;b
 .mobile-gate button,.mobile-gate a{min-height:46px;display:grid;place-items:center;padding:8px 14px;font-weight:700;font-size:17px;background:#0c1148;color:#fff;text-decoration:none;box-shadow:0 0 0 2px #7f93d8}
 .mobile-gate .mg-copy{background:#f3b43a;color:#2a1403}
 @media (max-height:760px){.dia{bottom:18px;min-height:112px;padding:18px 26px 26px}.dia p{font-size:calc(20px*var(--texto,1))}.dia.genaro p{font-size:calc(27px*var(--texto,1))}.ide .simb{padding:3px 8px}.ide .acc{padding:4px 8px}.taller .izq{grid-template-rows:minmax(170px,37%) 1fr}.ops{bottom:150px}}
+.marca{position:absolute;left:0;right:0;bottom:15vh;text-align:center;visibility:hidden}.marca.si{visibility:visible}
+.marca b{display:block;font:700 54px/1 Goldman,sans-serif;letter-spacing:.34em;padding-left:.34em;color:#fff}
+.marca span{display:block;margin-top:12px;font-size:19px;color:#9fb0ff}
+.tit::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,4,24,.72),rgba(2,4,24,.4) 30%,transparent 52%)}
+.tit .logo{top:7vh}.tit .sub{top:auto;bottom:calc(8vh + 208px);width:min(430px,38vw);font-size:21px;line-height:1.42}.tit .cinco~.sub,.tit.hay .sub{bottom:calc(8vh + 266px)}
+.tit .pista{position:absolute;right:26px;bottom:22px;font-size:16px;color:#dfe7ff;text-shadow:0 2px 0 #03051c}
+.tit.sale{opacity:0;transition:opacity .4s steps(6)}
+.cuenta{position:absolute;left:0;right:0;top:15vh;text-align:center;font:700 clamp(90px,14vw,170px)/1 Goldman;color:#fff;text-shadow:0 8px 0 #26388f}
+.verdad p{font-size:18px;line-height:1.5;margin:0 0 11px}.verdad b{color:var(--oro)}.verdad .apunte{font-size:16px;color:#b9c6f4}

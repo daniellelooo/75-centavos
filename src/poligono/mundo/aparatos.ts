@@ -84,3 +84,37 @@ export class Pizarra {
   a: Aparato; constructor(c: Cuarto, p: V3, ry = 0) { this.a = aparato(c, "pizarra", 208, 128, 1.95, 1.2, p, ry, 0, 0.95); this.pon("", []); }
   pon(t: string, f: [string, string, number][]) { const { p } = this.a; p.f("#9a6a3c"); p.r(5, 5, 198, 118, "#1e4a3c"); p.manchas(12, "#3f7462", 0.3, 8, 30); p.t(t, 104, 17, "#fff6e0", 16, VT); f.forEach(([a, b, e], i) => { const y = 34 + i * (f.length > 6 ? 12.5 : 15); p.t(a, 14, y, "#ffe9a8", 15, VT, "left"); p.t(b, 168, y, e === 1 ? "#a8ffc8" : e === 2 ? "#ff9a8a" : "#dfe9e4", 15, VT, "right"); if (e === 1) { p.l(178, y, 182, y + 4, "#a8ffc8", 2); p.l(182, y + 4, 191, y - 6, "#a8ffc8", 2); } else if (e === 2) { p.l(178, y - 5, 189, y + 5, "#ff9a8a", 2); p.l(189, y - 5, 178, y + 5, "#ff9a8a", 2); } }); this.a.sube(); }
 }
+
+export interface Turno { t: string; m: string; mal?: boolean; ya?: boolean }
+/** El tablero de turnos del hall, con la fila de lo que está esperando. */
+export class Turnos {
+  a: Aparato; constructor(c: Cuarto, p: V3, ry = 0) { this.a = aparato(c, "turnos", 190, 86, 1.78, 0.805, p, ry, 0, 1.05); this.pon("99", []); }
+  pon(n: string, f: Turno[], q = 1, sub = "CAJA 2") { const { p } = this.a; p.f("#0b0f2a"); p.bisel(0, 0, 190, 86, "#d9a441", "#4a3410"); p.r(5, 5, 78, 76, "#1a0705"); p.t("TURNO", 44, 14, "#ffd9a0", 14, VT); p.c.save(); p.c.beginPath(); p.c.rect(5, 20, 78, 48); p.c.clip(); p.t(n, 44, 45 + (1 - q) * 46, "#ff5a3c", n.length > 2 ? 32 : 42, GO); p.c.restore(); p.t(sub, 44, 74, "#ffd9a0", 13, VT); f.slice(0, 5).forEach((x, i) => { const y = 7 + i * 15; p.r(88, y, 97, 13, x.ya ? "#123a2a" : x.mal ? "#5a140c" : "#1b2450"); p.t(x.t, 92, y + 7, x.mal ? "#ffb39a" : "#ffe9a8", 14, VT, "left"); p.t(x.m, 182, y + 7, "#dfe8ff", 14, VT, "right"); }); this.a.sube(); return this; }
+}
+/** Las cuarenta sucursales, un bombillo por cada una. */
+export class Sucursales {
+  a: Aparato; est = Array<number>(40).fill(0); constructor(c: Cuarto, p: V3, ry: number, readonly mw: number) { this.a = aparato(c, "sucursales", 184, 92, mw, mw / 2, p, ry, 0, 1); this.pinta(); }
+  pinta() { const { p } = this.a; p.f("#171233"); p.bisel(0, 0, 184, 92, "#e0c8f4", "#3a2a58"); p.t("CUARENTA SUCURSALES", 92, 10, "#ffe9c0", 15, VT); const k = ["#3a3160", "#ffb52e", "#7dffb0", "#ff5a3c"]; this.est.forEach((e, i) => { const x = 14 + (i % 10) * 17.3, y = 26 + Math.floor(i / 10) * 17; p.o(x, y, 6.5, "#0c0922"); p.o(x, y, 5, k[e]); if (e) p.r(x - 2, y - 3, 2, 2, "#fff8e0"); }); this.a.sube(); }
+}
+/** El tablero de fusibles abierto: cuatro puestos y el total. */
+export class Fusiblera {
+  a: Aparato; readonly n: [string, number][] = [["TERMINAL", 8], ["LUCES", 12], ["FACHADA", 18], ["ASCENSOR", 22]]; constructor(c: Cuarto, p: V3, ry: number) { this.a = aparato(c, "fusiblera", 72, 102, 0.58, 0.82, p, ry, 0, 0.95); this.pon([null, null, null, null]); }
+  pon(v: (number | null)[], salto = false, si = false) { const { p } = this.a; p.f("#2c3350"); p.bisel(0, 0, 72, 102, "#8a94c0", "#12162c"); this.n.forEach(([n, m], i) => { const y = 5 + i * 21, x = v[i]; p.t(`${n} ${m}`, 36, y + 4, "#dfe4ff", 11, VT); p.r(8, y + 9, 56, 10, "#12162c"); p.r(4, y + 11, 5, 6, "#c9a24a"); p.r(63, y + 11, 5, 6, "#c9a24a"); if (x !== null && x !== undefined) { p.r(12, y + 9, 48, 10, salto && x < m ? "#6a1a12" : "#e9e2cc"); p.r(12, y + 9, 7, 10, "#c9a24a"); p.r(53, y + 9, 7, 10, "#c9a24a"); p.t(String(x), 36, y + 14.5, "#3a1a10", 12, VT); } }); p.r(8, 90, 56, 8, si ? "#1f8a4f" : salto ? "#c4281f" : "#12162c"); p.t(si ? "CORRIENTE" : salto ? "SALTÓ" : `TOTAL ${v.reduce<number>((a, x) => a + (x ?? 0), 0)}`, 36, 94.5, "#fff", 11, VT); this.a.sube(); }
+}
+/** La cortina de la guardería con una sombra que se mece detrás. */
+export class Cortina {
+  a: Aparato[]; hay = true; private ult = -1; constructor(c: Cuarto, p: V3, mw: number, mh: number) { this.a = [1, -1].map((s) => aparato(c, `cortina${s}`, 96, 60, mw, mh, [p[0] + s * 0.02, p[1], p[2]], (s * Math.PI) / 2, 0, 0.95)); this.pinta(0); }
+  pinta(t: number) { const k = Math.floor(t * 9); if (k === this.ult) return; this.ult = k; const w = Math.sin(t * 1.7) * 0.13; for (const a of this.a) { const { p } = a; p.f("#ffd98a"); const g = p.c.createRadialGradient(48, 34, 6, 48, 34, 52); g.addColorStop(0, "#fff3c8"); g.addColorStop(1, "#f0a860"); p.c.fillStyle = g; p.c.fillRect(0, 0, 96, 60); if (this.hay) { p.c.save(); if (a === this.a[1]) { p.c.translate(96, 0); p.c.scale(-1, 1); } p.c.translate(50, 62); p.c.rotate(w); p.c.fillStyle = "#b8643c"; const o = (x: number, y: number, rx: number, ry: number) => { p.c.beginPath(); p.c.ellipse(x, y, rx, ry, 0, 0, 7); p.c.fill(); }; p.c.fillRect(-19, -44, 4, 42); p.c.fillRect(-19, -46, 9, 3); o(-5, -33, 8.5, 9); o(-11, -40, 4.5, 4.5); o(-3, -12, 12, 15); o(8, -7, 10, 6); p.c.fillRect(-20, -18, 30, 3); p.c.restore(); } for (let i = 0; i < 12; i++) { p.r(i * 8, 0, 2, 60, "rgba(190,90,60,.34)"); p.r(i * 8 + 4, 0, 2, 60, "rgba(255,255,240,.3)"); } p.r(0, 0, 96, 3, "#c8543c"); a.sube(); } }
+}
+/** Lo que alguien escribe con el dedo en un vidrio empañado. Por dentro se lee al revés. */
+export class Vaho {
+  a: Aparato; private pts: [number, number, boolean][] = []; constructor(c: Cuarto, p: V3, readonly mw = 0.5) { this.a = aparato(c, "vaho", 48, 48, mw, mw, p, 0, 0, 1); this.a.m.visible = false; const L = (x0: number, y0: number, x1: number, y1: number, n: number, sube = false) => { for (let i = 0; i <= n; i++) this.pts.push([x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, sube && !i]); }; L(28, 8, 11, 29, 12, true); L(11, 29, 37, 29, 10); L(29, 17, 29, 42, 11, true); }
+  pon(k: number) { const { p } = this.a; this.a.m.visible = k > 0; p.c.clearRect(0, 0, 48, 48); const n = Math.round(k * this.pts.length); p.c.save(); p.c.translate(48, 0); p.c.scale(-1, 1); for (let i = 0; i < n; i++) { const [x, y] = this.pts[i]; p.o(x, y, 3.2, "#eaf3ff"); } p.c.restore(); this.a.sube(); }
+}
+/** El teclado de la bóveda. */
+export class Ocho {
+  a: Aparato; constructor(c: Cuarto, p: V3, ry = 0) { this.a = aparato(c, "ocho", 100, 84, 0.7, 0.588, p, ry, 0, 1); this.pon("", 0); }
+  pon(t: string, e: 0 | 1 | 2) { const { p } = this.a; p.f("#39466e"); p.bisel(0, 0, 100, 84, "#a8b8e0", "#141a30"); p.r(6, 6, 88, 22, "#04120c"); p.t(t.padEnd(8, "-"), 50, 18, ["#7dffb0", "#ff6a4c", "#ffe27a"][e], 22, VT); for (let i = 0; i < 12; i++) { const x = 20 + (i % 3) * 22, y = 32 + Math.floor(i / 3) * 12.5; p.r(x, y, 17, 10, "#dfe6fa"); p.r(x, y + 9, 17, 1, "#7f8ab4"); p.t("123456789 0 "[i], x + 9, y + 5.5, "#1b2450", 11, VT); } this.a.sube(); return this; }
+}
+/** La pantallita del cajero. */
+export class Caja { a: Aparato; constructor(c: Cuarto, p: V3, mw: number) { this.a = aparato(c, "cajero", 84, 58, mw, (mw * 58) / 84, p, 0, 0, 1.05); this.pon(["HOLA"]); } pon(l: string[], k = "#9fe4ff") { const { p } = this.a; p.f("#0a2250"); l.forEach((t, i) => p.t(t.replace(/^!/, ""), 42, 11 + i * 12.5, t.startsWith("!") ? "#ffe27a" : k, 13, VT)); this.a.sube(); return this; } }
