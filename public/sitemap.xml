@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://75-centavos.vercel.app/</loc></url>
   <url><loc>https://75-centavos.vercel.app/75-centavos/</loc></url>
+  <url><loc>https://75-centavos.vercel.app/caso/</loc><changefreq>daily</changefreq></url>
   <url><loc>https://75-centavos.vercel.app/retos/</loc></url>
   <url><loc>https://75-centavos.vercel.app/diez-dias/</loc></url>
   <url><loc>https://75-centavos.vercel.app/la-consulta/</loc></url>

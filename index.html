@@ -98,6 +98,7 @@
       <nav>
         <a href="#historias">Historias</a>
         <a href="#como">Cómo se juega</a>
+        <a href="/caso/">Caso del día</a>
         <a href="/retos/">Retos</a>
         <span id="cuenta" class="cuenta"></span>
         <a class="jugar" href="/maqueta/">Jugar</a>
@@ -120,8 +121,10 @@
         <div class="texto">
           <h1>Aprende a programar resolviendo un caso</h1>
           <p>Berkeley, 1986. Las cuentas del laboratorio no cuadran por 75 centavos y alguien se está colando en la computadora. Cada pista la consigues escribiendo JavaScript de verdad.</p>
-          <a class="boton grande" id="empezar" href="/maqueta/">Jugar 75 Centavos</a>
-          <p class="nota">Gratis, en español y desde el navegador, sin instalar nada. ¿Ya sabes algo de programación? <a href="/retos/">Prueba los retos</a> o <a href="#historias">elige otra historia</a>.</p>
+          <a class="boton grande solo-pc" id="empezar" href="/maqueta/">Jugar 75 Centavos</a>
+          <a class="boton grande solo-tel" href="/caso/">El caso de hoy</a>
+          <p class="nota solo-tel">El caso del día se juega con el dedo en un minuto. Las historias completas piden computador: <button type="button" class="enlace" id="mandame">mándate el enlace</button> y ábrelas allá.</p>
+          <p class="nota solo-pc">Gratis, en español y desde el navegador, sin instalar nada. ¿Ya sabes algo de programación? <a href="/retos/">Prueba los retos</a> o <a href="#historias">elige otra historia</a>.</p>
         </div>
       </section>
 
@@ -137,6 +140,16 @@
             <li><a href="#setenta-y-cinco" data-fila="75-centavos"><b class="t0">S</b><span>75 Centavos</span><i>Berkeley, 1986</i></a></li>
           </ol>
           <p class="tazas" id="tazas">En cada historia hay una taza roja desportillada. Quien las junta todas entiende algo que ninguna historia cuenta sola.</p>
+        </div>
+      </section>
+
+      <section class="tramo" id="caso" data-p="calle">
+        <div class="placa t-caso">
+          <h2>El caso del día</h2>
+          <p><b id="hoy-t">Un programa corto, un error y varios sospechosos.</b> <span id="hoy-h">Pregúntale a cada línea qué hizo y acusa a la culpable.</span></p>
+          <p>Sale uno nuevo cada día, de lunes fácil a domingo difícil. Un minuto, también en el celular.</p>
+          <a class="boton" href="/caso/">Resolver el de hoy</a>
+          <div class="asoman" aria-hidden="true"><img src="/img/caso/nora-normal.webp" alt="" width="360" height="568" loading="lazy" /><img src="/img/caso/camilo-habla.webp" alt="" width="360" height="568" loading="lazy" /><img src="/img/caso/beatriz-normal.webp" alt="" width="360" height="568" loading="lazy" /></div>
         </div>
       </section>
 
@@ -228,7 +241,7 @@
         <p>Las historias se inspiran en hechos reales; los personajes y los nombres son ficticios.</p>
       </div>
       <nav aria-label="Historias"><b>Historias</b><a href="/maqueta/">75 Centavos</a><a href="/diez-dias/">Diez días</a><a href="/la-consulta/">La consulta</a><a href="/codigo-cuervo/">Código Cuervo</a><a href="/medianoche/">Medianoche</a></nav>
-      <nav aria-label="Practicar"><b>Practicar</b><a href="/retos/">Retos de programación</a><a href="#como">Cómo se juega</a><a href="/perfil/">Tu perfil</a></nav>
+      <nav aria-label="Practicar"><b>Practicar</b><a href="/caso/">El caso del día</a><a href="/retos/">Retos de programación</a><a href="#como">Cómo se juega</a><a href="/perfil/">Tu perfil</a></nav>
     </footer>
     <script type="module" src="/src/landing/main.ts"></script>
   </body>

@@ -34,3 +34,9 @@ article.t2.placa h2::before { background: #be472d; color: #f1e6ce; border-radius
 .t2 .boton:hover { background: #be472d; box-shadow: 6px 6px 0 #16110f; } .t2 .boton:active { box-shadow: 1px 1px 0 #16110f; }
 .t2 .avance i { --t: #be472d; border-radius: 0; }
 @media (max-width: 899px) { .t1.placa, .t2.placa { position: relative; } }
+
+/* ---- el caso del día: la pared de la rueda de reconocimiento */
+.t-caso.placa { background: repeating-linear-gradient(transparent 0 50px, rgb(27 16 54 / .13) 50px 54px), #b9a3ff; padding-bottom: 0; overflow: hidden; }
+.t-caso .asoman { display: flex; justify-content: center; gap: 4%; margin: 22px -10px 0; } .t-caso .asoman img { width: 27%; height: auto; margin-bottom: -13%; }
+.solo-tel { display: none; } @media (max-width: 899px) and (pointer: coarse) { .solo-tel { display: inline-block; } .nota.solo-tel { display: block; } .solo-pc { display: none !important; } }
+.enlace { font: inherit; font-weight: 800; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

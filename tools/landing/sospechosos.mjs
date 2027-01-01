@@ -1,0 +1,7 @@
+// Los vecinos del edificio en la rueda de «El caso del día»: cuatro poses cada uno, todos a la misma escala. node tools/landing/sospechosos.mjs
+import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs"; import { mkdirSync, rmSync, writeFileSync } from "node:fs"; import { execFileSync } from "node:child_process"; import { tmpdir } from "node:os";
+const T = tmpdir() + "/sospechoso.png", D = "public/img/caso", Q = ["nora", "penrose", "camilo", "iris", "grant", "beatriz", "pat", "lena"]; mkdirSync(D, { recursive: true });
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] }), p = await b.newPage(); p.on("pageerror", (e) => console.log("ERROR", e.message)); await p.goto("http://localhost:5190/tools/landing/mentores.html?q=" + Q.join(",")); await p.waitForFunction("window.listo", null, { timeout: 20000 });
+const POSES = { normal: ["normal", ""], habla: ["sorpresa", "encoge"], libre: ["alegre", "celebra"], culpable: ["preocupado", "asombro"] };
+for (const q of Q) for (const [n, [a, g]] of Object.entries(POSES)) { const u = await p.evaluate((x) => window.foto(...x), [q, a, g, false, true]); writeFileSync(T, Buffer.from(u.split(",")[1], "base64")); execFileSync("cwebp", ["-quiet", "-q", "82", "-alpha_q", "88", "-resize", "360", "0", T, "-o", `${D}/${q}-${n}.webp`]); }
+rmSync(T, { force: true }); await b.close(); console.log("listo");

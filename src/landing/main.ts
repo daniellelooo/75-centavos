@@ -71,3 +71,8 @@ void (async () => {
     if (import.meta.env.DEV) (window as never as Record<string, unknown>).casa = casa;
   } catch (e) { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); } // queda la imagen fija del edificio
 })();
+
+// ------------------------------------------------------------------ el caso de hoy, y el enlace para abrir los juegos en el computador
+void import("../caso/logica").then(({ delDia, numero }) => { const c = delDia(numero()); document.querySelector("#hoy-t")!.textContent = `Hoy: ${c.titulo}.`; document.querySelector("#hoy-h")!.textContent = c.historia; });
+const mandame = document.querySelector<HTMLButtonElement>("#mandame");
+mandame?.addEventListener("click", async () => { const url = `${location.origin}/`; try { if (navigator.share) await navigator.share({ title: "Eternal Games", text: "Para abrir en el computador", url }); else { await navigator.clipboard.writeText(url); mandame.textContent = "enlace copiado"; } } catch { /* canceló */ } });

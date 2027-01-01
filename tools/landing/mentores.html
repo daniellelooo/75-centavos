@@ -8,11 +8,11 @@
   const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.42;
   s.add(new THREE.HemisphereLight("#ffffff", "#ffd9b8", 1.15)); const sol = new THREE.DirectionalLight("#fff0d0", 2.7); sol.position.set(3.2, 5.4, 6); sol.target.position.set(0, 1, 0); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -2, right: 2, top: 2.4, bottom: -2, near: 1, far: 16 }); sol.shadow.normalBias = 0.02; sol.shadow.radius = 3; s.add(sol, sol.target);
   const cam = new THREE.PerspectiveCamera(17, 1, 1, 40), figs = {};
-  await cargarFiguras(["margarita", "gus", "rochy"]);
-  window.foto = (quien, animo, gesto, busto) => {
+  await cargarFiguras((new URLSearchParams(location.search).get("q") ?? "margarita,gus,rochy").split(","));
+  window.foto = (quien, animo, gesto, busto, fijo) => {
     for (const f of Object.values(figs)) f.root.visible = false;
-    const f = new Figure(quien); figs[quien + animo + busto] = f; f.mood = animo; f.gesture = gesto; f.heading = f.root.rotation.y = 0.12; s.add(f.root); for (let i = 0; i < 40; i++) f.update(0.05);
-    const caja = new THREE.Box3().setFromObject(f.root), alto = caja.max.y, W = busto ? 720 : 760, H = busto ? 720 : 1200; r.setPixelRatio(1); r.setSize(W, H); cam.aspect = W / H;
+    const f = new Figure(quien); f.nextBlink = 1e9; figs[quien + animo + busto] = f; f.mood = animo; f.gesture = gesto; f.heading = f.root.rotation.y = 0.12; s.add(f.root); for (let i = 0; i < 34; i++) f.update(0.05);
+    const caja = new THREE.Box3().setFromObject(f.root); let alto = caja.max.y; const W = busto ? 720 : 760, H = busto ? 720 : 1200; if (fijo) alto = 1.9; r.setPixelRatio(1); r.setSize(W, H); cam.aspect = W / H;
     const ve = busto ? alto * 0.66 : alto * 1.06, cy = busto ? alto * 0.7 : alto * 0.5, d = ve / 2 / Math.tan((17 * Math.PI) / 360); cam.position.set(0, cy + 0.12, d); cam.lookAt(0, cy, 0); cam.updateProjectionMatrix(); r.render(s, cam); return r.domElement.toDataURL("image/png");
   };
   window.listo = true;

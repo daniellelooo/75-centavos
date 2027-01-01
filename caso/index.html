@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>El caso del día: encuentra la línea culpable | Eternal Games</title>
+    <meta name="description" content="Un acertijo de programación nuevo cada día, en español y gratis. Lees un programa corto, interrogas a sus líneas y acusas a la que tiene el error. Se juega con el dedo, también en el celular." />
+    <meta name="theme-color" content="#b9a3ff" />
+    <link rel="canonical" href="https://75-centavos.vercel.app/caso/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Eternal Games" />
+    <meta property="og:title" content="El caso del día: ¿qué línea es la culpable?" />
+    <meta property="og:description" content="Un programa corto, un error y unos cuantos sospechosos. Uno nuevo cada día, gratis." />
+    <meta property="og:url" content="https://75-centavos.vercel.app/caso/" />
+    <meta property="og:image" content="https://75-centavos.vercel.app/og-caso.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://75-centavos.vercel.app/og-caso.jpg" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Game", "name": "El caso del día", "url": "https://75-centavos.vercel.app/caso/", "inLanguage": "es", "isAccessibleForFree": true, "genre": "Acertijo de programación", "description": "Un acertijo de programación nuevo cada día, en español y gratis. Lees un programa corto, interrogas a sus líneas y acusas a la que tiene el error. Se juega con el dedo, también en el celular.", "publisher": {"@type": "Organization", "name": "Eternal Games", "url": "https://75-centavos.vercel.app/"}}</script>
+    <link rel="stylesheet" href="/src/landing/edificio.css" />
+    <link rel="stylesheet" href="/src/caso/caso.css" />
+  </head>
+  <body>
+    <header class="barra">
+      <a class="marca" href="/">Eternal Games</a>
+      <nav>
+        <a href="/#historias">Historias</a>
+        <a href="/caso/" aria-current="page">Caso del día</a>
+        <a href="/retos/">Retos</a>
+        <span id="cuenta" class="cuenta"></span>
+        <a class="jugar" href="/maqueta/">Jugar</a>
+      </nav>
+    </header>
+    <main>
+      <section class="rueda" aria-label="El caso">
+        <div class="r-texto">
+          <h1><small id="num">El caso del día</small><span id="titulo">¿Qué línea es la culpable?</span></h1>
+          <p id="historia">Cada día sale un programa corto con un error. Todas sus líneas hicieron bien el trabajo, menos una. Pregúntales qué hicieron y acusa a la culpable.</p>
+          <dl class="recibos" id="recibos" hidden><div><dt>Debía mostrar</dt><dd id="debia"></dd></div><div><dt>Mostró</dt><dd id="mostro"></dd></div></dl>
+        </div>
+        <ol class="metro" aria-hidden="true"><li>190</li><li>170</li><li>150</li><li>130</li><li>110</li></ol>
+        <div class="fila" id="fila"></div>
+      </section>
+      <section class="mesa">
+        <div class="pruebas">
+          <h2 class="solo-lector">Las líneas del programa</h2>
+          <ol class="codigo" id="codigo"></ol>
+        </div>
+        <div class="lado" id="lado">
+          <h2>Cómo se juega</h2>
+          <p>Toca una línea y pregúntale qué hizo. Cuando sospeches de una, acúsala. Tienes tres acusaciones, y mientras menos preguntes, mejor detective eres.</p>
+          <p>El lunes es fácil y el domingo engaña a cualquiera. No hace falta saber programar: hace falta fijarse.</p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div>
+        <a class="marca" href="/">Eternal Games</a>
+        <p>Un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
+      </div>
+      <nav aria-label="Historias"><b>Historias</b><a href="/maqueta/">75 Centavos</a><a href="/diez-dias/">Diez días</a><a href="/la-consulta/">La consulta</a><a href="/codigo-cuervo/">Código Cuervo</a><a href="/medianoche/">Medianoche</a></nav>
+      <nav aria-label="Practicar"><b>Practicar</b><a href="/caso/">El caso del día</a><a href="/retos/">Retos de programación</a><a href="/#como">Cómo se juega</a><a href="/perfil/">Tu perfil</a></nav>
+    </footer>
+    <script type="module" src="/src/caso/main.ts"></script>
+  </body>
+</html>
