@@ -112,7 +112,7 @@ export const A2 = {
       art((c, w, h) => drawn(c, w, h), [N("No es una huida. Es un *horario*.", [0, 1])], { from: "golpe" }),
       bust("nora", [L("nora", "No huyó.", "habla"), L("nora", "*Sigue volando.*", "decidida")], { bg: flat("negro", "rayos"), flip: true, x: 0.6, k: 0.98 }),
       bust("ibarra", [L("ibarra", "Con ustedes.", "duda")], { bg: flat("calida", "der"), pose: { alt: "sincaramelo" } }),
-      bust("halston", [L("halston", "En esa ruta trabajan cientos.", "normal")], { bg: flat("fria", "izq"), flip: true }),
+      bust("halston", [L("halston", "En esa ruta van cientos. Yo mismo, cada martes. Fila *uno*.", "sonrie")], { bg: flat("fria", "izq"), flip: true }),
       bust("grady", [L("grady", "Yo me mareo en el ascensor.", "miedo")], { bg: flat("papel", "izq"), flip: true }),
     ]);
   },

@@ -13,7 +13,7 @@ import { ring } from "./buscar";
 import { Bust } from "./bust";
 
 export interface Note { id: string; text: string; /** Por qué no sirve (o por qué sí). */ why: string; kind?: "nota" | "ficha" | "telegrama" }
-export interface BoardRound { photo: Who | "sombra"; label: string; ask: string; need: number; ok: string[]; good: string; who?: Who; mood?: Mood; /** sirve cualquiera (sospecha personal) */ free?: boolean }
+export interface BoardRound { photo: Who | "sombra"; label: string; ask: string; need: number; ok: string[]; good: string; who?: Who; mood?: Mood; /** sirve cualquiera (sospecha personal) */ free?: boolean; /** es él: se rodea, no se tacha */ culprit?: boolean }
 export interface BoardOpts { id: string; theme: ThemeName; who: Who; intro: string; notes: Note[]; rounds: BoardRound[]; kind?: Turn; /** fotos pequeñas ya clavadas */ wall?: { who: Who | "sombra"; label: string }[] }
 
 /** Retrato de un sospechoso; `sombra` es el hombre sin cara. */
@@ -28,13 +28,13 @@ export function cork(c: Ctx) {
 export function string(c: Ctx, a: [number, number], b: [number, number], seed = 1) { const m: P = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 8]; stroke(c, K, 8, [a, m, b], "firme", seed); stroke(c, hot(), 4, [a, m, b], "firme", seed); }
 
 export async function board(o: BoardOpts): Promise<Record<string, string[]>> {
-  const answers: Record<string, string[]> = {}, used = new Set<string>(); let R = o.rounds[0], on: string[] = [], bad: string[] = [], lock = false; const solved: BoardRound[] = [];
+  const answers: Record<string, string[]> = {}, used = new Set<string>(); let R = o.rounds[0], on: string[] = [], bad: string[] = [], lock = false, caught = false; const solved: BoardRound[] = [];
   const N = o.notes.length, cols = N > 6 ? 3 : N > 4 ? 3 : 2, cw = 306, ch = N > 6 ? 146 : 176, X0 = 476 + (3 - cols) * 80, Y0 = 138; const at0 = (i: number): [number, number] => [X0 + (i % cols) * cw + Math.sin(i * 4.7) * 7, Y0 + Math.floor(i / cols) * (ch + 22) + Math.cos(i * 3.1) * 7]; const nw = 282, nh = ch - 14;
   const PX: [number, number] = [150, 92];
   const T = new Table(cork, (c) => {
     at(c, PX[0], PX[1], 1, () => photo(c, 236, 286, () => mugshot(c, R.photo, 236, 286), R.label, cold(0.5)), -0.03); o.wall?.forEach((f, i) => at(c, 1100 + i * 150, 604, 1, () => photo(c, 122, 152, () => mugshot(c, f.who, 122, 152), f.label, cold(0.5)), (i % 2 ? 1 : -1) * 0.04)); solved.forEach((s, i) => at(c, 484 + i * 152, 622, 1, () => { photo(c, 122, 152, () => mugshot(c, s.photo, 122, 152), s.label, cold(0.5)); if (!s.free) for (const [w, col] of [[17, K], [8, hot()]] as const) { stroke(c, col, w, [[8, 10], [60, 78], [116, 146]], "firme", 2); stroke(c, col, w, [[114, 8], [60, 76], [8, 142]], "firme", 3); } }, (i % 2 ? 1 : -1) * 0.04));
     o.notes.forEach((q, i) => { if (used.has(q.id)) return; const [x, y] = at0(i), kind = q.kind ?? (["nota", "ficha", "telegrama"] as const)[i % 3]; at(c, x + nw / 2, y + nh / 2, 1, () => { const w = nw, h = nh, X = -w / 2, Y = -h / 2; c.fillStyle = K; c.fillRect(X + 7, Y + 9, w, h); slab(c, PAPER, [[X, Y], [X + w, Y - 2], [X + w - 1, Y + h], [X + 1, Y + h + 2]], 5, i); if (kind === "ficha") { c.fillStyle = hot(); c.fillRect(X + 4, Y + 20, w - 8, 3); c.fillStyle = cold(0.9); for (let j = 1; j < 5; j++) c.fillRect(X + 4, Y + 20 + j * 26, w - 8, 1.8); } if (kind === "telegrama") { c.fillStyle = cold(0.5); c.fillRect(X + 3, Y + 3, w - 6, 16); line(c, K, 3, X, Y + 20, X + w, Y + 20, i); } const size = textSize(0.98), b = layout(q.text, w - 34, { size }); text(c, q.text, 0, -b.h / 2 + 8, w - 34, { size, weight: 0.15 }); if (bad.includes(q.id)) for (const [lw, col] of [[16, K], [8, strong()]] as const) { stroke(c, col, lw, [[-90, -44], [0, 0], [96, 48]], "firme", 2); stroke(c, col, lw, [[94, -46], [0, 2], [-92, 46]], "firme", 3); } }, Math.sin(i * 2.3) * 0.022); });
-    for (const id of on) { const i = o.notes.findIndex((q) => q.id === id), [x, y] = at0(i); string(c, [PX[0] + 118, PX[1] + 4], [x + nw / 2, y + 4], i + 1); pin(c, x + nw / 2, y + 4); } pin(c, PX[0] + 118, PX[1] + 4, strong()); order(c, `${R.ask}${R.need > 1 ? ` *${on.length} de ${R.need}*` : ""}`, 470, 34, 930, 1.16);
+    for (const id of on) { const i = o.notes.findIndex((q) => q.id === id), [x, y] = at0(i); string(c, [PX[0] + 118, PX[1] + 4], [x + nw / 2, y + 4], i + 1); pin(c, x + nw / 2, y + 4); } pin(c, PX[0] + 118, PX[1] + 4, strong()); if (caught) ring(c, [PX[0] - 8, PX[1] - 4, 252, 300]); order(c, `${R.ask}${R.need > 1 ? ` *${on.length} de ${R.need}*` : ""}`, 470, 34, 930, 1.16);
   });
   const g = new Bust(o.who, { q: [[34, 436], [452, 430], [456, 776], [30, 780]], at: [146, 616], k: 0.58, bg: () => hot(), wedge: [[290, 400, 1], [470, 400, 1], [470, 800, 1], [380, 800, 1]] as P[], balloon: [314, 556], max: 218 }); T.busts.push(g);
   const leave = await enter(() => T, o.theme, o.kind ?? "trama"); phase("tablero"); g.say(o.intro); const bs = new Map<string, HTMLButtonElement>(); let end!: () => void;
@@ -44,8 +44,8 @@ export async function board(o: BoardOpts): Promise<Record<string, string[]>> {
   async function verify() {
     if (lock || on.length !== R.need) return; const wrong = R.free ? [] : on.filter((id) => !R.ok.includes(id));
     if (wrong.length) { lock = true; bad = wrong; sync(); sound.sfx("mal"); jolt(0.6); g.say(o.notes.find((q) => q.id === wrong[0])!.why, "duda"); await sleep(1500); on = on.filter((id) => !wrong.includes(id)); bad = []; lock = false; for (const [id, e] of bs) e.setAttribute("aria-pressed", String(on.includes(id))); sync(); return; }
-    lock = true; sync(); sound.sfx("bien"); splash(PX[0] + 118, PX[1] + 140, 760); if (R.who && R.who !== g.who) g.turn(R.who); g.say(R.good, R.mood ?? "decidida"); answers[R.label] = [...on]; await sleep(500); block(false); await turn(1600); block(true); end();
+    lock = true; caught = !!R.culprit; sync(); sound.sfx(caught ? "rotulador" : "bien"); splash(PX[0] + 118, PX[1] + 140, 760); if (R.who && R.who !== g.who) g.turn(R.who); g.say(R.good, R.mood ?? "decidida"); answers[R.label] = [...on]; await sleep(500); block(false); await turn(1600); block(true); end();
   }
-  for (const r of o.rounds) { if (r !== R) { if (g.who !== o.who) g.turn(o.who); else g.hush(); } R = r; on = []; lock = false; sync(); const next = new Promise<void>((v) => { end = v; }); if (AUTO) void sleep(1100).then(async () => { for (const id of r.ok.slice(0, r.need)) { bs.get(id)!.click(); await sleep(240); } await sleep(300); check.el.click(); }); await next; if (!r.free) for (const id of on) { used.add(id); bs.get(id)!.hidden = true; } solved.push(r); on = []; }
-  own.board[o.id] = Object.values(answers).flat(); save(); leave(); void ring; void blob; void hatch; void poly; return answers;
+  for (const r of o.rounds) { if (r !== R) { if (g.who !== o.who) g.turn(o.who); else g.hush(); } R = r; on = []; lock = false; sync(); const next = new Promise<void>((v) => { end = v; }); if (AUTO) void sleep(1100).then(async () => { for (const id of r.ok.slice(0, r.need)) { bs.get(id)!.click(); await sleep(240); } await sleep(300); check.el.click(); }); await next; if (r === o.rounds.at(-1)) break; if (!r.free) for (const id of on) { used.add(id); bs.get(id)!.hidden = true; } solved.push(r); on = []; }
+  own.board[o.id] = Object.values(answers).flat(); save(); leave(); void blob; void hatch; void poly; return answers;
 }
