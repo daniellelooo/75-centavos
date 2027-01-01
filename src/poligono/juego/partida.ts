@@ -31,6 +31,7 @@ export class Partida extends Juego {
   private cual(id: string) { return this.etapas.findIndex((x) => x.id === id); }
   /** La noche ya pasó por ahí. */ tras(id: string) { return this.cual(this.etapa) > this.cual(id); }
   /** La noche va exactamente ahí. */ va(id: string) { return this.etapa === id; }
+  /** El cuarto donde sigue la noche, si no es este. */ get rumbo(): string | null { const e = this.etapas[this.cual(this.etapa)]; return !e || e.id === "libre" || e.id === "intro" || !this.sala || e.sala === this.sala.d.id ? null : e.sala; }
   get objetos(): string[] { return JSON.parse(this.ex.obj ?? "[]") as string[]; }
   tiene(o: string) { return this.objetos.includes(o); }
   async recibe(o: string, nota = true) { if (this.tiene(o)) return; this.ex.obj = JSON.stringify([...this.objetos, o]); this.guarda(); son("objeto"); if (nota) { this.ui.aviso(`Guardaste **${OBJETOS[o].n.toLowerCase()}** en Objetos.`, 3.6); await this.espera(0.5); } }
