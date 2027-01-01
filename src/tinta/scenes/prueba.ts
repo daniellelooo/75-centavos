@@ -7,6 +7,7 @@ import type { ThemeName } from "../ink";
 
 export async function prueba(que: string) {
   const theme = (params.get("tema") ?? "uno") as ThemeName;
+  if (que === "social" || que === "lamina") { const { cartel } = await import("./cartel"); return cartel(que); }
   if (que === "muestra") { const { muestra } = await import("./muestra"); return muestra(); }
   if (que === "consulta") { const { query } = await import("../play/consulta"); const t = await query(params.get("caso") ?? "lc1", { theme, head: "14 OCT 1974" }); console.log("fin", JSON.stringify(t.rows[0])); return; }
   if (que === "mesa") {

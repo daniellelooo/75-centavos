@@ -110,6 +110,6 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
   auto.step = id; await show(() => (scene = new Query(`TERMINAL 1 · CONSULTA ${n} DE ${MISSIONS.length} · ${o.head}`, `Nº ${n}`, giver, undefined, col)), { kind: "hoja", theme: o.theme });
   block(true); await mount(true); speak(0); phase("escribir"); sound.music("trabajo"); if (!AUTO) ed.view.focus(); const fit = () => redraw(); onResize.add(fit);
   const result = new Promise<SqlTable>((r) => { done = r; });
-  if (AUTO && params.get("teclear") !== "1") void (async () => { await sleep(1400); const bad = params.get("fallo") === "1" && m.sql!.solution.includes("FROM"); if (bad) { ed.set(m.sql!.solution.replace("FROM", "FORM")); await sleep(300); await go(); await sleep(900); } ed.set(m.hints[m.hints.length - 1]); await sleep(500); await go(); await sleep(1500); finish(); })();
+  if (AUTO) void (async () => { await sleep(1400); const bad = params.get("fallo") === "1" && m.sql!.solution.includes("FROM"); if (bad) { ed.set(m.sql!.solution.replace("FROM", "FORM")); await sleep(300); await go(); await sleep(900); } ed.set(m.hints[m.hints.length - 1]); await sleep(500); await go(); await sleep(1500); finish(); })();
   const t = await result; onResize.delete(fit); block(false); clearLayer(); scene.bust.free(); void now; void K; return t;
 }

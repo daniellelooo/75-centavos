@@ -2,7 +2,8 @@
 // node tools/tinta/play.mjs <carpeta|-> [desde] [hasta] [cada_s] [parámetros]
 //   node tools/tinta/play.mjs - prologo ep-verdad 0 "prisa=1"           la historia entera, a toda prisa y sin capturas
 //   node tools/tinta/play.mjs /tmp/x lc1-antes lc2-careo 1.5            con capturas cada segundo y medio, a ritmo normal
-//   node tools/tinta/play.mjs /tmp/x lc3 lc3 1 "teclear=1&fallo=1"      escribe la consulta tecla a tecla, con un fallo antes
+//   node tools/tinta/play.mjs /tmp/x lc3 lc3 1 "fallo=1"                una misión con una consulta mal antes de la buena
+// Para escribir tecla a tecla, como una persona, está mano.mjs; para cerrar a medias y volver, recarga.mjs.
 // Tamaño: ANCHO=1920 ALTO=1080. Los pasos están en src/tinta/story.ts. Bloquea la recarga de Vite: se puede editar a la vez.
 import { mkdirSync } from "node:fs";
 import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
