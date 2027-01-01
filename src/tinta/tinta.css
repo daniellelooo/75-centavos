@@ -1,9 +1,9 @@
 /* La consulta: papel, tinta y teletipo. Todo lo que no se dibuja en el lienzo vive en dos capas a escala de página. */
 @import "@fontsource/courier-prime/latin-400.css";
 @import "@fontsource/courier-prime/latin-700.css";
-:root { --papel: #f1e6ce; --negro: #16110f; --calida: #be472d; --fria: #eba528; --voz: "Courier Prime", "Courier New", monospace; }
-:root[data-acto="dos"] { --papel: #ede7d4; --calida: #c98a12; --fria: #1f676f; }
-:root[data-acto="tres"], :root[data-acto="noche71"] { --papel: #efe6d3; --calida: #cf3d28; --fria: #344771; }
+:root { --papel: #f1e6ce; --negro: #16110f; --calida: #be472d; --fria: #eba528; --sobre: #f1e6ce; --viva: #be472d; --sobre-viva: #f1e6ce; --voz: "Courier Prime", "Courier New", monospace; }
+:root[data-acto="dos"] { --papel: #ede7d4; --calida: #dc9d22; --fria: #1f676f; --sobre: #16110f; --viva: #1f676f; --sobre-viva: #f1e6ce; }
+:root[data-acto="tres"], :root[data-acto="noche71"] { --papel: #efe6d3; --calida: #cf3d28; --fria: #344771; --viva: #cf3d28; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--negro); color: var(--negro); font-family: var(--voz); }
 #papel { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: default; }
@@ -14,3 +14,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .punto { position: absolute; background: none; border: 0; padding: 0; outline-offset: 2px; }
 .punto:focus-visible { outline: 5px solid var(--negro); box-shadow: 0 0 0 9px var(--papel); }
 .punto[disabled] { cursor: default; }
+
+/* teclas sueltas sobre la mesa y las páginas */
+.saltar { position: absolute; border: 0; background: var(--papel); color: var(--negro); font-weight: 700; font-size: 17px; letter-spacing: .04em; box-shadow: 0 0 0 4px var(--negro), 7px 8px 0 2px var(--negro); }
+.saltar:hover, .saltar:focus-visible { background: var(--calida); color: var(--sobre); outline: none; }
+
+/* --- la página donde se escribe --- */
+:root { --calida-texto: #a5371f; --fria-texto: #7c5200; --t: 1; }
+:root[data-acto="dos"] { --calida-texto: #155b63; --fria-texto: #7c5200; }
+:root[data-acto="tres"], :root[data-acto="noche71"] { --calida-texto: #b32a17; --fria-texto: #2c3e66; }
+.consulta > * { position: absolute; }
+.consulta { font-size: calc(17px * var(--t)); line-height: 1.27; }
+.consulta code { font-family: inherit; font-weight: 700; color: var(--calida-texto); }
+.encargo { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--negro) transparent; } .encargo p { margin: 4px 0 0; }
+.pestanas { display: flex; gap: 6px; height: 34px; padding-left: 12px; }
+.pestana { flex: 1 1 0; border: 4px solid var(--negro); border-bottom: 0; background: var(--calida); color: var(--sobre); font-weight: 700; font-size: 16px; letter-spacing: .05em; padding: 3px 0 0; margin-top: 4px; }
+.pestana.activa { background: var(--papel); color: var(--negro); margin-top: 0; position: relative; } .pestana.activa::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 7px; background: var(--papel); }
+.pestana:focus-visible, .pedir:focus-visible { outline: 4px solid var(--negro); outline-offset: 2px; }
+.ficha-cuerpo { height: calc(100% - 34px); overflow: auto; padding: 11px 12px 8px 18px; scrollbar-width: thin; scrollbar-color: var(--negro) transparent; outline-offset: -8px; }
+.ficha h3 { margin: 0 0 4px; font-size: 1.06em; text-transform: uppercase; letter-spacing: .03em; } .ficha h3 + p, .ficha p { margin: 0 0 8px; } .ficha h3:not(:first-child) { margin-top: 10px; }
+.ficha pre { margin: 0; padding: 7px 10px; font: inherit; font-weight: 700; border-left: 7px solid var(--calida); background: color-mix(in srgb, var(--negro) 7%, transparent); white-space: pre-wrap; }
+.ficha table { border-collapse: collapse; font-size: .86em; margin: 2px 0 4px; } .ficha th { text-align: left; border-bottom: 3px solid var(--negro); } .ficha th, .ficha td { padding: 1px 12px 1px 0; white-space: nowrap; }
+.menor { font-size: .9em; color: #4e443b; }
+.pedir { border: 4px solid var(--negro); background: var(--papel); font-weight: 700; padding: 6px 14px; box-shadow: 5px 6px 0 var(--negro); margin: 2px 0 10px; } .pedir:hover { background: var(--calida); color: var(--sobre); } .pedir:active { transform: translate(4px, 5px); box-shadow: 1px 1px 0 var(--negro); }
+.escribe .cm-editor { height: 100%; background: none; font-size: calc(20px * var(--t)); } .escribe .cm-editor.cm-focused { outline: none; }
+.escribe .cm-scroller { font-family: var(--voz); line-height: 27px; } .escribe .cm-gutters { background: none; border: 0; color: #6d5f52; font-size: .8em; } .escribe .cm-foldGutter { display: none !important; }
+.escribe .cm-content { caret-color: transparent; padding-top: 2px; } .escribe .cm-cursor { border-left: .58em solid var(--calida-texto); opacity: .72; margin-left: 0; }
+.escribe .cm-activeLine, .escribe .cm-activeLineGutter { background: color-mix(in srgb, var(--negro) 6%, transparent); }
+.escribe .cm-selectionBackground, .escribe .cm-focused .cm-selectionBackground { background: color-mix(in srgb, var(--fria) 42%, transparent) !important; }
+.escribe .cm-mal { background: color-mix(in srgb, var(--calida) 26%, transparent); box-shadow: inset 6px 0 0 var(--calida-texto); } .escribe .cm-placeholder { color: #6d5f52; }
+.cm-tooltip.cm-tooltip-autocomplete { background: var(--papel); border: 4px solid var(--negro); box-shadow: 6px 7px 0 var(--negro); } .cm-tooltip-autocomplete > ul { font-family: var(--voz) !important; font-size: 17px; } .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--calida) !important; color: var(--sobre) !important; } .cm-completionIcon { display: none; } .escribe .cm-matchingBracket { background: color-mix(in srgb, var(--fria) 46%, transparent) !important; }
+.respuesta { overflow: auto; font-size: calc(17px * var(--t)); line-height: 1.24; scrollbar-width: thin; scrollbar-color: var(--negro) transparent; outline-offset: 2px; } .respuesta > div { margin: 3px 0; } .respuesta .rojo b, .respuesta .rojo code { color: var(--calida-texto); } .respuesta .bien b { background: var(--negro); color: var(--papel); padding: 2px 10px; }
+.salida { border-collapse: collapse; } .salida th { text-align: left; border-bottom: 3px solid var(--negro); } .salida th, .salida td { padding: 0 26px 0 0; white-space: nowrap; } .salida .n { text-align: right; }

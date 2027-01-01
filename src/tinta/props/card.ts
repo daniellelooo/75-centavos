@@ -16,9 +16,12 @@ const ROWS = [12, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const CARD_W = 520, CARD_H = 228;
 export interface CardLook { cols?: number; tint?: "papel" | "calida" | "fria"; taped?: number; hide?: boolean; serial?: string }
 
+const perCard = (widths: number[], cols?: number) => cols ?? Math.max(34, widths.reduce((a, b) => a + b, 0) + 2);
+/** Sitio de un campo en la tarjeta: [izquierda, derecha]. */
+export function fieldSpan(widths: number[], i: number): [number, number] { const dx = (CARD_W - 34) / perCard(widths), a = widths.slice(0, i).reduce((p, q) => p + q, 0); return [18 + (a - 0.4) * dx, 18 + (a + widths[i] - 0.7) * dx]; }
 /** Dibuja una tarjeta con sus campos: cada campo ocupa columnas fijas, como en un juego de tarjetas de verdad. */
 export function card(c: Ctx, fields: string[], widths: number[], o: CardLook = {}) {
-  const W = CARD_W, H = CARD_H, n = o.cols ?? Math.max(34, widths.reduce((a, b) => a + b, 0) + 2), x0 = 18, x1 = W - 16, dx = (x1 - x0) / n, y0 = 42, dy = (H - y0 - 14) / 12;
+  const W = CARD_W, H = CARD_H, n = perCard(widths, o.cols), x0 = 18, x1 = W - 16, dx = (x1 - x0) / n, y0 = 42, dy = (H - y0 - 14) / 12;
   const edge: P[] = [[24, 0, 1], [W - 7, 0, 1], [W, 7, 1], [W, H - 7, 1], [W - 7, H, 1], [7, H, 1], [0, H - 7, 1], [0, 26, 1]];
   c.save(); c.translate(5, 7); fill(c, K, edge); c.restore();
   fill(c, o.tint === "calida" ? hot(0.34) : o.tint === "fria" ? ink(0, 0, 0.3) : PAPER, edge);

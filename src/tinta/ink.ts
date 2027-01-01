@@ -22,6 +22,11 @@ export const theme = { name: "uno" as ThemeName };
 export const hot = (v = 1, k = 0) => (theme.name === "uno" ? ink(k, 0.12 * v, v) : ink(k, v, 0));
 /** La tinta fría (o la otra): mostaza en el primero, petróleo en el segundo, azul noche en el tercero. */
 export const cold = (v = 1, k = 0) => (theme.name === "uno" ? ink(k, v, 0) : ink(k, 0, v));
+/** Letra que se lee encima de cada tinta: sobre mostaza, negro; sobre las oscuras, papel. */
+export const onHot = () => (theme.name === "dos" ? K : PAPER);
+export const onCold = () => (theme.name === "uno" ? K : PAPER);
+/** La tinta con más peso del acto, para letras sueltas sobre papel. */
+export const strong = (v = 1, k = 0) => (theme.name === "dos" ? cold(v, k) : hot(v, k));
 /** Trama de piel. */
 export const skin = (v: number) => (theme.name === "uno" || theme.name === "dos" ? ink(0, v) : ink(0, v * 0.55, v * 0.12));
 
