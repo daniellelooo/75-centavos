@@ -6,7 +6,7 @@ import type { Linea } from "../juego/nucleo";
 import { T, lineas, type Etapa, type Partida } from "../juego/partida";
 import { LUZ } from "../mundo/computo";
 import { A1, SALAS1, TOMA } from "./salas1";
-import { REMOTO } from "./comun";
+import { REMOTO, wilsonEnArchivo } from "./comun";
 import { acto } from "./escenas";
 import { finale, regreso } from "./final";
 import { TOMA2 } from "./salas2";
@@ -15,7 +15,7 @@ const en = (j: Partida, s: string) => j.hasta(() => j.sala.d.id === s), ya = (j:
 /** Quién está dónde cuando no está con el jugador: se les oye por el citófono. */
 export function reparte(j: Partida) {
   Object.assign(j.remoto, REMOTO); const i = ["mn1", "mn2", "mn3", "mn4", "f31a", "mn5", "mn6", "mn7", "mn8", "f31b"].indexOf(j.etapa), aq = j.sala.d.id; if (j.etapa === "intro" && !j.ya("apagon")) return;
-  if ((i >= 0 && i <= 7 && j.hechas < 7) || j.etapa === "intro") j.lleva("beatriz", "cabina", 0, -0.12, 0, "quieto", "normal"); if (((i >= 0 && i <= 2) || i >= 5 || j.etapa === "intro") && !(aq === "pasillo" && j.etapa === "mn4")) j.lleva("wilson", "archivo", -1.2, -1.06, 0, i >= 5 ? "atras" : "quieto", "serio");
+  if ((i >= 0 && i <= 7 && j.hechas < 7) || j.etapa === "intro") j.lleva("beatriz", "cabina", 0, -0.12, 0, "quieto", "normal"); if (((i >= 0 && i <= 2) || i >= 5 || j.etapa === "intro") && !(aq === "pasillo" && j.etapa === "mn4")) wilsonEnArchivo(j);
 }
 const E = (id: string, sala: string, pos: [number, number, number], deja: Etapa["deja"], corre: (j: Partida) => Promise<void>): Etapa => ({ id, sala, en: pos, deja, corre: async (j) => { reparte(j); await corre(j); } });
 const PI = Math.PI;
@@ -71,7 +71,7 @@ export const ETAPAS: Etapa[] = [
   E("mn8", "hall", [-5.3, -2.7, 0.6], { ban: ["baja8", "esc.mn8"], pis: ["tasas", "alcancia"], done: 8 }, async (j) => {
     if (j.sala.d.id === "oficinas") await j.una("baja8", () => j.escena(async () => { const B = j.gente.beatriz; await j.di([["genaro", "Les informo que el cajero del primer piso está liquidando intereses de cien años.", undefined, { cam: TOMA2.asc2 }], ["beatriz", "¿En plata?", "sorpresa"], ["genaro", "En recibos. Plata no le queda.", undefined, { cam: TOMA2.asc2 }], ["beatriz", "Bajemos, Camilo. Por la escalera, que de ese ascensor tengo suficiente.", "serio"]], { con: "beatriz", deja: true }); void j.ve(B, 2.2, 1.55, PI / 2, 2); await j.espera(1); j.marca("baja8"); await j.cruza("hall", -5.5, -0.75, PI / 2, "metal"); }));
     j.metaDe = () => "Baja al **hall**. El cajero se enloqueció."; await en(j, "hall"); j.hora(21, 30, [21, 50]);
-    await j.una("esc.mn8", () => j.escena(async () => { j.corta(TOMA2.cajero); await j.espera(1.6); await j.di([["beatriz", "Treinta y siete años sin una inundación, y la primera es de papel.", "sorpresa", { a: "camilo" }], ["camilo", "«Saldo: un millón y medio. Intereses: cien años. Páguese hoy.»", "serio", { a: "beatriz" }], ["beatriz", "Cuenta los días desde 1900. Si esto sale a las cuarenta sucursales, el lunes no hay banco.", "serio", { a: "camilo" }]], { con: "beatriz" }); }));
+    await j.una("esc.mn8", () => j.escena(async () => { j.corta(TOMA2.cajero); await j.espera(1.6); await j.di([["beatriz", "Treinta y siete años sin una inundación, y la primera es de papel.", "sorpresa", { a: "camilo" }], ["camilo", "«Saldo: un millón y medio. Intereses: cien años. Páguese hoy.»", "serio", { a: "beatriz", lleva: "recibo" }], ["beatriz", "Cuenta los días desde 1900. Si esto sale a las cuarenta sucursales, el lunes no hay banco.", "serio", { a: "camilo" }]], { con: "beatriz" }); j.yo.toma(null); }));
     j.metaDe = () => (!ya(j, "tasas") ? "Mira cómo se calcula el interés: **tasas del día**." : "Programa el **cajero** para que deje de regalar."); await j.hasta(() => j.hechas >= 8);
   }),
   E("f31b", "piso4", [-5.2, -1.1, PI / 2], { ban: ["esc.cabina", "esc.piso4", "fue.piso4", "f31.b", "revelada"], pis: ["tejido", "sombra"] }, async (j) => {
@@ -88,7 +88,7 @@ export const ETAPAS: Etapa[] = [
       await j.di([["beatriz", "Las diez y veinte. A las doce, esa regla corre en las cuarenta sucursales.", "serio"], ["rosalba", "Ayúdeme a parar, mijo. De una mecedora no se sale sola nadie.", "alegre"]], { con: "rosalba", deja: true }); await j.ve(W, 4.9, 0.9, -2.3, 1.3); await j.di([["wilson", "Cuatro pisos por la escalera. No me hablen.", "preocupado", { pose: "cintura" }], ["rosalba", "¿Y este muchacho quién es?", "normal"], ["wilson", "Muchacho. Esta señora me cae bien.", "alegre", { pose: "quieto", a: "rosalba" }], ["beatriz", "Necesitamos casos, Camilo. Gente de verdad, con su año de verdad.", "serio", { a: "camilo" }]], { con: "rosalba" }); void R; j.marca("act3");
     });
     j.metaDe = () => (!ya(j, "anios") ? "Pregunta en qué **año nacieron** todos." : j.hechas < 9 ? "Cuenta cuántos casos fallan: **terminal de la guardería**." : "Arregla la regla en la **pizarra**."); await j.hasta(() => j.hechas >= 9); await j.hasta(() => j.ya("reto.nacimientos"));
-    await j.una("esc.acudiente", () => j.escena(async () => { await j.di([["genaro", "Señora Rosalba P.: 99 años. Le debo una disculpa y once canciones de cuna.", undefined, { cam: TOMA2.guarda }], ["rosalba", "Las canciones no se devuelven.", "pilla"], ["wilson", "Lo de las sucursales llega a la bóveda, joven. Baje conmigo.", "serio", { a: "camilo" }], ["beatriz", "Lleve mi llavero. La bóveda pide la fecha en que fundaron el banco, y está grabada por detrás.", "normal", { a: "camilo" }]], { con: "rosalba", deja: true }); await j.recibe("medalla"); await j.di([["beatriz", "Yo la acompaño a la ventanilla, doña Rosalba. Le deben un turno.", "tierno", { a: "rosalba" }]], { con: "rosalba" }); }));
+    await j.una("esc.acudiente", () => j.escena(async () => { await j.di([["genaro", "Señora Rosalba P.: 99 años. Le debo una disculpa y once canciones de cuna.", undefined, { cam: TOMA2.guarda }], ["rosalba", "Las canciones no se devuelven.", "pilla"], ["wilson", "Lo de las sucursales llega a la bóveda, joven. Baje conmigo.", "serio", { a: "camilo" }], ["beatriz", "Lleve mi llavero. La bóveda pide la fecha en que fundaron el banco, y está grabada por detrás.", "normal", { a: "camilo", lleva: "llavero" }]], { con: "rosalba", deja: true }); await j.pasa(j.gente.beatriz, j.yo, "llavero"); await j.recibe("medalla"); await j.di([["beatriz", "Yo la acompaño a la ventanilla, doña Rosalba. Le deben un turno.", "tierno", { a: "rosalba" }]], { con: "rosalba" }); }));
   }),
   E("mn10", "boveda", [-3.4, 0.4, PI / 2], { ban: ["esc.mn10", "boveda", "fue.boveda"], pis: ["medalla", "lote"], done: 10 }, async (j) => {
     j.metaDe = () => "Baja en el ascensor a la **bóveda** (S2)."; await en(j, "boveda"); j.hora(22, 45, [23, 12]); await j.una("esc.mn10", () => j.escena(async () => { await j.di([["wilson", "Veinte toneladas de puerta, joven. Y se abre con una fecha.", "serio", { cam: TOMA2.rueda }], ["camilo", "¿Cuál?", "normal"], ["wilson", "La que tiene en el bolsillo.", "pilla"]], { con: "wilson" }); }));
@@ -96,7 +96,7 @@ export const ETAPAS: Etapa[] = [
   }),
   E("mn11", "hall", [-5.4, -2.9, 0.8], { ban: ["esc.mn11", "pre.fila"], pis: ["fila"], done: 11 }, async (j) => {
     j.metaDe = () => "Sube al **hall**. Te esperan en la caja 2."; await en(j, "hall"); j.hora(23, 20, [23, 40]);
-    if (!ya(j, "fila")) await j.escena(async () => { j.corta(TOMA2.turnos); await j.espera(0.8); j.yo.pon(3.0, -1.7, 0.9); await j.di([["beatriz", "Genaro atiende los movimientos como van cayendo. El de enero llegó de primero y se atravesó en la puerta.", "serio"], ["camilo", "Hay que ordenarlos. Eso lo hace `sort` solito.", "alegre"], ["beatriz", "¿Solito?", "pilla"]], { con: "beatriz", deja: true }); await j.predice("fila"); await j.di([["camilo", "Bueno. Solito no.", "serio"], ["rosalba", "Aquí sigo, mijo. Con la cédula en la mano.", "alegre"]], { con: "beatriz" }); j.apunta("fila"); });
+    if (!ya(j, "fila")) await j.escena(async () => { j.corta(TOMA2.turnos); await j.espera(0.8); j.yo.pon(3.0, -1.7, 0.9); await j.di([["beatriz", "Genaro atiende los movimientos como van cayendo. El de enero llegó de primero y se atravesó en la puerta.", "serio"], ["camilo", "Hay que ordenarlos. Eso lo hace `sort` solito.", "alegre"], ["beatriz", "¿Solito?", "pilla"]], { con: "beatriz", deja: true }); await j.predice("fila"); await j.di([["camilo", "Bueno. Solito no.", "serio"], ["rosalba", "Aquí sigo, mijo. Con la cédula en la mano.", "alegre", { lleva: "cedula" }]], { con: "beatriz" }); j.apunta("fila"); });
     j.metaDe = () => "Ordena la **fila** para que llegue el turno 100."; await j.hasta(() => j.hechas >= 11);
   }),
   E("mn12", "azotea", [3.5, -2.0, -PI / 2], { ban: ["esc.mn12", "fue.azotea", "radio"], pis: ["legal"], done: 12 }, async (j) => {

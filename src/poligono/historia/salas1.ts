@@ -7,7 +7,7 @@ import { COMPUTO, LUZ } from "../mundo/computo";
 import { ARCHIVO, ESTANTES, LA, LP, PASILLO } from "../mundo/sotano";
 import type { Juego, Lugar, Punto } from "../juego/nucleo";
 import { T, type Partida } from "../juego/partida";
-import { consejo, encuentraTaza, greca } from "./comun";
+import { consejo, encuentraTaza, greca, wilsonEnArchivo } from "./comun";
 
 export const A1 = {} as { term: Pantalla; tambores: Tambores; maestro: Maestro; relojT: Pantalla; ocup: Ocupantes; piso: Placa; pasera: Pasera; pasT: Pantalla; letrero: Letrero; archT: Pantalla };
 COMPUTO.listo = (c) => { A1.term = enCrt(c, "term", -0.72, 0.765, 0.06, 0, 1.12); A1.tambores = new Tambores(c, [4.56, 1.5, -0.03], -Math.PI / 2); };
@@ -39,7 +39,7 @@ export const SALAS1: Record<string, Lugar> = {
     estado(J, c) {
       const j = pj(J); sotano(j, c); const ap = j.ya("apagon"), ab = j.hechas >= 1; const h = c.parte("hoja"); h.rotation.y = ab ? 1.35 : ap ? 0 : 0.9; A1.tambores.v = ab ? [1, 1, 0] : [31, 12, 99]; A1.tambores.malo = ap && !ab ? [null, null, null] : [null, null, null]; A1.tambores.verde = !ap || ab; A1.tambores.pinta();
       A1.term.pon(!ap ? ["RELOJ DE PRUEBAS", "!31/12/99  23:59", "", "ENTER PARA SIMULAR", "LA MEDIANOCHE"] : j.hechas >= 2 ? ["HOY: 01/01/2000", "!ESTE SI", "", "RUTINAS: " + j.hechas + " DE 12"] : ["HOY: 01/01/1900", "!LUNES, FESTIVO", "", "PUERTAS CERRADAS"]);
-      c.parte("relojH"); J.relojes();
+      c.parte("tazaN").visible = false; J.relojes();
     },
     puntos(J) {
       const j = pj(J), ap = j.ya("apagon"), L: Punto[] = [];
@@ -90,12 +90,13 @@ export const SALAS1: Record<string, Lugar> = {
     estado(J, c) {
       const j = pj(J), ya = j.hechas >= 3; sotano(j, c); ESTANTES.forEach((z, i) => (c.parte(`e${i}`).position.z = ya && i === 0 ? z + 0.95 : z)); c.h.choques = c.h.choques.filter((q) => !(q as unknown as { est?: boolean }).est); const ch = ya ? [-3.95, 0.05, 0.55, 0.75] : null; if (ch) { (ch as unknown as { est: boolean }).est = true; c.h.choques.push(ch as [number, number, number, number]); }
       if (ya) A1.letrero.pon("05/01/2000 ESTANTE 85", "1985 EXTRACTOS Y CUENTAS"); else A1.letrero.pon("5/1/2000   ESTANTE 85", "1984 EXTR CTOS Y CU NTAS"); A1.letrero.pinta(true, ya ? [] : [8, 9]); A1.archT.pon(ya ? ["LETRERO EN REGLA", "", "ESTANTES LIBRES"] : ["LETRERO", "!5/1/2000", "", "FALTAN COLUMNAS"]);
-      if (!ya && j.ya("apagon")) j.lleva("wilson", "archivo", -1.2, -1.06, 0, "quieto", "serio");
+      if (!ya && j.ya("apagon")) wilsonEnArchivo(j);
     },
     puntos(J) {
       const j = pj(J), ya = j.hechas >= 3, L: Punto[] = [];
       L.push({ id: "sale", n: "Salir al pasillo", p: V(4.75, 1.4, 1.3), pisa: [4.3, 1.3], meta: () => !!j.rumbo, haz: () => j.cruza("pasillo", 1.25, -0.7, 0) });
       if (!ya) L.push({ id: "wilson", n: "Wilson", p: V(-1.2, 2.0, -0.3), pisa: [-1.2, 0.35], haz: () => j.di([["wilson", j.pistas.includes("diez") ? "¿Ya contó los espacios? Diez, joven. Como los dedos." : "La medida está en la etiqueta del estante, la de la punta. La escribí yo, con buena letra.", "serio", { cam: TOMA.hueco }]]) });
+      if (ya && j.sala.gente.includes(j.gente.wilson)) L.push({ id: "wilson", n: "Wilson", p: V(3.72, 1.78, -2.6), pisa: [4.42, -1.5], mira: V(3.72, 1.3, -2.62), haz: () => j.di([["wilson", ["Aquí estoy, joven. El reloj maestro no se ha devuelto.", "Lo oigo por el citófono. Usted habla duro cuando se asusta.", "Busque la tarjeta del 84 si se pierde. Ahí está todo, incluido el error."][+(j.ex.wil ?? "0") % 3], "normal"]], { con: "camilo" }).then(() => { j.ex.wil = String(+(j.ex.wil ?? "0") + 1); }) });
       L.push({ id: "etiqueta", n: "Etiqueta del estante", p: V(0.62, 1.95, -0.5), pisa: [1.0, -0.15], si: () => !ya || !j.pistas.includes("diez"), meta: () => !ya && !j.pistas.includes("diez"), haz: () => j.lee(`<h2>ESTANTES RODANTES</h2><p class="maq">EL LETRERO LEE POR COLUMNAS\n\n  05/01/2000\n  1234567890\n\nDIA EN DOS. MES EN DOS. AÑO EN CUATRO.\nDIEZ ESPACIOS CONTADOS. NI UNO MENOS.</p>`, "banda", "diez") });
       L.push({ id: "mn3", n: ya ? "Terminal del letrero" : "Programar el letrero", p: V(2.75, 1.34, -1.35), pisa: [3.2, -0.62], mira: V(2.75, 1, -1.5), meta: () => !ya && j.pistas.includes("diez"), haz: () => j.mision("mn3") });
       L.push({ id: "fichas", n: "Ficheros", p: V(-4.35, 1.66, 1.2), pisa: [-3.75, 1.2], haz: () => j.piensa("Gavetas de tarjetas perforadas. Cada una es una línea. Si se te caen, el programa queda en otro orden y a veces mejora.") });

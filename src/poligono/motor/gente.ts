@@ -1,5 +1,6 @@
 // La gente: cuerpos de pocos polígonos con huesos rígidos, cabeza grande y redonda y la cara pintada.
 import * as THREE from "three";
+import { UTILES, type Util } from "./utileria";
 import { G, LINTERNA, NIEBLA, SALTO, angulo, azar, color, entre, type V3 } from "./base";
 import { pincel, type Pincel } from "./pintura";
 import { Caretas, type Gesto, type Rasgos } from "./caras";
@@ -23,6 +24,10 @@ export class Pieza {
     for (const [q, n] of [[[[-A, -B, D], [A, -B, D], [A, B, D], [-A, B, D]], [0, 0, 1]], [[[A, -B, -D], [-A, -B, -D], [-A, B, -D], [A, B, -D]], [0, 0, -1]], [[[A, -B, D], [A, -B, -D], [A, B, -D], [A, B, D]], [1, 0, 0]], [[[-A, -B, -D], [-A, -B, D], [-A, B, D], [-A, B, -D]], [-1, 0, 0]], [[[-A, B, D], [A, B, D], [A, B, -D], [-A, B, -D]], [0, 1, 0]], [[[-A, -B, -D], [A, -B, -D], [A, -B, D], [-A, -B, D]], [0, -1, 0]]] as [V3[], V3][]) { const f = this.P.length / 3; q.forEach((p, i) => { t.set(...p).applyMatrix4(M); const a: V3 = [t.x, t.y, t.z]; t.set(...n).transformDirection(M); this.v(a, [t.x, t.y, t.z], [uv[0], uv[2], uv[2], uv[0]][i], [uv[1], uv[1], uv[3], uv[3]][i], c); }); this.I.push(f, f + 1, f + 2, f, f + 2, f + 3); }
     return this;
   }
+  /** Cuatro puntos en el orden en que se ven. */
+  cuadro(a: V3, b: V3, c: V3, d: V3, k: K) { const A = new THREE.Vector3(...a), u = new THREE.Vector3(...c).sub(A), w = new THREE.Vector3(...d).sub(new THREE.Vector3(...b)), n = u.cross(w).normalize(), N: V3 = [n.x, n.y, n.z], q = color(k), f = this.P.length / 3; for (const p of [a, b, c, d]) this.v(p, N, 0.025, 0.025, q); this.I.push(f, f + 1, f + 2, f, f + 2, f + 3); return this; }
+  /** Un palito redondo de un punto a otro. */
+  tubo(a: V3, b: V3, r: number, n: number, k: K) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), e = B.clone().sub(A).normalize(), x = new THREE.Vector3(Math.abs(e.y) > 0.9 ? 1 : 0, Math.abs(e.y) > 0.9 ? 0 : 1, 0).cross(e).normalize(), y = e.clone().cross(x), q = color(k), f = this.P.length / 3; for (const c of [A, B]) for (let i = 0; i <= n; i++) { const t = (i / n) * 6.28319, m = x.clone().multiplyScalar(Math.cos(t)).addScaledVector(y, Math.sin(t)); this.v([c.x + m.x * r, c.y + m.y * r, c.z + m.z * r], [m.x, m.y, m.z], 0.025, 0.025, q); } for (let i = 0; i < n; i++) this.I.push(f + i, f + i + 1, f + n + 2 + i, f + i, f + n + 2 + i, f + n + 1 + i); for (const [c, s, g] of [[A, -1, f], [B, 1, f + n + 1]] as const) { const m = this.v([c.x, c.y, c.z], [e.x * s, e.y * s, e.z * s], 0.025, 0.025, q); for (let i = 0; i < n; i++) if (s > 0) this.I.push(m, g + i, g + i + 1); else this.I.push(m, g + i + 1, g + i); } return this; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.U, 2)); g.setAttribute("aCol", new THREE.Float32BufferAttribute(this.C, 3)); g.setIndex(this.I); return g; }
 }
 
@@ -76,8 +81,28 @@ export class Persona {
   pon(x: number, z: number, r = this.rumbo, y = 0) { this.raiz.position.set(x, y, z); this.rumbo = r; this.raiz.rotation.y = r; this.ruta = []; this.vel = 0; return this; }
   ponPose(p: string, g?: Gesto) { this.pose = p; if (g) this.gesto = g; return this; }
   /** Salta a la pose sin pasar por el medio. */
-  fija() { const p = POSES[this.pose] ?? {}; for (const k of ORDEN) this.act[k] = [...(p[k] ?? [0, 0, 0])] as V3; this.yAct = p.y ?? 0; this.aplica(0); return this; }
+  fija() { const p: Pose = { ...(POSES[this.pose] ?? {}), ...(this.agarre ?? {}) }; for (const k of ORDEN) this.act[k] = [...(p[k] ?? [0, 0, 0])] as V3; this.yAct = p.y ?? 0; this.aplica(0); return this; }
   mira(v: THREE.Vector3 | null) { this.mirar = v; return this; }
+  // ---- lo que lleva en las manos
+  private util: { id: string; U: Util; g: THREE.Group } | null = null; private agarre: Pose | null = null;
+  get trae() { return this.util?.id ?? ""; }
+  get cosa() { return this.util?.g ?? null; }
+  get muestra() { return !!this.util?.U.frente; }
+  get enOreja() { return !!this.util?.U.cabeza; }
+  /** Le pone algo en las manos y dobla los brazos para que lo agarre de verdad. null se lo quita. */
+  toma(id: string | null, o: { en?: V3; giro?: number } = {}) {
+    if (this.util) { this.util.g.traverse((x) => (x as THREE.Mesh).geometry?.dispose()); this.util.g.removeFromParent(); this.util = null; this.agarre = null; } if (!id) return this;
+    const U = UTILES[id], p = new Pieza(), g = new THREE.Group(); U.arma(p, this.ficha.rasgos.piel); const m = new THREE.Mesh(p.geo(), this.mp); m.frustumCulled = false; g.add(m); this.h.tor.add(g); this.util = { id, U, g }; return this.sostiene(o.en ?? this.donde(id), o.giro ?? 0);
+  }
+  /** A la altura del pecho, siempre por debajo de la barbilla. */
+  donde(id: string): V3 { const m = this.ficha.m, U = UTILES[id], [x, y, z] = U.corre ?? [0, 0, 0], h = U.cabeza; return h ? [h[0] * m.R, m.torso + h[1] * m.R, (m.joroba ?? 0) + h[2] * m.R] : [x, m.torso - m.R * 0.1 - 0.035 - U.alto + y, (m.joroba ?? 0) + (m.brazo * 0.97 + 0.045) * 0.66 + z]; }
+  /** Mueve lo que lleva a otro punto del pecho, con las manos pegadas. */
+  sostiene(en: V3, giro?: number) { const q = this.util; if (!q) return this; q.g.position.set(...en); q.g.rotation.set(q.U.inclina ?? 0, giro ?? q.g.rotation.y, 0); const a: Pose = {}; for (const s of ["I", "D"] as const) { const k = q.U[s]; if (!k) continue; const r = q.U.gira ? q.g.rotation.y : 0, [b, f] = this.dobla(s, [en[0] + k[0] * Math.cos(r) + k[2] * Math.sin(r), en[1] + k[1], en[2] - k[0] * Math.sin(r) + k[2] * Math.cos(r)]); a[`b${s}`] = b; a[`a${s}`] = f; a[`m${s}`] = [0, 0, 0]; } this.agarre = a; for (const k of Object.keys(a) as Hueso[]) this.act[k] = [...a[k]!] as V3; return this; }
+  /** Hombro, codo y mano: dónde va el codo para que la palma llegue a ese punto. */
+  private dobla(s: "I" | "D", T: V3): [V3, V3] {
+    const m = this.ficha.m, q = s === "I" ? 1 : -1, A = m.brazo * 0.5, B = m.brazo * 0.47 + 0.045, d = new THREE.Vector3(T[0] - q * m.hombro, T[1] - m.torso + 0.07, T[2] - (m.joroba ?? 0) * 0.5), D = Math.min(d.length(), A + B - 0.002); d.normalize(); const polo = new THREE.Vector3(q * 0.8, -1, -0.2); polo.addScaledVector(d, -polo.dot(d)).normalize();
+    const c = entre((A * A + D * D - B * B) / (2 * A * D), -1, 1), E = d.clone().multiplyScalar(A * c).addScaledVector(polo, A * Math.sqrt(1 - c * c)), f = d.clone().multiplyScalar(D).sub(E).normalize(), u = E.normalize(), bx = -Math.asin(entre(u.z, -1, 1)), bz = Math.atan2(u.x, -u.y); f.applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(bx, 0, bz, "ZXY")).invert()); const cx = (f.y > 0 ? -1 : 1) * Math.max(1e-4, Math.hypot(f.x, f.y)); return [[bx, 0, bz], [Math.atan2(-f.z, cx), 0, Math.atan2(f.x / cx, -f.y / cx)]];
+  }
   /** Camina por los puntos y avisa al llegar. */
   anda(ruta: THREE.Vector3[], paso = 1.35) { this.ruta = ruta.slice(); this.paso = paso; if (this.pose !== "quieto" && this.pose !== "carga") this.pose = "quieto"; return new Promise<void>((r) => { if (!ruta.length) return r(); this.alLlegar?.(); this.alLlegar = r; }); }
   para() { this.ruta = []; this.vel = 0; this.alLlegar?.(); this.alLlegar = null; }
@@ -89,7 +114,7 @@ export class Persona {
     const f = this.fase, v = Math.min(1, this.vel / 1.2), c = this.act, an = Math.sin(f) * v, corre = entre((this.vel - 1.7) / 1.4, 0, 1), amp = 0.5 + corre * 0.3, res = this.quieta || this.vel > 0.05 ? 0 : Math.sin(Math.floor(t * 7) / 7 * 1.5 + this.ficha.voz.f) * 0.5 + 0.5;
     const pon = (k: Hueso, x = 0, y = 0, z = 0) => this.h[k].rotation.set(c[k][0] + x, c[k][1] + y, c[k][2] + z);
     pon("tor", (this.ficha.m.joroba ?? 0) * 1.9 + v * (0.05 + corre * 0.16), an * 0.09, 0); pon("cab", -(this.ficha.m.joroba ?? 0) * 1.7 + this.mir[1] + this.cabeceo - corre * 0.1, this.mir[0] - an * 0.06); pon("cad", 0, 0, an * 0.03); this.h.cad.position.y = this.ficha.m.pierna + this.yAct * this.ficha.m.pierna + Math.abs(Math.cos(f)) * v * (0.018 + corre * 0.022) - v * 0.012; this.h.tor.scale.y = 1 + res * 0.008;
-    const br = this.pose === "carga" ? 0.1 : 1; pon("bI", an * amp * 0.72 * br); pon("bD", -an * amp * 0.72 * br); pon("aI", -corre * 0.9 * v * br - Math.max(0, -an) * 0.25 * br); pon("aD", -corre * 0.9 * v * br - Math.max(0, an) * 0.25 * br); pon("mI"); pon("mD");
+    const bi = this.pose === "carga" || this.agarre?.bI ? 0.06 : 1, bd = this.pose === "carga" || this.agarre?.bD ? 0.06 : 1; pon("bI", an * amp * 0.72 * bi); pon("bD", -an * amp * 0.72 * bd); pon("aI", -corre * 0.9 * v * bi - Math.max(0, -an) * 0.25 * bi); pon("aD", -corre * 0.9 * v * bd - Math.max(0, an) * 0.25 * bd); pon("mI"); pon("mD");
     const falda = this.ficha.faldon ? 0.5 : 1; pon("pI", -an * amp * falda); pon("pD", an * amp * falda); const r1 = Math.max(0, Math.sin(f + 1.9)) * v * (0.75 + corre * 0.5) * falda, r2 = Math.max(0, Math.sin(f + 1.9 + Math.PI)) * v * (0.75 + corre * 0.5) * falda; pon("rI", r1); pon("rD", r2); pon("tI", r1 * 0.2); pon("tD", r2 * 0.2);
   }
   paso2(dt: number, t: number) {
@@ -97,8 +122,8 @@ export class Persona {
     if (this.ruta.length) { const o = this.ruta[0], dx = o.x - this.pos.x, dz = o.z - this.pos.z, d = Math.hypot(dx, dz); if (d < 0.06) { this.ruta.shift(); if (!this.ruta.length) { this.vel = 0; const f = this.alLlegar; this.alLlegar = null; f?.(); } } else { const q = Math.min(d, this.paso * dt); this.pos.x += (dx / d) * q; this.pos.z += (dz / d) * q; this.vel += (this.paso - this.vel) * Math.min(1, dt * 10); this.rumbo = Math.atan2(dx, dz); } } else if (this.alLlegar) { const f = this.alLlegar; this.alLlegar = null; f(); }
     const g = angulo(this.rumbo - this.raiz.rotation.y); this.raiz.rotation.y += g * Math.min(1, dt * 11); if (this.vel > 0.05) { const a = this.fase; this.fase += (dt * (this.vel * 6.1)) / this.ficha.m.escala / (1 + Math.max(0, this.vel - 1.6) * 0.16); if (Math.floor(a / Math.PI) !== Math.floor(this.fase / Math.PI)) { this.piso++; this.alPisar?.(); } } else this.fase = 0;
     // mirar: la cabeza gira hasta donde da un cuello
-    let my = 0, mx = 0; if (this.mirar) { const q = this.cabeza(), d = Math.hypot(this.mirar.x - q.x, this.mirar.z - q.z), a = angulo(Math.atan2(this.mirar.x - q.x, this.mirar.z - q.z) - this.raiz.rotation.y); if (Math.abs(a) < 1.75) { my = entre(a, -0.85, 0.85) * 0.8; mx = entre(-Math.atan2(this.mirar.y - q.y, d), -0.45, 0.4) * 0.7; } } this.mir[0] += (my - this.mir[0]) * Math.min(1, dt * 5); this.mir[1] += (mx - this.mir[1]) * Math.min(1, dt * 5);
-    const p: Pose = { ...(POSES[this.pose] ?? {}), ...(this.extra ?? {}) }, k = Math.min(1, dt * this.rapidez); for (const q of ORDEN) { const d = p[q] ?? [0, 0, 0]; for (let i = 0; i < 3; i++) this.act[q][i] += (d[i] - this.act[q][i]) * k; } this.yAct += ((p.y ?? 0) - this.yAct) * k; this.aplica(t);
+    let my = 0, mx = 0; if (this.mirar) { const q = this.cabeza(), d = Math.hypot(this.mirar.x - q.x, this.mirar.z - q.z), a = angulo(Math.atan2(this.mirar.x - q.x, this.mirar.z - q.z) - this.raiz.rotation.y); if (Math.abs(a) < 1.75) { my = entre(a, -0.85, 0.85) * (this.util?.U.cabeza ? 0.2 : 0.8); mx = entre(-Math.atan2(this.mirar.y - q.y, d), -0.45, 0.4) * 0.7; } } this.mir[0] += (my - this.mir[0]) * Math.min(1, dt * 5); this.mir[1] += (mx - this.mir[1]) * Math.min(1, dt * 5);
+    const p: Pose = { ...(POSES[this.pose] ?? {}), ...(this.extra ?? {}), ...(this.agarre ?? {}) }, k = Math.min(1, dt * this.rapidez); for (const q of ORDEN) { const d = p[q] ?? [0, 0, 0]; for (let i = 0; i < 3; i++) this.act[q][i] += (d[i] - this.act[q][i]) * k; } this.yAct += ((p.y ?? 0) - this.yAct) * k; this.aplica(t);
     // parpadeo y boca
     this.tParp -= dt; if (this.tParp < 0) { this.parp = this.parp ? 0 : 1; this.tParp = this.parp ? 0.13 : 2.2 + this.rz() * 3.2; } if (this.hablando) { this.bocaT -= dt; if (this.bocaT < 0) { this.bocaT = 0.075 + this.rz() * 0.05; this.boca = this.boca ? (this.rz() < 0.4 ? 0 : 3 - this.boca) : 1 + Math.floor(this.rz() * 2); } } else this.boca = 0;
     const tx = this.caretas.da(this.gesto, this.gesto === "dormido" || this.gesto === "risa" ? 0 : this.parp, this.boca); if (this.mc.uniforms.tM.value !== tx) this.mc.uniforms.tM.value = tx;

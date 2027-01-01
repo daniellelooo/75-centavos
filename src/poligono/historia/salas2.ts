@@ -11,6 +11,7 @@ import { HALL, LC, LH, LO, OFICINAS, VX } from "../mundo/hall";
 import type { Juego, Lugar, Punto } from "../juego/nucleo";
 import { combinacion, fusibles, radio } from "../juego/acertijos";
 import { T, type Partida } from "../juego/partida";
+import { AJUSTES } from "../ui/ui";
 import { ascensor, consejo } from "./comun";
 
 export const A2 = {} as { febreros: Febreros; febT: Pantalla; caja: Caja; turnos: Turnos; turT: Pantalla; piso1: Placa; recibos: Papeles; vaho: Vaho; per: Persiana[]; facT: Pantalla; revT: Pantalla; placa: Placa; piso2: Placa; fus: Fusiblera; cortina: Cortina; pizarra: Pizarra; esperaT: Pantalla; guardaT: Pantalla; piso4: Placa; ocho: Ocho; lotT: Pantalla; cuenta: Placa[]; suc: Sucursales; cieT: Pantalla; voladores: Motas; neon: Letrero };
@@ -146,10 +147,10 @@ export const SALAS2: Record<string, Lugar> = {
   azotea: {
     piso: "Azotea", tema: (j) => (j.ya("fin") ? "fiesta" : "azotea"),
     estado(J, c) {
-      const j = pj(J); j.marca("fue.azotea"); A2.suc.est = A2.suc.est.map(() => (j.hechas >= 12 ? 2 : 1)); A2.suc.pinta(); A2.cieT.pon(j.hechas >= 12 ? ["CIERRE 1999", "!CUADRA"] : ["CIERRE DEL AÑO", "!CORTE: FALTA"]); c.luz(LZ.vol, 0, 0); c.parte("velita").visible = c.parte("llama").visible = false;
+      const j = pj(J); j.marca("fue.azotea"); A2.suc.est = A2.suc.est.map(() => (j.hechas >= 12 ? 2 : 1)); A2.suc.pinta(); A2.cieT.pon(j.hechas >= 12 ? ["CIERRE 1999", "!CUADRA"] : ["CIERRE DEL AÑO", "!CORTE: FALTA"]); c.luz(LZ.vol, 0, 0);
       if (j.va("mn12") || j.va("final")) { j.lleva("beatriz", "azotea", -2.5, -1.9, 0.9, "atras"); j.lleva("wilson", "azotea", 0.35, -1.5, -1.0, "cintura"); j.lleva("rosalba", "azotea", -3.2, -2.25, 0.75, "sentado", "alegre").fija(); }
     },
-    toca(J, c, dt, t) { const j = pj(J), d = c.datos as { vol?: number; sig?: number }; A2.voladores.toca(dt); c.niv[LZ.vol].v = Math.max(0, c.niv[LZ.vol].v - dt * 1.3); c.niv[LZ.vol].meta = c.niv[LZ.vol].v; if (d.vol) { d.sig = (d.sig ?? 0) - dt; if (d.sig <= 0) { d.sig = (0.35 + Math.random() * 1.1) / d.vol; volador(c); } } void t; void j; },
+    toca(J, c, dt, t) { const j = pj(J), d = c.datos as { vol?: number; sig?: number }; A2.voladores.toca(dt); c.niv[LZ.vol].v = Math.max(0, c.niv[LZ.vol].v - dt * 1.3); c.niv[LZ.vol].meta = c.niv[LZ.vol].v; if (d.vol) { d.sig = (d.sig ?? 0) - dt; if (d.sig <= 0) { d.sig = (0.35 + Math.random() * 1.1) / d.vol; volador(c); } } sube(c, dt); void t; void j; },
     puntos(J) {
       const j = pj(J), L: Punto[] = [];
       L.push({ id: "radio", n: "Radio", p: V(-1.55, 1.36, -3.0), pisa: [-1.65, -2.25], meta: () => j.va("mn12") && !j.pistas.includes("legal"), haz: async () => { j.corta(TOMA2.mesaA); const ok = await radio(j); if (ok && !j.pistas.includes("legal")) { j.hora(23, 47, [23, 56]); await j.di([["beatriz", "Esa es. La hora legal. Para el cierre manda esa, no la de Genaro.", "serio", { cam: "amplia" }], ["genaro", "Me acojo. Corte: 31 de diciembre de 1999. Como número, 19991231.", undefined, { cam: "igual" }]]); j.apunta("legal"); } } });
@@ -162,8 +163,11 @@ export const SALAS2: Record<string, Lugar> = {
   },
   fachada: { piso: "", tema: "portada", estado(_j, c) { c.luz(LT.reloj, 1, 0); }, puntos: () => [] },
 };
+interface Sube { t: number; p: V3; a: string; b: string; l: V3; n: number }
+/** Los que van subiendo: dejan una raya de chispas y estallan arriba. */
+function sube(c: Cuarto, dt: number) { const L = c.datos.suben as Sube[] | undefined; if (!L?.length) return; for (const s of L) { s.t -= dt; const y = Math.max(0, s.t); A2.voladores.echa([s.p[0] - y * 1.4 + (Math.random() - 0.5) * 0.08, s.p[1] - y * 15, s.p[2]], [(Math.random() - 0.5) * 0.5, -1.4, 0], "#ffdf9a", 0.34, 0.13, 2, 0.5); if (s.t <= 0) { A2.voladores.estalla(s.p, [s.a, s.b], s.n, 6.4, 1.9, 0.26); son("volador", 0.5 + Math.random() * 0.4); const f = AJUSTES.quieto ? 0.45 : 1.15; c.tinta(LZ.vol, s.l); c.niv[LZ.vol].v = Math.max(c.niv[LZ.vol].v, f); c.niv[LZ.vol].meta = c.niv[LZ.vol].v; } } c.datos.suben = L.filter((s) => s.t > 0); }
 /** Un volador que sube, estalla y alumbra la azotea. */
 export function volador(c: Cuarto, en?: V3, n = 84) {
   const P: [string, string, V3][] = [["#ffd24a", "#fff3b8", [1, 0.8, 0.4]], ["#ff4f88", "#ffb0cc", [1, 0.36, 0.56]], ["#58e0ff", "#d8f6ff", [0.4, 0.8, 1]], ["#8dff8d", "#e0ffe0", [0.5, 1, 0.56]], ["#ff8a3a", "#ffe0b0", [1, 0.56, 0.26]], ["#c89aff", "#f0e0ff", [0.76, 0.6, 1]]], [a, b, l] = P[Math.floor(Math.random() * P.length)], p: V3 = en ?? [-13 + Math.random() * 26, 9 + Math.random() * 9, -22 - Math.random() * 12];
-  A2.voladores.estalla(p, [a, b], n, 6.4, 1.9, 0.26); son("volador", 0.5 + Math.random() * 0.4); c.tinta(LZ.vol, l); c.niv[LZ.vol].v = 1.15; c.niv[LZ.vol].meta = 1.15;
+  ((c.datos.suben ??= []) as Sube[]).push({ t: 0.5, p, a, b, l, n });
 }

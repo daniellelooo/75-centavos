@@ -1,4 +1,5 @@
 // Los objetos del banco. Cada uno se tiene que reconocer de un vistazo aunque mida veinte puntos en pantalla.
+import { ASA, caraTaza } from "../motor/utileria";
 import type { Obra, Op } from "../motor/obra";
 import { textura } from "../motor/pintura";
 import { mezcla, type V3 } from "../motor/base";
@@ -79,3 +80,5 @@ export const radiograbadora = (o: Obra, x: number, y: number, z: number, ry: num
 export const telefono = (o: Obra, x: number, y: number, z: number, ry: number, c = "#c4281f") => o.con(x, y, z, ry, () => { frusto(o, 0, 0.035, 0.1, 0.19, 0.05, 0.19, 0.1, 0.2, { ...S, c }, 0.025); o.quad([-0.07, 0.066, 0.075], [0.07, 0.066, 0.075], [0.07, 0.1, -0.055], [-0.07, 0.1, -0.055], { ...S, t: "disco", lleno: true }); o.caja(0, 0.115, -0.065, 0.24, 0.032, 0.05, { ...S, c }); for (const a of [-0.1, 0.1]) o.caja(a, 0.092, -0.065, 0.055, 0.04, 0.062, { ...S, c }); });
 /** Citófono de pared: bocina con rejilla y botón. */
 export const citofono = (o: Obra, x: number, y: number, z: number, ry: number, g: number) => o.con(x, y, z, ry, () => { o.caja(0, 0, 0.03, 0.2, 0.3, 0.06, { c: "#e9e2ca", seg: 1, s: false }); for (let i = 0; i < 4; i++) o.caja(0.035, 0.2 - i * 0.022, 0.062, 0.09, 0.01, 0.006, { ...S, c: "#4a4536" }); o.caja(-0.055, 0.03, 0.075, 0.05, 0.24, 0.045, { ...S, c: "#3a3f45" }); o.caja(0.035, 0.05, 0.064, 0.03, 0.03, 0.012, { ...S, c: "#ff8a6a", g, f: 1.2 }); });
+/** La taza roja con su golpe, la misma que después pasa de mano en mano. */
+export function tazaObra(o: Obra) { for (const [a, b, c, d, k] of caraTaza()) o.quad(a, b, c, d, { c: k, s: false, seg: 9 }); for (let i = 0; i + 1 < ASA.length; i++) o.tubo(ASA[i], ASA[i + 1], 0.0115, 7, { c: i === 3 ? "#d8382c" : "#b8251c", s: false }); }

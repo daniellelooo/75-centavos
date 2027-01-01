@@ -8,7 +8,7 @@ export interface Camara { p: V3; a: V3; f: number; /** donde manda esta cámara 
 export interface Nivel { c: THREE.Vector3; v: number; meta: number; vel: number; parp: number; ritmo?: (t: number) => number }
 export interface DefCuarto {
   id: string; nombre: string; grupos: [V3, number][]; camaras: Camara[]; niebla: [V3, number, number, number]; reflejo?: boolean; limite: [number, number, number, number];
-  arma(o: Obra): void; listo?(c: Cuarto): void; toca?(c: Cuarto, dt: number, t: number): void; rim?: V3;
+  arma(o: Obra): void; listo?(c: Cuarto): void; toca?(c: Cuarto, dt: number, t: number): void; rim?: V3; /** hacia dónde se ve más bonito en los primeros planos */ fondo?: [number, number];
 }
 const P = new THREE.Vector3();
 

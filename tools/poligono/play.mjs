@@ -1,13 +1,15 @@
 // Juega Medianoche solo, de verdad y en Chrome: camina, habla, resuelve los acertijos, escribe las soluciones y avisa si se traba.
 // node tools/poligono/play.mjs <carpeta> [desde=intro] [hasta=libre] [prisa=8] [ancho=1280] [alto=720] [dpr=1] [limite=170]
-// Con prisa 3 o menos pasa los diálogos con la tecla y guarda una imagen de cada línea (FOTOS=no para que no).
+// Con prisa 3 o menos pasa los diálogos con la tecla, guarda una imagen de cada línea (FOTOS=no para que no, FOTOS=mal solo las que fallan)
+// y revisa que nada tape la cara de quien habla. LETRA=grande prueba con la letra grande.
 import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
 import { mkdirSync } from "node:fs";
+import { revisa } from "./revisa.mjs";
 const [dir, desde = "intro", hasta = "libre", prisa = "8", w = "1280", h = "720", dpr = "1", lim = "170"] = process.argv.slice(2), T0 = Date.now(), seg = () => ((Date.now() - T0) / 1000).toFixed(0), lento = +prisa <= 3, conFotos = process.env.FOTOS !== "no"; mkdirSync(dir, { recursive: true });
-const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] }), errs = []; let k = 0, sinSenal = 0, lineas = 0;
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] }), errs = []; let k = 0, sinSenal = 0, lineas = 0, malas = 0;
 try {
   const c = await b.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dpr }), p = await c.newPage(); await p.routeWebSocket(/localhost:5190/, () => {}); p.on("pageerror", (e) => { errs.push(e.message); console.log("ERROR", e.message, (e.stack ?? "").split("\n").slice(1, 3).join(" | ")); }); p.on("console", (m) => { if (m.type() === "error" && !/Content Security|404|Failed to load/.test(m.text())) { errs.push(m.text()); console.log("CONSOLA", m.text().slice(0, 300)); } });
-  await p.addInitScript(() => { try { sessionStorage.setItem("eternal.poligono.marca", "1"); } catch { /* nada */ } });
+  await p.addInitScript((g) => { try { sessionStorage.setItem("eternal.poligono.marca", "1"); if (g) localStorage.setItem("eternal.medianoche.ajustes", JSON.stringify({ letra: 1.2 })); } catch { /* nada */ } }, process.env.LETRA === "grande");
   await p.goto(`http://localhost:5190/medianoche/?prisa=${prisa}${desde === "intro" ? "" : `&etapa=${desde}`}`); await p.waitForFunction("window.J?.sala", null, { timeout: 60000 });
   const foto = async (n) => { if (!conFotos) return; for (let i = 0; i < 2; i++) try { await p.screenshot({ path: `${dir}/${String(++k).padStart(3, "0")}-${n}.jpg`, type: "jpeg", quality: 80, timeout: 40000 }); return; } catch { /* otra vez */ } };
   let etapa = "", sala = "", firma = "", visto = Date.now(), fin = false, t0 = Date.now(), voz = "";
@@ -20,7 +22,7 @@ try {
     const f = JSON.stringify([s.et, s.sala, s.modo, s.n, s.dia.slice(0, 50), s.ops, s.doc, s.ace, s.taller, s.sigue, s.meta, s.x, s.z]); if (f !== firma) { firma = f; visto = Date.now(); } else if (Date.now() - visto > 25000) { console.log("ATASCADO", JSON.stringify(s)); await foto("atasco"); break; }
     if (etapa === "libre" && s.modo === "libre") { await p.waitForTimeout(600); await foto("libre"); fin = true; }
     else if (s.tit) { if (lento) { await p.waitForTimeout(500); await foto("portada"); await p.keyboard.press("Enter"); } await p.waitForTimeout(300); }
-    else if (s.dia) { if (lento) { if (!s.lista) { await p.keyboard.press("Space"); await p.waitForTimeout(60); } if (s.dia !== voz) { voz = s.dia; lineas++; await foto(`${etapa}-${s.dia.split(":")[0].toLowerCase().replace(/\W+/g, "")}`); } await p.keyboard.press("Space"); } await p.waitForTimeout(40); }
+    else if (s.dia) { if (lento) { if (!s.lista) { await p.keyboard.press("Space"); await p.waitForTimeout(60); } if (s.dia !== voz) { voz = s.dia; lineas++; await p.waitForTimeout(140); const mal = await p.evaluate(revisa).catch((e) => [`revisa: ${e.message.slice(0, 160)}`]); if (mal.length) { malas++; console.log(`  MAL ${etapa} «${s.dia.slice(0, 70)}»  ${mal.join(" | ")}`); } if (mal.length || process.env.FOTOS !== "mal") await foto(`${etapa}-${s.dia.split(":")[0].toLowerCase().replace(/\W+/g, "")}`); } await p.keyboard.press("Space"); } await p.waitForTimeout(40); }
     else if (s.acto) { if (lento) { await p.waitForTimeout(350); await foto("acto"); await p.keyboard.press("Space"); } await p.waitForTimeout(150); }
     else if (s.pred) { await foto(`${etapa}-predice`); await p.keyboard.press("1"); await p.waitForTimeout(150); }
     else if (s.pie && !s.f31 && !s.doc) { await p.waitForTimeout(120); await foto(`${etapa}-${s.pie === "Seguir" ? "respuesta" : "panel"}`); await p.click(".velo .panel .pie .btn:last-child").catch(() => {}); await p.waitForTimeout(150); }
@@ -39,5 +41,5 @@ try {
       else { const meta = await p.evaluate(() => J.etapas.find((e) => e.id === J.etapa)?.sala); if (meta !== s.sala && s.negro < 0.5) { sinSenal++; console.log(`  SIN SEÑAL en ${s.sala} (${s.et}): «${s.dice}»`); const G = { computo: "sale", archivo: "sale", pasillo: meta === "archivo" ? "reja" : "torn", hall: meta === "oficinas" ? "sube" : "asc", oficinas: meta === "hall" ? "esc" : "asc", piso4: "asc", boveda: "asc", azotea: "asc" }; await p.evaluate((id) => { const q = J.lugar.puntos(J).find((x) => x.id === id); if (q) void J.usa(q); }, G[s.sala]); await p.waitForTimeout(600); } else await p.waitForTimeout(150); }
     } else await p.waitForTimeout(80);
   }
-  const r = await p.evaluate(() => ({ et: J.etapa, n: J.hechas, ban: J.banderas.size, pis: J.pistas, obj: J.objetos, fin: ST.data.finished, taza: localStorage.getItem("eternal.tazas.v1") })); console.log(JSON.stringify(r)); console.log(`${seg()}s, ${k} capturas, ${lineas} líneas, sin señal ${sinSenal}, errores: ${errs.length || "ninguno"}${fin ? "" : "  NO LLEGÓ"}`); void t0;
+  const r = await p.evaluate(() => ({ et: J.etapa, n: J.hechas, ban: J.banderas.size, pis: J.pistas, obj: J.objetos, fin: ST.data.finished, taza: localStorage.getItem("eternal.tazas.v1") })); console.log(JSON.stringify(r)); console.log(`${seg()}s, ${k} capturas, ${lineas} líneas, ${malas} con problemas, sin señal ${sinSenal}, errores: ${errs.length || "ninguno"}${fin ? "" : "  NO LLEGÓ"}`); void t0;
 } finally { await b.close(); }

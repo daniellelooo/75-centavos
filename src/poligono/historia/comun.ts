@@ -11,12 +11,14 @@ export async function encuentraTaza(j: Partida) {
   const n = +(j.ex.neb ?? "0"); j.ex.neb = String(n + 1); j.guarda();
   if (n === 0) { await j.piensa("Nébula, California. Quebraron y el banco les compró los computadores por kilo.", "normal"); return; }
   if (n === 1 && !j.ya("fin")) { await j.piensa("Hay algo envuelto en periódico, al fondo. Está en inglés: «liquidación total».", "sorpresa"); return; }
-  await j.di([["camilo", "Una taza roja. Con un golpe en el borde.", "sorpresa", { cam: "amplia" }], ["camilo", "Se bebe por el otro lado.", "alegre", { cam: "igual" }]]); registraTaza(); await j.recibe("taza"); j.marca("taza.sola");
+  const t = j.sala.parte("tazaN"); j.corta(T([-3.42, 1.5, 1.86], [-4.08, 0.99, 1.43], 30)); t.visible = true; son("papel"); await j.espera(1.1); await j.di([["camilo", "Una taza roja. Con un golpe en el borde.", "sorpresa", { cam: "igual" }]], { deja: true }); t.visible = false; await j.di([["camilo", "Se bebe por el otro lado.", "alegre", { lleva: "taza" }]], { deja: true }); await j.espera(0.3); j.yo.toma(null); registraTaza(); await j.recibe("taza"); j.marca("taza.sola");
 }
 export async function greca(j: Partida) {
-  son("greca"); const n = +(j.ex.tintos ?? "0"); j.ex.tintos = String(n + 1); j.guarda(); await j.espera(0.5);
-  const t = j.ya("fin") ? "El primer tinto del 2000. Sabe igual que el último del 99." : ["Un tinto. Caliente, oscuro y con opinión. Partida guardada.", "Otro tinto. Este ya es por los nervios. Partida guardada.", "Tercer tinto. Oigo los colores. Partida guardada.", "La greca me mira con respeto. Partida guardada."][Math.min(3, n)]; await j.piensa(t, n > 1 ? "sorpresa" : "alegre");
+  son("greca"); const n = +(j.ex.tintos ?? "0"); j.ex.tintos = String(n + 1); j.guarda(); await j.espera(0.5); j.yo.toma("tinto");
+  const t = j.ya("fin") ? "El primer tinto del 2000. Sabe igual que el último del 99." : ["Un tinto. Caliente, oscuro y con opinión. Partida guardada.", "Otro tinto. Este ya es por los nervios. Partida guardada.", "Tercer tinto. Oigo los colores. Partida guardada.", "La greca me mira con respeto. Partida guardada."][Math.min(3, n)]; await j.piensa(t, n > 1 ? "sorpresa" : "alegre"); j.yo.toma(null);
 }
+/** Wilson asoma la cara entera por el hueco del estante: está subido en un banco. Después queda libre, al lado del citófono del archivo. */
+export function wilsonEnArchivo(j: Partida) { if (j.hechas >= 3) return j.lleva("wilson", "archivo", 3.72, -2.62, -0.1, "atras", "serio"); const W = j.lleva("wilson", "archivo", -1.2, -1.06, 0, "quieto", "serio"); W.pos.y = 0.24; return W; }
 export const REMOTO = { beatriz: { sala: "cabina", toma: T([0.2, 1.52, 1.75], [0, 1.4, -0.1], 30) }, wilson: { sala: "archivo", toma: T([-1.05, 1.58, 0.75], [-1.2, 1.53, -1.06], 30) } };
 /** Quién contesta el citófono y qué aconseja, según la noche. */
 export async function consejo(j: Partida) {

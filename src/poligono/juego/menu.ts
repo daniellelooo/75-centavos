@@ -1,16 +1,17 @@
 // El menú de la consola: libreta, objetos, mapa, tarjeta de memoria y opciones.
+import { TITILA } from "../motor/motas";
 import { concentra, son, volumen } from "../audio";
 import { PISTAS } from "../historia/pistas";
 import { OBJETOS, Visor } from "../mundo/objetos";
 import { AJUSTES, boton, guardaAjustes, h, limpio, rico } from "../ui/ui";
 import { MS, type Partida } from "./partida";
 
-export const aplica = () => { document.documentElement.style.setProperty("--letra", String(AJUSTES.letra)); document.body.classList.toggle("tubo", AJUSTES.lineas); volumen(AJUSTES.volumen, AJUSTES.musica); };
+export const aplica = () => { TITILA.si = !AJUSTES.quieto; const r = document.documentElement.style; r.setProperty("--letra", String(AJUSTES.letra)); r.setProperty("--texto", String(AJUSTES.letra > 1 ? 1.15 : AJUSTES.letra < 1 ? 0.92 : 1)); document.body.classList.toggle("tubo", AJUSTES.lineas); volumen(AJUSTES.volumen, AJUSTES.musica); };
 export function opciones(E: HTMLElement) {
   const fila = (t: string, n: HTMLElement) => { const f = h("div", "fila"); f.append(h("span", "", t), n); E.append(f); }, rango = (v: number, t: string, fn: (v: number) => void) => { const i = h("input"); i.type = "range"; i.min = "0"; i.max = "1"; i.step = "0.05"; i.value = String(v); i.setAttribute("aria-label", t); i.addEventListener("input", () => { fn(+i.value); aplica(); guardaAjustes(); }); i.addEventListener("change", () => son("cursor")); return i; };
   const seg = <V,>(ops: [V, string][], v: V, fn: (v: V) => void) => { const s = h("div", "seg"); for (const [k, n] of ops) { const b = boton(n, "", () => { fn(k); for (const x of s.children) x.setAttribute("aria-pressed", String(x === b)); aplica(); guardaAjustes(); }); b.setAttribute("aria-pressed", String(k === v)); s.append(b); } return s; };
   fila("Volumen general", rango(AJUSTES.volumen, "Volumen general", (v) => (AJUSTES.volumen = v))); fila("Música", rango(AJUSTES.musica, "Música", (v) => (AJUSTES.musica = v)));
-  fila("Velocidad del texto", seg([[0.6, "Lenta"], [1, "Normal"], [1.8, "Rápida"], [99, "De una"]], AJUSTES.texto, (v) => (AJUSTES.texto = v))); fila("Letra del código", seg([[0.9, "Pequeña"], [1, "Normal"], [1.2, "Grande"]], AJUSTES.letra, (v) => (AJUSTES.letra = v)));
+  fila("Velocidad del texto", seg([[0.6, "Lenta"], [1, "Normal"], [1.8, "Rápida"], [99, "De una"]], AJUSTES.texto, (v) => (AJUSTES.texto = v))); fila("Tamaño de la letra", seg([[0.9, "Pequeña"], [1, "Normal"], [1.2, "Grande"]], AJUSTES.letra, (v) => (AJUSTES.letra = v)));
   fila("Camilo", seg([[false, "Camina"], [true, "Corre"]], AJUSTES.correr, (v) => (AJUSTES.correr = v))); fila("Movimiento", seg([[false, "Completo"], [true, "Reducido"]], AJUSTES.quieto, (v) => (AJUSTES.quieto = v))); fila("Líneas de televisor", seg([[false, "No"], [true, "Sí"]], AJUSTES.lineas, (v) => (AJUSTES.lineas = v)));
 }
 const PISOS: [string, string, string][] = [["azotea", "Azotea", "Antena y letrero"], ["piso4", "4", "Pensiones y guardería"], ["", "3", "Muebles viejos. Cerrado desde 1996"], ["oficinas", "2", "Oficinas y fachada"], ["hall", "1", "Hall principal"], ["pasillo", "S", "Cómputo, pasillo y archivo"], ["boveda", "S2", "Bóveda"]];

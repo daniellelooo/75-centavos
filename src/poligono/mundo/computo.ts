@@ -1,6 +1,6 @@
 // Sótano: la sala de cómputo. Aquí empieza la noche.
 import type { DefCuarto } from "./cuarto";
-import { arbolito, cajon, carton, citofono, crt, emergencia, extintor, fluorescente, greca, guirnalda, impresora, lampara, mesa, rack, radiograbadora, reloj, silla, teclado, telefono } from "./cosas";
+import { arbolito, cajon, carton, citofono, crt, emergencia, extintor, fluorescente, greca, guirnalda, impresora, lampara, mesa, rack, radiograbadora, reloj, silla, teclado, telefono, tazaObra } from "./cosas";
 
 /** amb, fluorescente, emergencia, pantallas, navidad cálida, navidad fría, lámpara verde, pilotos */
 export const LUZ = { amb: 0, fluo: 1, emer: 2, pant: 3, nav: 4, nav2: 5, lamp: 6, pilo: 7 } as const;
@@ -33,6 +33,8 @@ export const COMPUTO: DefCuarto = {
     // el inventario: monitores por contar
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4 - i; j++) for (const k of [0, 1]) { if (i > 1 && k) continue; crt(o, -4.18 + k * 0.5 + (i % 2) * 0.02, i * 0.43, -1.35 + j * 0.52 + i * 0.26, Math.PI / 2 + ((i * 7 + j * 3 + k) % 3 - 1) * 0.07, { c: ["#d8cfb2", "#cfc9b6", "#e0d6b6", "#c8c0a4"][(i + j + k) % 4], sello: true }); } o.choca(-3.9, -0.57, 1.1, 2.1);
     carton(o, -4.08, 0, 1.35, Math.PI / 2, 0.7, 0.52, 0.62, "nebula"); carton(o, -4.1, 0.52, 1.4, Math.PI / 2 + 0.12, 0.6, 0.42, 0.52, "nebula"); carton(o, -3.35, 0, 1.55, 1.2, 0.5, 0.36, 0.4, "cajaBanco"); carton(o, -4.15, 0, 2.75, Math.PI / 2, 0.6, 0.45, 0.55, "cajaBanco"); carton(o, -3.5, 0, 2.95, Math.PI / 2 - 0.3, 0.56, 0.4, 0.5, "nebula");
+    // la taza que venía en la caja, todavía sobre el periódico
+    o.parte("tazaN", [0, 0, 0], () => o.con(-4.06, 0.945, 1.43, 0.99, () => { for (const [a, b, r, h] of [[0.17, 0.13, 0.2, 0.004], [0.13, 0.16, 1.1, 0.02], [0.12, 0.1, 2.3, 0.032]]) o.con(0, 0, 0, r, () => o.quad([-a, h, b], [a, h * 0.3, b * 0.8], [a * 0.8, h, -b], [-a * 0.9, h * 1.6, -b * 0.9], { t: "papel", uv: [0, 0, 1, 0.8], c: "#e6e0cc", c2: "#c8c0a8", s: false, seg: 0.06 })); o.con(0, 0.022, 0, 0, () => tazaObra(o), 1.25); }));
     // rincón del café y puerta
     greca(o, 3.9, 2.35, -Math.PI / 2, L.pilo); o.luz(L.pilo, [3.6, 1.1, 2.2], 0.5, 1.6); extintor(o, 4.48, 0.75, 0.95, -Math.PI / 2); emergencia(o, 4.58, 2.52, -0.98, -Math.PI / 2, L.emer); citofono(o, 4.58, 1.3, 0.56, -Math.PI / 2, L.pilo); o.quad([4.585, 1.4, 1.5], [4.585, 1.4, 2.1], [4.585, 2.1, 2.1], [4.585, 2.1, 1.5], { t: "afiche", lleno: true, s: false, seg: 1 });
     o.parte("hoja", [4.62, 0, -1.5], () => o.caja(4.64, 0.01, -0.98, 0.07, 2.13, 1.04, { c: "#7fa3a2", seg: 0.5, s: false, por: { x: { t: "puerta", lleno: true, c: "#ffffff", c2: "#a8b6b4" } } })); for (const z of [-1.53, -0.43]) o.caja(4.58, 0, z, 0.1, 2.2, 0.07, { c: "#e0b24a", seg: 0.6, s: false }); o.caja(4.58, 2.14, -0.98, 0.1, 0.07, 1.17, { c: "#e0b24a", seg: 0.6, s: false });

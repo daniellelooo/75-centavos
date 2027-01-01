@@ -2,7 +2,9 @@
 import * as THREE from "three";
 import { G, SALTO, color, hex, type V3 } from "./base";
 
-interface Mota { p: THREE.Vector3; v: THREE.Vector3; c: V3; t: number; d: number; s: number; g: number; r: number; }
+interface Mota { p: THREE.Vector3; v: THREE.Vector3; c: V3; t: number; d: number; s: number; g: number; r: number; /** titila antes de apagarse */ b?: boolean }
+/** Con «reducir movimiento» las chispas se apagan sin titilar. */
+export const TITILA = { si: true };
 /** Puntos sueltos con vida, peso y roce. */
 export class Motas extends THREE.Points {
   private L: Mota[] = []; private gp: THREE.BufferAttribute; private gc: THREE.BufferAttribute; private gs: THREE.BufferAttribute;
@@ -11,13 +13,16 @@ export class Motas extends THREE.Points {
     super(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: suma ? THREE.AdditiveBlending : THREE.NormalBlending, uniforms: { uRes: G.uRes, uSalto: G.uSalto, uEspejo: G.uEspejo }, vertexShader: `attribute vec3 aCol; attribute float aT; ${SALTO} varying vec3 vC; void main(){ vec4 p = salta(projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.)); gl_Position = p; gl_PointSize = aT <= 0. ? 0. : max(1., aT * uRes.y * projectionMatrix[1][1] * .5 / p.w); vC = aCol; }`, fragmentShader: "varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.); }" }));
     this.gp = P; this.gc = C; this.gs = S; this.frustumCulled = false; this.renderOrder = 8; g.setDrawRange(0, 0);
   }
-  echa(p: V3 | THREE.Vector3, v: V3, c: string | V3, d = 1, s = 0.02, g = 0, r = 0) { if (this.L.length >= this.tope) this.L.shift(); this.L.push({ p: Array.isArray(p) ? new THREE.Vector3(...p) : p.clone(), v: new THREE.Vector3(...v), c: color(c), t: 0, d, s, g, r }); }
-  /** Un volador que estalla en bola. */
-  estalla(p: V3, c: string[], n = 70, f = 5, d = 1.7, s = 0.16) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.2832, b = Math.acos(2 * Math.random() - 1), q = f * (0.72 + Math.random() * 0.34); this.echa(p, [Math.sin(b) * Math.cos(a) * q, Math.cos(b) * q, Math.sin(b) * Math.sin(a) * q], hex(c[i % c.length]), d * (0.7 + Math.random() * 0.5), s, 1.5, 1.1); } }
+  echa(p: V3 | THREE.Vector3, v: V3, c: string | V3, d = 1, s = 0.02, g = 0, r = 0, b = false) { if (this.L.length >= this.tope) this.L.shift(); this.L.push({ p: Array.isArray(p) ? new THREE.Vector3(...p) : p.clone(), v: new THREE.Vector3(...v), c: color(c), t: 0, d, s, g, r, b }); }
+  /** Un volador que estalla en bola: rayos parejos, cada uno con su cola, y un corazón de otro color. */
+  estalla(p: V3, c: string[], n = 70, f = 5, d = 1.7, s = 0.16) {
+    const bola = (m: number, q0: number, k: string, colas: number) => { const gira = Math.random() * 6.28, H = hex(k); for (let i = 0; i < m; i++) { const y = 1 - (2 * (i + 0.5)) / m, r = Math.sqrt(1 - y * y), a = i * 2.39996 + gira, q = q0 * (0.95 + Math.random() * 0.1), vida = d * (0.86 + Math.random() * 0.26); for (let j = 0; j < colas; j++) { const e = q * (1 - j * 0.085), l = 1.15 - j * 0.2; this.echa(p, [r * Math.cos(a) * e, y * e, r * Math.sin(a) * e], [H[0] * l, H[1] * l, H[2] * l], vida * (1 - j * 0.06), s * (1 - j * 0.09), 1.5, 1.1, j === 0); } } };
+    bola(Math.round(n * 0.46), f, c[0], 5); bola(Math.round(n * 0.2), f * 0.52, c[c.length - 1], 3); this.echa(p, [0, 0, 0], [1.6, 1.5, 1.4], 0.16, s * 7);
+  }
   get hay() { return this.L.length; }
   toca(dt: number) {
     for (const m of this.L) { m.t += dt; const k = Math.exp(-m.r * dt); m.v.multiplyScalar(k); m.v.y -= m.g * dt; m.p.addScaledVector(m.v, dt); } this.L = this.L.filter((m) => m.t < m.d);
-    const P = this.gp.array as Float32Array, C = this.gc.array as Float32Array, S = this.gs.array as Float32Array; this.L.forEach((m, i) => { const q = 1 - m.t / m.d; P[i * 3] = m.p.x; P[i * 3 + 1] = m.p.y; P[i * 3 + 2] = m.p.z; C[i * 3] = m.c[0] * q; C[i * 3 + 1] = m.c[1] * q; C[i * 3 + 2] = m.c[2] * q; S[i] = m.s; }); this.geometry.setDrawRange(0, this.L.length); this.gp.needsUpdate = this.gc.needsUpdate = this.gs.needsUpdate = true;
+    const P = this.gp.array as Float32Array, C = this.gc.array as Float32Array, S = this.gs.array as Float32Array; this.L.forEach((m, i) => { let q = 1 - m.t / m.d; if (m.b && q < 0.42 && TITILA.si) q *= (i * 7 + Math.floor(m.t * 18)) % 3 ? 1.5 : 0.25; P[i * 3] = m.p.x; P[i * 3 + 1] = m.p.y; P[i * 3 + 2] = m.p.z; C[i * 3] = m.c[0] * q; C[i * 3 + 1] = m.c[1] * q; C[i * 3 + 2] = m.c[2] * q; S[i] = m.s; }); this.geometry.setDrawRange(0, this.L.length); this.gp.needsUpdate = this.gc.needsUpdate = this.gs.needsUpdate = true;
   }
 }
 
