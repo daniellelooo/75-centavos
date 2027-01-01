@@ -38,3 +38,6 @@ body { background: #17a589; }
 
 @media (max-width: 1160px) { .carteles { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 30px; } }
 @media (max-width: 760px) { .cuarto { padding-top: 96px; } .carteles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; } .cartel { min-height: 300px; padding: 20px 14px 15px; } .cartel img { width: calc(100% + 28px); margin-inline: -14px; } .repisa { grid-template-columns: 1fr; } .tabla { padding-inline: 8px; } .datos { grid-template-columns: 1fr; } }
+
+.adios { margin-top: 34px; } .adios button { font: 800 17px/1.2 "Gabarito Variable", sans-serif; padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.adios p { max-width: 62ch; } .adios p button { padding: 11px 16px; margin: 12px 8px 0 0; border-radius: 13px; background: var(--crema); text-decoration: none; box-shadow: 0 4px 0 var(--tinta); } .adios .si-borrar { background: var(--rojo); }

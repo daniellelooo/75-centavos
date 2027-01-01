@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacidad: qué guardamos y cómo se borra | Eternal Games</title>
+    <meta name="description" content="Se puede jugar todo sin cuenta y sin dar ningún dato. Qué guarda Eternal Games, dónde queda y cómo se borra." />
+    <meta name="theme-color" content="#ffcc1a" />
+    <link rel="canonical" href="https://75-centavos.vercel.app/privacidad/" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Eternal Games" />
+    <meta property="og:title" content="Qué guardamos y qué no" />
+    <meta property="og:description" content="Se puede jugar todo sin cuenta y sin dar ningún dato. Qué guarda Eternal Games, dónde queda y cómo se borra." />
+    <meta property="og:url" content="https://75-centavos.vercel.app/privacidad/" />
+    <meta property="og:image" content="https://75-centavos.vercel.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/src/landing/edificio.css" />
+    <link rel="stylesheet" href="/src/privacidad/privacidad.css" />
+  </head>
+  <body>
+    <header class="barra">
+      <a class="marca" href="/">Eternal Games</a>
+      <nav>
+        <a href="/#historias">Historias</a>
+        <a href="/caso/">Caso del día</a>
+        <a href="/retos/">Retos</a>
+        <span id="cuenta" class="cuenta"></span>
+        <a class="jugar" href="/maqueta/">Jugar</a>
+      </nav>
+    </header>
+    <main>
+      <section class="entra">
+        <h1>Qué guardamos y qué no</h1>
+        <p>Se puede jugar todo sin cuenta y sin darnos ningún dato. Aquí está lo que se guarda, dónde queda y cómo se borra.</p>
+      </section>
+      <section class="hoja aqui">
+        <h2>Si juegas sin cuenta</h2>
+        <p>Tus partidas, los retos resueltos, los casos del día y tus ajustes quedan en este navegador. No salen de aquí. Si borras los datos del navegador o juegas en una ventana privada, se pierden.</p>
+        <div id="guardado" aria-live="polite"><p>Para ver lo que hay guardado ahora mismo hace falta JavaScript.</p></div>
+      </section>
+      <section class="hoja">
+        <h2>Si creas una cuenta</h2>
+        <p>Sirve para seguir la partida en otro computador. Entonces guardamos esto:</p>
+        <ul>
+          <li><b>Tu correo</b> y lo que comparta Google si entras con esa cuenta: tu nombre y tu foto. De la entrada se encarga un servicio llamado Clerk.</li>
+          <li><b>Tu perfil:</b> nombre visible, alias y la fecha en que empezaste.</li>
+          <li><b>Una copia de tus partidas,</b> con el código que escribiste, las misiones que llevas, tu rango y el tiempo jugado. Quedan en una base de datos de Neon.</li>
+        </ul>
+        <p>Usamos esos datos para guardar tu avance y mostrar tu perfil. Para nada más.</p>
+      </section>
+      <section class="hoja">
+        <h2>Quién ve tu perfil</h2>
+        <p>El perfil empieza abierto: quien tenga el enlace ve tu nombre visible, tu alias y tu avance. Tu correo no aparece. Puedes cerrarlo en <a href="/perfil/">Tu perfil</a> quitando la marca de «Perfil público».</p>
+      </section>
+      <section class="hoja">
+        <h2>Lo que aquí no hay</h2>
+        <ul>
+          <li>Anuncios.</li>
+          <li>Programas que te sigan o cuenten tus clics.</li>
+          <li>Venta ni préstamo de tus datos.</li>
+          <li>Servidores que ejecuten tu código: corre en tu propio navegador.</li>
+        </ul>
+        <p>El sitio está alojado en Vercel, que registra datos técnicos de cada visita, como la dirección IP, para que funcione y para protegerlo.</p>
+      </section>
+      <section class="hoja">
+        <h2>Borrar tus datos</h2>
+        <p>Lo de este navegador se borra arriba, con el botón. Lo de la cuenta se borra en <a href="/perfil/">Tu perfil</a>, con «Borrar mi cuenta»: se van la cuenta, el perfil y las partidas de la nube, y no se puede deshacer.</p>
+        <p>En Colombia, la Ley 1581 de 2012 te da derecho a conocer, corregir y borrar tus datos, y a quejarte ante la Superintendencia de Industria y Comercio si no te respondemos. Para pedir algo o preguntar, escríbenos por Instagram a <a href="https://www.instagram.com/eternalgrowth__/" rel="noopener">@eternalgrowth__</a>.</p>
+      </section>
+      <section class="hoja">
+        <h2>Si eres menor de edad</h2>
+        <p>Juega tranquilo, que para eso no hace falta cuenta. Si quieres una, créala con permiso de tu mamá, tu papá o quien te cuide.</p>
+        <p class="nota">Esta página se revisó el 1 de enero de 2027. Si cambia algo importante, lo diremos aquí.</p>
+      </section>
+    </main>
+    <footer>
+      <div>
+        <a class="marca" href="/">Eternal Games</a>
+        <p>Un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
+      </div>
+      <nav aria-label="Historias"><b>Historias</b><a href="/maqueta/">75 Centavos</a><a href="/diez-dias/">Diez días</a><a href="/la-consulta/">La consulta</a><a href="/codigo-cuervo/">Código Cuervo</a><a href="/medianoche/">Medianoche</a></nav>
+      <nav aria-label="Practicar"><b>Practicar</b><a href="/caso/">El caso del día</a><a href="/retos/">Retos de programación</a><a href="/#como">Cómo se juega</a><a href="/perfil/">Tu perfil</a><a href="/privacidad/">Privacidad</a></nav>
+    </footer>
+    <script type="module" src="/src/privacidad/main.ts"></script>
+  </body>
+</html>

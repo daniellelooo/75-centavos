@@ -1,10 +1,18 @@
 // Mi perfil: leerlo (se crea solo la primera vez) y cambiar alias, nombre o si es público.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { ensurePerfil, json, sql, userIdOf } from "./_lib.js";
+import { clerk, ensurePerfil, json, sql, userIdOf } from "./_lib.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const userId = await userIdOf(req);
   if (!userId) return json(res, 401, { error: "sin sesión" });
+  // Borrar la cuenta: primero lo nuestro (las partidas caen en cascada) y después la entrada en Clerk.
+  // Si lo segundo falla ya no queda nada guardado aquí, y se puede repetir.
+  if (req.method === "DELETE") {
+    await sql`delete from perfiles where user_id = ${userId}`;
+    try { await clerk.users.deleteUser(userId); } catch { return json(res, 502, { error: "Tus partidas ya se borraron, pero la cuenta no. Prueba otra vez en un momento." }); }
+    return json(res, 200, { ok: true });
+  }
+
   const perfil = await ensurePerfil(userId);
   if (req.method === "GET") {
     // el dueño ve su progreso aunque el perfil sea privado

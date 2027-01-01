@@ -68,7 +68,14 @@ async function propio(): Promise<void> {
     <label class="si ancho"><input type="checkbox" name="publico" ${yo.publico ? "checked" : ""} />Perfil público: cualquiera con el enlace puede verlo</label>
     <div class="fila ancho"><code>${esc(enlace)}</code><button type="button" class="copiar">Copiar enlace</button></div>
     <div class="fila ancho"><button class="boton" type="submit">Guardar</button><span class="aviso" aria-live="polite"></span></div>
-  </form></section>`);
+  </form><div class="adios"><button type="button" class="borrar">Borrar mi cuenta</button><p hidden>Se borran la cuenta, el perfil y las partidas de la nube. No se puede deshacer. Lo que está en este navegador se queda. <button type="button" class="si-borrar">Sí, borrar todo</button> <button type="button" class="no-borrar">Mejor no</button></p></div></section>`);
+  const adios = root.querySelector<HTMLElement>(".adios")!, seguro = adios.querySelector("p")!;
+  adios.onclick = async (e) => {
+    const b = (e.target as HTMLElement).closest("button"); if (!b) return;
+    if (!b.matches(".si-borrar")) { seguro.hidden = !seguro.hidden; return; }
+    b.disabled = true; b.textContent = "Borrando...";
+    try { await api("/api/perfil", { method: "DELETE" }); await clerk.signOut().catch(() => undefined); location.href = "/perfil/"; } catch (err) { b.disabled = false; b.textContent = "Probar otra vez"; seguro.firstChild!.textContent = `${(err as Error).message} `; }
+  };
   const form = root.querySelector("form")!, aviso = form.querySelector<HTMLElement>(".aviso")!;
   form.querySelector<HTMLButtonElement>(".copiar")!.onclick = async () => { await navigator.clipboard.writeText(enlace).catch(() => undefined); aviso.textContent = "Enlace copiado."; };
   form.onsubmit = async (e) => {

@@ -43,6 +43,7 @@ export default defineConfig({
         perfil: resolve(__dirname, "perfil/index.html"),
         retos: resolve(__dirname, "retos/index.html"),
         caso: resolve(__dirname, "caso/index.html"),
+        privacidad: resolve(__dirname, "privacidad/index.html"),
         "diez-dias": resolve(__dirname, "diez-dias/index.html"),
         "la-consulta": resolve(__dirname, "la-consulta/index.html"),
         "codigo-cuervo": resolve(__dirname, "codigo-cuervo/index.html"),
