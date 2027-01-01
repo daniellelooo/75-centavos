@@ -8,6 +8,7 @@ import { freeDesk } from "../play/libre";
 import { punches } from "../props/card";
 import { bill, cup, plane, rain, teletype } from "../props/things";
 import { settings } from "../settings";
+import { empieza } from "../../shared/conteo";
 import { sound } from "../sound";
 import { AUTO, block, clearLayer, jolt, now, params, redraw, show, sleep, view, VH, VW, type Scene } from "../stage";
 import { indexOf, reread, STEPS } from "../story";
@@ -28,7 +29,7 @@ function big(c: Ctx, x: number, y: number, w: number, h: number, blurb: boolean)
 }
 class Cover implements Scene {
   edge = K; keys = new Keys(); private z = 0; private bg!: HTMLCanvasElement; private man!: HTMLCanvasElement; private girl: HTMLCanvasElement[] = []; private at = 0;
-  constructor(private bare = false, private seen = false) {}
+  constructor(private bare = false, private seen = false, private social = false) {}
   step(t: number) { if (settings.calm || t - this.at < 80) return false; this.at = t; return true; }
   private make() {
     if (this.z === view.z) return; this.leave(); this.z = view.z;
@@ -45,7 +46,7 @@ class Cover implements Scene {
     this.make(); c.fillStyle = K; c.fillRect(-400, -400, VW + 800, VH + 800); c.drawImage(this.bg, 0, 0, VW, VH); if (!settings.calm) { c.save(); c.beginPath(); c.rect(0, 0, VW, VH); c.clip(); rain(c, VW, VH, t, 46, PAPER, 0.2); c.restore(); }
     // billetes que se escapan y el hombre que cae
     [[806, 392, 0.3, 1], [676, 300, 0.25, 2], [956, 300, 0.27, 3], [700, 452, 0.34, 4]].forEach(([x, y, k, s]) => at(c, x + Math.sin(t / 900 + s * 2) * 10, y + Math.cos(t / 700 + s) * 7, k, () => bill(c, "20", "L-0418"), Math.sin(t / 1100 + s * 1.7) * 0.5 + s * 0.4)); const a = settings.calm ? 0.06 : Math.sin(t / 1500) * 0.07 + 0.03; c.save(); c.translate(842, 60); c.rotate(a); c.drawImage(this.man, -174, -74, 347, 533); c.restore();
-    c.drawImage(this.girl[t % 5200 < 130 && !settings.calm ? 1 : 0], 740, 196, 760, 760); this.letters(c); if (!this.bare) { big(c, 34, 536, 742, 250, !this.seen); this.keys.draw(c); }
+    c.drawImage(this.girl[t % 5200 < 130 && !settings.calm ? 1 : 0], 740, 196, 760, 760); this.letters(c); if (this.social) { big(c, 34, 562, 742, 176, false); print(c, "Aprende SQL jugando una novela gráfica.", 72, 676, 28); print(c, "Gratis, en español y desde el navegador.", 72, 713, 28); } else if (!this.bare) { big(c, 34, 536, 742, 250, !this.seen); this.keys.draw(c); }
   }
   private letters(c: Ctx) {
     const z = Math.min(182, (182 * 640) / wordWidth("CONSULTA", { size: 182, weight: 0.21 })); poly(c, K, [[36, 36], [172, 34], [174, 170], [38, 172]]); slab(c, PAPER, [[26, 24], [160, 22], [162, 158], [28, 160]], 6); word(c, "Nº 1", 46, 40, { size: 46, weight: 0.2, color: hot() }); print(c, "OCT. 1974", 42, 116, 19); print(c, "GRATIS", 42, 142, 19);
@@ -54,8 +55,8 @@ class Cover implements Scene {
   }
   leave() { for (const q of [this.bg, this.man, ...this.girl]) if (q) q.width = 1; this.z = 0; }
 }
-/** Solo el dibujo, sin botones: para el cartel de compartir. */
-export const poster = () => show(() => new Cover(true), { kind: "corte", theme: "tres" });
+/** Solo el dibujo, sin botones. Con `social`, la tarjeta dice de qué va: es la imagen que se comparte. */
+export const poster = (social = false) => show(() => new Cover(true, false, social), { kind: "corte", theme: "tres" });
 
 /** Enseña la portada y devuelve desde dónde se juega. */
 export async function cover(): Promise<string> {
@@ -64,7 +65,7 @@ export async function cover(): Promise<string> {
     const act = STEPS[i]?.act ?? 0, K1 = s.keys, k = (t: string, x: number, y: number, w: number, h: number, size: number, f: () => void, col?: () => string) => K1.add(t, x, y, w, h, f, { size, col });
     const first = going ? k(`SEGUIR · ${act ? `ACTO ${act}` : "PRÓLOGO"}`, 70, 614, 340, 70, 36, () => end(own.step), () => hot()) : k(story.data.finished ? "LEER DESDE EL PRINCIPIO" : "EMPEZAR", 70, 614, 340, 70, 38, () => (story.data.finished ? ask(() => end("nuevo")) : end("prologo")), () => hot());
     k("OPCIONES", 434, 614, 146, 70, 25, () => open(() => options(close))); k("SALIR", 604, 614, 138, 70, 25, () => { location.href = "/"; }); if (seen) { k("VOLVER A LEER", 70, 712, 206, 48, 23, () => open(() => shelf((id) => { close(); end(`leer:${id}`); }))); if (story.data.finished) k("CONSOLA LIBRE", 300, 712, 206, 48, 23, () => end("consola")); else k("DESDE EL PRINCIPIO", 300, 712, 240, 48, 23, () => ask(() => end("nuevo"))); }
-    if (!AUTO) first.el.focus({ preventScroll: true }); else void sleep(1200).then(() => first.el.click()); const v = await pick; block(false); clearLayer(); sound.sfx("papel"); if (v.startsWith("leer:")) { await reread(v.slice(5)); continue; } if (v === "consola") { await freeDesk({ theme: "enero", leave: "VOLVER" }); continue; } if (v === "nuevo") { restart(); return "prologo"; } return v;
+    if (!AUTO) first.el.focus({ preventScroll: true }); else void sleep(1200).then(() => first.el.click()); const v = await pick; block(false); clearLayer(); sound.sfx("papel"); if (v.startsWith("leer:")) { await reread(v.slice(5)); continue; } if (v === "consola") { await freeDesk({ theme: "enero", leave: "VOLVER" }); continue; } if (v === "nuevo") { restart(); empieza("la-consulta", story.data.done); return "prologo"; } empieza("la-consulta", story.data.done); return v;
   }
 }
 /** Antes de borrar, se pregunta. */
