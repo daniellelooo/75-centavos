@@ -2,7 +2,7 @@
 import { sound } from "./sound";
 import type { Place } from "./sound/effects";
 import { clearLayer, params, skip } from "./stage";
-import { auto, own, save, story } from "./game";
+import { auto, beats, own, save, story } from "./game";
 import { A1 } from "./scenes/acto1";
 import { A2 } from "./scenes/acto2";
 import { A3 } from "./scenes/acto3";
@@ -29,14 +29,14 @@ export const STEPS: Step[] = [
 /** Qué se oye de fondo en cada escena. Donde no dice nada, la sala de la máquina. */
 const PLACES: Record<string, Place> = { prologo: "avion", "a2-abre": "lluvia", "lc5-antes": "lluvia", "a2-vuela": "avion", "a2-noche": "lluvia", "a2-busca": "lluvia", "a2-llaves": "lluvia", "a2-tablero": "lluvia", "a2-cierra": "lluvia", "lc12-antes": "lluvia", "a3-confiesa": "lluvia", "ep-ventana": "calle", "ep-nombre": "calle", "ep-carta": "calle", "ep-verdad": "calle" };
 export const indexOf = (id: string) => STEPS.findIndex((x) => x.id === id);
-/** Cuenta la historia desde un paso. Devuelve si se llegó al final. */
-export async function tell(from: string): Promise<boolean> {
-  story.data.introSeen = true;
+/** Cuenta la historia desde un paso. Con `go` se sigue la partida guardada: se entra en la página que se dejó a medias. Devuelve si se llegó al final. */
+export async function tell(from: string, go = false): Promise<boolean> {
+  story.data.introSeen = true; let seen = go && own.step === from ? own.beat : 0;
   for (let i = Math.max(0, indexOf(from)); i < STEPS.length; i++) {
-    const st = STEPS[i]; own.step = st.id; own.top = Math.max(own.top, i); auto.step = st.id; if (st.act === 4) { story.data.done = Math.max(story.data.done, 12); story.data.finished = true; } save(); skip.on = false; sound.place(PLACES[st.id] ?? "sala"); await st.run(); skip.on = false; clearLayer();
+    const st = STEPS[i]; own.step = st.id; beats(seen); seen = 0; own.top = Math.max(own.top, i); auto.step = st.id; if (st.act === 4) { story.data.done = Math.max(story.data.done, 12); story.data.finished = true; } save(); skip.on = false; sound.place(PLACES[st.id] ?? "sala"); await st.run(); skip.on = false; clearLayer();
     if (params.get("hasta") === st.id) { auto.done = true; return false; }
   }
   own.step = "fin"; save(); return true;
 }
 /** Vuelve a leer una escena suelta, sin mover la partida. */
-export async function reread(id: string) { skip.on = false; sound.place(PLACES[id] ?? "sala"); await STEPS[indexOf(id)].run(); skip.on = false; clearLayer(); }
+export async function reread(id: string) { beats(0, false); skip.on = false; sound.place(PLACES[id] ?? "sala"); await STEPS[indexOf(id)].run(); skip.on = false; clearLayer(); }

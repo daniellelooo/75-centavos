@@ -2,7 +2,7 @@
 import { at, blob, clip, closed, cold, fill, hatch, hot, ink, K, line, outline, PAPER, poly, rng, slab, spatter, strong, stroke, type Ctx, type P, type ThemeName } from "../ink";
 import { drawPerson, type Who } from "../cast/people";
 import type { Mood } from "../cast/face";
-import { own, phase, save } from "../game";
+import { mark, own, phase, save, told } from "../game";
 import { layout, text, word } from "../letters";
 import { textSize } from "../page";
 import { photo, pin } from "../props/things";
@@ -28,7 +28,9 @@ export function cork(c: Ctx) {
 export function string(c: Ctx, a: [number, number], b: [number, number], seed = 1) { const m: P = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 8]; stroke(c, K, 8, [a, m, b], "firme", seed); stroke(c, hot(), 4, [a, m, b], "firme", seed); }
 
 export async function board(o: BoardOpts): Promise<Record<string, string[]>> {
-  const answers: Record<string, string[]> = {}, used = new Set<string>(); let R = o.rounds[0], on: string[] = [], bad: string[] = [], lock = false, caught = false; const solved: BoardRound[] = [];
+  const answers: Record<string, string[]> = {}, used = new Set<string>(), solved: BoardRound[] = [], left = o.rounds.filter((r) => { if (!told()) return true; answers[r.label] = r.free ? own.board[o.id] ?? [] : r.ok.slice(0, r.need); if (!r.free) answers[r.label].forEach((id) => used.add(id)); solved.push(r); return false; });
+  if (!left.length) return answers;
+  let R = left[0], on: string[] = [], bad: string[] = [], lock = false, caught = false;
   const N = o.notes.length, cols = N > 6 ? 3 : N > 4 ? 3 : 2, cw = 306, ch = N > 6 ? 146 : 176, X0 = 476 + (3 - cols) * 80, Y0 = 138; const at0 = (i: number): [number, number] => [X0 + (i % cols) * cw + Math.sin(i * 4.7) * 7, Y0 + Math.floor(i / cols) * (ch + 22) + Math.cos(i * 3.1) * 7]; const nw = 282, nh = ch - 14;
   const PX: [number, number] = [150, 92];
   const T = new Table(cork, (c) => {
@@ -46,6 +48,7 @@ export async function board(o: BoardOpts): Promise<Record<string, string[]>> {
     if (wrong.length) { lock = true; bad = wrong; sync(); sound.sfx("mal"); jolt(0.6); g.say(o.notes.find((q) => q.id === wrong[0])!.why, "duda"); await sleep(1500); on = on.filter((id) => !wrong.includes(id)); bad = []; lock = false; for (const [id, e] of bs) e.setAttribute("aria-pressed", String(on.includes(id))); sync(); return; }
     lock = true; caught = !!R.culprit; sync(); sound.sfx(caught ? "rotulador" : "bien"); splash(PX[0] + 118, PX[1] + 140, 760); if (R.who && R.who !== g.who) g.turn(R.who); g.say(R.good, R.mood ?? "decidida"); answers[R.label] = [...on]; await sleep(500); block(false); await turn(1600); block(true); end();
   }
-  for (const r of o.rounds) { if (r !== R) { if (g.who !== o.who) g.turn(o.who); else g.hush(); } R = r; on = []; lock = false; sync(); const next = new Promise<void>((v) => { end = v; }); if (AUTO) void sleep(1100).then(async () => { for (const id of r.ok.slice(0, r.need)) { bs.get(id)!.click(); await sleep(240); } await sleep(300); check.el.click(); }); await next; if (r === o.rounds.at(-1)) break; if (!r.free) for (const id of on) { used.add(id); bs.get(id)!.hidden = true; } solved.push(r); on = []; }
+  for (const id of used) bs.get(id)!.hidden = true;
+  for (const r of left) { if (r !== R) { if (g.who !== o.who) g.turn(o.who); else g.hush(); } R = r; on = []; lock = false; sync(); const next = new Promise<void>((v) => { end = v; }); if (AUTO) void sleep(1100).then(async () => { for (const id of r.ok.slice(0, r.need)) { bs.get(id)!.click(); await sleep(240); } await sleep(300); check.el.click(); }); await next; mark(); if (r === o.rounds.at(-1)) break; if (!r.free) for (const id of on) { used.add(id); bs.get(id)!.hidden = true; } solved.push(r); on = []; }
   own.board[o.id] = Object.values(answers).flat(); save(); leave(); void blob; void hatch; void poly; return answers;
 }

@@ -4,7 +4,7 @@ import type { Mood, Pose } from "../cast/face";
 import type { Who } from "../cast/people";
 import { word, wordWidth } from "../letters";
 import { Page, rows, type Line, type PanelDef, type Speaker } from "../page";
-import { phase } from "../game";
+import { mark, phase, told } from "../game";
 import { show, skip, view, VH, VW, type Turn } from "../stage";
 
 export type Art = (c: Ctx, w: number, h: number) => void;
@@ -41,16 +41,16 @@ export const still = (f: Art, o: Partial<PanelDef> & { tone?: Tone } = {}): Make
 
 /** Una página entera: reparto de viñetas y contenido. */
 export async function comic(theme: ThemeName, kind: Turn, spec: [number, number[]][], makes: Make[], o: { bg?: string } = {}) {
-  if (skip.on) return; phase("historia"); const q = rows(...spec), defs = makes.map((m, i) => { const xs = q[i].map((p) => p[0]), ys = q[i].map((p) => p[1]); return m(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); });
-  const p = new Page(defs, { layout: q, bg: o.bg }); await show(() => p, { kind, theme }); await p.play();
+  if (told() || skip.on) return; phase("historia"); const q = rows(...spec), defs = makes.map((m, i) => { const xs = q[i].map((p) => p[0]), ys = q[i].map((p) => p[1]); return m(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); });
+  const p = new Page(defs, { layout: q, bg: o.bg }); await show(() => p, { kind, theme }); await p.play(); mark();
 }
 /** Doble página: el pliego mide el doble y la cámara lo recorre. */
 export async function spread(theme: ThemeName, kind: Turn, panels: { q: [number, number][]; make: Make }[], wide = 2400, o: { bg?: string } = {}) {
-  if (skip.on) return; phase("historia"); const defs = panels.map(({ q, make }) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); return { ...make(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), q }; }); const p = new Page(defs, { wide, bg: o.bg }); await show(() => p, { kind, theme }); await p.play();
+  if (told() || skip.on) return; phase("historia"); const defs = panels.map(({ q, make }) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); return { ...make(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)), q }; }); const p = new Page(defs, { wide, bg: o.bg }); await show(() => p, { kind, theme }); await p.play(); mark();
 }
 /** Portadilla de acto: número enorme, título a brocha y fecha. */
 export async function chapter(theme: ThemeName, n: string, title: string, date: string, back: Art) {
-  if (skip.on) return; phase("historia"); const size = Math.min(124, 1180 / Math.max(1, wordWidth(title, { size: 1, weight: 0.2 }))); const p = new Page([{ q: [[0, 0], [VW, 0], [VW, VH], [0, VH]], bare: true, from: "corte", set: (c, w, h) => {
+  if (told() || skip.on) return; phase("historia"); const size = Math.min(124, 1180 / Math.max(1, wordWidth(title, { size: 1, weight: 0.2 }))); const p = new Page([{ q: [[0, 0], [VW, 0], [VW, VH], [0, VH]], bare: true, from: "corte", set: (c, w, h) => {
     back(c, w, h); poly(c, K, [[0, 440], [w, 356], [w, h], [0, h]]); spatter(c, K, 300, 412, 260, 26, 4); word(c, n, 96, 462, { size: 58, color: hot(), weight: 0.19 }); for (const [dx, col] of [[7, hot()], [0, PAPER]] as const) word(c, title, 92 + dx, 548 + dx, { size, color: col, weight: 0.2, seed: 9 }); c.font = '700 30px "Courier Prime"'; c.fillStyle = PAPER; c.fillText(date, 98, 548 + size + 70);
-  }, hold: 2400 }], { bg: K }); await show(() => p, { kind: "negro", theme }); await p.play(); void clip; void view;
+  }, hold: 2400 }], { bg: K }); await show(() => p, { kind: "negro", theme }); await p.play(); mark(); void clip; void view;
 }

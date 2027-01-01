@@ -3,7 +3,7 @@ import { cold, hot, K, line, onHot, outline, PAPER, poly, strong, stroke, theme,
 import type { Mood, Pose } from "../cast/face";
 import type { Who } from "../cast/people";
 import type { SqlTable } from "../../game/sandbox-sql";
-import { note, phase } from "../game";
+import { mark, note, phase, told } from "../game";
 import { word, wordWidth } from "../letters";
 import { sound } from "../sound";
 import { AUTO, hot as button, jolt, now, redraw, sleep, turn, type Turn } from "../stage";
@@ -27,6 +27,7 @@ const num = (v: unknown) => (v === null || v === undefined ? "NULL" : typeof v =
 const tt = (c: Ctx, t: string, x: number, y: number, size: number, col = K, align: CanvasTextAlign = "left") => { c.font = `700 ${size}px "Courier Prime"`; c.fillStyle = col; c.textAlign = align; c.textBaseline = "middle"; c.fillText(t, x, y); c.textAlign = "left"; c.textBaseline = "alphabetic"; };
 
 export async function faceOff(o: FaceOff): Promise<void> {
+  const left = o.rounds.filter(() => !told()); if (!left.length) return;
   const { columns, rows } = o.table, single = rows.length === 1, X0 = 700, X1 = 1372, Y0 = 190, n = single ? columns.length : rows.length, rh = Math.min(single ? 88 : 66, 520 / (n + (single ? 0 : 1))), cw = (X1 - X0) / (single ? 1 : columns.length), fs = Math.min(30, rh * 0.5);
   const cell = (r: number, c: number): [number, number, number, number] => (single ? [X0 + 210, Y0 + c * rh + 6, X1 - X0 - 224, rh - 12] : [X0 + c * cw + 4, Y0 + (r + 1) * rh + 5, cw - 10, rh - 10]);
   let hit: [number, number] | null = null, false_ = 0, over: [number, number] | null = null;
@@ -42,14 +43,14 @@ export async function faceOff(o: FaceOff): Promise<void> {
   const accused = new Bust(o.who, { q: [[30, 30], [612, 24], [606, 486], [34, 492]], at: [206, 262], k: 0.94, bg: () => hot(), wedge: [[330, 0, 1], [640, 0, 1], [640, 520, 1], [430, 520, 1]] as P[], balloon: [430, 130], max: 236, back: o.phone ? (c) => { for (let i = 0; i < 9; i++) stroke(c, K, 5, [[20, 60 + i * 52], [320, 40 + i * 52], [640, 66 + i * 52]], "ambos", i); } : undefined });
   const nora = new Bust("nora", { q: [[34, 510], [606, 504], [610, 782], [30, 786]], at: [474, 640], k: 0.62, flip: true, bg: () => cold(), wedge: [[0, 480, 1], [250, 480, 1], [180, 800, 1], [0, 800, 1]] as P[], balloon: [214, 640], max: 224 }); T.busts.push(accused, nora);
   const leave = await enter(() => T, o.theme, o.kind ?? "trama"); phase("careo");
-  for (const [i, R] of o.rounds.entries()) {
-    hit = null; false_ = 0; nora.turn("nora", i ? "decidida" : "duda"); accused.look(R.mood ?? "habla", R.alt); accused.say(R.says, R.mood ?? "habla", o.phone ? "radio" : "habla"); redraw(); let tries = 0;
+  for (const R of left) {
+    hit = null; false_ = 0; nora.turn("nora", R === o.rounds[0] ? "duda" : "decidida"); accused.look(R.mood ?? "habla", R.alt); accused.say(R.says, R.mood ?? "habla", o.phone ? "radio" : "habla"); redraw(); let tries = 0;
     await new Promise<void>((done) => {
       const all: HTMLButtonElement[] = []; const pick = async (r: number, c: number) => { if (hit) return; if (R.ok(r, c, o.table)) { hit = [r, c]; for (const b of all) b.remove(); sound.sfx("sello"); jolt(1); redraw(); done(); } else { tries++; sound.sfx("mal"); jolt(0.4); nora.say(tries > 2 ? `Piensa en lo que acaba de decir: «${R.says}»` : R.no, "duda"); redraw(); } };
       rows.forEach((row, r) => row.forEach((v, c) => { const b = button(...cell(r, c), `${columns[c]}: ${num(v)}${single ? "" : `, fila ${r + 1}`}`, () => void pick(r, c), "punto mira"); for (const e of ["pointerenter", "focus"]) b.addEventListener(e, () => { over = [r, c]; redraw(); }); for (const e of ["pointerleave", "blur"]) b.addEventListener(e, () => { over = null; redraw(); }); all.push(b); }));
       if (AUTO) void sleep(900).then(() => { for (let r = 0; r < rows.length; r++) for (let c = 0; c < columns.length; c++) if (R.ok(r, c, o.table)) return void pick(r, c); });
     });
-    over = null; false_ = now(); const w = R.who ?? "nora"; if (w !== nora.who) nora.turn(w); nora.say(R.proof, R.proofMood ?? "decidida"); accused.look("sorpresa", R.afterAlt ?? R.alt); const off = o.mark !== false ? stamp(T, () => false_) : null; await sleep(420); await wait(); off?.(); if (R.after) { nora.hush(); accused.say(R.after, R.afterMood ?? "duda", o.phone ? "radio" : "habla"); if (R.afterAlt) accused.look(R.afterMood ?? "duda", R.afterAlt); false_ = 0; redraw(); await sleep(300); await wait(); }
+    over = null; false_ = now(); const w = R.who ?? "nora"; if (w !== nora.who) nora.turn(w); nora.say(R.proof, R.proofMood ?? "decidida"); accused.look("sorpresa", R.afterAlt ?? R.alt); const off = o.mark !== false ? stamp(T, () => false_) : null; await sleep(420); await wait(); off?.(); if (R.after) { nora.hush(); accused.say(R.after, R.afterMood ?? "duda", o.phone ? "radio" : "habla"); if (R.afterAlt) accused.look(R.afterMood ?? "duda", R.afterAlt); false_ = 0; redraw(); await sleep(300); await wait(); } mark();
   }
   if (o.clue) note(o.clue); leave();
 }

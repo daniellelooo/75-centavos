@@ -17,5 +17,5 @@ else {
   // con sesión, si la partida de la cuenta va por delante, se sigue desde esa
   if (!AUTO) await Promise.race([story.connect(), new Promise((r) => setTimeout(r, 1500))]).catch(() => undefined);
   let from = params.get("paso") ?? "";
-  for (;;) { if (from === "fin") await backCover(); else if (await tell(from || (await cover()))) { await backCover(); auto.done = true; } from = ""; if (AUTO) break; }
+  for (;;) { if (from === "fin") await backCover(); else if (await (from ? tell(from) : cover().then((id) => tell(id, true)))) { await backCover(); auto.done = true; } from = ""; if (AUTO) break; }
 }
