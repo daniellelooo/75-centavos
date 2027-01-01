@@ -219,6 +219,24 @@ export const rug = () =>
     speckle(c, 1024, 640, 6000, ["#000", "#ffe9c0"], 3);
   });
 
+/** Punto noruego: fondo crudo con motas y un canesú de estrellas. Un azulejo da media vuelta al cuerpo. */
+export const noruego = () =>
+  canvasTex(768, 768, (c) => {
+    const N = 96, q = 768 / N, crudo = "#e8dcc1", azul = "#2b3a58", rojo = "#a5392f";
+    // fila 0 arriba; el canesú cae entre y = 0.66 y y = 0.80 de la figura, que son las filas 55 a 79
+    const punto = (x: number, y: number): string => {
+      if (y < 54 || y > 80) return y % 6 === 2 && (x + (y % 12 < 6 ? 0 : 4)) % 8 === 2 ? azul : crudo;
+      if (y === 54 || y === 80) return x % 2 ? azul : crudo;
+      if (y === 56 || y === 78) return (x % 4 < 2) ? rojo : azul; if (y === 55 || y === 79 || y === 57 || y === 77) return azul;
+      const a = Math.abs((x % 16) - 8), b = Math.abs(y - 67), estrella = (u: number, v: number) => u >= 1 && u <= 3 && v > u && v <= u + 4;
+      return estrella(a, b) || estrella(b, a) || (a === 8 && (b === 0 || b === 1)) || (a === 7 && b === 8) ? crudo : azul;
+    };
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      c.fillStyle = punto(x, y); c.fillRect(x * q, y * q, q, q);
+      // cada punto es una uve
+      c.globalAlpha = 0.17; c.strokeStyle = "#1b1410"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x * q + 0.6, y * q); c.lineTo(x * q + q / 2, y * q + q); c.lineTo(x * q + q - 0.6, y * q); c.stroke(); c.globalAlpha = 1;
+    }
+  });
 export const checks = () =>
   repeat(canvasTex(128, 128, (c) => {
     c.fillStyle = "#1d6a5c"; c.fillRect(0, 0, 128, 128);

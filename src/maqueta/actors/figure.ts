@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { campana, ciclo, clamp, doblar, Pie, pisada, Resorte, Resorte3, suave, Trazo, type Andar } from "./cuerpo";
 import { rnd, tube, turned, type V3 } from "../engine/build";
-import { canvasTex, checks, redraw, type Ctx } from "../engine/textures";
+import { canvasTex, checks, noruego, redraw, type Ctx } from "../engine/textures";
 
 export type Mentor = "margarita" | "gus" | "rochy";
 export interface Molde { /** solo el gato: [x, y, z, padre] de cada hueso */ huesos?: number[][]; n: number; i: number; tono: string; sx: number; rz: number; lx: number; pesado: boolean; falda: boolean; trenza: V3 | null; cejas: V3 | null; hombro: number; cadera: number; rodilla: number; cuello: number }
@@ -53,8 +53,8 @@ const paint = (color: string, roughness = 0.4) => new THREE.MeshStandardMaterial
 export type Mood = "normal" | "sorpresa" | "serio" | "alegre" | "preocupado" | "risa";
 type Who = "sam" | "ruth" | "kessler";
 /** Los de las otras historias, que salen en la portada. */
-export type Otro = "lena" | "wes" | "nora" | "pat" | "iris" | "penrose" | "camilo" | "beatriz" | "kraus" | "dot" | "grant";
-interface Face { iris: string; luz: string; brow: string; browW: number; lash: boolean; blush: string; lip: string; freckles?: boolean; old?: boolean; suave?: boolean; barba?: boolean; /** párpado en reposo, inclinación del ojo, ancho y boca propia: el carácter */ lid?: number; cae?: number; ancho?: number; boca?: "duda" | "lista" | "seca" | "dulce" | "bigote" | "ladeada"; mouthY: number; eye: number; tono?: string }
+export type Otro = "lena" | "wes" | "nora" | "pat" | "iris" | "penrose" | "camilo" | "beatriz" | "kraus" | "dot" | "grant" | "vogel";
+interface Face { iris: string; luz: string; brow: string; browW: number; lash: boolean; blush: string; lip: string; freckles?: boolean; old?: boolean; suave?: boolean; barba?: boolean; ojeras?: boolean; /** párpado en reposo, inclinación del ojo, ancho y boca propia: el carácter */ lid?: number; cae?: number; ancho?: number; boca?: "duda" | "lista" | "seca" | "dulce" | "bigote" | "ladeada"; mouthY: number; eye: number; tono?: string }
 const FACES: Record<Who | Mentor | Otro, Face> = {
   sam: { iris: "#5a351d", luz: "#b87a42", brow: "#2a2850", browW: 12, lash: false, blush: "rgba(226,92,62,.34)", lip: "#8a3a2c", mouthY: 388, eye: 1.12, lid: 6, cae: 0.1, boca: "duda" },
   ruth: { iris: "#1f6a4e", luz: "#6fc598", brow: "#a8411c", browW: 9, lash: true, blush: "rgba(236,84,74,.42)", lip: "#b23f38", freckles: true, mouthY: 386, eye: 1.2, lid: 0, cae: -0.1, ancho: 1.06, boca: "lista" },
@@ -72,6 +72,7 @@ const FACES: Record<Who | Mentor | Otro, Face> = {
   beatriz: { iris: "#4e301e", luz: "#a87448", brow: "#4a2c20", browW: 11, lash: true, blush: "rgba(232,86,74,.42)", lip: "#c02f3c", suave: true, lid: 12, cae: -0.04, ancho: 1.05, boca: "dulce", mouthY: 389, eye: 1.0 },
   kraus: { iris: "#3d2a18", luz: "#b98748", brow: "#4a2b1a", browW: 15, lash: false, blush: "rgba(230,92,58,.44)", lip: "#94453a", lid: 0, cae: -0.1, ancho: 1.04, boca: "lista", mouthY: 389, eye: 1.04 },
   dot: { iris: "#4c5b6a", luz: "#a9bccb", brow: "#56515e", browW: 9, lash: false, blush: "rgba(224,88,72,.3)", lip: "#a04a44", suave: true, lid: 21, cae: 0.05, ancho: 1.02, boca: "seca", mouthY: 391, eye: 1.0 },
+  vogel: { iris: "#3f5f78", luz: "#a5c8d8", brow: "#7a5a33", browW: 11, lash: false, blush: "rgba(226,100,84,.34)", lip: "#934a3e", ojeras: true, lid: 11, cae: 0.13, ancho: 1.03, boca: "duda", mouthY: 388, eye: 1.13 },
   grant: { iris: "#3f6a84", luz: "#a8cfe0", brow: "#a0743a", browW: 10, lash: false, blush: "rgba(232,104,80,.26)", lip: "#a85a4c", lid: 12, cae: -0.05, boca: "ladeada", mouthY: 389, eye: 0.96 },
 };
 /** Formas de la boca al hablar: cerrada, entreabierta, a, e, o. */
@@ -94,6 +95,10 @@ function paintFace(c: Ctx, f: Face, mood: Mood, blink: boolean, mouth: Mouth, ga
   if (f.suave) for (const s of [-1, 1]) { // edad sin dureza: patas de gallo, ojeras y el pliegue de la sonrisa
     c.strokeStyle = "rgba(196,112,82,.36)"; c.lineWidth = 3.5; for (const a of [-0.35, 0.05, 0.45]) { c.beginPath(); c.moveTo(256 + s * (dx + 46), eyeY + 6 + a * 18); c.lineTo(256 + s * (dx + 60), eyeY + 6 + a * 46); c.stroke(); }
     c.beginPath(); c.arc(256 + s * dx, eyeY + 26, 34, 0.85, Math.PI - 0.85); c.stroke(); c.beginPath(); c.moveTo(256 + s * 56, 356); c.quadraticCurveTo(256 + s * 72, 372, 256 + s * 66, 394); c.stroke();
+  }
+  if (f.ojeras) for (const s of [-1, 1]) { // noches sin dormir
+    const n = c.createRadialGradient(256 + s * dx, eyeY + 42, 8, 256 + s * dx, eyeY + 42, 62); n.addColorStop(0, "rgba(122,62,92,.42)"); n.addColorStop(1, "rgba(122,62,92,0)"); c.fillStyle = n; c.fillRect(256 + s * dx - 70, eyeY - 10, 140, 120);
+    c.strokeStyle = "rgba(140,74,84,.5)"; c.lineWidth = 4; c.beginPath(); c.arc(256 + s * dx, eyeY + 24, 38, 0.75, Math.PI - 0.75); c.stroke();
   }
   if (f.barba) { // barba de tres días y papada
     const n = c.createRadialGradient(256, 396, 40, 256, 396, 150); n.addColorStop(0, "rgba(120,84,62,.2)"); n.addColorStop(1, "rgba(120,84,62,0)"); c.fillStyle = n; c.fillRect(90, 330, 332, 182);
@@ -218,7 +223,7 @@ function reach(shoulder: number, target: V3, low: boolean): [x: number, y: numbe
 interface Braid { g: THREE.Object3D; ax: number; az: number; vx: number; vz: number }
 
 /** Talla de cada uno: [ancho, alto]. */
-const TALLA: Record<Who | Mentor | Otro, [number, number]> = { lena: [0.95, 0.94], wes: [0.98, 1.06], nora: [0.96, 1.02], pat: [0.95, 0.98], iris: [0.95, 0.96], penrose: [0.97, 1.1], camilo: [0.97, 1.0], beatriz: [1.0, 0.97], kraus: [1.04, 1.0], dot: [0.97, 0.93], grant: [0.98, 1.09], sam: [0.97, 1.05], ruth: [0.95, 0.95], kessler: [1.02, 0.97], margarita: [0.91, 0.89], gus: [1.1, 1.08], rochy: [1.03, 0.99] };
+const TALLA: Record<Who | Mentor | Otro, [number, number]> = { lena: [0.95, 0.94], wes: [0.98, 1.06], nora: [0.96, 1.02], pat: [0.95, 0.98], iris: [0.95, 0.96], penrose: [0.97, 1.1], camilo: [0.97, 1.0], beatriz: [1.0, 0.97], kraus: [1.04, 1.0], dot: [0.97, 0.93], grant: [0.98, 1.09], vogel: [0.97, 1.03], sam: [0.97, 1.05], ruth: [0.95, 0.95], kessler: [1.02, 0.97], margarita: [0.91, 0.89], gus: [1.1, 1.08], rochy: [1.03, 0.99] };
 
 export class Figure {
   readonly root = new THREE.Group();
@@ -310,7 +315,7 @@ export class Figure {
     if (m.trenza) this.braids = tr.map((g) => ({ g, ax: 0, az: 0, vx: 0, vz: 0 })).reverse();
     if (m.cejas) { this.brows = [ce[1], ce[0]]; this.browY = c[1] - m.cuello; }
     this.tex = canvasTex(512, 512, (x) => paintFace(x, this.face, "normal", false, 0, 0));
-    const mesh = new THREE.SkinnedMesh(M.g, material(this.tex, who === "ruth" ? checks() : who === "gus" ? franela() : null)); mesh.castShadow = mesh.receiveShadow = true;
+    const mesh = new THREE.SkinnedMesh(M.g, material(this.tex, who === "ruth" ? checks() : who === "gus" ? franela() : who === "vogel" ? noruego() : null)); mesh.castShadow = mesh.receiveShadow = true;
     this.root.add(mesh); this.root.updateMatrixWorld(true);
     mesh.bind(new THREE.Skeleton([this.body, this.head, this.arm.L.up, this.arm.L.low, this.arm.L.hand, this.arm.R.up, this.arm.R.low, this.arm.R.hand, this.leg.L.up, this.leg.L.low, this.leg.R.up, this.leg.R.low, ...tr, ...ce, this.chest, this.leg.L.foot, this.leg.R.foot]));
     mesh.boundingSphere = M.g.boundingSphere; mesh.boundingBox = M.g.boundingBox;
