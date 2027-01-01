@@ -7,6 +7,7 @@ import "@fontsource/courier-prime/latin-700.css";
 // lo que lleva este navegador (y, con sesión, tu cuenta), las tazas que has encontrado y los retos.
 import "./cuenta";
 import { partidas, type Historia } from "./partidas";
+import { viaje } from "./viaje";
 import { api, entrar, hasAccounts, siHaySesion, type Perfil } from "../shared/auth";
 import { NIVELES, PERSONAJES, RETOS } from "../retos/data";
 import { progreso } from "../retos/progreso";
@@ -38,7 +39,7 @@ function pared(todas: Una[], retos: number | null, conTazas: boolean): string {
   const estante = `<div><h2>Las tazas</h2><div class="tabla">${todas.map((p) => `<svg class="taza ${p.taza ? "hay" : ""}" viewBox="0 0 34 30" fill="none" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="${p.taza ? `Taza de ${p.titulo}` : "Hueco sin taza"}">${TAZA}</svg>`).join("")}</div>
     <p class="nota-tazas" id="nota-tazas">${n === 5 ? "Las cinco. Misma taza, mismo golpe en el borde." : n ? `Llevas ${n} de 5. Siempre roja, siempre con el mismo golpe en el borde.` : "Vacía, por ahora. En cada historia hay una taza roja con un golpe en el borde."}</p></div>`;
   const marcador = `<div class="marcador"><h2>Retos</h2><ul>${retos === null ? NIVELES.map((nv) => { const rs = RETOS.filter((r) => r.nivel === nv.n), ok = rs.filter((r) => progreso.resueltos[r.id]).length; return `<li><img src="/img/mentores/${nv.personaje}-${ok === rs.length ? "alegre" : "normal"}.webp" width="56" height="56" alt="${PERSONAJES[nv.personaje].nombre}" /><span><b>${esc(nv.titulo)}</b><i style="--v:${ok / rs.length}"></i></span>${ok} de ${rs.length}</li>`; }).join("") : `<li style="grid-template-columns:1fr auto"><span><b>Resueltos</b><i style="--v:${retos / RETOS.length}"></i></span>${retos} de ${RETOS.length}</li>`}</ul><a href="/retos/">Ir a los retos</a></div>`;
-  return `<ol class="carteles">${todas.map(cartel).join("")}</ol><div class="repisa">${conTazas ? estante : ""}${marcador}</div>`;
+  return `<ol class="carteles">${todas.map(cartel).join("")}</ol><div class="repisa">${conTazas ? estante : ""}${marcador}</div>${conTazas && n === 5 ? viaje() : ""}`;
 }
 
 async function ajeno(alias: string): Promise<void> {

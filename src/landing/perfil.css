@@ -28,6 +28,19 @@ body { background: #17a589; }
 .nota-tazas { margin-top: 20px; font-size: 17px; max-width: 36em; }
 .marcador { background: var(--tinta); color: #fff; border-radius: 24px; padding: 22px 26px 24px; } .marcador ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; } .marcador li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 14px; font-size: 17px; } .marcador li img { width: 56px; height: 56px; border-radius: 50%; background: #ffcc1a; object-fit: cover; } .marcador li b { font-size: 18px; } .marcador li i { display: block; height: 11px; margin-top: 5px; border-radius: 11px; background: linear-gradient(#ffcc1a, #ffcc1a) 0 0 / calc(var(--v) * 100%) 100% no-repeat, #4a3b78; } .marcador a { display: inline-block; margin-top: 16px; font-weight: 800; color: #ffcc1a; text-underline-offset: 4px; }
 
+/* ---- el viaje de la taza: una caja de cartón con cinco estampillas. Solo la ve quien encontró las cinco */
+.viaje { margin-top: 64px; padding: 34px clamp(18px, 2.8vw, 42px) 32px; background: #d3935a; border-radius: 10px; box-shadow: 0 10px 0 var(--tinta); position: relative; }
+.viaje::before { content: ""; position: absolute; top: 0; left: 50%; width: 92px; height: 78px; margin-left: -46px; background: rgb(255 226 160 / .46); clip-path: polygon(0 0, 100% 0, 100% 92%, 90% 100%, 80% 91%, 70% 100%, 60% 91%, 50% 100%, 40% 91%, 30% 100%, 20% 91%, 10% 100%, 0 92%); } .viaje > * { position: relative; }
+.viaje .fragil { position: absolute; top: 34px; right: clamp(18px, 2.8vw, 42px); padding: 7px 16px 6px; border: 5px solid; border-radius: 8px; color: #8f2214; font: 400 clamp(22px, 2.2vw, 32px)/1 "Bungee", sans-serif; transform: rotate(5deg); }
+.viaje h2 { font-size: clamp(25px, 2.7vw, 38px); } .viaje > p { margin-top: 8px; font-size: 19px; font-weight: 600; }
+.viaje ol { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(16px, 1.9vw, 30px); } .viaje h3 { margin-top: 16px; font: 400 25px/1 "Bungee", sans-serif; } .viaje li p { margin-top: 8px; font-size: 17px; line-height: 1.42; text-wrap: pretty; }
+.sello { --r: 5px; --p: #fffaf0; position: relative; isolation: isolate; margin: 0; padding: 15px; transform: rotate(var(--g, 0deg)); }
+/* el papel dentado y, debajo, su sombra. Con filter: drop-shadow, Chrome deja sin pintar el texto girado */
+.sello::before, .sello::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(var(--r), #0000 97%, var(--p)) round calc(var(--r) * -1.5) calc(var(--r) * -1.5) / calc(var(--r) * 3) calc(var(--r) * 3), linear-gradient(var(--p) 0 0) 50% / calc(100% - var(--r) * 3) calc(100% - var(--r) * 3) no-repeat; } .sello::before { --p: #7d5334; translate: 0 4px; }
+.v0 .sello { --g: -2.2deg; } .v1 .sello { --g: 1.4deg; } .v2 .sello { --g: -.9deg; } .v3 .sello { --g: 2.1deg; } .v4 .sello { --g: -1.5deg; }
+.sello img { display: block; width: 100%; height: auto; aspect-ratio: 6 / 7; object-fit: cover; } .sello figcaption { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 15px; line-height: 1.15; } .sello b { font-weight: 800; } .sello span { white-space: nowrap; font-weight: 600; }
+.viaje .tuya { margin-top: 30px; font-size: clamp(20px, 1.9vw, 26px); font-weight: 600; } .viaje .tuya b { font-weight: 800; }
+
 /* ---- suelo: cuenta */
 .suelo { margin: 64px calc(50% - 50vw) -96px; padding: 46px clamp(18px, 4vw, 64px) 66px; background: #e9b872; border-top: 16px solid var(--crema); }
 .suelo > * { max-width: 1272px; margin-inline: auto; }
@@ -36,6 +49,9 @@ body { background: #17a589; }
 .datos label { display: grid; gap: 7px; font-weight: 700; } .datos input:not([type="checkbox"]) { font: inherit; padding: 12px 15px; border: 4px solid var(--tinta); border-radius: 14px; background: #fff; color: inherit; min-width: 0; } .datos .si { display: flex; align-items: center; gap: 12px; } .datos input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--tinta); }
 .datos .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; } .datos .boton { margin: 0; } .datos code { background: var(--crema); overflow-wrap: anywhere; } .copiar { font: 800 17px/1 "Gabarito Variable", sans-serif; padding: 11px 16px; border: 3px solid var(--tinta); border-radius: 12px; background: none; color: inherit; cursor: pointer; } .copiar:hover { background: #ffe9a8; }
 
+@media (max-width: 1160px) { .viaje ol { grid-template-columns: 1fr; gap: 26px; } .viaje li { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; align-items: center; } .viaje h3 { margin-top: 0; } }
+@media (max-width: 760px) { .viaje::before, .viaje .fragil { display: none; } }
+@media (max-width: 560px) { .viaje li { grid-template-columns: 138px minmax(0, 1fr); gap: 16px; align-items: start; } .sello { padding: 12px; } .sello figcaption { display: block; } .sello b, .sello span { display: block; } .viaje li p { font-size: 16px; } }
 @media (max-width: 1160px) { .carteles { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 30px; } }
 @media (max-width: 760px) { .cuarto { padding-top: 96px; } .carteles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; } .cartel { min-height: 300px; padding: 20px 14px 15px; } .cartel img { width: calc(100% + 28px); margin-inline: -14px; } .repisa { grid-template-columns: 1fr; } .tabla { padding-inline: 8px; } .datos { grid-template-columns: 1fr; } }
 
