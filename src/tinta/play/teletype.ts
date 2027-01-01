@@ -16,7 +16,7 @@ export function machine(c: Ctx, head: string) {
   outline(c, PANEL.map(([x, y]) => [x, y, 1] as P), 7, K, 4, [-0.55, -0.83], 0.72);
   // papel que sube y se sale de la viñeta
   const { x0, x1 } = SHEET; poly(c, K, [[x0 + 12, -20], [x1 + 14, -20], [x1 + 16, 626], [x0 + 10, 626]]); poly(c, PAPER, [[x0, -20], [x1, -20], [x1 + 2, 626], [x0 - 2, 626]]);
-  const band = theme.name === "uno" ? ink(0, 0.13) : theme.name === "dos" ? ink(0, 0, 0.11) : ink(0, 0.02, 0.1); c.fillStyle = band; for (let y = 64; y < 610; y += 54) c.fillRect(x0 + 40, y, x1 - x0 - 80, 27);
+  const band = theme.name === "uno" ? ink(0, 0.13) : theme.name === "dos" || theme.name === "enero" ? ink(0, 0, 0.11) : ink(0, 0.02, 0.1); c.fillStyle = band; for (let y = 64; y < 610; y += 54) c.fillRect(x0 + 40, y, x1 - x0 - 80, 27);
   for (const x of [x0 + 38, x1 - 38]) { c.fillStyle = ink(0.95); for (let y = -6; y < 620; y += 9) c.fillRect(x, y, 2.4, 4.4); } c.fillStyle = K; for (let y = 8; y < 612; y += 25) for (const x of [x0 + 19, x1 - 19]) { c.beginPath(); c.arc(x, y, 5.4, 0, 7); c.fill(); }
   line(c, K, 5, x0, -20, x0 - 2, 626, 3); line(c, K, 6, x1, -20, x1 + 2, 626, 5); tt(c, head, SHEET.tx, 44, 15.5); for (let x = SHEET.tx; x < SHEET.tx + SHEET.tw; x += 15) { c.fillStyle = K; c.fillRect(x, 283, 8, 2.4); }
   // rodillo
@@ -29,9 +29,9 @@ export function machine(c: Ctx, head: string) {
 export function carriage(c: Ctx, u: number, y: number) { const x = SHEET.tx + u * SHEET.tw; poly(c, K, [[x - 24, 592], [x + 24, 592], [x + 30, 612], [x - 30, 612]]); poly(c, hot(), [[x - 16, 596], [x + 16, 596], [x + 19, 606], [x - 19, 606]]); void y; }
 /** Ficha de cartulina con pestañas: lección, tablas y pistas. */
 export const CARD = { x: 30, y: 502, w: 418, h: 280 }, MEMO = { x: 30, y: 290, w: 418, h: 168 };
-export function memo(c: Ctx, n: string) {
+export function memo(c: Ctx, n: string, title = "ENCARGO") {
   const { x, y, w, h } = MEMO; c.save(); c.translate(7, 8); poly(c, K, [[x, y], [x + w, y - 3], [x + w - 2, y + h], [x + 2, y + h + 2]]); c.restore(); slab(c, PAPER, [[x, y], [x + w, y - 3], [x + w - 2, y + h], [x + 2, y + h + 2]], 5, 2);
-  poly(c, hot(), [[x + 3, y + 3], [x + w - 4, y], [x + w - 4, y + 29], [x + 3, y + 31]]); line(c, K, 4, x, y + 31, x + w, y + 29); word(c, "ENCARGO", x + 16, y + 8, { size: 16, color: onHot(), weight: 0.18 }); word(c, n, x + w - 62, y + 8, { size: 16, color: onHot(), weight: 0.18 });
+  poly(c, hot(), [[x + 3, y + 3], [x + w - 4, y], [x + w - 4, y + 29], [x + 3, y + 31]]); line(c, K, 4, x, y + 31, x + w, y + 29); word(c, title, x + 16, y + 8, { size: 16, color: onHot(), weight: 0.18 }); word(c, n, x + w - 62, y + 8, { size: 16, color: onHot(), weight: 0.18 });
   c.lineCap = "round"; for (const [q, col] of [[9, K], [3.4, PAPER]] as const) { c.strokeStyle = col; c.lineWidth = q; c.stroke(new Path2D(`M${x + 196} ${y + 22}V${y - 20}Q${x + 196} ${y - 32} ${x + 207} ${y - 32}Q${x + 218} ${y - 32} ${x + 218} ${y - 20}V${y + 14}`)); }
 }
 export function indexCard(c: Ctx) { const { x, y, w, h } = CARD; c.save(); c.translate(7, 8); poly(c, K, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]); c.restore(); slab(c, PAPER, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], 5, 6); }

@@ -3,6 +3,7 @@
 @import "@fontsource/courier-prime/latin-700.css";
 :root { --papel: #f1e6ce; --negro: #16110f; --calida: #be472d; --fria: #eba528; --sobre: #f1e6ce; --viva: #be472d; --sobre-viva: #f1e6ce; --voz: "Courier Prime", "Courier New", monospace; }
 :root[data-acto="dos"] { --papel: #ede7d4; --calida: #dc9d22; --fria: #1f676f; --sobre: #16110f; --viva: #1f676f; --sobre-viva: #f1e6ce; }
+:root[data-acto="enero"] { --papel: #f5eedd; --calida: #e15a33; --fria: #58a1b4; --sobre: #16110f; --viva: #e15a33; --sobre-viva: #16110f; }
 :root[data-acto="tres"], :root[data-acto="noche71"] { --papel: #efe6d3; --calida: #cf3d28; --fria: #344771; --viva: #cf3d28; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--negro); color: var(--negro); font-family: var(--voz); }
@@ -10,18 +11,30 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--negro)
 #capa, #sobre { position: fixed; width: 1440px; height: 810px; transform-origin: 0 0; transform: scale(var(--s, 1)); }
 #sobre { pointer-events: none; z-index: 5; } #sobre > * { pointer-events: auto; }
 .oculto, .seo-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#capa { transition: opacity .16s linear; } #capa.fuera { opacity: 0; pointer-events: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .punto { position: absolute; background: none; border: 0; padding: 0; outline-offset: 2px; }
 .punto:focus-visible { outline: 5px solid var(--negro); box-shadow: 0 0 0 9px var(--papel); }
 .punto[disabled] { cursor: default; }
 
-/* teclas sueltas sobre la mesa y las páginas */
-.saltar { position: absolute; border: 0; background: var(--papel); color: var(--negro); font-weight: 700; font-size: 17px; letter-spacing: .04em; box-shadow: 0 0 0 4px var(--negro), 7px 8px 0 2px var(--negro); }
-.saltar:hover, .saltar:focus-visible { background: var(--calida); color: var(--sobre); outline: none; }
+.punto.mira:focus-visible, .punto.carta:focus-visible { outline: 6px solid var(--negro); outline-offset: -4px; box-shadow: inset 0 0 0 10px var(--papel); }
+.punto.tecla { border-radius: 12px; } .punto.tecla:focus-visible { outline: 5px solid var(--papel); outline-offset: 3px; box-shadow: 0 0 0 12px var(--negro); }
+#capa.quieta { pointer-events: none; } #capa.quieta > * { visibility: hidden; }
+
+/* pestañas que asoman por arriba */
+.pestanas-fijas { position: absolute; right: 30px; top: 0; display: flex; gap: 12px; transform: translateY(-46px); transition: transform .18s ease-out; } .pestanas-fijas.asoma, .pestanas-fijas:focus-within { transform: none; } .pestanas-fijas[hidden], .pestanas-fijas[inert], .pestanas-fijas button[hidden] { display: none; }
+.pestanas-fijas button { border: 4px solid var(--negro); border-top: 0; background: var(--papel); color: var(--negro); font-weight: 700; font-size: 18px; letter-spacing: .05em; padding: 7px 14px 5px; box-shadow: 5px 6px 0 var(--negro); } .pestanas-fijas button:hover, .pestanas-fijas button:focus-visible { background: var(--calida); color: var(--sobre); outline: none; }
+.saltar { position: absolute; border: 0; background: var(--papel); color: var(--negro); font-weight: 700; font-size: 17px; letter-spacing: .04em; box-shadow: 0 0 0 4px var(--negro), 7px 8px 0 2px var(--negro); } .saltar:hover, .saltar:focus-visible { background: var(--calida); color: var(--sobre); outline: none; }
+@media (prefers-reduced-motion: reduce) { .pestanas-fijas, #capa { transition: none; } }
+
+/* aviso en el teléfono: la misma página, con una viñeta */
+.mobile-gate { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: #cf3d28; overflow: auto; } html.gated #papel, html.gated #capa, html.gated #sobre { display: none; }
+.mg-card { max-width: 460px; background: #efe6d3; color: #16110f; border: 6px solid #16110f; box-shadow: 10px 12px 0 #16110f; padding: 24px 24px 28px; transform: rotate(-.7deg); font-size: 17px; line-height: 1.35; } .mg-card small { font-size: 15px; font-weight: 700; letter-spacing: .08em; } .mg-card h1 { margin: 8px 0 14px; font-size: 40px; line-height: 1; text-transform: uppercase; letter-spacing: -.02em; } .mg-card p { margin: 0 0 14px; }
+.mg-card button, .mg-card a { display: block; width: 100%; margin-top: 14px; padding: 14px 12px; border: 5px solid #16110f; background: #efe6d3; color: #16110f; font-weight: 700; font-size: 18px; text-align: center; text-decoration: none; box-shadow: 5px 6px 0 #16110f; } .mg-card .mg-copy { background: #cf3d28; color: #fff6e6; } .mg-card .mg-anyway { box-shadow: none; border-width: 3px; }
 
 /* --- la página donde se escribe --- */
 :root { --calida-texto: #a5371f; --fria-texto: #7c5200; --t: 1; }
-:root[data-acto="dos"] { --calida-texto: #155b63; --fria-texto: #7c5200; }
+:root[data-acto="dos"] { --calida-texto: #155b63; --fria-texto: #7c5200; } :root[data-acto="enero"] { --calida-texto: #a8351a; --fria-texto: #1d5a6b; }
 :root[data-acto="tres"], :root[data-acto="noche71"] { --calida-texto: #b32a17; --fria-texto: #2c3e66; }
 .consulta > * { position: absolute; }
 .consulta { font-size: calc(17px * var(--t)); line-height: 1.27; }
@@ -36,6 +49,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ficha pre { margin: 0; padding: 7px 10px; font: inherit; font-weight: 700; border-left: 7px solid var(--calida); background: color-mix(in srgb, var(--negro) 7%, transparent); white-space: pre-wrap; }
 .ficha table { border-collapse: collapse; font-size: .86em; margin: 2px 0 4px; } .ficha th { text-align: left; border-bottom: 3px solid var(--negro); } .ficha th, .ficha td { padding: 1px 12px 1px 0; white-space: nowrap; }
 .menor { font-size: .9em; color: #4e443b; }
+.ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 6px; } .idea { border: 3px solid var(--negro); background: color-mix(in srgb, var(--calida) 26%, var(--papel)); font-size: .88em; font-weight: 700; line-height: 1.1; padding: 4px 6px; min-height: 36px; text-align: left; } .idea:hover { background: var(--calida); color: var(--sobre); } .idea:focus-visible { outline: 4px solid var(--negro); outline-offset: 1px; }
 .pedir { border: 4px solid var(--negro); background: var(--papel); font-weight: 700; padding: 6px 14px; box-shadow: 5px 6px 0 var(--negro); margin: 2px 0 10px; } .pedir:hover { background: var(--calida); color: var(--sobre); } .pedir:active { transform: translate(4px, 5px); box-shadow: 1px 1px 0 var(--negro); }
 .escribe .cm-editor { height: 100%; background: none; font-size: calc(20px * var(--t)); } .escribe .cm-editor.cm-focused { outline: none; }
 .escribe .cm-scroller { font-family: var(--voz); line-height: 27px; } .escribe .cm-gutters { background: none; border: 0; color: #6d5f52; font-size: .8em; } .escribe .cm-foldGutter { display: none !important; }

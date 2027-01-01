@@ -7,12 +7,12 @@ import { tokens } from "./plan";
 export interface Verdict { pass: boolean; table: SqlTable | null; note: string; error?: { title: string; hint: string; raw?: string; line?: number }; reload?: boolean }
 
 /** Línea del texto donde está el trozo que SQLite no entendió. */
-function where(code: string, raw: string): number | undefined {
+export function where(code: string, raw: string): number | undefined {
   const w = /near "([^"]*)"|no such (?:column|table|function): ([\w.]+)|ambiguous column name: (\S+)/.exec(raw), s = w?.[1] ?? w?.[2]?.split(".").pop() ?? w?.[3]; if (!s) return undefined;
   const k = tokens(code).filter((x) => x.u === s.toUpperCase() || x.t.startsWith(s)); return k.length === 1 ? code.slice(0, k[0].a).split("\n").length : undefined;
 }
 /** Consejos que dependen de lo que se ha escrito, para los tropiezos de siempre. */
-function closer(code: string, raw: string): string | null {
+export function closer(code: string, raw: string): string | null {
   const T = tokens(code), i = T.findIndex((x) => x.u === "FROM");
   if (/near "FROM"/i.test(raw) && T[i - 1]?.t === ",") return "Sobra la coma de antes del FROM: detrás de la última columna no va ninguna.";
   if (/near "\("/.test(raw) && /\b(count|sum|avg)\s+\(/i.test(code)) return "Junta el nombre de la función y su paréntesis: COUNT(*), no COUNT (*).";

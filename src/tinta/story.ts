@@ -1,10 +1,12 @@
 // El hilo de la historia: pasos con nombre, en orden. El paso en curso se guarda, así que se puede cerrar y seguir.
-import { AUTO, clearLayer, params, skip } from "./stage";
+import { clearLayer, params, skip } from "./stage";
 import { auto, own, save, story } from "./game";
 import { A1 } from "./scenes/acto1";
 import { A2 } from "./scenes/acto2";
 import { A3 } from "./scenes/acto3";
+import { EP } from "./scenes/epilogo";
 import { prologo } from "./scenes/prologo";
+import { verdad } from "./scenes/verdad";
 
 export interface Step { id: string; act: number; label: string; run: () => Promise<unknown>; /** se puede volver a leer desde la libreta */ comic?: boolean }
 const s = (act: number, id: string, label: string, run: () => Promise<unknown>, comic = false): Step => ({ id, act, label, run, comic });
@@ -20,10 +22,17 @@ export const STEPS: Step[] = [
   s(3, "a3-abre", "Dos semanas", A3.abre, true), s(3, "lc9-antes", "La pareja", A3.antes9, true), s(3, "lc9", "Consulta 9", A3.lc9), s(3, "lc9-despues", "La torre", A3.despues9, true), s(3, "lc10-predice", "Quién se queda solo", A3.predice10), s(3, "lc10", "Consulta 10", A3.lc10), s(3, "lc10-despues", "Quedan dos", A3.despues10, true),
   s(3, "lc11-antes", "Ha vuelto", A3.antes11, true), s(3, "lc11-luz", "A contraluz", A3.contraluz), s(3, "lc11-repara", "Agosto hasta octubre", A3.repara, true), s(3, "lc11", "Consulta 11", A3.lc11), s(3, "lc11-despues", "Mañana", A3.antesTaza, true), s(3, "a3-sospecha", "A quién señalas", A3.sospecha), s(3, "a3-taza", "La taza", A3.taza, true), s(3, "a3-tablero", "Solo a él", A3.tablero),
   s(3, "lc12-antes", "Planta nueve", A3.antes12, true), s(3, "lc12", "Consulta 12", A3.lc12), s(3, "lc12-letras", "El nombre", A3.letras), s(3, "a3-trece", "Trece de quince", A3.trece, true), s(3, "a3-pruebas", "Las pruebas", A3.pruebas), s(3, "a3-anagrama", "L. Ashton", A3.anagrama), s(3, "a3-confiesa", "Siéntese", A3.confiesa, true),
+  s(4, "ep-ventana", "Una ventana", EP.ventana, true), s(4, "ep-nombre", "Las vocales", EP.nombre, true), s(4, "ep-carta", "La carta", EP.carta, true), s(4, "ep-noche", "¿Y tú quién eres?", EP.noche, true), s(4, "ep-tu", "La última consulta", EP.tu), s(4, "ep-verdad", "Lo que pasó de verdad", verdad, true),
 ];
 export const indexOf = (id: string) => STEPS.findIndex((x) => x.id === id);
-/** Cuenta la historia desde un paso. */
-export async function tell(from: string) {
-  story.data.introSeen = true; for (let i = Math.max(0, indexOf(from)); i < STEPS.length; i++) { const st = STEPS[i]; own.step = st.id; auto.step = st.id; save(); skip.on = false; await st.run(); skip.on = false; clearLayer(); if (params.get("hasta") === st.id) break; }
-  auto.done = true; void AUTO;
+/** Cuenta la historia desde un paso. Devuelve si se llegó al final. */
+export async function tell(from: string): Promise<boolean> {
+  story.data.introSeen = true;
+  for (let i = Math.max(0, indexOf(from)); i < STEPS.length; i++) {
+    const st = STEPS[i]; own.step = st.id; own.top = Math.max(own.top, i); auto.step = st.id; if (st.act === 4) { story.data.done = Math.max(story.data.done, 12); story.data.finished = true; } save(); skip.on = false; await st.run(); skip.on = false; clearLayer();
+    if (params.get("hasta") === st.id) { auto.done = true; return false; }
+  }
+  own.step = "fin"; save(); return true;
 }
+/** Vuelve a leer una escena suelta, sin mover la partida. */
+export async function reread(id: string) { skip.on = false; await STEPS[indexOf(id)].run(); skip.on = false; clearLayer(); }

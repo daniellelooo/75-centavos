@@ -7,8 +7,8 @@ export const story = new StoryState("la-consulta");
 export const MISSIONS = CONTENT.missions;
 export const mission = (id: string) => MISSIONS.find((m) => m.id === id)!;
 const KEY = "eternal.la-consulta.tinta.v1", CUPS = "eternal.tazas.v1";
-interface Own { /** Próximo paso de la historia. */ step: string; clues: string[]; board: Record<string, string[]>; suspect: string; answers: Record<string, string> }
-const fresh = (): Own => ({ step: "", clues: [], board: {}, suspect: "", answers: {} });
+interface Own { /** Próximo paso de la historia. */ step: string; /** Hasta qué paso se ha llegado (para volver a leer). */ top: number; clues: string[]; board: Record<string, string[]>; suspect: string; answers: Record<string, string> }
+const fresh = (): Own => ({ step: "", top: 0, clues: [], board: {}, suspect: "", answers: {} });
 function load(): Own { try { return { ...fresh(), ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Own>) }; } catch { return fresh(); } }
 export const own: Own = load();
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(own)); } catch { /* modo privado: se juega igual */ } story.write(); }
@@ -27,4 +27,5 @@ story.meta = () => { if (story.data.finished) return { rango: "Historia completa
 /** Estado para el recorrido automático y las pruebas. */
 export const auto = { phase: "inicio", step: "", done: false, at: 0 };
 (window as unknown as { tinta: typeof auto }).tinta = auto;
-export const phase = (p: string) => { auto.phase = p; auto.at = performance.now(); };
+export const onPhase = new Set<(p: string) => void>();
+export const phase = (p: string) => { auto.phase = p; auto.at = performance.now(); for (const f of onPhase) f(p); };

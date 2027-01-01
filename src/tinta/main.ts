@@ -1,8 +1,18 @@
 // La consulta, novela gráfica de tinta. Punto de entrada.
 import "./tinta.css";
-import { boot, params } from "./stage";
+import { mountMobileGate } from "../shared/mobile-gate";
+import { auto, story } from "./game";
+import { AUTO, boot, params } from "./stage";
+import { applySettings, mountTabs } from "./ui/menu";
 
 await Promise.all(["400 20px 'Courier Prime'", "700 20px 'Courier Prime'"].map((f) => document.fonts.load(f)));
-boot();
-if (params.get("pagina")) { const { prueba } = await import("./scenes/prueba"); await prueba(params.get("pagina")!); }
-else { const { tell } = await import("./story"); await tell(params.get("paso") ?? "prologo"); }
+boot(); applySettings(); mountMobileGate("La consulta");
+const page = params.get("pagina");
+if (page) { const { prueba } = await import("./scenes/prueba"); await prueba(page); }
+else {
+  const { tell } = await import("./story"), { cover, backCover } = await import("./ui/portada"); mountTabs();
+  // con sesión, si la partida de la cuenta va por delante, se sigue desde esa
+  if (!AUTO) await Promise.race([story.connect(), new Promise((r) => setTimeout(r, 1500))]).catch(() => undefined);
+  let from = params.get("paso") ?? "";
+  for (;;) { if (from === "fin") await backCover(); else if (await tell(from || (await cover()))) { await backCover(); auto.done = true; } from = ""; if (AUTO) break; }
+}

@@ -45,13 +45,16 @@ export interface Lettering { size: number; weight?: number; color?: string; gap?
 interface Piece { t: string; kind: "" | "*" | "`"; w: number; tight?: boolean }
 const mono = (s: number) => `700 ${s * 1.5}px "Courier Prime", Courier, monospace`;
 let ruler: Ctx | null = null;
+/** Parejas que dejan un hueco si no se arriman. */
+const KERN: Record<string, number> = { LT: -0.2, LV: -0.2, LY: -0.2, TA: -0.13, AT: -0.13, VA: -0.13, AV: -0.13, YA: -0.13, AY: -0.13, FA: -0.1, PA: -0.1, TO: -0.05, LO: -0.04, RT: -0.05, "L'": -0.1, "T.": -0.1, "A'": -0.05 };
+const kern = (a: string | undefined, b: string) => (a ? KERN[(BASE[a]?.[0] ?? a) + (BASE[b]?.[0] ?? b)] ?? 0 : 0);
 /** Los puntos suspensivos son tres puntos juntos. */
 const chars = (t: string) => [...t.toUpperCase().replace(/…/g, "...")];
 export function wordWidth(t: string, o: Lettering, kind: Piece["kind"] = ""): number {
   if (kind === "`") { ruler ??= document.createElement("canvas").getContext("2d")!; ruler.font = mono(o.size); return ruler.measureText(t).width; }
   const gap = o.gap ?? 0.17;
-  let w = 0;
-  for (const ch of chars(t)) w += (glyph(BASE[ch]?.[0] ?? ch).w + gap) * o.size;
+  let w = 0, prev: string | undefined;
+  for (const ch of chars(t)) { w += (glyph(BASE[ch]?.[0] ?? ch).w + gap + kern(prev, ch)) * o.size; prev = ch; }
   return (w - gap * o.size) * (kind === "*" ? 1.06 : 1);
 }
 export function word(c: Ctx, t: string, x: number, y: number, o: Lettering, kind: Piece["kind"] = ""): number {
@@ -62,8 +65,9 @@ export function word(c: Ctx, t: string, x: number, y: number, o: Lettering, kind
   }
   const z = o.size * (kind === "*" ? 1.06 : 1), gap = o.gap ?? 0.17, r = rng((o.seed ?? 1) * 977 + t.length * 31 + Math.round(x));
   const w = z * (o.weight ?? 0.13) * (kind === "*" ? 1.55 : 1), j = o.jitter ?? 1, col = o.color ?? K, x0 = x;
+  let prev: string | undefined;
   for (const ch of chars(t)) {
-    const [b, acc] = BASE[ch] ?? [ch, ""], g = glyph(b);
+    const [b, acc] = BASE[ch] ?? [ch, ""], g = glyph(b); x += kern(prev, ch) * z; prev = ch;
     const dy = (r() - 0.5) * 0.05 * z * j, rot = (r() - 0.5) * 0.05 * j, k = 1 + (r() - 0.5) * 0.06 * j;
     c.save(); c.translate(x, y + dy - (kind === "*" ? o.size * 0.03 : 0)); c.rotate(rot); if (o.slant) c.transform(1, 0, -o.slant, 1, o.slant * z, 0); c.scale(k, k);
     g.s.forEach((s, i) => stroke(c, col, w, s.map((p) => [p[0] * z, p[1] * z, p[2]] as P), "firme", i + x));

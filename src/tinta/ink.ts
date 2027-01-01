@@ -16,15 +16,17 @@ export const A = ink(0, 1);
 export const B = ink(0, 0, 1);
 
 /** Papel de cada tinta según el acto: cuál hace de color cálido (pelo de Nora, labios, taza) y cuál de piel. */
-export type ThemeName = "uno" | "dos" | "tres" | "noche71";
+export type ThemeName = "uno" | "dos" | "tres" | "noche71" | "enero";
 export const theme = { name: "uno" as ThemeName };
+/** Actos con la tinta cálida clara (mostaza, coral): encima se escribe en negro. */
+const pale = () => theme.name === "dos" || theme.name === "enero";
 /** La tinta cálida del acto: teja en el primero, mostaza en el segundo, rojo en el tercero. */
 export const hot = (v = 1, k = 0) => (theme.name === "uno" ? ink(k, 0.12 * v, v) : ink(k, v, 0));
 /** La tinta fría (o la otra): mostaza en el primero, petróleo en el segundo, azul noche en el tercero. */
 export const cold = (v = 1, k = 0) => (theme.name === "uno" ? ink(k, v, 0) : ink(k, 0, v));
 /** Letra que se lee encima de cada tinta: sobre mostaza, negro; sobre las oscuras, papel. */
-export const onHot = () => (theme.name === "dos" ? K : PAPER);
-export const onCold = () => (theme.name === "uno" ? K : PAPER);
+export const onHot = () => (pale() ? K : PAPER);
+export const onCold = () => (theme.name === "uno" || theme.name === "enero" ? K : PAPER);
 /** La tinta con más peso del acto, para letras sueltas sobre papel. */
 export const strong = (v = 1, k = 0) => (theme.name === "dos" ? cold(v, k) : hot(v, k));
 /** Trama de piel. */

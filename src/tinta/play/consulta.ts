@@ -7,7 +7,7 @@ import type { SqlTable } from "../../game/sandbox-sql";
 import { auto, mission as find, MISSIONS, phase, save, story } from "../game";
 import { settings } from "../settings";
 import { sound } from "../sound";
-import { AUTO, block, FAST, hot as button, jolt, layer, now, onResize, params, redraw, say, show, sleep, splash, view, VH, VW, type Scene } from "../stage";
+import { AUTO, block, clearLayer, FAST, hot as button, jolt, layer, now, onResize, params, redraw, say, show, sleep, splash, view, VH, VW, type Scene } from "../stage";
 import { Keys, type Key } from "../ui/keys";
 import { Bust } from "./bust";
 import { makeEditor, type Editor } from "./editor";
@@ -28,26 +28,26 @@ export interface QueryOpts {
   /** Quien mira mientras se escribe, si no es quien da el encargo. */
   who?: Who;
 }
-const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+export const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 /** `código` y *fuerza* en los textos de la ficha. */
 export const rich = (s: string) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*([^*]+)\*/g, "<b>$1</b>").replace(/\n/g, "<br>");
 const MOOD: Record<string, Mood> = { normal: "habla", alegre: "sonrie", risa: "risa", serio: "decidida", preocupado: "duda", sorpresa: "sorpresa" };
-const num = (v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : v === null || v === undefined ? "NULL" : String(v));
+export const num = (v: unknown) => (typeof v === "number" && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : v === null || v === undefined ? "NULL" : String(v));
 /** Palabras que ya se han enseñado hasta una misión: son las teclas del teletipo. */
 function words(id: string): string[] {
   const n = MISSIONS.findIndex((m) => m.id === id), base: [number, string][] = [[0, "SELECT"], [0, "FROM"], [1, "*"], [1, "WHERE"], [1, "="], [1, "' '"], [2, "AND"], [3, "ORDER BY"], [3, "DESC"], [3, "LIMIT"], [4, "DISTINCT"], [5, "COUNT(*)"], [5, "SUM( )"], [5, "AS"], [6, "GROUP BY"], [7, "HAVING"], [7, ">="], [8, "JOIN"], [8, "ON"], [9, "LEFT"], [9, "IS NULL"], [10, "UPDATE"], [10, "SET"]], sol = MISSIONS[n].sql!.solution.toUpperCase();
   const need = base.filter(([k, w]) => k <= n && (w === "' '" ? sol.includes("'") : w.endsWith("( )") ? sol.includes(w.slice(0, 4)) : new RegExp(`(^|\\W)${w.replace(/[*()]/g, "\\$&")}(\\W|$)`).test(sol))).map(([, w]) => w); return [...need, ","].slice(0, 11);
 }
 
-class Query implements Scene {
+export class Query implements Scene {
   edge: string; bust: Bust; keys = new Keys(); run!: Key; cards!: Key; printing = -1;
   private bg: HTMLCanvasElement | null = null; private z = 0;
-  constructor(private head: string, private n: string, who: Who) {
+  constructor(private head: string, private n: string, who: Who, private title?: string) {
     this.edge = PAPER; this.bust = new Bust(who, { q: [[28, 30], [448, 24], [450, 262], [26, 268]], at: [118, 142], k: 0.5, bg: () => (who === "fenton" ? cold() : hot()), wedge: [[250, 0, 1], [470, 0, 1], [470, 290, 1], [340, 290, 1]] as P[], balloon: [318, 142], max: 190 });
   }
   step(t: number) { const a = this.bust.step(t); return a || this.printing >= 0; }
   draw(c: Ctx, _t: number) {
-    if (!this.bg || this.z !== view.z) { this.z = view.z; this.bg = once(VW, VH, view.z, (b) => { b.fillStyle = PAPER; b.fillRect(0, 0, VW, VH); machine(b, this.head); memo(b, this.n); indexCard(b); }); }
+    if (!this.bg || this.z !== view.z) { this.z = view.z; this.bg = once(VW, VH, view.z, (b) => { b.fillStyle = PAPER; b.fillRect(0, 0, VW, VH); machine(b, this.head); memo(b, this.n, this.title); indexCard(b); }); }
     c.fillStyle = PAPER; c.fillRect(-400, -400, VW + 800, VH + 800); c.drawImage(this.bg, 0, 0, VW, VH); if (this.printing >= 0) carriage(c, this.printing, 0); this.bust.draw(c); this.keys.draw(c);
   }
   leave() { if (this.bg) this.bg.width = 1; this.bg = null; }
@@ -111,5 +111,5 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
   block(true); await mount(true); speak(0); phase("escribir"); sound.music("trabajo"); if (!AUTO) ed.view.focus(); const fit = () => redraw(); onResize.add(fit);
   const result = new Promise<SqlTable>((r) => { done = r; });
   if (AUTO && params.get("teclear") !== "1") void (async () => { await sleep(1400); const bad = params.get("fallo") === "1" && m.sql!.solution.includes("FROM"); if (bad) { ed.set(m.sql!.solution.replace("FROM", "FORM")); await sleep(300); await go(); await sleep(900); } ed.set(m.hints[m.hints.length - 1]); await sleep(500); await go(); await sleep(1500); finish(); })();
-  const t = await result; onResize.delete(fit); block(false); scene.keys.clear(); layer.replaceChildren(); scene.bust.free(); void now; void K; return t;
+  const t = await result; onResize.delete(fit); block(false); clearLayer(); scene.bust.free(); void now; void K; return t;
 }

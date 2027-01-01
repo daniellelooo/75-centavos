@@ -20,6 +20,8 @@ export const FAST = params.get("prisa") === "1";
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export const layer = el<HTMLDivElement>("capa");
+/** Encima de la página: pestañas fijas y, cuando se abre, el menú. */
+export const tabs = document.createElement("div"), top = document.createElement("div"); el("sobre").append(tabs, top);
 const live = el<HTMLDivElement>("lectura");
 const press = new Press(el<HTMLCanvasElement>("papel"));
 const [plate, ctx] = canvas(1, 1);
@@ -31,29 +33,34 @@ let sheet: { cv: HTMLCanvasElement; t: number } | null = null;
 export const fps = { n: 0, at: 0, now: 60, worst: 60 };
 export const now = () => T;
 export const redraw = () => { dirty = true; };
+/** Lo que se abre encima (pausa, libreta, opciones). La página de debajo se queda quieta y sin botones. */
+let over: Scene | null = null;
+export const overlay = (s: Scene | null) => { over?.leave?.(); over = s; layer.inert = !!s; tabs.inert = !!s; top.replaceChildren(); dirty = true; };
+/** La página que se está leyendo, para enseñarla en pequeño. */
+export const under = (c: Ctx) => scene.draw(c, T);
 
 function resize() {
   const w = innerWidth, h = innerHeight; let d = Math.min(2, Math.max(1.5, devicePixelRatio || 1)); if (w * d > 2900) d = 2900 / w;
   plate.width = Math.round(w * d); plate.height = Math.round(h * d);
   view.s = Math.min(w / VW, h / VH); view.x = (w - VW * view.s) / 2; view.y = (h - VH * view.s) / 2; view.d = d; view.z = view.s * d;
-  layer.style.setProperty("--s", String(view.s)); layer.style.left = `${view.x}px`; layer.style.top = `${view.y}px`; const top = el("sobre"); top.style.setProperty("--s", String(view.s)); top.style.left = layer.style.left; top.style.top = layer.style.top;
+  layer.style.setProperty("--s", String(view.s)); layer.style.left = `${view.x}px`; layer.style.top = `${view.y}px`; const up = el("sobre"); up.style.setProperty("--s", String(view.s)); up.style.left = layer.style.left; up.style.top = layer.style.top;
   dirty = true; for (const f of onResize) f();
 }
 export const onResize = new Set<() => void>();
 window.addEventListener("resize", resize);
 
 function compose() {
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = scene.edge ?? PAPER; ctx.fillRect(0, 0, plate.width, plate.height);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; const S = over ?? scene; ctx.fillStyle = S.edge ?? PAPER; ctx.fillRect(0, 0, plate.width, plate.height);
   const q = shake > 0.02 ? shake * 9 : 0, dx = q ? Math.sin(T * 0.09) * q : 0, dy = q ? Math.cos(T * 0.11) * q : 0;
   ctx.setTransform(view.z, 0, 0, view.z, (view.x + dx) * view.d, (view.y + dy) * view.d);
-  scene.draw(ctx, T);
+  S.draw(ctx, T);
   if (sheet) { const u = (T - sheet.t) / 520, e = u * u; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(-plate.width * 1.15 * e, -plate.height * 0.12 * e); ctx.rotate(-0.1 * e); ctx.fillStyle = "rgba(255,0,0,.9)"; ctx.fillRect(14, 16, plate.width, plate.height); ctx.drawImage(sheet.cv, 0, 0); if (u >= 1) sheet = null; }
 }
 function frame(t: number) {
   requestAnimationFrame(frame);
   const dt = Math.min(60, t - last || 16); last = t; T += dt;
   fps.n++; if (t - fps.at > 1000) { fps.now = Math.round((fps.n * 1000) / (t - fps.at)); fps.n = 0; fps.at = t; }
-  if (scene.step?.(T)) dirty = true;
+  if ((over ?? scene).step?.(T)) dirty = true;
   if (sheet || shake > 0.02) dirty = true; shake *= Math.pow(0.9, dt / 16);
   let go = dirty || !printed;
   if (tr < 1) { tr = Math.min(1, (T - trT) / trMs); go = true; }
@@ -70,9 +77,9 @@ export const say = (t: string) => { live.textContent = t.replace(/[*`]/g, ""); }
 /** Cambia de escena. La escena se construye ya con las tintas nuevas. */
 export async function show(make: () => Scene, o: { kind?: Turn; theme?: ThemeName; dir?: [number, number]; ms?: number } = {}) {
   let kind = o.kind ?? "trama"; if (FAST || skip.on) kind = "corte"; if (settings.calm && kind === "hoja") kind = "trama";
-  if (kind === "negro") { darkTo = 1; darkMs = 260; await sleep(300); }
+  if (kind === "negro") { layer.classList.add("fuera"); darkTo = 1; darkMs = 260; await sleep(300); }
   let snap: HTMLCanvasElement | null = null; if (kind === "hoja") { const [cv, c] = canvas(plate.width, plate.height); c.drawImage(plate, 0, 0); snap = cv; }
-  scene.leave?.(); if (kind === "trama") press.keep();
+  scene.leave?.(); layer.replaceChildren(); layer.classList.remove("fuera"); if (kind === "trama") press.keep();
   if (o.theme) { press.setTheme(o.theme); if (kind !== "trama") press.setTheme(o.theme); document.documentElement.dataset.acto = o.theme; }
   scene = make(); scene.step?.(T); compose(); press.upload(plate); dirty = true;
   if (snap) sheet = { cv: snap, t: T };
@@ -101,11 +108,12 @@ export const mouse = { x: VW / 2, y: VH / 2 };
 window.addEventListener("pointermove", (e) => { mouse.x = (e.clientX - view.x) / view.s; mouse.y = (e.clientY - view.y) / view.s; });
 window.addEventListener("pointerdown", () => sound.start());
 el("papel").addEventListener("click", go); layer.addEventListener("click", (e) => { if (e.target === layer) go(); });
-window.addEventListener("keydown", (e) => { const a = document.activeElement as HTMLElement | null, busy = a && (a.closest(".cm-editor") || (a !== document.body && /^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(a.tagName))); if (busy && e.key !== "ArrowRight") return; if (a?.closest(".cm-editor")) return; if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { if (wake && !blocked) { e.preventDefault(); go(); } } });
+window.addEventListener("keydown", (e) => { const a = document.activeElement as HTMLElement | null, busy = a && (a.closest(".cm-editor") || (a !== document.body && /^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(a.tagName))); if (busy && e.key !== "ArrowRight") return; if (a?.closest(".cm-editor")) return; if (over) return; if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { if (wake && !blocked) { e.preventDefault(); go(); } } });
 
 /** Botón transparente sobre la página, en coordenadas de página. */
-export function hot(x: number, y: number, w: number, h: number, label: string, f: () => void, cls = "punto"): HTMLButtonElement {
-  const b = document.createElement("button"); b.type = "button"; b.className = cls; b.setAttribute("aria-label", label); b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; b.addEventListener("click", (e) => { e.stopPropagation(); f(); }); layer.append(b); return b;
+export function hot(x: number, y: number, w: number, h: number, label: string, f: () => void, cls = "punto", host: HTMLElement = layer): HTMLButtonElement {
+  const b = document.createElement("button"); b.type = "button"; b.className = cls; b.setAttribute("aria-label", label); b.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; b.addEventListener("click", (e) => { e.stopPropagation(); f(); }); host.append(b); return b;
 }
-export const clearLayer = () => { layer.replaceChildren(); };
+/** Los botones y textos se van con la página: se apagan ya y se quitan al entrar la siguiente. */
+export const clearLayer = () => { layer.classList.add("fuera"); };
 export function boot() { resize(); requestAnimationFrame(frame); }

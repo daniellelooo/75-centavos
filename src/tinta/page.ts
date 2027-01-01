@@ -181,7 +181,7 @@ export class Page implements Scene {
 }
 /** Cartelas: mostaza con negro; en el tercer acto, rojo con papel. */
 export const capFill = () => (theme.name === "uno" ? cold() : hot());
-export const capInk = () => (theme.name === "uno" || theme.name === "dos" ? K : PAPER);
+export const capInk = () => (theme.name === "tres" || theme.name === "noche71" ? PAPER : K);
 const isWho = (w: Speaker): w is Who => w !== "narrador" && w !== "maquina" && w !== "voz";
 const cut = (t: string, _n?: number) => t;
 /** Globo a tamaño final con las n primeras palabras ya dichas. */

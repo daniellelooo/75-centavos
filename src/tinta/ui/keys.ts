@@ -18,8 +18,9 @@ export function keycap(c: Ctx, x: number, y: number, w: number, h: number, label
 /** Juego de teclas de una escena. */
 export class Keys {
   list: Key[] = [];
+  constructor(private host?: HTMLElement) {}
   add(label: string, x: number, y: number, w: number, h: number, f: () => void, o: KeyOpts = {}): Key {
-    const el = button(x, y, w, h, o.hint ?? label, () => { if (k.el.disabled) return; k.down = performance.now(); sound.sfx("tecla"); redraw(); setTimeout(redraw, 130); f(); }, "punto tecla"); const k: Key = { x, y, w, h, label, o, el, down: -1e9, hide: false }; if (o.off) el.disabled = true;
+    const el = button(x, y, w, h, o.hint ?? label, () => { if (k.el.disabled) return; k.down = performance.now(); sound.sfx("tecla"); redraw(); setTimeout(redraw, 130); f(); }, "punto tecla", this.host); const k: Key = { x, y, w, h, label, o, el, down: -1e9, hide: false }; if (o.off) el.disabled = true;
     for (const e of ["pointerenter", "pointerleave", "focus", "blur"]) el.addEventListener(e, () => { redraw(); }); this.list.push(k); return k;
   }
   set(k: Key, v: { label?: string; off?: boolean; hide?: boolean }) { if (v.label !== undefined) { k.label = v.label; k.el.setAttribute("aria-label", v.label); } if (v.off !== undefined) k.el.disabled = v.off; if (v.hide !== undefined) { k.hide = v.hide; k.el.hidden = v.hide; } redraw(); }
