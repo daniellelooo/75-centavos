@@ -8,6 +8,7 @@ import { Decoration, EditorView, keymap, tooltips, type DecorationSet } from "@c
 import { tags as t } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { grabar, type Grabacion } from "../../shared/pasos";
+import { relato } from "../../maqueta/ui/relato";
 import type { StoryMission } from "../../stories/types";
 import { boton, h, suena } from "./escritorio";
 import { sugerencias } from "./palabras";
@@ -73,7 +74,7 @@ export class Editor {
     const M = this.mision; if (!M) return; suena.fn("tic"); this.lento.disabled = true; const cod = this.codigo(); const g: Grabacion = await grabar(cod, { mision: { id: M.m.id, historia: "diez-dias" }, accion: M.accion, maximo: 400 }).catch(() => ({ momentos: [], salida: [], error: "No se pudo grabar." })); this.lento.disabled = false;
     if (!g.momentos.length) { this.resultado(g.salida, { bien: false, texto: g.error ? `No hay pasos que enseñar: ${g.error}` : "Todavía no hay nada que correr. Escribe algo y vuelve a probar." }); if (g.lineaError) this.marca(g.lineaError); return; }
     let i = 0, auto = 0; const P = h("div", "pasos"), cab = h("div", "pa-h"), nota = h("div", "pa-n"), vars = h("div", "pa-v"), cuenta = h("span");
-    const pinta = () => { const m = g.momentos[i]; this.marca(m.linea, "cm-paso"); cuenta.textContent = `Paso ${i + 1} de ${g.momentos.length}`; const ult = i === g.momentos.length - 1; nota.textContent = ult && g.error ? `Aquí se rompió: ${g.error}` : m.nota?.texto ?? (m.salida > (g.momentos[i - 1]?.salida ?? 0) ? `Muestra: ${g.salida[m.salida - 1] ?? ""}` : `Línea ${m.linea}`); vars.replaceChildren(...m.cajones.filter((c) => c.ambito !== "máquina").slice(-14).map((c) => { const b = h("b", c.nuevo || c.cambio ? "cambio" : ""), u = h("u"); u.textContent = c.nombre; b.append(u, c.valor); return b; })); if (!vars.childElementCount) vars.append(h("span", "", "Todavía no se ha guardado nada.")); };
+    const pinta = () => { const m = g.momentos[i]; this.marca(m.linea, "cm-paso"); cuenta.textContent = `Paso ${i + 1} de ${g.momentos.length}`; const ult = i === g.momentos.length - 1; if (ult && g.error) nota.textContent = `Aquí se rompió: ${g.error}`; else nota.innerHTML = relato(g, i, cod.split("\n")[m.linea - 1] ?? ""); vars.replaceChildren(...m.cajones.filter((c) => c.ambito !== "máquina").slice(-14).map((c) => { const b = h("b", c.nuevo || c.cambio ? "cambio" : ""), u = h("u"); u.textContent = c.nombre; b.append(u, c.valor); return b; })); if (!vars.childElementCount) vars.append(h("span", "", "Todavía no se ha guardado nada.")); };
     const va = (d: number) => { const n = Math.max(0, Math.min(g.momentos.length - 1, i + d)); if (n !== i) { i = n; suena.fn("tac"); pinta(); } else if (auto) { clearInterval(auto); auto = 0; rep.textContent = "Reproducir"; } };
     const rep = boton("Reproducir", "b95", () => { if (auto) { clearInterval(auto); auto = 0; rep.textContent = "Reproducir"; } else { if (i === g.momentos.length - 1) i = -1; auto = window.setInterval(() => va(1), 750); rep.textContent = "Pausa"; va(1); } });
     const fin = () => { clearInterval(auto); this.marca(null); this.vacio(); this.enfoca(); };

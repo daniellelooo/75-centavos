@@ -135,3 +135,4 @@
 .pc .b95,.pc .tarea,.pc .inicio{color:var(--ink)}
 .pc .b95.corre,.pc .b95.lupa.on{color:#fff}
 .pc .b95:disabled{color:#5d4f86}
+.pa-n code { font: 600 1em/1.3 "Anonymous Pro", monospace; color: #ffd94a; background: none; padding: 0; }

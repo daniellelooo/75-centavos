@@ -19,7 +19,7 @@ while (!fin && Date.now() - T0 < 170000) {
   const s = await p.evaluate(() => { const v = (q) => [...document.querySelectorAll(q)].find((n) => n.getClientRects().length && !n.closest("[hidden]")), J = window.J, t = (n) => n?.textContent?.trim() ?? ""; return { portada: !!v(".portada"), dia: !!v(".dia"), revista: !!v(".revista"), velo: !!v(".velo"), punto: !!v(".punto"), elige: v(".di-o button") ? t(v(".di-o")) : "", dice: v(".dialogo") ? t(v(".di-n")) + ": " + t(v(".di-t")) : "", tablero: !!v(".tablero") && J.donde === "corcho" && !J.o.cam.viajando, pide: v(".nav-t.si") ? t(v(".nav-t p")) : "", trabaja: J.trabajando && J.donde === "pc" && !J.o.cam.viajando, n: J.n, piensa: v(".globo") ? t(v(".globo")) : "", donde: J.donde }; });
   mision = Math.min(13, s.n + 1); const f = JSON.stringify([s.portada, s.dia, s.revista, s.velo, s.punto, s.elige, s.dice.slice(0, 60), s.tablero, s.pide.replace(/\d+/g, "#"), s.trabaja, s.n]); if (f !== firma) { firma = f; visto = Date.now(); } else if (Date.now() - visto > 25000) { console.log("ATASCADO", f); await foto("atasco"); break; }
   if (s.n >= H && !s.revista && H < 13) { await foto("siguiente"); break; }
-  if (s.portada) { await p.click(".portada .boton"); await p.waitForTimeout(500); }
+  if (s.portada) { await p.click(".portada .boton", { timeout: 1500 }).catch(() => undefined); await p.waitForTimeout(500); }
   else if (s.revista) { await p.waitForTimeout(900); await foto("revista"); fin = true; }
   else if (s.dia) { await p.waitForTimeout(450); await foto("dia"); await p.keyboard.press("Space"); await p.waitForTimeout(500); }
   else if (s.velo) { await p.waitForTimeout(400); await foto("panel"); await p.click(".velo .boton"); await p.waitForTimeout(300); }
