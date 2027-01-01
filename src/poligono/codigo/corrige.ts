@@ -24,7 +24,9 @@ export async function corrige(m: StoryMission, codigo: string): Promise<Veredict
   return lee(r, codigo, m.capture, [m.starter, ...m.borrowed].join("\n"), m.cases[0].globals(), (o) => { const v = m.check(o, m.cases); return { bien: v.pass, texto: v.feedback }; });
 }
 /** Los retos de arreglar viven fuera de las doce misiones y corren en su propio hilo. */
-function correReto(id: string, codigo: string, mas: Record<string, unknown> = {}): Promise<Corrida> {
-  return new Promise((ok) => { const w = new Worker(new URL("./retos.worker.ts", import.meta.url), { type: "module" }); let reloj = setTimeout(() => fin({ kind: "timeout" }), 12000); const fin = (r: Corrida) => { clearTimeout(reloj); w.terminate(); ok(r); }; w.onmessage = (e: MessageEvent<RunOutput | "listo">) => { if (e.data === "listo") { clearTimeout(reloj); reloj = setTimeout(() => fin({ kind: "timeout" }), 1600); w.postMessage({ id, codigo, mas }); } else fin({ kind: "done", outs: [e.data] }); }; w.onerror = () => fin({ kind: "done", outs: [{ ok: false, logs: [], values: {}, calls: {}, error: { name: "WorkerError", message: "" } }] }); });
+function correReto(id: string, codigo: string, sonda = false): Promise<Corrida> {
+  return new Promise((ok) => { const w = new Worker(new URL("./retos.worker.ts", import.meta.url), { type: "module" }); let reloj = setTimeout(() => fin({ kind: "timeout" }), 12000); const fin = (r: Corrida) => { clearTimeout(reloj); w.terminate(); ok(r); }; w.onmessage = (e: MessageEvent<RunOutput | "listo">) => { if (e.data === "listo") { clearTimeout(reloj); reloj = setTimeout(() => fin({ kind: "timeout" }), 1600); w.postMessage({ id, codigo, sonda }); } else fin({ kind: "done", outs: [e.data] }); }; w.onerror = () => fin({ kind: "done", outs: [{ ok: false, logs: [], values: {}, calls: {}, error: { name: "WorkerError", message: "" } }] }); });
 }
 export async function corrigeReto(r: Reto, codigo: string): Promise<Veredicto> { return lee(await correReto(r.id, codigo), codigo, r.capture ?? [], r.codigo, r.globals(), (o) => r.prueba(o[0])); }
+/** Corre la función del jugador con más datos y devuelve lo que contestó. */
+export async function sonda(id: string, codigo: string): Promise<unknown[] | null> { const r = await correReto(id, codigo, true); const v = r.kind === "done" ? r.outs[0]?.values?.__probe : null; return Array.isArray(v) ? v : null; }
