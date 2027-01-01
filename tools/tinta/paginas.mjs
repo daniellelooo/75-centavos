@@ -1,10 +1,11 @@
 // Fotografía cada página de viñetas ya completa, y cada página que se toca: para revisar el tebeo entero de un vistazo.
 // node tools/tinta/paginas.mjs <salida.jpg> <desde> <hasta> [columnas] [ritmo]     (junta todas en una hoja de contactos)
+// LETRA=1.28 la misma vuelta con la letra enorme; ANCHO y ALTO, otra ventana
 import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
 const [out, from, to = from, cols = "3", pace = "4"] = process.argv.slice(2), W = +(process.env.ANCHO ?? 1440), H = +(process.env.ALTO ?? 810);
 const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] }), p = await b.newPage({ viewport: { width: W, height: H } }); await p.routeWebSocket(/./, () => {});
 const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text())); process.on("SIGTERM", () => process.exit(1));
-await p.addInitScript(() => localStorage.setItem("eternal.tinta.ajustes.v1", JSON.stringify({ speed: "ya" }))); await p.goto(`${process.env.BASE ?? "http://localhost:5190"}/la-consulta/?auto=1&paso=${from}&hasta=${to}&ritmo=${pace}`);
+await p.addInitScript((LETRA) => localStorage.setItem("eternal.tinta.ajustes.v1", JSON.stringify({ speed: "ya", size: +LETRA })), process.env.LETRA ?? 1); await p.goto(`${process.env.BASE ?? "http://localhost:5190"}/la-consulta/?auto=1&paso=${from}&hasta=${to}&ritmo=${pace}`);
 const shots = [], snap = async (n) => { shots.push([n, (await p.screenshot({ type: "jpeg", quality: 84 })).toString("base64")]); }; let pages = 0, key = "", t0 = Date.now();
 while (Date.now() - t0 < 54000 && shots.length < 40) {
   const s = await p.evaluate(() => ({ ...window.tinta })).catch(() => null); if (!s) continue; const k = `${s.step}/${s.phase}`;

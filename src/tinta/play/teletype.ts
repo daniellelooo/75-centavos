@@ -39,7 +39,7 @@ export const CARD = { x: 30, y: 502, w: 418, h: 280 }, MEMO = { x: 30, y: 290, w
 export interface Column { h: number; y: number; ch: number }
 export function column(task: string): Column {
   const per = Math.floor((MEMO.w - 36) / (10.21 * settings.size)); let n = 1, x = 0; for (const w of task.replace(/[`*]/g, "").split(" ")) { if (x && x + w.length > per) { n++; x = 0; } x += w.length + 1; }
-  const h = Math.round(Math.min(192, 54 + n * 21.7 * settings.size)), y = MEMO.y + h + 44; return { h, y, ch: CARD.y + CARD.h - y };
+  const h = Math.round(Math.min(192 + (settings.size - 1) * 230, 54 + n * 21.7 * settings.size)), y = MEMO.y + h + 44; return { h, y, ch: CARD.y + CARD.h - y };
 }
 export function memo(c: Ctx, n: string, title = "ENCARGO", h = MEMO.h) {
   const { x, y, w } = MEMO; c.save(); c.translate(7, 8); poly(c, K, [[x, y], [x + w, y - 3], [x + w - 2, y + h], [x + 2, y + h + 2]]); c.restore(); slab(c, PAPER, [[x, y], [x + w, y - 3], [x + w - 2, y + h], [x + 2, y + h + 2]], 5, 2);

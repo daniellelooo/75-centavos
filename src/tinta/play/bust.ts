@@ -4,7 +4,7 @@ import type { Mood, Pose } from "../cast/face";
 import { drawPerson, type Who } from "../cast/people";
 import { balloon, balloonSize, layout, type Voice } from "../letters";
 import { log } from "../log";
-import { textSize } from "../page";
+import { fitSize, textSize } from "../page";
 import { settings, wordMs } from "../settings";
 import { sound } from "../sound";
 import { now, say, view } from "../stage";
@@ -33,7 +33,8 @@ export class Bust {
     const p = new Path2D(); o.q.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); const [x0, y0] = o.q[0], [x2, y2] = o.q[2];
     clip(c, p, () => { c.fillStyle = (o.bg ?? hot)(); c.fillRect(x0 - 40, y0 - 40, x2 - x0 + 90, y2 - y0 + 90); o.back?.(c); if (o.wedge) fill(c, K, o.wedge); c.save(); c.translate(...o.at); c.scale(o.flip ? -o.k : o.k, o.k); drawPerson(c, this.who, { ...o.pose, mood: this.mood, blink, ...this.alt }); c.restore(); });
     outline(c, o.q.map(([x, y]) => [x, y, 1] as P), 7, K, 3, [-0.55, -0.83], 0.72);
-    if (this.text) { const size = textSize(0.94), lo = { size, seed: this.words }, [rx, ry] = balloonSize(layout(this.text, o.max, lo), size, this.voice), [bx, by] = o.balloon, mx = o.at[0] + (o.flip ? -40 : 40) * o.k, my = o.at[1] + 96 * o.k, dx = mx - bx, dy = my - by, d = Math.hypot(dx, dy) || 1, edge = 1 / Math.hypot(dx / d / rx, dy / d / ry); let L = edge + 10; for (; L < d; L += 3) { const qx = (bx + (dx / d) * L - o.at[0]) / (132 * o.k), qy = (by + (dy / d) * L - o.at[1] - 8 * o.k) / (158 * o.k); if (qx * qx + qy * qy < 1) break; } L = Math.max(edge + 14, Math.min(L, edge + 90)); balloon(c, this.text, bx, by, o.max, [bx + (dx / d) * L, by + (dy / d) * L], lo, PAPER, this.voice, n); }
+    if (this.text) { const [bx, by] = o.balloon, half = (s: number) => balloonSize(layout(this.text, o.max, { size: s, seed: this.words }), s, this.voice), top = Math.min(...o.q.map((v) => v[1])) - 20, face = (s: number) => { const [w, h] = half(s); return Math.hypot(Math.max(0, Math.abs(o.at[0] - bx) - w) / (132 * o.k), Math.max(0, Math.abs(o.at[1] + 8 * o.k - by) - h) / (158 * o.k)); }, near = Math.min(0.84, face(textSize(0.94) / settings.size));
+      const size = fitSize(0.94, (s) => by - half(s)[1] >= top && face(s) >= near), lo = { size, seed: this.words }, [rx, ry] = half(size), mx = o.at[0] + (o.flip ? -40 : 40) * o.k, my = o.at[1] + 96 * o.k, dx = mx - bx, dy = my - by, d = Math.hypot(dx, dy) || 1, edge = 1 / Math.hypot(dx / d / rx, dy / d / ry); let L = edge + 10; for (; L < d; L += 3) { const qx = (bx + (dx / d) * L - o.at[0]) / (132 * o.k), qy = (by + (dy / d) * L - o.at[1] - 8 * o.k) / (158 * o.k); if (qx * qx + qy * qy < 1) break; } L = Math.max(edge + 14, Math.min(L, edge + 90)); balloon(c, this.text, bx, by, o.max, [bx + (dx / d) * L, by + (dy / d) * L], lo, PAPER, this.voice, n); }
   }
   draw(c: Ctx) { c.drawImage(this.cv, this.x, this.y, this.cv.width / view.z, this.cv.height / view.z); }
   free() { this.cv.width = 1; }

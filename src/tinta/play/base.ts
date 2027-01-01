@@ -3,7 +3,7 @@ import { cold, K, once, PAPER, type Ctx, type P, type ThemeName, type XY } from 
 import type { Mood, Pose } from "../cast/face";
 import type { Who } from "../cast/people";
 import { caption, captionSize, layout } from "../letters";
-import { capFill, capInk, Page, rect, textSize, type PanelDef } from "../page";
+import { capFill, capInk, fitSize, Page, rect, textSize, type PanelDef } from "../page";
 import { settings } from "../settings";
 import { block, clearLayer, layer, redraw, show, view, VH, VW, type Scene, type Turn } from "../stage";
 import { Keys } from "../ui/keys";
@@ -28,7 +28,7 @@ export class Table implements Scene {
 export async function enter(make: () => Table, theme: ThemeName, kind: Turn = "hoja"): Promise<() => void> { await show(make, { kind, theme }); block(true); return () => { block(false); clearLayer(); }; }
 
 /** Cartela con la orden de la página. Devuelve su tamaño. */
-export function order(c: Ctx, t: string, x: number, y: number, max = 620, k = 1.12): XY { const size = textSize(k), o = { size, color: capInk(), weight: 0.15 }; caption(c, t, x, y, max, o, capFill()); return captionSize(layout(t, max, o), size); }
+export function order(c: Ctx, t: string, x: number, y: number, max = 620, k = 1.12): XY { const n = layout(t, max, { size: textSize(k) / settings.size }).lines.length, size = fitSize(k, (s) => layout(t, max, { size: s }).lines.length <= n), o = { size, color: capInk(), weight: 0.15 }; caption(c, t, x, y, max, o, capFill()); return captionSize(layout(t, max, o), size); }
 /** Viñeta con busto para las tiras: fondo plano y cuña negra. */
 export function talk(x: number, y: number, w: number, h: number, who: Who, text: string, o: { mood?: Mood; alt?: Partial<Pose>; bg?: () => string; flip?: boolean; k?: number } = {}): PanelDef {
   const k = o.k ?? h / 430; return { q: rect(x, y, w, h), set: (c, W, H) => { c.fillStyle = (o.bg ?? cold)(); c.fillRect(0, 0, W, H); const f = o.flip ? [[0, 0, 1], [W * 0.34, 0, 1], [W * 0.2, H, 1], [0, H, 1]] : [[W * 0.66, 0, 1], [W, 0, 1], [W, H, 1], [W * 0.82, H, 1]]; c.fillStyle = K; const p = new Path2D(); (f as P[]).forEach(([a, b], i) => (i ? p.lineTo(a, b) : p.moveTo(a, b))); p.closePath(); c.fill(p); }, cast: [{ who, x: o.flip ? w - 170 * k : 170 * k, y: h * 0.5, k, flip: o.flip, pose: o.alt }], from: "der", lines: [{ who, text, mood: o.mood ?? "habla", pose: o.alt ? { [who]: o.alt } : undefined, max: Math.max(150, w - 330 * k) }] };

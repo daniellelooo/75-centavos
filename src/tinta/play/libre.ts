@@ -5,6 +5,7 @@ import { translateSqlError } from "../../game/sandbox-sql";
 import { TODO } from "../../stories/la-consulta/data";
 import { CONTENT } from "../../stories/la-consulta/content";
 import { MISSIONS, own, phase, story } from "../game";
+import { settings } from "../settings";
 import { sound } from "../sound";
 import { AUTO, block, clearLayer, jolt, layer, redraw, say, show, sleep, splash } from "../stage";
 import { clueText } from "../ui/pistas";
@@ -12,11 +13,11 @@ import { esc, num, Query, rich } from "./consulta";
 import { makeEditor, type Editor } from "./editor";
 import { full, line, where } from "./judge";
 import { ask } from "./sql";
-import { CARD, MEMO, SHEET } from "./teletype";
+import { CARD, MEMO } from "./teletype";
 import { slip } from "./tropiezos";
 
 /** La nota lleva cuatro ideas: necesita algo más de alto que un encargo. */
-const COL = { h: MEMO.h + 20, y: CARD.y + 20, ch: CARD.h - 20 };
+const desk = () => { const d = Math.round(20 + (settings.size - 1) * 190); return { h: MEMO.h + d, y: CARD.y + d, ch: CARD.h - d }; };
 
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 /** La partida como base de datos. Se monta de nuevo en cada consulta: nadie puede estropearla. */
@@ -34,10 +35,10 @@ const WORDS = ["SELECT", "FROM", "*", "WHERE", "ORDER BY", "COUNT(*)", "SUM( )",
 export async function freeDesk(o: { theme: ThemeName; leave: string }): Promise<void> {
   let scene!: Query, ed!: Editor, busy = false, n = 0, end!: () => void; const gone = new Promise<void>((r) => { end = r; }), setup = mine(), real = (await ask(setup, Object.keys(TABLES).map((t) => `SELECT * FROM ${t} LIMIT 1`)))?.map((t) => t.columns) ?? [];
   const names = Object.keys(TABLES).map((t, i) => ({ name: t, cols: real[i]?.length ? real[i] : TABLES[t] }));
-  await show(() => (scene = new Query("TERMINAL 1 · CONSULTA LIBRE · ENERO 1975", "", "nora", "TU PARTIDA", COL)), { kind: "hoja", theme: o.theme }); block(true); phase("libre"); sound.music("trabajo");
+  await show(() => (scene = new Query("TERMINAL 1 · CONSULTA LIBRE · ENERO 1975", "", "nora", "TU PARTIDA", desk())), { kind: "hoja", theme: o.theme }); block(true); phase("libre"); sound.music("trabajo");
   const root = document.createElement("div"); root.className = "consulta"; root.innerHTML = `<section class="encargo" aria-label="Ideas para preguntar"><p>Toca una idea o escribe la tuya:</p><div class="ideas">${ASKS.map(([t], i) => `<button type="button" class="idea" data-i="${i}">${t}</button>`).join("")}</div></section>
     <section class="ficha" aria-label="Tablas"><div class="pestanas"><span class="pestana activa sola">TABLAS</span></div><div class="ficha-cuerpo" tabindex="0">${names.map((t) => `<h3>${t.name}</h3><p>${t.cols.map((x) => `<code>${esc(x)}</code>`).join(", ")}</p>`).join("")}</div></section><div class="escribe"></div><div class="respuesta" role="log" aria-live="polite" tabindex="0" aria-label="Respuesta de la máquina"></div>`;
-  for (const [s, r] of [[".encargo", [MEMO.x + 16, MEMO.y + 34, MEMO.w - 30, COL.h - 38]], [".ficha", [CARD.x, COL.y - 32, CARD.w, COL.ch + 32]], [".escribe", [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH]], [".respuesta", [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH]]] as [string, number[]][]) root.querySelector<HTMLElement>(s)!.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
+  scene.lay(root); const still = scene.reflow(() => root, desk);
   layer.append(root); ed = makeEditor(root.querySelector(".escribe")!, "", Object.fromEntries(names.map((t) => [t.name, t.cols])), { run: () => void go(), change: () => undefined, key: () => sound.sfx("tecla") });
   for (const b of root.querySelectorAll<HTMLButtonElement>(".idea")) b.addEventListener("click", () => { sound.sfx("papel"); ed.set(ASKS[Number(b.dataset.i)][1]); ed.view.focus(); });
   let x = 524; const free = 868 - (WORDS.length - 1) * 10, len = WORDS.reduce((a, w) => a + w.length + 2.4, 0); for (const w of WORDS) { const wd = (free * (w.length + 2.4)) / len; scene.keys.add(w, x, 675, wd, 31, () => ed.insert(w), { mono: true, size: 17, hint: `Escribir ${w === "' '" ? "comillas" : w === "," ? "una coma" : w}` }); x += wd + 10; }
@@ -60,5 +61,5 @@ export async function freeDesk(o: { theme: ThemeName; leave: string }): Promise<
     scene.printing = -1; scene.keys.set(run, { off: false, label: "EJECUTAR" }); redraw(); busy = false; ed.view.focus();
   }
   if (AUTO) void (async () => { await sleep(1500); root.querySelectorAll<HTMLButtonElement>(".idea")[0].click(); await sleep(500); await go(); await sleep(1800); root.querySelectorAll<HTMLButtonElement>(".idea")[3].click(); await sleep(400); await go(); await sleep(1800); end(); })();
-  await gone; block(false); clearLayer(); scene.bust.free(); void CONTENT;
+  await gone; still(); block(false); clearLayer(); scene.bust.free(); void CONTENT;
 }

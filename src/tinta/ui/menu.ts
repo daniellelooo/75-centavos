@@ -47,7 +47,7 @@ const ROWS: Row[] = [
   { label: "TARJETAS", items: ["CAEN", "DIRECTO"], get: () => (settings.cards ? 0 : 1), set: (i) => { settings.cards = i === 0; } },
 ];
 /** Lo que vive fuera del lienzo también cambia de tamaño. */
-export const applySettings = () => document.documentElement.style.setProperty("--t", String(settings.size));
+export const applySettings = () => { document.documentElement.style.setProperty("--t", String(settings.size)); window.dispatchEvent(new Event("tinta:letra")); };
 /** Las opciones son una tarjeta perforada enorme: elegir es perforar. */
 export function options(ret: () => void) {
   const X = 520, Y = 204, DY = 84, place = (r: Row, i: number): [number, number, number, number] => (r.level ? [X + i * 66, 0, 58, 58] : [X + i * 242, 0, 228, 58]);

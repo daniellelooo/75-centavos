@@ -42,7 +42,7 @@ function words(id: string): string[] {
 export class Query implements Scene {
   edge: string; bust: Bust; keys = new Keys(); run!: Key; cards!: Key; printing = -1;
   private bg: HTMLCanvasElement | null = null; private z = 0;
-  constructor(private head: string, private n: string, who: Who, private title?: string, private col: Column = { h: MEMO.h, y: CARD.y, ch: CARD.h }) {
+  constructor(private head: string, private n: string, who: Who, private title?: string, public col: Column = { h: MEMO.h, y: CARD.y, ch: CARD.h }) {
     this.edge = PAPER; this.bust = new Bust(who, { q: [[28, 30], [448, 24], [450, 262], [26, 268]], at: [118, 142], k: 0.5, bg: () => (who === "fenton" ? cold() : hot()), wedge: [[250, 0, 1], [470, 0, 1], [470, 290, 1], [340, 290, 1]] as P[], balloon: [318, 142], max: 190 });
   }
   step(t: number) { const a = this.bust.step(t); return a || this.printing >= 0; }
@@ -51,13 +51,17 @@ export class Query implements Scene {
     c.fillStyle = PAPER; c.fillRect(-400, -400, VW + 800, VH + 800); c.drawImage(this.bg, 0, 0, VW, VH); if (view.y > 1) rise(c); if (this.printing >= 0) carriage(c, this.printing, 0); this.bust.draw(c); this.keys.draw(c);
   }
   leave() { if (this.bg) this.bg.width = 1; this.bg = null; }
+  /** Coloca el texto en sus papeles. Se repite si se cambia el tamaño de la letra a mitad. */
+  lay(root: HTMLElement) { const { h, y, ch } = this.col; for (const [s, [a, b, c, d]] of Object.entries({ ".encargo": [MEMO.x + 16, MEMO.y + 36, MEMO.w - 30, h - 40], ".ficha": [CARD.x, y - 32, CARD.w, ch + 32], ".escribe": [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH], ".respuesta": [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH] })) root.querySelector<HTMLElement>(s)!.style.cssText = `left:${a}px;top:${b}px;width:${c}px;height:${d}px`; }
+  /** Vuelve a repartir la columna cuando cambia la letra; devuelve cómo dejar de atenderlo. */
+  reflow(root: () => HTMLElement, col: () => Column) { const go = () => { this.col = col(); this.leave(); if (root().isConnected) this.lay(root()); redraw(); }; window.addEventListener("tinta:letra", go); return () => window.removeEventListener("tinta:letra", go); }
 }
 
 /** Pone la página de una misión y no vuelve hasta que la consulta está bien. Devuelve la tabla impresa. */
 export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
   const m = find(id), n = MISSIONS.indexOf(m) + 1, d = story.data, setup = String(m.cases[0].globals().__setup), giver = (o.who ?? m.giver) as Who, tables = m.borrowed.map((b) => { const q = /^(\w+) \((.+)\)$/.exec(b)!; return { name: q[1], cols: q[2].split(", ") }; });
   let samples: Table[] = []; void ask(setup, tables.flatMap((t) => [`SELECT * FROM ${t.name} LIMIT 3`, `SELECT COUNT(*) FROM ${t.name}`])).then((r) => { samples = r ?? []; if (tab === "tablas") paint(); });
-  const col = column(m.task); let scene!: Query, root!: HTMLDivElement, ed!: Editor, tab = "leccion", busy = false, done: ((t: SqlTable) => void) | null = null, last: Verdict | null = null, lastCode = "", line = 0, closed = false;
+  let scene!: Query, root!: HTMLDivElement, ed!: Editor, tab = "leccion", busy = false, done: ((t: SqlTable) => void) | null = null, last: Verdict | null = null, lastCode = "", line = 0, closed = false;
   const lines = m.briefing.map((l) => ({ who: l.who as Who, text: l.text, mood: MOOD[l.mood ?? "normal"] }));
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
 
@@ -76,7 +80,7 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
     root = document.createElement("div"); root.className = "consulta"; root.innerHTML = `<section class="encargo" aria-label="Encargo"><p>${rich(m.task)}</p></section>
       <section class="ficha" aria-label="Ficha"><div role="tablist" class="pestanas">${[["leccion", "LECCIÓN"], ["tablas", "TABLAS"], ["pistas", "PISTAS"]].map(([t, l]) => `<button type="button" role="tab" class="pestana" data-t="${t}">${l}</button>`).join("")}</div><div class="ficha-cuerpo" tabindex="0"></div></section>
       <div class="escribe"></div><div class="respuesta" role="log" aria-live="polite" tabindex="0" aria-label="Respuesta de la máquina"></div>`;
-    for (const [s, r] of [[".encargo", [MEMO.x + 16, MEMO.y + 36, MEMO.w - 30, col.h - 40]], [".ficha", [CARD.x, col.y - 32, CARD.w, col.ch + 32]], [".escribe", [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH]], [".respuesta", [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH]]] as [string, number[]][]) { const e = root.querySelector<HTMLElement>(s)!; e.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; }
+    scene.lay(root);
     layer.append(root); for (const b of root.querySelectorAll<HTMLButtonElement>(".pestana")) b.addEventListener("click", () => { sound.sfx("papel"); open(b.dataset.t!); });
     ed = makeEditor($(".escribe"), first ? d.drafts[id] ?? m.starter : lastCode, Object.fromEntries(tables.map((t) => [t.name, t.cols])), { run: () => void go(), change: (t) => { d.drafts[id] = t; story.write(); }, key: () => sound.sfx("tecla") });
     let x = 524; const W = words(id), free = 1392 - x - (W.length - 1) * 10, len = W.reduce((a, w) => a + w.length + 2.4, 0); for (const w of W) { const wd = Math.min(150, (free * (w.length + 2.4)) / len); scene.keys.add(w, x, 675, wd, 31, () => ed.insert(w), { mono: true, size: 17, hint: `Escribir ${w === "' '" ? "comillas" : w === "," ? "una coma" : w}` }); x += wd + 10; }
@@ -107,9 +111,9 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
     scene.printing = -1; say(v.error ? `${full(v.error.title)} ${v.error.hint}` : `${v.note} ${v.say ?? v.tip ?? ""}`); scene.keys.set(scene.run, { off: false, label: v.pass ? "SEGUIR" : "EJECUTAR" }); if (v.pass) { scene.run.el.focus({ preventScroll: true }); ed.view.contentDOM.contentEditable = "false"; } redraw();
   }
 
-  auto.step = id; await show(() => (scene = new Query(`TERMINAL 1 · CONSULTA ${n} DE ${MISSIONS.length} · ${o.head}`, `Nº ${n}`, giver, undefined, col)), { kind: "hoja", theme: o.theme });
-  block(true); await mount(true); speak(0); phase("escribir"); sound.music("trabajo"); if (!AUTO) ed.view.focus(); const fit = () => redraw(); onResize.add(fit);
+  auto.step = id; await show(() => (scene = new Query(`TERMINAL 1 · CONSULTA ${n} DE ${MISSIONS.length} · ${o.head}`, `Nº ${n}`, giver, undefined, column(m.task))), { kind: "hoja", theme: o.theme });
+  block(true); await mount(true); speak(0); phase("escribir"); sound.music("trabajo"); if (!AUTO) ed.view.focus(); const fit = () => redraw(), still = scene.reflow(() => root, () => column(m.task)); onResize.add(fit);
   const result = new Promise<SqlTable>((r) => { done = r; });
   if (AUTO) void (async () => { await sleep(1400); const bad = params.get("fallo") === "1" && m.sql!.solution.includes("FROM"); if (bad) { ed.set(m.sql!.solution.replace("FROM", "FORM")); await sleep(300); await go(); await sleep(900); } ed.set(m.hints[m.hints.length - 1]); await sleep(500); await go(); await sleep(1500); finish(); })();
-  const t = await result; onResize.delete(fit); block(false); clearLayer(); scene.bust.free(); void now; void K; return t;
+  const t = await result; onResize.delete(fit); still(); block(false); clearLayer(); scene.bust.free(); void now; void K; return t;
 }

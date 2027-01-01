@@ -44,7 +44,7 @@ export interface PanelDef {
   /** Cámara lenta dentro de la viñeta: escala final. */
   push?: number;
 }
-interface Sticker { draw: (c: Ctx, shown?: number) => void; box: [number, number, number, number]; words: number; born: number; done: boolean; /** Ya está pasado a la lámina de globos. */ laid?: boolean }
+interface Sticker { /** Lo que molesta: tapar una cara, pisar otro globo, salirse. */ bad?: number; draw: (c: Ctx, shown?: number) => void; box: [number, number, number, number]; words: number; born: number; done: boolean; /** Ya está pasado a la lámina de globos. */ laid?: boolean }
 interface Panel { d: PanelDef; q: XY[]; x: number; y: number; w: number; h: number; back: HTMLCanvasElement | null; cv: HTMLCanvasElement; c: Ctx; born: number; drawn: number; stale: boolean; blink: number; blinkTo: number; moods: Partial<Record<Who, Partial<Pose>>>; stickers: Sticker[]; talk: Who | null; busts: XY[] }
 
 const M = 26, G = 17;
@@ -69,6 +69,8 @@ export const rect = (x: number, y: number, w: number, h: number): XY[] => [[x, y
 const CORNER = 74;
 const SIZE = 19;
 export const textSize = (k = 1) => SIZE * k * settings.size;
+/** Con letra grande, la mayor talla que cabe: de la elegida hacia la normal, que siempre vale. */
+export function fitSize(k: number, ok: (size: number) => boolean): number { for (let q = settings.size; q > 1.001; q -= 0.04) if (ok(SIZE * k * q)) return SIZE * k * q; return SIZE * k; }
 const LISTEN: Partial<Record<Who, Mood>> = {};
 
 export class Page implements Scene {
@@ -159,31 +161,33 @@ export class Page implements Scene {
     if (this.o.still) { s.done = true; return; } const read = 500 + l.text.split(" ").length * 190; if (!AUTO) { await pause(260 + s.words * wordMs()); s.done = true; redraw(); }
     this.arrow = now(); if (last) auto.pages++; await turn(last ? Math.max(read, 1000 * PACE) : read); this.arrow = 0; redraw();
   }
-  private place(p: Panel, l: Line): Sticker {
-    const size = textSize(l.size ?? 1), sp = l.voice ?? "habla", o = { size, weight: 0.13, seed: l.text.length }, max = l.max ?? Math.min(330, Math.max(190, p.w * 0.62)), b = layout(l.text, max, o), words = l.text.split(" ").length;
+  /** Con letra grande se prueba la talla elegida y, si tapa algo, una menor. */
+  private place(p: Panel, l: Line): Sticker { let s = this.put(p, l, textSize(l.size ?? 1)); for (let q = settings.size - 0.07; s.bad && q > 0.94; q -= 0.07) s = this.put(p, l, SIZE * (l.size ?? 1) * Math.max(1, q)); return s; }
+  private put(p: Panel, l: Line, size: number): Sticker {
+    const sp = l.voice ?? "habla", o = { size, weight: 0.13, seed: l.text.length }, max = l.max ?? Math.min(330, Math.max(190, p.w * 0.62)), b = layout(l.text, max, o), words = l.text.split(" ").length;
     const actor = p.d.cast?.find((a) => a.who === l.who), born = now(), mine = p.stickers;
     if (l.who === "narrador" || l.who === "maquina") {
       const [w, h] = captionSize(b, size), at = l.at ?? [0, mine.length ? 1 : 0]; let x = Math.max(M - 6, Math.min((this.o.wide ?? VW) - M - w, p.x + at[0] * (p.w - w) + (at[0] < 0.5 ? -8 : 8))); const y = Math.max(M - 8, Math.min(VH - M - h, p.y + at[1] * (p.h - h) + (at[1] < 0.5 ? -7 : 7)));
       if (x + w > this.cam.to + VW - CORNER && y + h > VH - CORNER) x = this.cam.to + VW - CORNER - w;
       const col = l.who === "maquina" ? PAPER : capFill(), txt = l.who === "maquina" ? "`" + l.text + "`" : l.text;
-      return { draw: (c, n) => { caption(c, cut(txt, n), x, y, max, { ...o, color: l.who === "maquina" ? K : capInk() }, col); }, box: [x, y, x + w, y + h], words: l.who === "maquina" ? words : 0, born, done: false };
+      return { draw: (c, n) => { caption(c, cut(txt, n), x, y, max, { ...o, color: l.who === "maquina" ? K : capInk() }, col); }, box: [x, y, x + w, y + h], words: l.who === "maquina" ? words : 0, born, done: false, bad: w > p.w + 30 || h > p.h * 0.46 ? 1 : 0 };
     }
     const heads: [number, number, number, number][] = (p.d.cast ?? []).map((a) => [p.x + a.x, p.y + a.y - 10 * a.k, 168 * a.k, 205 * a.k]);
     let tail: XY | null = null, src: XY = [p.x + p.w / 2, p.y + p.h / 2];
     if (actor) { src = [p.x + actor.x + (actor.flip ? -44 : 44) * actor.k, p.y + actor.y + 96 * actor.k]; } else if (l.tail) { tail = [p.x + l.tail[0] * p.w, p.y + l.tail[1] * p.h]; src = tail; }
     const last = mine.length ? mine[mine.length - 1].box : null, W = this.o.wide ?? VW;
-    let best: XY = [p.x + p.w / 2, p.y + 60], score = 1e12, fit = max, rx = 0, ry = 0;
+    let best: XY = [p.x + p.w / 2, p.y + 60], score = 1e12, bad = 0, fit = max, rx = 0, ry = 0;
     for (const m of l.max ? [l.max] : [max, max * 0.8, max * 0.64]) {
       const [RX, RY] = balloonSize(layout(l.text, m, o), size, sp);
-      if (l.at) { if (!rx) { best = [p.x + l.at[0] * p.w, p.y + l.at[1] * p.h]; rx = RX; ry = RY; fit = m; } continue; }
+      if (l.at) { if (!rx) { best = [p.x + l.at[0] * p.w, p.y + l.at[1] * p.h]; rx = RX; ry = RY; fit = m; bad = best[0] - rx < M - 14 || best[0] + rx > W - M + 14 || best[1] - ry < M - 16 || best[1] + ry > VH - M + 14 || heads.some(([hx, hy, hw, hh]) => Math.hypot(Math.max(0, Math.abs(best[0] - hx) - rx) / hw, Math.max(0, Math.abs(best[1] - hy) - ry) / hh) < 0.62) || this.over.some((v) => Math.min(best[0] + rx, v.box[2]) - Math.max(best[0] - rx, v.box[0]) > 0 && Math.min(best[1] + ry, v.box[3]) - Math.max(best[1] - ry, v.box[1]) > 0) ? 1 : 0; } continue; }
       for (let i = 0; i <= 14; i++) for (let j = 0; j <= 12; j++) {
-        const x = mix(p.x + RX - 18, p.x + p.w - RX + 18, i / 14), y = mix(Math.max(p.y + RY - 16, M - 11 + RY), Math.min(p.y + p.h - RY + 12, VH - M + 9 - RY), j / 12); let s = (1 - m / max) * 260; if (x - RX < M - 10 || x + RX > W - M + 10 || y - RY < M - 12 || y + RY > VH - M + 10) s += 4e4; if (x + RX * 0.86 > this.cam.to + VW - CORNER && y + RY * 0.86 > VH - CORNER) s += 5000;
+        const x = mix(p.x + RX - 18, p.x + p.w - RX + 18, i / 14), y = mix(Math.max(p.y + RY - 16, M - 11 + RY), Math.min(p.y + p.h - RY + 12, VH - M + 9 - RY), j / 12); let s = 0; if (x - RX < M - 10 || x + RX > W - M + 10 || y - RY < M - 12 || y + RY > VH - M + 10) s += 4e4; if (x + RX * 0.86 > this.cam.to + VW - CORNER && y + RY * 0.86 > VH - CORNER) s += 5000;
         heads.forEach(([hx, hy, hw, hh]) => { const dx = Math.max(0, Math.abs(x - hx) - RX), dy = Math.max(0, Math.abs(y - hy) - RY), q = Math.hypot(dx / hw, dy / (y < hy ? hh * 0.74 : hh)); if (q < 1) s += (1 - q) * 9000 + 1200; });
         for (const q of this.over) { const [a0, b0, a1, b1] = q.box, ox = Math.min(x + RX, a1) - Math.max(x - RX, a0), oy = Math.min(y + RY, b1) - Math.max(y - RY, b0); if (ox > -6 && oy > -6) s += 6000 + Math.max(0, ox) * Math.max(0, oy) * 0.6; }
         // el rabillo no puede pasar por encima de otro globo
         if (actor || tail) for (let q = 1; q < 12; q++) { const X = mix(x, src[0], q / 12), Y = mix(y, src[1], q / 12); if (this.over.some((v) => X > v.box[0] - 6 && X < v.box[2] + 6 && Y > v.box[1] - 4 && Y < v.box[3] + 4)) { s += 3800; break; } }
-        if (last) { const ly = (last[1] + last[3]) / 2, lx = (last[0] + last[2]) / 2; if (y < ly - 12) s += 1500 + (ly - y) * 6; if (Math.abs(y - ly) < 40 && x < lx) s += 1400; }
-        s += Math.hypot(x - src[0], (y - src[1]) * 0.8) * 0.9 + (y - p.y) * (last ? 0.25 : 1.1); if (s < score) { score = s; best = [x, y]; rx = RX; ry = RY; fit = m; }
+        const ugly = s; s += (1 - m / max) * 260; if (last) { const ly = (last[1] + last[3]) / 2, lx = (last[0] + last[2]) / 2; if (y < ly - 12) s += 1500 + (ly - y) * 6; if (Math.abs(y - ly) < 40 && x < lx) s += 1400; }
+        s += Math.hypot(x - src[0], (y - src[1]) * 0.8) * 0.9 + (y - p.y) * (last ? 0.25 : 1.1); if (s < score) { score = s; bad = ugly; best = [x, y]; rx = RX; ry = RY; fit = m; }
       }
     }
     const [x, y] = best;
@@ -193,7 +197,7 @@ export class Page implements Scene {
       for (; L < d; L += 3) { const qx = (x + (dx / d) * L - fx) / (132 * actor.k), qy = (y + (dy / d) * L - fy) / (158 * actor.k); if (qx * qx + qy * qy < 1) break; } L = Math.max(edge + 16, Math.min(L, edge + 150)); tail = [x + (dx / d) * L, y + (dy / d) * L];
     }
     if (l.tail === null) tail = null; const box: Sticker["box"] = [x - rx, y - ry, x + rx, y + ry];
-    return { draw: (c, n) => balloonN(c, l.text, n, x, y, fit, tail, o, sp), box, words, born, done: false };
+    return { draw: (c, n) => balloonN(c, l.text, n, x, y, fit, tail, o, sp), box, words, born, done: false, bad };
   }
 }
 /** Cartelas: mostaza con negro; en el tercer acto, rojo con papel. */
