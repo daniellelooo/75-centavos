@@ -2,20 +2,26 @@
 // de tiempo a quien se fije: la taza ya tiene el golpe, y el lápiz es azul.
 import * as THREE from "three";
 import type { Juego } from "./juego";
-import { taza } from "./gente/penrose";
 import { azar, caja, disco, patron, plano, raya, sombra, T, texto } from "./papel/tinta";
 import { recorta, type Caja, type Ctx } from "./papel/tijera";
 import type { Toque } from "./papel/pliego";
 import { CRUCIS, juegaCrucigrama } from "./ui/crucigrama";
 
 const Y = -0.485;
+/** La taza de Penrose vista de cerca: el golpe en el borde, la grieta que baja y el asa. */
+function tazon(c: Ctx): void {
+  raya(c, "M32 -60C66 -67 67 -12 28 -16", T.vino, 13); raya(c, "M32 -60.8C63 -67 65 -14 28 -17.4", T.rojo, 10); raya(c, "M39 -64C54 -64 58 -46 56 -36", "#ea6a60", 2.4);
+  const d = "M-38 -76C-37 -44 -35 -20 -31 -6C-30 -1 -26 0 -20 0L20 0C26 0 30 -1 31 -6C35 -20 37 -44 38 -76Z"; plano(c, d, T.rojo); sombra(c, d, "lapiz", T.vino, 0.95, "M-42 -80L-16 -80C-21 -50 -18 -20 -12 4L-42 4Z");
+  disco(c, 0, -76, 38, "#e4574f", 9.4); disco(c, 0, -76, 33, "#54131c", 6.8); plano(c, "M-27 -73C-14 -69.6 14 -69.6 27 -73C16 -77 -16 -77 -27 -73Z", T.caoba);
+  plano(c, "M1 -70.6L2 -66.8L8 -55L13 -59L18 -50L24 -57L29 -69L30 -72.6C20 -69.4 10 -68.8 1 -70.6Z", "#54131c"); raya(c, "M2 -67L8 -55L13 -59L18 -50L24 -57L29 -69.4", T.nieve, 4.6); raya(c, "M18 -47L20.4 -40L16.8 -33L19 -26", T.vino, 1.4); raya(c, "M30 -48C29 -34 28 -22 26 -11", "#f08a80", 3.4);
+}
 export class Mesa {
   readonly g = new THREE.Group(); private toques: { o: THREE.Object3D; f: Toque }[] = []; private diario = new THREE.Group(); private restos = new THREE.Group(); readonly taza = new THREE.Group(); private ultimo: keyof typeof CRUCIS | null = null; alTomarTaza: (() => void) | null = null;
   constructor(readonly j: Juego) {
     const { L } = j; L.s.add(this.g); L.extras.push({ g: this.g, toques: this.toques }); this.g.add(this.diario, this.restos);
     const lapiz = this.echa([-9, -66, 9, 66], (c) => { caja(c, -5.5, -40, 11, 96, "#2f6fc6"); caja(c, -5.5, -40, 3.4, 96, "#245aa5"); caja(c, 2.4, -40, 3.1, 96, "#4d8ce0"); plano(c, "M-5.5 -40L0 -60L5.5 -40C3 -43 -3 -43 -5.5 -40Z", "#e9cfa8"); plano(c, "M-1.7 -54L0 -60L1.7 -54Z", "#1e4f9c"); caja(c, -5.5, 50, 11, 6, T.mostaza); texto(c, "MIRLO", 2.6, 24, 8, "#dbe8f1", { giro: -Math.PI / 2, esp: 1 }); }, -6.35, 2.0, 0.5, 0.05); this.g.add(lapiz);
     const tij = this.echa([-50, -96, 50, 92], (c) => { for (const s of [-1, 1]) { c.save(); c.rotate(s * 0.2); plano(c, `M${s * -6} 8L${s * -5} -60L${s * 1} -90L${s * 6} -58L${s * 6} 8Z`, s < 0 ? "#9fb3c8" : "#c6d5e3"); raya(c, `M${s * 3} 0L${s * 2} -72`, T.pizarra, 1.2); plano(c, `M${s * -5} 4L${s * 7} 4L${s * 15} 34L${s * 4} 38Z`, T.rojo); c.strokeStyle = T.rojo; c.lineWidth = 8.5; c.beginPath(); c.ellipse(s * 17, 58, 14, 22, s * -0.16, 0, 7); c.stroke(); c.strokeStyle = T.vino; c.lineWidth = 2; c.beginPath(); c.ellipse(s * 17, 58, 10, 18, s * -0.16, 0, 7); c.stroke(); c.restore(); } disco(c, 0, 2, 5.4, T.ocre); disco(c, -0.6, 1.2, 4, T.mostaza); raya(c, "M-3 2L3 1", T.ocre, 1.4); }, 6.5, 1.5, -0.55, 0.035); this.g.add(tij);
-    const mug = L.c.malla(recorta([-20, -28, 32, 2], (c) => { c.save(); c.scale(1.28, 1.28); taza(c, true); c.restore(); }, { k: 8, pie: true, margen: 1.5, grosor: 0.05 })); mug.scale.setScalar(2.5); const pie = this.echa([-40, -14, 40, 14], (c) => disco(c, 0, 0, 38, T.escarcha, 12), 0, 0, 0, 0.004); pie.position.y = 0.01; this.taza.add(mug, pie); this.taza.position.set(6.55, Y, -1.15); this.taza.rotation.set(0, -0.16, 0); mug.rotation.x = -0.14; this.g.add(this.taza);
+    const mug = L.c.malla(recorta([-46, -92, 72, 6], tazon, { k: 9, pie: true, margen: 2.6, grosor: 0.045 })); mug.scale.setScalar(0.92); const pie = this.echa([-40, -14, 40, 14], (c) => disco(c, 0, 0, 38, T.escarcha, 12), 0, 0, 0, 0.004); pie.position.y = 0.01; this.taza.add(mug, pie); this.taza.position.set(6.55, Y, -1.15); this.taza.rotation.set(0, -0.16, 0); mug.rotation.x = -0.14; this.g.add(this.taza);
     this.toques.push({ o: this.taza, f: { nombre: "Una taza roja", clic: () => this.alTomarTaza?.(), activo: () => !!this.alTomarTaza, sobre: (si) => { mug.position.y = si ? 0.06 : 0; L.c.sucio = 2; } } }, { o: this.diario, f: { nombre: "El crucigrama del día", clic: () => { if (this.ultimo) void juegaCrucigrama(this.j.ui, CRUCIS[this.ultimo], { ver: true }); }, activo: () => !!this.ultimo && this.j.fase === "busca", sobre: (si) => { this.diario.position.y = si ? 0.05 : 0; L.c.sucio = 2; } } });
   }
   private echa(b: Caja, f: (c: Ctx) => void, x: number, z: number, giro: number, grosor = 0.02): THREE.Group { const g = new THREE.Group(), m = this.j.L.c.malla(recorta(b, f, { k: 4, margen: 1.6, grosor }), { grano: 0.1 }); m.rotation.x = -Math.PI / 2; g.add(m); g.position.set(x, Y + grosor / 2 + 0.004, z); g.rotation.y = giro; return g; }

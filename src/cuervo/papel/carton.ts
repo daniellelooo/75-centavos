@@ -79,12 +79,12 @@ class Foco {
   }
 }
 
-export interface Ambiente { dir: [number, number, number]; luz: number; fuerza: number; cielo: number; suelo: number; amb: number; foco: number; sepia?: number }
+export interface Ambiente { dir: [number, number, number]; luz: number; fuerza: number; cielo: number; suelo: number; amb: number; foco: number; sepia?: number; /** Cuánta luz cálida recibe quien habla. */ cara?: number }
 export const AMBIENTES = {
   lampara: { dir: [-4.4, 8.2, 6.8], luz: 0xfff7ee, fuerza: 1.16, cielo: 0xa6bbdc, suelo: 0xbfc5da, amb: 0.47, foco: 8 },
-  noche: { dir: [4.6, 8.2, 5.6], luz: 0xd3e0f8, fuerza: 0.9, cielo: 0x7c98c6, suelo: 0x6c82b0, amb: 0.45, foco: 7.8 },
-  manana: { dir: [5.2, 7.4, 6.2], luz: 0xffffff, fuerza: 1.02, cielo: 0xc3d8ee, suelo: 0xc9d3e4, amb: 0.5, foco: 8.6 },
-  alarma: { dir: [-2.2, 9.4, 3.2], luz: 0xffdccf, fuerza: 0.6, cielo: 0x52669e, suelo: 0x68506f, amb: 0.38, foco: 6.4 },
+  noche: { dir: [4.6, 8.2, 5.6], luz: 0xd3e0f8, fuerza: 0.9, cielo: 0x7c98c6, suelo: 0x6c82b0, amb: 0.45, foco: 7.8, cara: 2 },
+  manana: { dir: [5.2, 7.4, 6.2], luz: 0xffffff, fuerza: 1.02, cielo: 0xc3d8ee, suelo: 0xc9d3e4, amb: 0.5, foco: 8.6, cara: 0.6 },
+  alarma: { dir: [-2.2, 9.4, 3.2], luz: 0xffdccf, fuerza: 0.6, cielo: 0x52669e, suelo: 0x68506f, amb: 0.38, foco: 6.4, cara: 2 },
 } satisfies Record<string, Ambiente>;
 export type NombreAmbiente = keyof typeof AMBIENTES;
 
@@ -107,6 +107,7 @@ export class Carton {
   }
   /** Una pieza recortada, lista para pegar. */
   malla(r: Recorte, o: { brillo?: number; grano?: number; sombra?: boolean; papel?: number } = {}): THREE.Mesh { const m = new THREE.Mesh(r.geo, this.material(r.tex, o)); if (o.sombra !== false) m.layers.enable(1); return m; }
+  get cara(): number { return this.hacia.cara ?? 1; }
   ambiente(a: Ambiente | NombreAmbiente): void { this.hacia = typeof a === "string" ? AMBIENTES[a] : a; }
   pon(a: Ambiente | NombreAmbiente, k = 1): void { this.ambiente(a); this.paso(0, k); }
   lampara(i: 0 | 1, p: THREE.Vector3 | null, color = 0xffc76b, fuerza = 0.9, radio = 3.4): void { const c = new THREE.Color(color).multiplyScalar(fuerza); (this.u.uPuntoP!.value as THREE.Vector3[])[i]!.copy(p ?? V(0, -99, 0)); (this.u.uPuntoC!.value as THREE.Vector4[])[i]!.set(c.r, c.g, c.b, p ? radio : 0); }

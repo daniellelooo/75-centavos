@@ -40,7 +40,7 @@ export const UNO: Paso[] = [
     } });
   } },
   { id: "carta", titulo: "La primera carta", acto: 1, hoja: "biblioteca:noche", mision: "cc1", async va(j) {
-    await j.pagina("biblioteca:noche", { iris: [-2.3, 1], penrose: [0.9, -1], hale: [3.5, -1, "atras"] });
+    await j.pagina("biblioteca:noche", { iris: [-2.3, 1], penrose: [0.6, -1], hale: [2.85, -1, "atras"] });
     await j.dice(`
       : Por fuera, una casa de campo. Por dentro, cien personas leyendo cartas que no son para ellas.
       penrose/alegre>alza: ¡La del crucigrama! Profesor Penrose. ¿Té?
