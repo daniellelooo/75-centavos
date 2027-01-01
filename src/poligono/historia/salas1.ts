@@ -27,7 +27,7 @@ export const TOMA = {
 function sotano(j: Partida, c: Cuarto) {
   const ap = j.ya("apagon") && j.hechas < 2;
   if (c.d.id === "computo") { c.luz(LUZ.fluo, ap ? 0 : 1, 0); c.luz(LUZ.emer, ap ? 1.5 : 0, 0); c.luz(LUZ.amb, ap ? 1.05 : 1, 0); c.luz(LUZ.nav, ap ? 0.55 : 1, 0); c.luz(LUZ.nav2, ap ? 0.5 : 1, 0); c.luz(LUZ.pant, ap ? 1.2 : 1, 0); c.luz(LUZ.lamp, ap ? 0.55 : 1, 0); }
-  if (c.d.id === "pasillo") { const f = j.ya("reto.limite") || j.tras("mn3"); c.luz(LP.a, ap ? 0 : 1, 0); c.luz(LP.b, f ? 1 : 0, 0); c.luz(LP.c, f ? 1 : 0, 0); c.luz(LP.emer, ap ? 1.5 : f ? 0 : 1.3, 0); c.luz(LP.amb, ap ? 1.15 : 1, 0); c.luz(LP.gas, ap ? 1.1 : 1, 0); }
+  if (c.d.id === "pasillo") { const f = j.ya("reto.limite") || j.tras("mn3"); c.luz(LP.a, ap ? 0 : 1, 0); c.luz(LP.b, f ? 1 : 0, 0); c.luz(LP.c, f ? 1 : 0, 0); c.luz(LP.emer, ap ? 1.15 : f ? 0 : 1.05, 0); c.luz(LP.amb, ap ? 1.35 : 1, 0); c.tinta(LP.amb, ap ? [0.36, 0.45, 0.58] : [0.62, 0.4, 0.34]); c.luz(LP.gas, ap ? 1.1 : 1, 0); }
   if (c.d.id === "archivo") { const f = j.hechas >= 3; c.luz(LA.bomb, f ? 1 : 0.5, 0); c.luz(LA.emer, f ? 0 : 0.5, 0); }
   j.luzMano = ap || (c.d.id === "pasillo" && !j.ya("reto.limite") && !j.tras("mn3")) ? 1.15 : 0;
 }

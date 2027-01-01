@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { G } from "./base";
 
 export interface Zona { x: number; y: number; w: number; h: number }
-export interface Vista { esc: THREE.Scene; cam: THREE.PerspectiveCamera; zona?: Zona | null; /** grupo que se voltea para el reflejo del piso */ espejo?: THREE.Object3D | null; fondo?: THREE.Color; antes?: () => void }
+export interface Vista { esc: THREE.Scene; cam: THREE.PerspectiveCamera; zona?: Zona | null; /** grupo que se voltea para el reflejo del piso */ espejo?: THREE.Object3D | null; fondo?: THREE.Color; antes?: () => void; /** lienzo de la interfaz donde se copia lo pintado, para verlo encima de una ventana */ copia?: HTMLCanvasElement }
 
 const FIN = /* glsl */`
 uniform sampler2D tI; uniform float uNegro, uFalla, uFlash, uT, uVin; uniform vec3 uTinte; uniform vec2 uTam;
@@ -55,8 +55,15 @@ export class Consola {
   }
   aspecto(z?: Zona | null) { const m = this.marco(z); return m[2] / m[3]; }
   private pone(t: THREE.WebGLRenderTarget, m: readonly [number, number, number, number]) { t.viewport.set(...(m as [number, number, number, number])); t.scissor.set(...(m as [number, number, number, number])); t.scissorTest = true; this.r.setRenderTarget(t); }
+  /** Un objeto suelto al doble de detalle que el mundo, copiado al lienzo de su ventana: lo que lleva escrito se tiene que leer. */
+  private lamina(v: Vista) {
+    const r = this.r, z = v.zona!, e = Math.min((1.95 / this.k), this.W / z.w, this.H / z.h), w = Math.max(8, Math.round(z.w * e)), h = Math.max(8, Math.round(z.h * e)), u = this.fin.uniforms, c = v.copia!;
+    G.uRes.value.set(w, h); v.antes?.(); G.uHayR.value = 0; G.uReflejo.value = null; if (Math.abs(v.cam.aspect - w / h) > 1e-4) { v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); }
+    this.pone(this.rt, [0, 0, w, h]); r.setClearColor(v.fondo ?? new THREE.Color(0), 1); r.clear(); r.render(v.esc, v.cam); for (const n of ["uNegro", "uFalla", "uFlash", "uVin"]) u[n].value = 0; r.setRenderTarget(null); r.setViewport(0, 0, this.W, this.H); r.render(this.ef, this.cf);
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.getContext("2d")?.drawImage(r.domElement, 0, r.domElement.height - h, w, h, 0, 0, w, h);
+  }
   pinta(vistas: Vista[], fondo = 0x04090c) {
-    const r = this.r; r.info.reset();
+    const r = this.r; r.info.reset(); for (const v of vistas) if (v.copia) this.lamina(v); vistas = vistas.filter((v) => !v.copia);
     this.rt.viewport.set(0, 0, this.W, this.H); this.rt.scissorTest = false; r.setRenderTarget(this.rt); r.setClearColor(fondo, 1); r.clear();
     for (const v of vistas) {
       const m = this.marco(v.zona); G.uRes.value.set(m[2], m[3]); v.antes?.();

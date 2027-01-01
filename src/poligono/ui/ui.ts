@@ -48,9 +48,10 @@ export class Ui {
       const quita = teclas((e) => { if (avanza(e) && !e.repeat) { fin(); return true; } return e.key === "Escape" ? true : false; }); D.addEventListener("click", () => { if (!getSelection()?.toString()) fin(); }); if (PRISA.k > 3) { acaba(); setTimeout(fin, 30); }
     });
   }
-  opciones(ops: string[], preg = ""): Promise<number> {
+  /** Con lado "der" la lista se va a la derecha, para no tapar lo que se está mirando. */
+  opciones(ops: string[], preg = "", lado = ""): Promise<number> {
     return new Promise((ok) => {
-      const C = h("div", "ops"); if (preg) C.append(h("div", "ven", `<p style="padding:10px 16px;font-size:20px">${rico(preg)}</p>`)); const bs = ops.map((t, i) => { const b = boton(`<b>${i + 1}</b> ${rico(t)}`, "", () => elige(i)); C.append(b); return b; }); this.capa.append(C); this.hablando = true; bs[0].focus({ preventScroll: true });
+      const C = h("div", `ops ${lado}`); if (preg) C.append(h("div", "ven", `<p style="padding:10px 16px;font-size:20px">${rico(preg)}</p>`)); const bs = ops.map((t, i) => { const b = boton(`<b>${i + 1}</b> ${rico(t)}`, "", () => elige(i)); C.append(b); return b; }); this.capa.append(C); this.hablando = true; bs[0].focus({ preventScroll: true });
       const elige = (i: number) => { quita(); C.remove(); this.hablando = false; ok(i); };
       const quita = teclas((e) => { const n = +e.key; if (n >= 1 && n <= ops.length) { son("tic"); elige(n - 1); return true; } const k = bs.indexOf(document.activeElement as HTMLButtonElement); if (e.key === "ArrowDown" || e.key === "ArrowUp") { bs[(k + (e.key === "ArrowDown" ? 1 : bs.length - 1) + bs.length) % bs.length].focus(); son("cursor"); return true; } return false; });
     });

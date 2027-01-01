@@ -60,6 +60,7 @@ code{font-family:"Share Tech Mono",monospace;font-size:1.04em;color:#ffe9a0;back
 .cito{position:absolute;padding:0;background:none}
 .cito .rotulo{position:absolute;left:10px;bottom:8px;padding:3px 9px 4px;font-size:15px;background:#0c1148;text-shadow:none}
 .ops{position:absolute;left:50%;bottom:186px;transform:translateX(-50%);width:min(820px,calc(100vw - 80px));display:grid;gap:8px}
+.ops.der{left:auto;right:30px;bottom:44px;transform:none;width:min(430px,35vw)}
 .ops .btn{width:100%;font-weight:400;font-size:19px;min-height:48px}
 .ops .btn b{font-family:Goldman,sans-serif;color:var(--oro);margin-right:4px}.ops .btn.oro b{color:#8a2f08}
 
@@ -180,6 +181,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:26px;b
 .acto b{font:700 clamp(38px,5.4vw,72px)/1 Goldman;letter-spacing:1px;color:#fff;text-shadow:0 5px 0 #26388f}
 .acto span{font-size:22px;color:var(--cian)}
 .aviso{position:absolute;left:50%;top:104px;transform:translateX(-50%);padding:10px 20px;font-size:18px;z-index:25;max-width:min(720px,90vw);text-align:center}
+body:has(.velo) .aviso,body:has(.ace) .aviso{top:14px}
 .oculto{display:none!important}
 
 /* formulario F-31 */
@@ -199,7 +201,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:26px;b
 .ace .bot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .ace .hueso{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;display:grid;place-items:center}
 .ace .hueso i{display:block;width:calc(7*var(--px)*.72);height:calc(5*var(--px)*.72);background:var(--punta2) 0 0/100% 100%;image-rendering:pixelated;margin-top:-50px}
-.gira{touch-action:none;cursor:grab}
+.gira{touch-action:none;cursor:grab}.copia{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 
 .mobile-gate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:#0c1148;overflow-y:auto}
 .mobile-gate .mg-card{max-width:420px;background:#1a2a80;color:#f3f6ff;box-shadow:0 0 0 3px #dfe8ff,0 0 0 7px #03051c;padding:26px 24px;display:grid;gap:12px}
