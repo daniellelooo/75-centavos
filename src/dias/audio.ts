@@ -6,7 +6,10 @@ interface Tema { bpm: number; swing?: number; pistas: Pista[] }
 
 let C: AudioContext | null = null, salida: GainNode, efectos: GainNode, musica: GainNode, ruido: AudioBuffer, eco: ConvolverNode;
 const vol = { total: 0.7, musica: 0.5 };
-export const volumen = (total: number, mus: number) => { vol.total = total; vol.musica = mus; if (C) { salida.gain.setTargetAtTime(total * total, C.currentTime, 0.03); musica.gain.setTargetAtTime(mus * mus * 2.5, C.currentTime, 0.2); } };
+/** Los temas tranquilos van escritos muy bajos: se suben para que no desaparezcan. */
+const FUERZA: Record<string, number> = { noche: 1.7, misterio: 2.3, tormenta: 3 }; let fuerza = 1, agachada = false;
+const nivel = () => vol.musica ** 2 * (agachada ? 1.15 : 2.5) * fuerza;
+export const volumen = (total: number, mus: number) => { vol.total = total; vol.musica = mus; if (C) { salida.gain.setTargetAtTime(total * total, C.currentTime, 0.03); musica.gain.setTargetAtTime(nivel(), C.currentTime, 0.2); } };
 /** Se llama con el primer clic: antes el navegador no deja sonar nada. */
 export function despierta() {
   if (C) { void C.resume(); return; } C = new AudioContext(); const comp = C.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; salida = C.createGain(); efectos = C.createGain(); musica = C.createGain(); musica.gain.value = 0; salida.connect(comp).connect(C.destination); efectos.connect(salida); musica.connect(salida);
@@ -91,8 +94,9 @@ const TEMAS: Record<string, Tema> = {
 let tema = "", reloj = 0, paso = 0, sig = 0;
 const pasos = new Map<string, string[]>();
 export function suenaTema(n: string) {
+  fuerza = FUERZA[n] ?? 1; if (C) musica.gain.setTargetAtTime(nivel(), C.currentTime, 0.25);
   if (tema === n) return; tema = n; clearInterval(reloj); reloj = 0; if (!C || !n) return; const T = TEMAS[n]; if (!T) return; paso = 0; sig = ahora() + 0.25; const d = 30 / T.bpm; T.pistas.forEach((p, i) => pasos.set(`${n}${i}`, p.n.split(/\s+/)));
   reloj = window.setInterval(() => { if (!C || C.state !== "running") return; if (sig < ahora() - 0.5) sig = ahora() + 0.05; while (sig < ahora() + 0.22) { T.pistas.forEach((p, i) => { const s = pasos.get(`${n}${i}`)!, x = s[paso % s.length]; if (x === "." || !x) return; const t = sig + (paso % 2 ? (T.swing ?? 0) * d : 0), v = (p.v ?? 1) * (paso % 4 === 0 ? 1 : 0.84); if (x === "x") INSTR[p.i](0, t, d, v); else for (const k of x.split("+")) INSTR[p.i](hz(k), t, d, v); }); paso++; sig += d; } }, 70);
 }
 /** La música baja mientras alguien habla o pasa algo importante. */
-export const agacha = (si: boolean) => { if (C) musica.gain.setTargetAtTime(vol.musica ** 2 * (si ? 1.15 : 2.5), C.currentTime, 0.25); };
+export const agacha = (si: boolean) => { agachada = si; if (C) musica.gain.setTargetAtTime(nivel(), C.currentTime, 0.25); };
