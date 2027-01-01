@@ -15,6 +15,7 @@ import { canvasTex, MONO, SERIF } from "../engine/textures";
 import { settings } from "../../game/settings";
 import { accountName } from "../../game/cloud";
 import { formatTime, totalTime } from "../../game/playtime";
+import { empieza } from "../../shared/conteo";
 import { MENTORS, type MentorKey } from "../../game/mentors";
 import { trainingBefore, type TrainingSet } from "../../game/training";
 import { floja } from "../cebo/datos";
@@ -519,6 +520,7 @@ export async function run(): Promise<void> {
     if (OTRO) { await aparte(OTRO === "redada" ? (x) => redada(x, save.decisiones) : OTRO === "sobre" ? elSobre : (x) => otroLado(+OTRO!, x, save.decisiones)); await curtain(false, "", K); }
     break;
   }
+  if (!TEST) empieza("75-centavos", save.done); // el conteo anónimo: alguien pulsó «Empezar» o «Continuar»
   let prev: Mission | null = null;
   // se recargó con el acto resuelto y sin haber visto cómo acaba: se retoma ahí
   const medio = porCerrar(); if (medio) {

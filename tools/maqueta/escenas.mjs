@@ -26,13 +26,13 @@ for (const [n, k] of Object.entries(CASOS)) {
     JSON.stringify({ version: 1, done: k.hechas, briefed: !!k.briefed, picked: false, drafts: {}, hintsUsed: {}, attempts: {}, review: {}, introSeen: true, actIntro: k.intro, actComplete: false, training: {}, playMs: 3e6, cierres: k.cierres, ...k.mas }));
   const guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem("75centavos.save.v1") ?? "{}"));
   const mira = () => p.evaluate(() => { const v = (s) => { const e = document.querySelector(s); return !!e && !e.hidden && e.getClientRects().length > 0; }, q = window.maqueta; return { fase: q?.phase, saltar: v(".saltar"), tarjeta: v(".tarjeta"), elige: v(".elige"), cristal: v(".cristal.on"), acto: v(".acto"), ficha: v(".expediente"), hoja: v(".tr-hoja"), main: q?.libre ? q.main : null }; });
-  const abre = async () => { await p.goto(BASE + RUTA); await p.waitForSelector(".portada button[data-r=seguir]", { timeout: 60000 }); await p.waitForTimeout(500); await p.click(".portada button[data-r=seguir]"); };
+  const abre = async () => { await p.goto(BASE + RUTA); await p.waitForSelector(".portada button", { timeout: 60000 }); await p.waitForTimeout(500); if (!(await p.$(".portada button[data-r=seguir]"))) return false; await p.click(".portada button[data-r=seguir]"); return true; };
   /** Juega hasta que salga una escena saltable (o hasta poder moverse / cerrar el acto, si es la segunda vuelta). */
   const avanza = async (segunda) => {
     const fin = Date.now() + 70000; let visto = 0;
     while (Date.now() < fin) {
       const s = await mira(); if (s.saltar) return "escena";
-      if (segunda && (s.acto || s.ficha || (s.main && !k.resuelve))) return s.acto ? "acto siguiente" : s.ficha ? "cierre de acto" : `se puede jugar (${s.fase})`;
+      if (segunda && (s.acto || s.ficha || s.hoja || (s.main && !k.resuelve))) return s.acto ? "acto siguiente" : s.ficha ? "cierre de acto" : s.hoja ? "deducción del acto" : `se puede jugar (${s.fase})`; // la hoja de preguntas viene después de la escena: si sale, la escena no se repitió
       if (s.cristal) { const sol = await p.evaluate(async () => { const { MISSIONS } = await import("/src/game/missions.ts"); return MISSIONS.find((m) => m.id === window.maqueta.phase).hints.at(-1); }); await p.click(".cm-content"); await p.keyboard.press("Meta+A"); await p.keyboard.press("Backspace"); await p.keyboard.insertText(sol); await p.keyboard.press("Control+Enter"); await p.waitForSelector(".cristal.resuelto", { timeout: 15000 }); await p.click(".run"); await p.waitForTimeout(500); visto++; if (segunda) { const t = Date.now() + 14000; while (Date.now() < t) { const q = await mira(); if (q.saltar) return "escena"; if (q.tarjeta) await p.keyboard.press("Space"); await p.waitForTimeout(120); if (q.fase !== s.fase) break; } return "misión resuelta"; } continue; }
       if (s.elige) { await p.waitForTimeout(520); await p.keyboard.press("1"); } else if (s.tarjeta) await p.keyboard.press("Space"); else if (s.main) await p.evaluate((m) => void window.maqueta.goTo(m), s.main); else await p.keyboard.press("Space");
       await p.waitForTimeout(160);
@@ -41,7 +41,7 @@ for (const [n, k] of Object.entries(CASOS)) {
   };
   await abre(); const una = await avanza(false); let ms = 0, marcada = false;
   if (una === "escena") { await p.waitForTimeout(2600); await p.screenshot({ path: `${dir}/${n}.jpg`, type: "jpeg", quality: 74 }); const t = Date.now(); while (Date.now() - t < 30000 && !(marcada = !!k.marca(await guardado()))) { if ((await mira()).saltar) await p.keyboard.press("Escape"); await p.waitForTimeout(150); } ms = Date.now() - t; }
-  await p.waitForTimeout(700); await abre(); const dos = await avanza(true), bien = una === "escena" && marcada && dos !== "escena" && dos !== "se acabó el tiempo" && !errores.length; if (!bien) { mal++; await p.screenshot({ path: `${dir}/${n}-mal.jpg`, type: "jpeg", quality: 74 }); }
+  await p.waitForTimeout(700); const dos = (await abre()) ? await avanza(true) : "historia completa", bien = una === "escena" && marcada && dos !== "escena" && dos !== "se acabó el tiempo" && !errores.length; if (!bien) { mal++; await p.screenshot({ path: `${dir}/${n}-mal.jpg`, type: "jpeg", quality: 74 }); }
   console.log(n.padEnd(8), bien ? "bien" : "MAL ", `| primera vez: ${una} | saltada en ${(ms / 1000).toFixed(1)} s, marcada: ${marcada} | al recargar: ${dos}`, errores.length ? "| ERRORES " + errores.slice(0, 2).join(" / ") : ""); await c.close();
 }
 await b.close(); console.log(mal ? `${mal} casos mal` : "todo bien"); process.exit(mal ? 1 : 0);

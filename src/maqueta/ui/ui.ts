@@ -75,9 +75,15 @@ export async function balloon(text: string, at: () => [number, number], ms: numb
 
 /** Cortina negra entre escenas, con una hora o un lugar si hace falta. */
 export async function curtain(on: boolean, text = "", secs = 0.6): Promise<void> {
-  veil.style.transitionDuration = `${secs}s`;
+  veil.style.transitionDuration = `${secs}s`; veil.style.visibility = "";
   if (on) veil.innerHTML = text ? `<p>${esc(text)}</p>` : "";
-  veil.classList.toggle("on", on); await wait(secs * 1000);
+  veil.classList.toggle("on", on); await wait(secs * 1000); if (!on) void despeja();
+}
+/** Abierta del todo se quita de en medio, con su letrero: una capa transparente a pantalla completa cuesta y puede dejar un fantasma. */
+async function despeja() {
+  const abierta = () => !veil.classList.contains("on");
+  while (abierta() && +getComputedStyle(veil).opacity > 0.01) await wait(80); // con el equipo ocupado, la transición acaba después que el reloj
+  if (abierta()) { veil.innerHTML = ""; veil.style.visibility = "hidden"; }
 }
 
 /** Portadilla de acto. */
