@@ -1,6 +1,7 @@
 // El libro sobre la mesa: tapas de tela, bloques de hojas, la hoja que pasa (con su decorado cerrándose por un lado y
 // el siguiente levantándose por el otro), la cámara y la mano del lector.
 import * as THREE from "three";
+import { aire } from "./aire";
 import { Carton } from "./carton";
 import { PAG, suave, type Pliego, type Toque } from "./pliego";
 import { azar, caja, patron } from "./tinta";
@@ -8,7 +9,7 @@ import { hoja, textura } from "./tijera";
 
 export interface Toma { de: [number, number, number]; a: [number, number, number]; fov?: number; /** Desplaza la imagen: fracción del ancho que ocupa el panel a la derecha. */ panel?: number }
 export const TOMAS = {
-  general: { de: [0, 7.5, 13.6], a: [0, 1.28, -0.35], fov: 30 }, cerrado: { de: [2.6, 9.6, 9.2], a: [2.6, -0.1, 0.1], fov: 30 }, charla: { de: [0, 4.7, 10.4], a: [0, 1.42, -0.2], fov: 28 },
+  general: { de: [0, 7.9, 14.7], a: [0, 1.12, -0.35], fov: 30 }, cerrado: { de: [2.6, 9.6, 9.2], a: [2.6, -0.1, 0.1], fov: 30 }, charla: { de: [0, 4.9, 11.4], a: [0, 0.98, -0.2], fov: 28 },
 } satisfies Record<string, Toma>;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ALTO = 0.4, TAPA = 0.09;
 export const io = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -26,11 +27,11 @@ export class Libro {
     window.addEventListener("pointermove", (e: PointerEvent) => { this.raton.x = (e.clientX / innerWidth) * 2 - 1; this.raton.y = (e.clientY / innerHeight) * 2 - 1; }); document.addEventListener("pointerleave", () => { this.raton.x = this.raton.y = 0; });
     lienzo.addEventListener("pointermove", (e) => this.pasea(e)); lienzo.addEventListener("pointerdown", (e) => { this.pasea(e); this.sobre?.coge?.(e); }); lienzo.addEventListener("click", (e) => { this.pasea(e); this.sobre?.clic(this.punto); });
   }
-  private punto = V(); /** Lo que se puede tocar y no está en la página: la máquina y las cosas de la mesa. */ readonly extras: { g: THREE.Object3D; toques: { o: THREE.Object3D; f: Toque }[] }[] = []; ritmo = 1; private pasando = false;
+  private punto = V(); /** Lo que se puede tocar y no está en la página: la máquina y las cosas de la mesa. */ prisa = 1; readonly extras: { g: THREE.Object3D; toques: { o: THREE.Object3D; f: Toque }[] }[] = []; ritmo = 1; private pasando = false;
   mide(): void { const w = innerWidth, h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio, 2) * this.escala); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.c.sucio = 2; const t = this.r.getDrawingBufferSize(new THREE.Vector2()); this.c.mide(t.x, t.y); }
   private mesa(): void {
-    const k = 1, n = 1800, b = hoja(n * k, n * k), c = b.getContext("2d")!, r = azar(9); c.fillStyle = "#1c2443"; c.fillRect(0, 0, n, n);
-    for (let y = 0, i = 0; y < n; i++) { const h = 150 + r() * 60; caja(c, 0, y, n, h, ["#1b2240", "#1f284a", "#181f3a", "#212a4b"][i % 4]!); c.save(); c.beginPath(); c.rect(0, y, n, h); c.clip(); c.fillStyle = patron(c, "seco", "#0c1124", 0, 2.4); c.globalAlpha = 0.9; c.fillRect(0, y, n, h); c.fillStyle = patron(c, "seco", "#3a4674", 0, 1.7); c.globalAlpha = 0.28; c.fillRect(0, y, n, h); c.restore(); caja(c, 0, y + h - 2.5, n, 2.5, "#0a0f20"); const x = r() * n; caja(c, x, y, 2.5, h, "#0a0f20"); y += h; }
+    const k = 1, n = 1800, b = hoja(n * k, n * k), c = b.getContext("2d")!, r = azar(9); c.fillStyle = "#243056"; c.fillRect(0, 0, n, n);
+    for (let y = 0, i = 0; y < n; i++) { const h = 150 + r() * 60; caja(c, 0, y, n, h, ["#25315a", "#2a3762", "#212c52", "#2e3b68"][i % 4]!); c.save(); c.beginPath(); c.rect(0, y, n, h); c.clip(); c.fillStyle = patron(c, "seco", "#0c1124", 0, 2.4); c.globalAlpha = 0.9; c.fillRect(0, y, n, h); c.fillStyle = patron(c, "seco", "#3a4674", 0, 1.7); c.globalAlpha = 0.28; c.fillRect(0, y, n, h); c.restore(); caja(c, 0, y + h - 2.5, n, 2.5, "#0a0f20"); const x = r() * n; caja(c, x, y, 2.5, h, "#0a0f20"); y += h; }
     const m = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), this.c.material(textura(b), { grano: 0 })); m.rotation.x = -Math.PI / 2; m.position.set(0, -ALTO - TAPA - 0.005, 0); this.s.add(m);
   }
   private tela(k: string): THREE.CanvasTexture { const b = hoja(4, 4), c = b.getContext("2d")!; c.fillStyle = k; c.fillRect(0, 0, 4, 4); return textura(b); }
@@ -83,7 +84,9 @@ export class Libro {
   pantalla(p: THREE.Vector3): { x: number; y: number } { const q = p.clone().project(this.cam); return { x: (q.x * 0.5 + 0.5) * innerWidth, y: (-q.y * 0.5 + 0.5) * innerHeight }; }
   /** Un poco de luz cálida sobre quien habla. */ private cara = { p: V(0, 2, 2), k: 0, m: null as THREE.Vector3 | null };
   alumbra(p: THREE.Vector3 | null): void { if (p && this.cara.k < 0.02) this.cara.p.copy(p); this.cara.m = p; }
-  cuadro(dt: number): void {
+  /** Sube las texturas a la tarjeta antes de enseñar la página. */
+  async calienta(o: THREE.Object3D): Promise<void> { const v = new Set<THREE.Texture>(); o.traverse((x) => { const t = ((x as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms?.uMapa?.value as THREE.Texture | undefined; if (t) v.add(t); }); for (const t of v) { this.r.initTexture(t); await aire(5); } }
+  cuadro(dt: number): void { dt *= this.prisa;
     this.t += dt; { const c = this.cara, q = 1 - Math.exp(-dt * 5); c.k += ((c.m ? 1 : 0) - c.k) * q; if (c.m) c.p.lerp(c.m, q); this.c.lampara(1, c.k > 0.01 ? c.p : null, 0xffd3a0, 0.62 * c.k, 2.7); } for (const f of [...this.tareas]) if (!f(dt)) this.tareas.delete(f); for (const p of [this.actual, this.otro]) if (p?.g.visible) for (const f of p.vivos) f(dt, this.t);
     const v = this.viaje; if (v) { v.t += dt; const k = io(Math.min(1, v.t / v.d)); this.de.lerpVectors(v.de0, V(...v.k.de), k); this.a.lerpVectors(v.a0, V(...v.k.a), k); this.cam.fov = v.f0 + (v.k.fov - v.f0) * k; this.panel = v.p0 + (v.k.panel - v.p0) * k; if (v.t >= v.d) { this.viaje = null; v.fin(); } }
     const m = this.raton, s = 1 - Math.exp(-dt * 4); m.sx += (m.x - m.sx) * s; m.sy += (m.y - m.sy) * s;

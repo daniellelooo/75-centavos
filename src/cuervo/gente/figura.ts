@@ -1,0 +1,15 @@
+// La figura entera de cada personaje en un lienzo: para las sombras del pasillo, las ventanas y los recortes de Iris.
+import type { Ficha } from "../papel/muneco";
+import { disco, raya } from "../papel/tinta";
+import { hoja, type Ctx } from "../papel/tijera";
+
+const R = Math.PI / 180;
+export function pintaFigura(c: Ctx, f: Ficha, pose = "reposo", o: { quita?: string[]; pone?: string[]; cara?: boolean } = {}): void {
+  const A = { ...f.poses.reposo, ...f.poses[pose] }, suma = (n: string | undefined): number => { let s = 0; for (let p = n; p; p = f.partes[p]?.de) s += A[p] ?? 0; return s; }, va = (n: string): void => { const p = f.partes[n]!; if (p.de) va(p.de); c.translate(p.en?.[0] ?? 0, p.en?.[1] ?? 0); c.rotate(-(p.nivel ? -suma(p.de) : (A[n] ?? 0)) * R); };
+  const ps = Object.entries(f.partes).filter(([n, p]) => (!p.oculta || o.pone?.includes(n)) && !o.quita?.includes(n)), z = (n: string): number => f.partes[n]!.z; const k = f.cara;
+  const cara = () => { if (o.cara === false) return; c.save(); va(k.en); for (const s of [-1, 1]) { const x = k.x + (s * k.sep) / 2; disco(c, x, k.y, k.rx, "#f4f8fb", k.ry); disco(c, x + s * 0.2, k.y + 0.6, k.pup, "#171a33", k.pup * 1.12); raya(c, `M${x - k.ceja.w} ${k.ceja.y + 1}C${x - k.ceja.w * 0.3} ${k.ceja.y - k.ceja.h} ${x + k.ceja.w * 0.4} ${k.ceja.y - k.ceja.h} ${x + k.ceja.w} ${k.ceja.y + 1}`, k.ceja.color, k.ceja.pobladas ? 5 : 3); } raya(c, `M${k.boca[0] - 7.5} ${k.boca[1] - 1}C${k.boca[0] - 3.5} ${k.boca[1] + 2.6} ${k.boca[0] + 3.5} ${k.boca[1] + 2.6} ${k.boca[0] + 7.5} ${k.boca[1] - 1.4}`, "#1c1a33", 2.5); c.restore(); };
+  let hecha = false; for (const [n, p] of ps.sort((a, b) => z(a[0]) - z(b[0]))) { if (!hecha && p.z > k.z + 0.012) { hecha = true; cara(); } const b = hoja(Math.ceil((p.caja[2] - p.caja[0]) * 3), Math.ceil((p.caja[3] - p.caja[1]) * 3)), x = b.getContext("2d")!; x.scale(3, 3); x.translate(-p.caja[0], -p.caja[1]); x.lineCap = x.lineJoin = "round"; p.pinta(x); c.save(); va(n); c.drawImage(b, p.caja[0], p.caja[1], p.caja[2] - p.caja[0], p.caja[3] - p.caja[1]); c.restore(); } if (!hecha) cara();
+}
+/** La misma figura, rellena de un color: su sombra. */
+export function pintaSombra(c: Ctx, f: Ficha, pose: string, color: string, o: { quita?: string[]; pone?: string[]; dir?: 1 | -1 } = {}): void { const b = hoja(900, 1000), x = b.getContext("2d")!; x.scale(2.5, 2.5); x.translate(180, 385); x.save(); pintaFigura(x, f, pose, { ...o, cara: false }); x.restore(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, 900, 1000); c.save(); if (o.dir === -1) c.scale(-1, 1); c.drawImage(b, -180, -385, 360, 400); c.restore(); }
+export function retrato(f: Ficha, pose = "reposo", alto = 300): HTMLCanvasElement { const b = document.createElement("canvas"); b.width = 400; b.height = alto * 2; const c = b.getContext("2d")!; c.scale(2, 2); c.translate(96, alto - 6); c.lineCap = c.lineJoin = "round"; const k = Math.min(1, (alto - 14) / (f.alto + 14)); c.scale(k, k); pintaFigura(c, f, pose); return b; }

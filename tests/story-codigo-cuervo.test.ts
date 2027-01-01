@@ -16,7 +16,7 @@ describe("Código Cuervo: errores típicos", () => {
     falla("cc1", "let letras = mensaje.length;\nconsole.log(letras);", /espacios/));
 
   it("cc1: el número escrito a mano falla con el segundo mensaje", () =>
-    falla("cc1", "let letras = 21;\nconsole.log(letras);", /a mano/));
+    falla("cc1", "let letras = 34;\nconsole.log(letras);", /a mano/));
 
   it("cc1: sin console.log", () =>
     falla("cc1", 'let letras = 0;\nfor (let i = 0; i < mensaje.length; i++) { if (mensaje[i] !== " ") letras++; }', /console\.log/));
@@ -55,7 +55,7 @@ describe("Código Cuervo: errores típicos", () => {
     ));
 
   it("cc4: un resultado escrito a mano no sirve", () =>
-    falla("cc4", 'function descifrar(texto, salto) {\n  return "EL CONVOY SALE A LAS SEIS";\n}\nconsole.log(descifrar(mensaje, salto));', /HOLA/));
+    falla("cc4", 'function descifrar(texto, salto) {\n  return "EL CONVOY SALE DESPUES DEL PUDIN";\n}\nconsole.log(descifrar(mensaje, salto));', /HOLA/));
 
   it("cc5: contar los espacios como letras", () =>
     falla("cc5", "let cuenta = {};\nfor (let i = 0; i < mensaje.length; i++) {\n  cuenta[mensaje[i]] = (cuenta[mensaje[i]] || 0) + 1;\n}\nconsole.log(cuenta);", /espacio/));

@@ -40,6 +40,7 @@ export const PENROSE: Ficha = {
     bi: { de: "torso", en: [-29, -57], z: 0.05, caja: [-12, -14, 12, 44], pinta: (c) => manga(c, 31, 10.4, 8.8, CAM, T.cielo, { rayas: T.cielo, puno: T.nieve }), rem: [[0, -2]] },
     biA: { de: "bi", en: [0, 33], z: 0.066, caja: [-13, -11, 15, 50], pinta: (c) => { manga(c, 29, 7, 5.4, T.piel, T.rubor); mano(c, 0, 29, T.piel); }, rem: [[0, 0]] },
     taza: { de: "biA", en: [2, 50], z: 0.09, nivel: true, oculta: true, caja: [-13, -24, 22, 2], m: 1, k: 6, pinta: (c) => taza(c) },
+    rota: { de: "biA", en: [2, 50], z: 0.09, nivel: true, oculta: true, caja: [-13, -24, 22, 2], m: 1, k: 6, pinta: (c) => taza(c, true) },
   },
   cara: { en: "cabeza", ...CARA, parpado: "#e7b49b", reposo: 0.22, boca: [9, -17, 0.96], ceja: { y: -66, w: 11, h: 5, color: T.nieve, z: 0.056, pobladas: true }, z: 0.03 },
   poses: {
