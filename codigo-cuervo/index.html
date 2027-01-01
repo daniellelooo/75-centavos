@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Código Cuervo — aprende a trabajar con textos en JavaScript descifrando mensajes</title>
-    <meta name="description" content="Inglaterra, 1941. Descifra los mensajes de la red Cuervo antes de que zarpen los convoyes. Aprende textos, objetos y funciones en JavaScript con una historia en pixel art. Gratis." />
-    <meta name="theme-color" content="#0f1424" />
+    <title>Código Cuervo: aprende a trabajar con textos en JavaScript descifrando mensajes</title>
+    <meta name="description" content="Inglaterra, 1941. Alguien avisa al enemigo por dónde pasan los barcos. Aprende textos, objetos y funciones en JavaScript dentro de un libro de papel que se despliega: escribes código y el papel se mueve. Gratis." />
+    <meta name="theme-color" content="#0f1930" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Eternal Games" />
-    <meta property="og:title" content="Código Cuervo — aprende a trabajar con textos en JavaScript descifrando mensajes" />
-    <meta property="og:description" content="Inglaterra, 1941. Descifra los mensajes de la red Cuervo antes de que zarpen los convoyes. Aprende textos, objetos y funciones en JavaScript con una historia en pixel art. Gratis." />
+    <meta property="og:title" content="Código Cuervo: aprende a trabajar con textos en JavaScript descifrando mensajes" />
+    <meta property="og:description" content="Inglaterra, 1941. Alguien avisa al enemigo por dónde pasan los barcos. Aprende textos, objetos y funciones en JavaScript dentro de un libro de papel que se despliega: escribes código y el papel se mueve. Gratis." />
     <meta property="og:image" content="https://75-centavos.vercel.app/og-codigo-cuervo.jpg" />
     <meta property="og:url" content="https://75-centavos.vercel.app/codigo-cuervo/" />
     <link rel="canonical" href="https://75-centavos.vercel.app/codigo-cuervo/" />
@@ -20,19 +20,18 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://75-centavos.vercel.app/og-codigo-cuervo.jpg" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Código Cuervo", "url": "https://75-centavos.vercel.app/codigo-cuervo/", "description": "Juego pixel art para aprender a trabajar con textos en JavaScript descifrando mensajes. Inglaterra, 1941.", "image": "https://75-centavos.vercel.app/og-codigo-cuervo.jpg", "inLanguage": "es", "genre": ["Educativo", "Aventura"], "gamePlatform": "Navegador web", "applicationCategory": "Game", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Eternal Growth"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Código Cuervo", "url": "https://75-centavos.vercel.app/codigo-cuervo/", "description": "Juego de detectives dentro de un libro desplegable para aprender a trabajar con textos, objetos y funciones en JavaScript. Inglaterra, 1941.", "image": "https://75-centavos.vercel.app/og-codigo-cuervo.jpg", "inLanguage": "es", "genre": ["Educativo", "Aventura"], "gamePlatform": "Navegador web", "applicationCategory": "Game", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Eternal Growth"}}</script>
   </head>
-  <body data-story="codigo-cuervo">
+  <body>
     <section class="seo-copy">
       <h1>Código Cuervo</h1>
-      <p>Inglaterra, 1941. Iris ganó un concurso de crucigramas y la reclutaron sin decirle para qué. En una mansión del campo llegan mensajes cifrados que esconden la ruta de los convoyes. Descifrarlos a tiempo es cuestión de horas, y de saber trabajar con textos.</p>
-      <p>Aprendes: recorrer textos, mayúsculas y búsquedas, objetos como contadores, ordenar, split y join, funciones que usan funciones.</p>
+      <p>Inglaterra, diciembre de 1941. Iris Vale resolvió el crucigrama de un concurso en once minutos y esa misma semana la citaron en una mansión del campo, sin decirle para qué. Allí llegan mensajes cifrados con la ruta de los convoyes. Los firma alguien a quien llaman el Cuervo, y la casa tiene muy pocos habitantes.</p>
+      <p>Cada escena es una doble página que se levanta al pasar la hoja. Giras la rueda de César, cuentas letras con tiras de papel, mueves barcos por el mapa y luego escribes en JavaScript la función que hace ese mismo trabajo.</p>
+      <p>Aprendes: recorrer textos letra por letra, mayúsculas y búsquedas, objetos como contadores, ordenar, split, reverse y join, funciones que usan otras funciones y fuerza bruta.</p>
       <p>Gratis, en español y desde el navegador, sin instalar nada. <a href="/">Más historias de Eternal Games</a>.</p>
     </section>
-    <div id="stage">
-      <div id="game"></div>
-      <div id="ui"></div>
-    </div>
-    <script type="module" src="/src/story/main.ts"></script>
+    <canvas id="mundo" aria-hidden="true"></canvas>
+    <noscript>Código Cuervo necesita JavaScript. Es justo de lo que trata.</noscript>
+    <script type="module" src="/src/cuervo/main.ts"></script>
   </body>
 </html>
