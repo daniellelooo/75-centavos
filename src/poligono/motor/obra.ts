@@ -30,7 +30,7 @@ void main() {
   vec2 q = mix(vU, vA.xy / vA.z, uAfin); vec4 t = texture(uTex, vec3(q, floor(vD.x + .5))); if (t.a < .5) discard;
   vec3 n = normalize(vN), c = t.rgb * (vC + linterna(vP, n));
   if (vD.y > 0. && uHayR > 0.) { vec3 r = texelFetch(uReflejo, ivec2(gl_FragCoord.xy), 0).rgb; float f = pow(1. - abs(dot(normalize(cameraPosition - vP), n)), 2.); float k = vD.y * mix(.3, 1., f) * (.55 + .45 * t.g); c = c * (1. - k * .45) + r * k; }
-  gl_FragColor = vec4(niebla(c, vD.z), 1.);
+  gl_FragColor = vec4(niebla(hombro(c), vD.z), 1.);
 }`;
 const comunes = { uRes: G.uRes, uSalto: G.uSalto, uEspejo: G.uEspejo, uLuz: G.uLuz, uNiebla: G.uNiebla, uNieblaD: G.uNieblaD, uLintP: G.uLintP, uLintD: G.uLintD, uLintC: G.uLintC, uT: G.uT, uAfin: G.uAfin };
 export const matMundo = new THREE.ShaderMaterial({ uniforms: { ...comunes, uTex: pila, uReflejo: G.uReflejo, uHayR: G.uHayR }, vertexShader: VM, fragmentShader: FM });

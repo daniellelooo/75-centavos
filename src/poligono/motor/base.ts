@@ -29,4 +29,5 @@ uniform vec3 uLintP; uniform vec3 uLintD; uniform vec3 uLintC;
 vec3 linterna(vec3 p, vec3 n) { vec3 d = p - uLintP; float q = length(d); d /= max(q, .001); float c = smoothstep(.86, .975, dot(d, uLintD)); return uLintC * c * (max(0., dot(n, -d)) * .75 + .25) * smoothstep(.1, .5, q) / (1. + q * q * .07); }`;
 export const NIEBLA = /* glsl */`
 uniform vec3 uNiebla; uniform vec3 uNieblaD;
+vec3 hombro(vec3 c) { return c / (1. + .2 * c * c); }
 vec3 niebla(vec3 c, float d) { return mix(c, uNiebla, clamp((d - uNieblaD.x) / (uNieblaD.y - uNieblaD.x), 0., 1.) * uNieblaD.z); }`;

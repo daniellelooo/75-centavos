@@ -15,7 +15,7 @@ void main() {
   vec3 c = texelFetch(tI, ivec2(q), 0).rgb;
   if (uFalla > 0. && h1(floor(q.y / 7.) + floor(uT * 9.)) < uFalla * .18) c = c.brg * 1.3;
   vec2 v = (q + .5) / uTam - .5; c *= 1. - dot(v, v) * uVin;
-  c = mix(c, vec3(dot(c, vec3(.3, .59, .11))), 0.) * uTinte + uFlash; c *= 1. - uNegro;
+  c = mix(vec3(dot(c, vec3(.3, .59, .11))), c, 1.16); c = clamp(c, 0., 1.); c = mix(c, c * c * (3. - 2. * c), .42) * 1.06 * uTinte + uFlash; c *= 1. - uNegro;
   int i = (p.x & 3) + (p.y & 3) * 4;
   int b[16] = int[16](-4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2);
   vec3 n = clamp(c * 255. + float(b[i]) * 1.15 + 2., 0., 255.); n = floor(n / 8.);
