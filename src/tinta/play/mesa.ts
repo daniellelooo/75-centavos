@@ -1,14 +1,14 @@
 // La mesa: la consulta hecha con las manos. Las tarjetas de la tabla caen, se enganchan (JOIN), se descartan (WHERE),
 // se amontonan (GROUP BY), se tachan las casillas que nadie pidió (SELECT) y se ordenan (ORDER BY).
 // Cada palabra de la consulta entra como una onomatopeya y la tira de papel marca por dónde va la máquina.
-import { cold, ease, hot, K, mix, once, outline, PAPER, poly, slab, stroke, strong, type Ctx, type P } from "../ink";
+import { cold, ease, hot, K, mix, once, outline, PAPER, poly, slab, stroke, strong, theme, type Ctx, type P } from "../ink";
 import { boom, caption, captionSize, layout, text, wordWidth } from "../letters";
 import { capFill, capInk } from "../page";
 import { CARD_H, CARD_W, cardSheet, fieldSpan, fieldWidths } from "../props/card";
 import { cardBox, cup } from "../props/things";
 import { settings } from "../settings";
 import { sound } from "../sound";
-import { clearLayer, hot as button, jolt, now, pause, say, view, VH, VW, type Scene } from "../stage";
+import { clearLayer, hot as button, isOver, jolt, now, pause, say, view, VH, VW, type Scene } from "../stage";
 import { looked, readColumns, type Pair, type Trace } from "./trace";
 import type { Kind } from "./plan";
 
@@ -69,7 +69,7 @@ export class Mesa implements Scene {
   }
   private async wait(ms: number) { if (this.quick) return; this.busy = now() + ms; await pause(ms / this.speed); }
   private stage(k: Kind, msg: string, w = NAME[k]) {
-    const s = view.z, size = 56; let W = 30; [...w].forEach((ch) => { W += wordWidth(ch, { size }) + size * 0.4; }); this.word = [once(W + 20, 96, s, (c) => boom(c, w, 12, 22, size, 0, strong())), now()];
+    const s = view.z, size = 56; let W = 30; [...w].forEach((ch) => { W += wordWidth(ch, { size }) + size * 0.4; }); this.word = [once(W + 20, 96, s, (c) => boom(c, w, 12, 22, size, 0, theme.name === "dos" ? hot() : strong())), now()];
     const b = layout(msg, 560, { size: 18 }), [cw, ch] = captionSize(b, 18); this.note = [once(cw + 14, ch + 14, s, (c) => caption(c, msg, 4, 4, 560, { size: 18, color: capInk() }, capFill())), cw + 14, ch + 14, 0];
     this.paper(k); say(`${w}. ${msg}`); if (!this.quick) { jolt(0.35); sound.sfx("sello"); }
   }
@@ -83,13 +83,13 @@ export class Mesa implements Scene {
     }), w, h];
   }
   private tabs(deck: number, cols: number[]) { const d = this.t.decks[deck]; for (const k of this.cards) if (k.deck === deck && !k.ghost) k.tab = cols.map((i) => k.fields[i]).join(" · ") || k.fields[0]; void d; }
-  private tag(key: string, x: number, y: number, t: string, delay = 0, big = false) { const z = big ? 30 : 23, b = layout(t, 420, { size: z }), [w, h] = captionSize(b, z * 0.62); const cv = once(w + 12, h + 12, view.z, (c) => { const W = w, H = h, q: P[] = [[4, 4, 1], [W, 3, 1], [W, H, 1], [4, H, 1]]; c.fillStyle = K; c.fillRect(8, 9, W, H); poly(c, key[0] === "#" ? strong() : PAPER, q.map((p) => [p[0], p[1]])); outline(c, q, 5); text(c, t, W / 2 + 2, H / 2 + 2 - b.h / 2, 420, { size: z, color: key[0] === "#" ? PAPER : K, weight: 0.16 }); }); this.tags.push({ cv, x: x - w / 2, y: y - h / 2, w: w + 12, h: h + 12, t: now() + (this.quick ? 0 : delay / this.speed), key, gone: 0 }); }
+  private tag(key: string, x: number, y: number, t: string, delay = 0, big = false) { const z = big ? 30 : 23, mx = big ? 900 : 420, b = layout(t, mx, { size: z }), [w, h] = captionSize(b, z * 0.62); const cv = once(w + 12, h + 12, view.z, (c) => { const W = w, H = h, q: P[] = [[4, 4, 1], [W, 3, 1], [W, H, 1], [4, H, 1]]; c.fillStyle = K; c.fillRect(8, 9, W, H); poly(c, key[0] === "#" ? strong() : PAPER, q.map((p) => [p[0], p[1]])); outline(c, q, 5); text(c, t, W / 2 + 2, H / 2 + 2 - b.h / 2, mx, { size: z, color: key[0] === "#" ? PAPER : K, weight: 0.16 }); }); this.tags.push({ cv, x: x - w / 2, y: y - h / 2, w: w + 12, h: h + 12, t: now() + (this.quick ? 0 : delay / this.speed), key, gone: 0 }); }
 
   /** Reproduce la consulta entera. Un clic adelanta; «saltar» la termina. */
   async play() {
-    const b = button(1284, 22, 130, 38, "Saltar las tarjetas", () => { this.quick = true; for (const k of this.cards) if (k.d) k.t0 = -1e9; window.dispatchEvent(new Event("mesa:saltar")); }, "saltar"); b.textContent = "SALTAR ▸▸"; const esc = (e: KeyboardEvent) => { if (e.key === "Escape") b.click(); }; window.addEventListener("keydown", esc);
+    const b = button(1284, 22, 130, 38, "Saltar las tarjetas", () => { this.quick = true; for (const k of this.cards) if (k.d) k.t0 = -1e9; window.dispatchEvent(new Event("mesa:saltar")); }, "saltar"); b.textContent = "SALTAR ▸▸"; const esc = (e: KeyboardEvent) => { if (e.key !== "Escape" || isOver()) return; e.preventDefault(); e.stopImmediatePropagation(); b.click(); }; window.addEventListener("keydown", esc, true);
     const over = new Promise<void>((r) => window.addEventListener("mesa:saltar", () => r(), { once: true }));
-    await Promise.race([this.run(), over]); window.removeEventListener("keydown", esc); clearLayer();
+    await Promise.race([this.run(), over]); window.removeEventListener("keydown", esc, true); clearLayer();
   }
   private async run() {
     const T = this.t, p = T.plan; await this.wait(260);
@@ -128,7 +128,7 @@ export class Mesa implements Scene {
     const T = this.t, P$ = T.piles!, g = T.plan.get("group"); if (!this.units.length) return; if (g) this.stage("group", `Un montón por cada *${g.body.trim().split(".").pop()}*.`); else this.stage("select", `Sin GROUP BY van todas al *mismo montón*: ${this.units.length} tarjetas, una sola cuenta.`);
     if (g) T.decks.forEach((d, n) => { const c = looked(g.body, d); if (c.length) this.tabs(n, c.slice(0, 2)); }); const n = P$.length, cols = n <= 3 ? n : n === 4 ? 2 : 3, rowsN = Math.ceil(n / cols), s = n === 1 ? 0.8 : 0.58, px = Math.min(440, 1340 / cols), py = 560 / rowsN, at: Record<string, [number, number]> = {};
     P$.forEach((q, i) => { const x = VW / 2 + ((i % cols) - (cols - 1) / 2) * px, y = MID + (Math.floor(i / cols) - (rowsN - 1) / 2) * py + (n === 1 ? 10 : 6); at[q.key] = [x, y]; q.rows.forEach((r, j) => { const u = this.units.find((v) => v.key === pk(r)); if (u) this.unitTo(u, x + j * 4 - 8, y + 8 - j * (n === 1 ? 7 : 11), s, (i * 2 + j) * 55, 560); }); }); sound.sfx("barajar"); await this.wait(900 + this.units.length * 60);
-    const label = (q: (typeof P$)[number]) => { const [x, y] = at[q.key], names = T.result?.columns ?? [], skipN = g ? q.key.split(" · ") : []; this.tag("#" + q.key, x, y + CARD_H * s * 0.5 + 8, n === 1 && !g ? names.map((c, i) => `${c} ${fmt(q.out?.[i])}`).join("  ") : `${skipN.join(" ")}  ${(q.out ?? []).filter((v) => !skipN.includes(String(v))).map(fmt).join(" ") || q.rows.length}`, 0, n === 1); }; P$.forEach(label); sound.sfx("sello"); await this.wait(1500);
+    const label = (q: (typeof P$)[number]) => { const [x, y] = at[q.key], names = T.result?.columns ?? [], skipN = g ? q.key.split(" · ") : []; this.tag("#" + q.key, x, y + CARD_H * s * 0.5 + 8, n === 1 && !g ? names.map((c, i) => `${c} *${fmt(q.out?.[i])}*`).join(" · ") : `${skipN.join(" ")}  ${(q.out ?? []).filter((v) => !skipN.includes(String(v))).map(fmt).join(" ") || q.rows.length}`, 0, n === 1); }; P$.forEach(label); sound.sfx("sello"); await this.wait(1500);
     if (T.left) { const keep = new Set(T.left); this.stage("having", `Ahora se miran los montones: se ${keep.size === 1 ? "queda" : "quedan"} *${keep.size}* de *${n}*.`); await this.wait(900); const fall = P$.filter((q) => !keep.has(q.key)), ids = new Set(fall.flatMap((q) => q.rows.map(pk))); for (const t of this.tags) if (fall.some((q) => t.key === "#" + q.key)) t.gone = now(); this.drop((u) => ids.has(u.key)); await this.wait(1300); }
     const order = (T.limited ?? T.ordered) as string[] | undefined; if (order && n > 1) { this.stage(T.ordered ? "order" : "limit", T.ordered ? this.byOrder() : `LIMIT: solo ${order.length}.`); const gone = P$.filter((q) => !order.includes(q.key)), ids = new Set(gone.flatMap((q) => q.rows.map(pk))); this.drop((u) => ids.has(u.key)); for (const t of this.tags) t.gone = now(); const m = order.length, cs = m <= 4 ? m : 3, rn = Math.ceil(m / cs); order.forEach((key, i) => { const q = P$.find((v) => v.key === key)!, x = VW / 2 + ((i % cs) - (cs - 1) / 2) * Math.min(440, 1380 / cs), y = MID + (Math.floor(i / cs) - (rn - 1) / 2) * (560 / rn) + 6; at[key] = [x, y]; q.rows.forEach((r, j) => { const u = this.units.find((v) => v.key === pk(r)); if (u) this.unitTo(u, x + j * 4 - 8, y + 8 - j * 11, s, i * 90, 620); }); }); await this.wait(900); order.forEach((key) => label(P$.find((v) => v.key === key)!)); await this.wait(1100); }
   }

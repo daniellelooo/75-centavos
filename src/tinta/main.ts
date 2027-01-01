@@ -3,11 +3,11 @@ import "./tinta.css";
 import { mountMobileGate } from "../shared/mobile-gate";
 import { auto, onPhase, story } from "./game";
 import { sound } from "./sound";
-import { AUTO, boot, params } from "./stage";
+import { AUTO, boot, fps, params } from "./stage";
 import { applySettings, mountTabs } from "./ui/menu";
 
 await Promise.all(["400 20px 'Courier Prime'", "700 20px 'Courier Prime'"].map((f) => document.fonts.load(f)));
-boot(); applySettings(); mountMobileGate("La consulta");
+(window as unknown as { tintaFps: () => number }).tintaFps = () => fps.now; boot(); applySettings(); mountMobileGate("La consulta");
 // los careos y las deducciones llevan contrabajo y chasquidos; donde hay que pensar, el tema baja
 onPhase.add((p) => { if (["careo", "pruebas", "sospecha", "tablero"].includes(p)) sound.music("careo"); else if (["buscar", "predecir", "mapa", "anagrama"].includes(p)) sound.music("trabajo"); });
 const page = params.get("pagina");

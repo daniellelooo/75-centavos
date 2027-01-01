@@ -14,7 +14,7 @@ import { makeEditor, type Editor } from "./editor";
 import { judge, type Verdict } from "./judge";
 import { Mesa } from "./mesa";
 import { ask, type Table } from "./sql";
-import { CARD, carriage, indexCard, machine, MEMO, memo, SHEET } from "./teletype";
+import { CARD, carriage, type Column, column, indexCard, machine, MEMO, memo, SHEET } from "./teletype";
 import { trace } from "./trace";
 
 export interface QueryOpts {
@@ -42,12 +42,12 @@ function words(id: string): string[] {
 export class Query implements Scene {
   edge: string; bust: Bust; keys = new Keys(); run!: Key; cards!: Key; printing = -1;
   private bg: HTMLCanvasElement | null = null; private z = 0;
-  constructor(private head: string, private n: string, who: Who, private title?: string) {
+  constructor(private head: string, private n: string, who: Who, private title?: string, private col: Column = { h: MEMO.h, y: CARD.y, ch: CARD.h }) {
     this.edge = PAPER; this.bust = new Bust(who, { q: [[28, 30], [448, 24], [450, 262], [26, 268]], at: [118, 142], k: 0.5, bg: () => (who === "fenton" ? cold() : hot()), wedge: [[250, 0, 1], [470, 0, 1], [470, 290, 1], [340, 290, 1]] as P[], balloon: [318, 142], max: 190 });
   }
   step(t: number) { const a = this.bust.step(t); return a || this.printing >= 0; }
   draw(c: Ctx, _t: number) {
-    if (!this.bg || this.z !== view.z) { this.z = view.z; this.bg = once(VW, VH, view.z, (b) => { b.fillStyle = PAPER; b.fillRect(0, 0, VW, VH); machine(b, this.head); memo(b, this.n, this.title); indexCard(b); }); }
+    if (!this.bg || this.z !== view.z) { this.z = view.z; this.bg = once(VW, VH, view.z, (b) => { b.fillStyle = PAPER; b.fillRect(0, 0, VW, VH); machine(b, this.head); memo(b, this.n, this.title, this.col.h); indexCard(b, this.col.y, this.col.ch); }); }
     c.fillStyle = PAPER; c.fillRect(-400, -400, VW + 800, VH + 800); c.drawImage(this.bg, 0, 0, VW, VH); if (this.printing >= 0) carriage(c, this.printing, 0); this.bust.draw(c); this.keys.draw(c);
   }
   leave() { if (this.bg) this.bg.width = 1; this.bg = null; }
@@ -57,16 +57,16 @@ export class Query implements Scene {
 export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
   const m = find(id), n = MISSIONS.indexOf(m) + 1, d = story.data, setup = String(m.cases[0].globals().__setup), giver = (o.who ?? m.giver) as Who, tables = m.borrowed.map((b) => { const q = /^(\w+) \((.+)\)$/.exec(b)!; return { name: q[1], cols: q[2].split(", ") }; });
   let samples: Table[] = []; void ask(setup, tables.flatMap((t) => [`SELECT * FROM ${t.name} LIMIT 3`, `SELECT COUNT(*) FROM ${t.name}`])).then((r) => { samples = r ?? []; if (tab === "tablas") paint(); });
-  let scene!: Query, root!: HTMLDivElement, ed!: Editor, tab = "leccion", busy = false, done: ((t: SqlTable) => void) | null = null, last: Verdict | null = null, lastCode = "", line = 0, closed = false;
+  const col = column(m.task); let scene!: Query, root!: HTMLDivElement, ed!: Editor, tab = "leccion", busy = false, done: ((t: SqlTable) => void) | null = null, last: Verdict | null = null, lastCode = "", line = 0, closed = false;
   const lines = m.briefing.map((l) => ({ who: l.who as Who, text: l.text, mood: MOOD[l.mood ?? "normal"] }));
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
 
   const speak = (i: number) => { line = i; const l = lines[i]; if (!l) return; scene.bust.turn(l.who, l.mood); scene.bust.say(l.text, l.mood); if (i + 1 < lines.length) setTimeout(() => { if (!closed && line === i && !last) speak(i + 1); }, FAST ? 50 : 1500 + l.text.split(" ").length * (260 + (settings.speed === "lenta" ? 90 : 0))); };
   const hints = () => d.hintsUsed[id] ?? 0;
   function paint() {
-    for (const b of root.querySelectorAll<HTMLButtonElement>(".pestana")) { const on = b.dataset.t === tab; b.classList.toggle("activa", on); b.setAttribute("aria-selected", String(on)); } const box = $<HTMLDivElement>(".ficha-cuerpo"); box.scrollTop = 0;
+    for (const b of root.querySelectorAll<HTMLButtonElement>(".pestana")) { const on = b.dataset.t === tab; b.classList.toggle("activa", on); b.setAttribute("aria-selected", String(on)); } const box = $<HTMLDivElement>(".ficha-cuerpo"); box.scrollTop = 0; box.classList.remove("ancha");
     if (tab === "leccion") box.innerHTML = `<h3>${esc(m.lesson.title)}</h3><p>${rich(m.lesson.body)}</p><pre aria-label="Ejemplo con otra tabla">${esc(m.lesson.example)}</pre>`;
-    else if (tab === "tablas") box.innerHTML = tables.map((t, i) => { const s = samples[i * 2], c = samples[i * 2 + 1]; return `<h3>${t.name}</h3>${s?.columns.length ? `<table><thead><tr>${s.columns.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${s.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(num(v))}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="menor">Las tres primeras de ${num(c?.rows[0]?.[0])} tarjetas.</p>` : `<p>${t.cols.map((x) => `<code>${x}</code>`).join(", ")}</p>`}`; }).join("");
+    else if (tab === "tablas") box.innerHTML = tables.map((t, i) => { const s = samples[i * 2], c = samples[i * 2 + 1]; return `<h3>${t.name}</h3>${s?.columns.length ? `<table><thead><tr>${s.columns.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${s.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(num(v))}</td>`).join("")}</tr>`).join("")}</tbody></table><p class="menor">Las tres primeras de ${num(c?.rows[0]?.[0])} tarjetas.</p>` : `<p>${t.cols.map((x) => `<code>${x}</code>`).join(", ")}</p>`}`; }).join(""), box.classList.toggle("ancha", box.scrollWidth > box.clientWidth + 2);
     else { const h = hints(); box.innerHTML = m.hints.slice(0, h).map((x, i) => (i === m.hints.length - 1 ? `<h3>Pista ${i + 1}: la consulta entera</h3><pre>${esc(x)}</pre>` : `<h3>Pista ${i + 1}</h3><p>${rich(x)}</p>`)).join("") + (h < m.hints.length ? `<button type="button" class="pedir">${h ? "Otra pista" : "Pedir una pista"} (${h + 1} de ${m.hints.length})</button>${h === m.hints.length - 1 ? `<p class="menor">La última trae la consulta escrita.</p>` : h ? "" : `<p class="menor">No pasa nada por pedirlas. Van de menos a más.</p>`}` : ""); box.querySelector(".pedir")?.addEventListener("click", () => { d.hintsUsed[id] = hints() + 1; save(); sound.sfx("papel"); paint(); box.scrollTop = 1e4; (box.querySelector(".pedir") as HTMLElement | null)?.focus(); }); }
   }
   const open = (t: string) => { tab = t; paint(); };
@@ -76,7 +76,7 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
     root = document.createElement("div"); root.className = "consulta"; root.innerHTML = `<section class="encargo" aria-label="Encargo"><p>${rich(m.task)}</p></section>
       <section class="ficha" aria-label="Ficha"><div role="tablist" class="pestanas">${[["leccion", "LECCIÓN"], ["tablas", "TABLAS"], ["pistas", "PISTAS"]].map(([t, l]) => `<button type="button" role="tab" class="pestana" data-t="${t}">${l}</button>`).join("")}</div><div class="ficha-cuerpo" tabindex="0"></div></section>
       <div class="escribe"></div><div class="respuesta" role="log" aria-live="polite" tabindex="0" aria-label="Respuesta de la máquina"></div>`;
-    for (const [s, r] of [[".encargo", [MEMO.x + 16, MEMO.y + 36, MEMO.w - 30, MEMO.h - 40]], [".ficha", [CARD.x, CARD.y - 32, CARD.w, CARD.h + 32]], [".escribe", [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH]], [".respuesta", [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH]]] as [string, number[]][]) { const e = root.querySelector<HTMLElement>(s)!; e.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; }
+    for (const [s, r] of [[".encargo", [MEMO.x + 16, MEMO.y + 36, MEMO.w - 30, col.h - 40]], [".ficha", [CARD.x, col.y - 32, CARD.w, col.ch + 32]], [".escribe", [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH]], [".respuesta", [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH]]] as [string, number[]][]) { const e = root.querySelector<HTMLElement>(s)!; e.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`; }
     layer.append(root); for (const b of root.querySelectorAll<HTMLButtonElement>(".pestana")) b.addEventListener("click", () => { sound.sfx("papel"); open(b.dataset.t!); });
     ed = makeEditor($(".escribe"), first ? d.drafts[id] ?? m.starter : lastCode, Object.fromEntries(tables.map((t) => [t.name, t.cols])), { run: () => void go(), change: (t) => { d.drafts[id] = t; if (first) story.write(); }, key: () => sound.sfx("tecla") });
     let x = 524; const W = words(id), free = 1392 - x - (W.length - 1) * 10, len = W.reduce((a, w) => a + w.length + 2.4, 0); for (const w of W) { const wd = Math.min(150, (free * (w.length + 2.4)) / len); scene.keys.add(w, x, 675, wd, 31, () => ed.insert(w), { mono: true, size: 17, hint: `Escribir ${w === "' '" ? "comillas" : w === "," ? "una coma" : w}` }); x += wd + 10; }
@@ -99,15 +99,15 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
     out.innerHTML = ""; scene.keys.set(scene.cards, { off: !!v.error || !!o.noCards }); scene.keys.set(scene.run, { off: true, label: "..." });
     if (v.error) { ed.error(v.error.line ?? null); await tick(); put(`<b>${esc(v.error.title)}.</b>`, "rojo"); await tick(); put(rich(v.error.hint)); if (v.error.raw) { await tick(); put(`La máquina dice: ${esc(v.error.raw)}`, "menor"); } if (v.reload) put(`<button type="button" class="pedir" onclick="location.reload()">Recargar</button>`); scene.bust.turn(giver, "duda"); scene.bust.hush(); jolt(0.5); sound.sfx("mal"); }
     else {
-      const t = v.table, hide = o.mask && !v.pass ? (t?.columns.findIndex((c) => c.toLowerCase() === o.mask) ?? -1) : -1;
-      if (t) { const el = document.createElement("table"); el.className = "salida"; el.innerHTML = `<thead><tr>${t.columns.map((c, i) => `<th${typeof t.rows[0]?.[i] === "number" ? ' class="n"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody></tbody>`; out.append(el); await tick(); const body = el.tBodies[0]; for (const r of t.rows.slice(0, 60)) { const tr = body.insertRow(); tr.innerHTML = r.map((x, i) => `<td${typeof x === "number" ? ' class="n"' : ""}>${i === hide ? "·······" : esc(num(x))}</td>`).join(""); out.scrollTop = out.scrollHeight; await tick(t.rows.length > 8 ? 34 : 60); } put(`${t.rows.length} ${t.rows.length === 1 ? "FILA" : "FILAS"}.${hide >= 0 ? " Fenton tapa los nombres con la mano: primero, que la pregunta esté bien." : ""}`, "menor"); }
+      const t = v.table, hide = o.mask ? (t?.columns.findIndex((c) => c.toLowerCase() === o.mask) ?? -1) : -1, sealed = !!o.mask && v.pass;
+      if (t) { const el = document.createElement("table"); el.className = "salida"; el.innerHTML = `<thead><tr>${t.columns.map((c, i) => `<th${typeof t.rows[0]?.[i] === "number" ? ' class="n"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody></tbody>`; out.append(el); await tick(); const body = el.tBodies[0]; for (const r of t.rows.slice(0, 60)) { const tr = body.insertRow(); tr.innerHTML = r.map((x, i) => `<td${typeof x === "number" ? ' class="n"' : ""}>${i === hide || sealed ? `<i class="tapado" aria-label="tapado">${typeof x === "number" ? "00" : "0000000"}</i>` : esc(num(x))}</td>`).join(""); out.scrollTop = out.scrollHeight; await tick(t.rows.length > 8 ? 34 : 60); } put(`${t.rows.length} ${t.rows.length === 1 ? "FILA" : "FILAS"}.${sealed ? " Fenton tapa el papel con la mano." : hide >= 0 ? " Fenton tapa los nombres con la mano: primero, que la pregunta esté bien." : ""}`, "menor"); }
       await tick(); const p = put(v.pass ? `<b>${esc(v.note)}</b>` : rich(esc(v.note)).replace(/&amp;/g, "&"), v.pass ? "bien" : "rojo"); p.scrollIntoView({ block: "nearest" });
-      if (v.pass) { splash(1250, 750, 820); sound.sfx("bien"); const q = m.debrief[0]; scene.bust.turn(q.who as Who, MOOD[q.mood ?? "normal"]); scene.bust.say(q.text, MOOD[q.mood ?? "normal"]); } else { scene.bust.turn(giver, "duda"); scene.bust.hush(); sound.sfx("mal"); }
+      if (v.pass) { splash(1250, 750, 820); sound.sfx("bien"); const q = m.debrief[0]; scene.bust.turn(q.who as Who, MOOD[q.mood ?? "normal"]); scene.bust.say(q.text, MOOD[q.mood ?? "normal"]); } else { scene.bust.turn(giver, "duda"); if (v.say) scene.bust.say(v.say, "duda"); else scene.bust.hush(); sound.sfx("mal"); }
     }
-    scene.printing = -1; say(v.error ? `${v.error.title}. ${v.error.hint}` : v.note); scene.keys.set(scene.run, { off: false, label: v.pass ? "SEGUIR" : "EJECUTAR" }); if (v.pass) { scene.run.el.focus({ preventScroll: true }); ed.view.contentDOM.contentEditable = "false"; } redraw();
+    scene.printing = -1; say(v.error ? `${v.error.title}. ${v.error.hint}` : `${v.note} ${v.say ?? ""}`); scene.keys.set(scene.run, { off: false, label: v.pass ? "SEGUIR" : "EJECUTAR" }); if (v.pass) { scene.run.el.focus({ preventScroll: true }); ed.view.contentDOM.contentEditable = "false"; } redraw();
   }
 
-  auto.step = id; await show(() => (scene = new Query(`TERMINAL 1 · CONSULTA ${n} DE ${MISSIONS.length} · ${o.head}`, `Nº ${n}`, giver)), { kind: "hoja", theme: o.theme });
+  auto.step = id; await show(() => (scene = new Query(`TERMINAL 1 · CONSULTA ${n} DE ${MISSIONS.length} · ${o.head}`, `Nº ${n}`, giver, undefined, col)), { kind: "hoja", theme: o.theme });
   block(true); await mount(true); speak(0); phase("escribir"); sound.music("trabajo"); if (!AUTO) ed.view.focus(); const fit = () => redraw(); onResize.add(fit);
   const result = new Promise<SqlTable>((r) => { done = r; });
   if (AUTO && params.get("teclear") !== "1") void (async () => { await sleep(1400); const bad = params.get("fallo") === "1" && m.sql!.solution.includes("FROM"); if (bad) { ed.set(m.sql!.solution.replace("FROM", "FORM")); await sleep(300); await go(); await sleep(900); } ed.set(m.hints[m.hints.length - 1]); await sleep(500); await go(); await sleep(1500); finish(); })();

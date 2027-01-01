@@ -42,7 +42,7 @@ export class Kit {
     if (tremolo) { const m = this.ac.createGain(), l = this.ac.createOscillator(), k = this.ac.createGain(); m.gain.value = 0.6; l.type = "triangle"; l.frequency.value = 8.6; k.gain.value = 0.4; l.connect(k); k.connect(m.gain); l.start(t); l.stop(t + d + 0.3); g.connect(m); this.send(m, 0.5); } else this.send(g, 0.5);
   }
   /** Guitarra con wah: un acorde seco que abre o cierra la boca. */
-  wah(ns: number[], t: number, v = 0.05, up = true, d = 0.12) { const b = this.filter("bandpass", 700, 3.4), g = this.env(t, v * 2.3, 0.003, d); b.frequency.setValueAtTime(up ? 520 : 2100, t); b.frequency.exponentialRampToValueAtTime(up ? 2100 : 620, t + d); b.connect(g); for (const n of ns) this.osc(hz(n), t, d * 1.6, b, "sawtooth"); this.send(g, 0.12); }
+  wah(ns: number[], t: number, v = 0.05, up = true, d = 0.12) { const b = this.filter("bandpass", 700, 3.4), g = this.env(t, v * 5, 0.003, d); b.frequency.setValueAtTime(up ? 520 : 2100, t); b.frequency.exponentialRampToValueAtTime(up ? 2100 : 620, t + d); b.connect(g); for (const n of ns) this.osc(hz(n), t, d * 1.6, b, "sawtooth"); this.send(g, 0.12); }
 
   kick(t: number, v = 0.3) { this.thud(t, v * 0.62, 0.16, 120, 46); this.hiss(t, v * 0.12, 0.012, 2400); }
   /** Escobilla: el golpe y lo que arrastra detrás. */

@@ -17,6 +17,8 @@ export type Turn = "trama" | "corte" | "negro" | "hoja";
 export const params = new URLSearchParams(location.search);
 export const AUTO = params.get("auto") === "1";
 export const FAST = params.get("prisa") === "1";
+/** En automático, cuántas veces más rápido se lee (?ritmo=4): para revisar páginas. */
+const PACE = Number(params.get("ritmo")) || 1;
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export const layer = el<HTMLDivElement>("capa");
@@ -36,6 +38,7 @@ export const redraw = () => { dirty = true; };
 /** Lo que se abre encima (pausa, libreta, opciones). La página de debajo se queda quieta y sin botones. */
 let over: Scene | null = null;
 export const overlay = (s: Scene | null) => { over?.leave?.(); over = s; layer.inert = !!s; tabs.inert = !!s; top.replaceChildren(); dirty = true; };
+export const isOver = () => over !== null;
 /** La página que se está leyendo, para enseñarla en pequeño. */
 export const under = (c: Ctx) => scene.draw(c, T);
 
@@ -98,7 +101,7 @@ export const block = (v: boolean) => { blocked += v ? 1 : -1; };
 export const isBlocked = () => blocked > 0;
 export function go() { if (blocked) return; const w = wake; if (w) { wake = null; w(); } }
 /** Espera a que el jugador siga. En automático, sigue solo. */
-export const turn = (auto = 700) => new Promise<void>((r) => { if (skip.on) return r(); wake = r; if (AUTO) setTimeout(() => { if (wake === r) { wake = null; r(); } }, FAST ? 12 : auto); });
+export const turn = (auto = 700) => new Promise<void>((r) => { if (skip.on) return r(); wake = r; if (AUTO) setTimeout(() => { if (wake === r) { wake = null; r(); } }, FAST ? 12 : auto / PACE); });
 /** Espera que se puede saltar con un clic. */
 export const pause = (ms: number) => new Promise<void>((r) => { if (skip.on || FAST) return r(); let done = false; const f = () => { if (!done) { done = true; if (wake === f) wake = null; r(); } }; wake = f; setTimeout(f, ms); });
 export const waiting = () => wake !== null;

@@ -28,7 +28,7 @@ export function makeEditor(parent: HTMLElement, doc: string, schema: Record<stri
     parent, doc,
     extensions: [
       // Entrar siempre baja de línea: las sugerencias se aceptan con Tab, para que no se coman el salto
-      Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (on.run(), true) }, { key: "Tab", run: acceptCompletion }, { key: "Enter", run: insertNewlineAndIndent }, { key: "Escape", run: (v) => { v.contentDOM.blur(); return true; } }])),
+      Prec.highest(keymap.of([{ key: "Mod-Enter", run: () => (on.run(), true) }, { key: "Ctrl-Enter", run: () => (on.run(), true) }, { key: "Tab", run: acceptCompletion }, { key: "Enter", run: insertNewlineAndIndent }, { key: "Escape", run: (v) => { v.contentDOM.blur(); return true; } }])),
       basicSetup, keymap.of([indentWithTab]), sql({ dialect, schema, upperCaseKeywords: true }), syntaxHighlighting(ribbon), wrong, EditorView.lineWrapping, placeholder("Escribe aquí…"),
       EditorView.contentAttributes.of({ "aria-label": label, autocapitalize: "off", autocorrect: "off", spellcheck: "false" }),
       EditorView.updateListener.of((u) => { if (u.docChanged) { on.change(u.state.doc.toString()); on.key(); } }),
