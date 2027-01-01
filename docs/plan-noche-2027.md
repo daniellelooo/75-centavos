@@ -19,7 +19,15 @@ maqueta de juguete, 1995 primera persona ante un PC beige, 1999 consola de polí
 | E. Portada, retos y perfil | `src/landing/`, `src/retos/` | `/`, `/retos/`, `/perfil/` |
 | F. Código Cuervo y Medianoche | `src/cuervo/`, `src/poligono/` | `/codigo-cuervo/`, `/medianoche/` |
 
-Compartido (`src/shared/`): `pasos.ts` = ejecución paso a paso (se hace primero).
+Compartido (`src/shared/pasos.ts`), ejecución paso a paso; lo hace la pista A antes que nada y lo sube solo:
+```ts
+/** Cómo queda todo justo después de correr una línea. */
+export interface Cajon { nombre: string; valor: string; ambito: string; nuevo?: boolean; cambio?: boolean }
+export interface Momento { linea: number; cajones: Cajon[]; /** líneas de salida que ya se imprimieron */ salida: number }
+export interface Grabacion { momentos: Momento[]; salida: string[]; error?: string; cortada?: boolean }
+/** Corre el código instrumentado en un Worker con tiempo límite. html: la página de prueba en las misiones de DOM. */
+export function grabar(codigo: string, o?: { previo?: string; globals?: Record<string, unknown>; html?: string; async?: boolean; maximo?: number }): Promise<Grabacion>;
+```
 
 Reglas comunes: español; cero emojis; nada por debajo de 14 px; sin botones que palpiten; sin Inter, Roboto, JetBrains
 Mono, Bricolage, Archivo, didonas ni letras muy condensadas; caras redondas; no atravesar muebles; animación ambiental
@@ -41,27 +49,41 @@ Nombres y empresas ficticios.
 
 ## B. Diez días (1995): primera persona en el cubículo de Lena
 **Mirada**: cubículo de 1995 en California: verde azulado, morado, coral y mostaza; moqueta con garabatos, persiana con
-sol de tarde, lámpara de lava, cajas de pizza que se acumulan día a día, calendario que se arranca. La gente se asoma
-por encima del tabique (primero se ve pasar el pelo azul de Wes). Figuras de cara redonda, las del motor de la maqueta.
-**El PC**: escritorio completo y usable (NébulaOS): correo, navegador Nébula, editor de guiones, mensajero, papelera,
-buscaminas, tocadiscos MIDI, fondos. La página corre **viva** en el navegador del juego: los clics, las teclas y los
-formularios que programas funcionan de verdad. **La lupa** (inspector) enseña etiqueta, id y clase al pasar por encima:
-el encargo no da el selector, se averigua mirando la página. Ver código fuente también es investigar.
-**Historia**: empresa pequeña, diez días para la demo, rival enorme (Coloso). Cada noche aparecen en las páginas mensajes
-escondidos con una cuenta atrás, firmados con una taza de café: **moka**. Además alguien pasa la demo a Coloso. Parece la
-misma persona. Giro al final del acto 2: moka no es el topo; es quien escribe el lenguaje de noche en el cuarto de
-servidores y avisa a quien lo prueba de día. Acto 3: descubrir al topo y salvar la demo en directo.
-**Reparto**: Lena (tú), Kraus (jefe acelerado), Wes (diseño, cambia de color de pelo cada acto), Dot (servidores, seca,
-desconfía de todo), Grant (consultor de los inversores, café y sonrisa; el topo), moka (se conoce al final).
-Cierre con guiño real: el lenguaje se llama Moka y a última hora ventas lo rebautiza JavaScript, "que Java está de moda.
-Nadie los va a confundir".
-**Conceptos usados como herramientas de detective**: dd1 leer y cambiar el titular; dd2 tinta invisible (texto del color
-del fondo); dd3 de qué servidor viene una imagen; dd4 destapar o cambiar muchos a la vez; dd5 una trampa que cuenta
-clics; dd6 panel que se abre y cierra; dd7 `input` ve lo que alguien escribe y borra antes de enviar; dd8 combinación de
-teclas; dd9 construir la lista; dd10 plaga de ventanas emergentes, un solo oyente para todas; dd11 el formulario que
-mandaba los correos a Coloso; dd12 la demo ante la prensa con el registro de visitas.
-Hitos: buscar en las páginas, tablero de sospechosos al final de cada acto, noche de apagón hablando con moka, plaga de
-ventanas en tiempo real, demo final con reloj.
+sol de tarde, lámpara de lava, cajas de pizza que se acumulan, calendario que se arranca del 10 al 0. La gente se asoma
+por encima del tabique (primero se ve pasar el pelo azul de Wes). Figuras de cara redonda del motor de la maqueta.
+**El PC** (Ventanal 95, beta): escritorio usable con correo, navegador Nébula, editor de guiones, mensajero, papelera,
+campo minado, música, fondos y «Mi página», una página propia donde se programa lo que se quiera. La página corre
+**viva** en un iframe aislado: lo que programas responde a tus clics y tus teclas. **La lupa** enseña la etiqueta HTML al
+pasar por encima: el encargo no da el selector, se averigua. «Ver código fuente» también es investigar.
+
+**Las dos preguntas**: ¿quién esconde mensajes en las páginas (firma *moka*, con cuenta atrás «Faltan 10»)? ¿Quién le pasa
+la demo a Coloso, el rival? Parecen la misma persona. **La letra**: cada quien escribe HTML a su manera (mayúsculas o
+minúsculas, comillas, sangría, comentarios) y se puede comparar con las páginas personales de la intranet. Esa mecánica se
+aprende al final del acto 1 (son dos personas), destapa a moka en el 2 y al topo en el 3.
+**Reparto**: Lena (tú), Kraus (jefe acelerado), Wes (diseño, otro pelo cada acto), Dot (servidores, seca, siempre con
+sueño), Grant (consultor de los inversores, traje, café de papel, pregunta mucho). **moka es Dot**: escribe el lenguaje
+ella sola, en diez noches, y Kraus lo oculta porque a los inversores les vendió un equipo de diez personas. **El topo es
+Grant.** Pistas justas de moka: la cafetera en vivo (webcam de la intranet) enseña de madrugada una manga de su chaleco;
+en el chat escribe «estoy muerta» en femenino; su letra es la de la página de Dot.
+
+| Día | Misión | Concepto | Qué se descubre |
+|---|---|---|---|
+| 10 | dd1 El titular | querySelector, textContent | La portada dice «Faltan 10» y nadie lo escribió. |
+| 9 | dd2 Tinta invisible | classList, style | Un párrafo del color del fondo: «Alguien de dentro se lo cuenta todo a Coloso. No soy yo.» |
+| 8 | dd3 La imagen de fuera | getAttribute, setAttribute | El logo se pide al servidor de Coloso: cada visita los avisa. |
+| 8 | dd4 Doce ojos | querySelectorAll, forEach | Doce imágenes espía; moka les cambió el alt y juntas dicen SALADEJUNTAS. |
+| 7 | dd5 La trampa | click | Botón «Plan secreto» que cuenta clics. De madrugada marca tres. |
+| 6 | dd6 La página de noche | toggle | Con la página a oscuras aparece otro mensaje: «Miren la cafetera después de medianoche». |
+| 5 | dd7 Lo que se borra | input, value | Alguien escribe «Estimados: el guion va maña» y lo borra. |
+| 4 | dd8 La combinación | keydown | Apagón. Con una tecla se abre la consola de moka y se habla con ella. |
+| 3 | dd9 El registro | createElement, appendChild | Cada noche, 23:10, sala de juntas, archivos hacia Coloso. |
+| 2 | dd10 La plaga | delegación, remove | Anuncios que se multiplican al cerrarlos: primero a mano, luego con código. |
+| 1 | dd11 El formulario | submit, preventDefault | Los correos de la prensa iban a Coloso; la letra es la del topo. |
+| 0 | dd12 La demo | filtrar en vivo | Ante la prensa alguien pide «escriba Coloso» y el filtro deja a la vista lo que hizo Grant. |
+
+**Fuera de la pantalla**: al final, moka dice que esta página también es una página. Con las herramientas reales del
+navegador (F12) el jugador encuentra `#moka` y, si la destapa con lo que aprendió, el juego lo nota y da la escena secreta.
+Cierre: ventas le cambia el nombre, «que Java está de moda. Nadie los va a confundir». Ficha «Lo que pasó de verdad».
 
 ## C. La consulta (1974): cómic de tinta, caso policial
 **Mirada**: el prototipo `proto/tinta` (planchas, trama, registro corrido, globos a mano), con paleta propia de los
@@ -80,5 +102,8 @@ Pistas visuales justas del director: cojera que empeora con lluvia, corbata de c
 **SQL visible**: al ejecutar, las tarjetas caen sobre la mesa, se descartan las que no cumplen WHERE, se agrupan en
 montones con GROUP BY y se enganchan con JOIN. Comparar testimonios con resultados y tablero de sospechosos por acto.
 **Reparto**: Nora, Pat, Fenton, el director Halston, la inspectora de la aseguradora, el hombre del 18C (silueta).
+**La terminal es un teletipo**: se escribe sobre papel continuo y la respuesta sale impresa; las tarjetas perforadas llevan
+de verdad los agujeros de su fila. **Fuera de la pantalla**: la última consulta es sobre el propio jugador, con su partida
+convertida en tablas (misiones, intentos, pistas, minutos), y queda una consola libre para seguir preguntando.
 
 ## D. Entregables en PDF o artifact (no md): modelo de negocio con cifras y fuentes, 5 guiones, ideas extra.
