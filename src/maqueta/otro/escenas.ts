@@ -1,6 +1,7 @@
 // «El otro lado»: entre acto y acto, menos de un minuto en la buhardilla de quien está al otro extremo de la línea.
 // Cuenta qué hace con lo que Sam le puso delante y por qué lo hace. La cara no se ve hasta la redada.
 import * as THREE from "three";
+import type { SaveData } from "../../game/state";
 import type { Line } from "../../game/types";
 import { cargarFiguras, Figure } from "../actors/figure";
 import type { Shot } from "../game/contracts";
@@ -14,13 +15,8 @@ import { sobre } from "./sobre";
 
 /** Lo del mapa y, además, a qué velocidad corre la escena (sube mientras el jugador la acelera). */
 export interface OtroCtx extends MapCtx { prisa(): number; /** Vuelve al paso normal. */ calma(): void }
-/** Lo que el jugador decidió antes y aquí se nota. */
-export interface Decisiones {
-  /** Títulos de los documentos que Sam dejó a la vista. */
-  cebo?: string[];
-  /** La última línea de radares.txt. */
-  frase?: string;
-}
+/** Lo que el jugador decidió o hizo antes, y aquí se nota. */
+export type Decisiones = NonNullable<SaveData["decisiones"]>;
 
 const NOCHES: Record<Visita, Noche> = { 1: "verano", 2: "nevada", 3: "nochevieja", 4: "ventisca", 5: "alba" };
 const CALLE = { pos: V(1.5, 7.6, 40), look: V(0, 5.6, 0), fov: 24, aperture: 0.5 }, VENTANUCO = { pos: V(-2.9, 10.95, 8.2), look: V(-3.28, 10.34, 0.2), fov: 20, aperture: 0.7 };
@@ -33,6 +29,7 @@ let saltar: (() => void) | null = null;
 /** ¿Hay una escena que se pueda saltar? Escape la corta. */
 export const enEscena = () => saltar !== null;
 export const saltaEscena = () => saltar?.();
+export const alSaltar = (fn: (() => void) | null) => void (saltar = fn);
 
 let dobles: [Figure, Figure] | null = null, jefa: Figure | null = null;
 
@@ -83,6 +80,9 @@ interface Rodaje {
 /** Primer plano de la pantalla: él se aparta para que se lea. */
 async function lee(r: Rodaje, fn: () => Promise<void>) { r.Q.el.root.visible = r.Q.silla.visible = false; r.toma("cuarto", r.Q.planos.pantalla, cerca(r.Q.planos.pantalla, 0.1), 9); await fn(); r.Q.el.root.visible = r.Q.silla.visible = true; }
 
+/** Cómo fue la noche de las llaves de ese acto, si se jugó. */
+const jugadas = (d: Decisiones, acto: number) => { const l = d.llaves?.[acto]; return l && !l.saltada ? l : null; };
+
 // ------------------------------------------------------------------ agosto: la factura
 const agosto = async (r: Rodaje) => {
   const { Q, F, c } = r, P = Q.planos;
@@ -99,14 +99,16 @@ const agosto = async (r: Rodaje) => {
 };
 
 // ------------------------------------------------------------------ noviembre: los papeles de Sam
-const noviembre = async (r: Rodaje) => {
-  const { Q, c } = r, P = Q.planos;
+const noviembre = async (r: Rodaje, d: Decisiones) => {
+  const { Q, c } = r, P = Q.planos, claves = jugadas(d, 2);
   Q.pantalla(["SDINET", "", "misiles.txt", "satelites.txt", "presupuesto.txt", "", "> "]);
   r.toma("calle", CALLE, { ...CALLE, pos: V(-0.6, 8.6, 29), look: V(-1.4, 7, 0) }, 9); void c.curtain(false, "", 1.3); await r.espera(2);
   await r.di("narrador", "Allí ya nieva. Él lleva semanas leyendo lo que escribió Sam.");
   r.toma("cuarto", P.papel, cerca(P.papel, 0.08), 7); c.snd.papel(); await r.espera(0.5); for (let i = 0; i < 6; i++) { if (c.prisa() < 3) c.snd.lapiz(); await r.tween(0.44, (k) => (Q.subraya = (i + k) / 6)); } await r.di("narrador", "No hay una sola palabra cierta. Él lo subraya todo.");
   r.toma("cuarto", P.nuca, cerca(P.nuca, 0.12), 12); await r.descuelga();
-  await r.di("comprador", "¿Es bueno?"); await r.di("el", "Es lo mejor que he encontrado."); await r.di("comprador", "Mil marcos.");
+  await r.di("comprador", "¿Es bueno?"); await r.di("el", "Es lo mejor que he encontrado.");
+  if (claves) { await r.di("comprador", "¿Y las claves?"); await r.di("el", claves.fugas.length ? "Una funciona." : "Llegaron rotas. Esa línea tiene ruido."); await r.di("comprador", claves.fugas.length ? "Mil marcos." : "Entonces, mil marcos. Ni uno más."); }
+  else await r.di("comprador", "Mil marcos.");
   await r.cuelga("acoplado");
   r.toma("cuarto", P.mesa, { ...P.mesa, pos: V(0.72, 1.3, -0.56), look: V(0.27, 0.74, -1.22) }, 6); await r.espera(0.5);
   for (let i = 1; i <= 10; i++) { Q.dinero = i; if (c.prisa() < 3) c.snd.ficha(); await r.espera(i < 3 ? 0.42 : 0.24); }
@@ -117,8 +119,8 @@ const noviembre = async (r: Rodaje) => {
 };
 
 // ------------------------------------------------------------------ 31 de diciembre: siempre da ocupado
-const ultimaNoche = async (r: Rodaje) => {
-  const { Q, F, c } = r, P = Q.planos, color = new THREE.Color(); let fiesta = true;
+const ultimaNoche = async (r: Rodaje, d: Decisiones) => {
+  const nodos = jugadas(d, 3), { Q, F, c } = r, P = Q.planos, color = new THREE.Color(); let fiesta = true;
   void (async () => { while (fiesta && !r.fuera) { F.cohete(); color.setHSL([0.02, 0.1, 0.38, 0.56, 0.86][(Math.random() * 5) | 0], 0.9, 0.5); Q.destello(color); c.snd.cohete(); await r.espera(rnd(0.7, 1.9)); } })();
   Q.pantalla(["> "]); Q.el.typing = false;
   r.toma("calle", CALLE, { ...CALLE, pos: V(-0.2, 9.2, 31), look: V(-1, 7.6, 0) }, 9); void c.curtain(false, "", 1.3); await r.espera(2.4);
@@ -129,7 +131,8 @@ const ultimaNoche = async (r: Rodaje) => {
   r.toma("cuarto", P.regalo, cerca(P.regalo, 0.1), 7); await r.espera(1.9);
   r.toma("cuarto", P.telefono, cerca(P.telefono, 0.12), 9); await r.espera(0.5); await r.cuelga("colgado"); await r.espera(1.1); await r.timbra(2);
   r.toma("cuarto", P.nuca, cerca(P.nuca, 0.12), 14); await r.descuelga();
-  await r.di("el", "¿Greta?"); await r.di("comprador", "En la página nueve hay un satélite que no existe."); await r.di("el", "Yo solo copio lo que hay."); await r.di("comprador", "Entonces alguien te está escribiendo las páginas.");
+  await r.di("el", "¿Greta?"); if (nodos) await r.di("comprador", nodos.fugas.length ? "La lista de nodos era buena. Lo demás, no." : "La lista de nodos llegó podrida. Y lo demás es peor.");
+  await r.di("comprador", "En la página nueve hay un satélite que no existe."); await r.di("el", "Yo solo copio lo que hay."); await r.di("comprador", "Entonces alguien te está escribiendo las páginas.");
   c.snd.ficha(); await r.cuelga("acoplado");
   r.toma("cuarto", P.cenicero, cerca(P.cenicero, 0.12), 6); await r.espera(2.2);
   r.toma("cuarto", P.general, cerca(P.general, 0.12), 8); Q.el.typing = true; await r.di("narrador", "Podría apagarlo todo y bajar a la calle. Vuelve a conectarse."); fiesta = false; await r.espera(0.5);
@@ -151,24 +154,28 @@ const febrero = async (r: Rodaje) => {
   r.toma("calle", VENTANUCO, { ...VENTANUCO, pos: V(-1.6, 9.6, 15) }, 5); await r.espera(2.4);
 };
 
-const ESCENAS: Record<number, [string, (r: Rodaje) => Promise<void>]> = { 1: ["Mientras tanto, en otra parte", agosto], 2: ["Mientras tanto, en Alemania", noviembre], 3: ["Hannover, esa misma noche", ultimaNoche], 4: ["Hannover, cinco semanas después", febrero] };
+const ESCENAS: Record<number, [string, (r: Rodaje, d: Decisiones) => Promise<void>]> = { 1: ["Mientras tanto, en otra parte", agosto], 2: ["Mientras tanto, en Alemania", noviembre], 3: ["Hannover, esa misma noche", ultimaNoche], 4: ["Hannover, cinco semanas después", febrero] };
 /** La escena que va detrás de cada acto. Empieza y termina con la cortina echada. */
 export async function otroLado(acto: number, c: OtroCtx, d: Decisiones = {}): Promise<void> {
   const e = ESCENAS[acto]; if (!e) return;
   const t = d.cebo?.length ? d.cebo : ["Interceptores en órbita baja", "Satélite KESTREL-4", "Presupuesto de misiles"];
-  await rueda(c, acto as Visita, e[0], e[1], ["SDINET", ...t.flatMap((x, i) => [x.slice(0, 31), ["página 2 de 11", "página 9 de 14", "página 5 de 20"][i % 3]]), "NO FOTOCOPIAR"].slice(0, 9));
+  await rueda(c, acto as Visita, e[0], (r) => e[1](r, d), ["SDINET", ...t.flatMap((x, i) => [x.slice(0, 31), ["página 2 de 11", "página 9 de 14", "página 5 de 20"][i % 3]]), "NO FOTOCOPIAR"].slice(0, 9));
 }
 
 // ------------------------------------------------------------------ marzo: la redada
 const RESPUESTA: Record<string, string> = { "Sé que estás ahí.": "Yo también sé que estás ahí.", "Vete a casa.": "Esta es mi casa.", "Me debes 75 centavos.": "¿Todo esto por setenta y cinco centavos?" };
 export async function redada(c: OtroCtx, d: Decisiones = {}): Promise<void> {
-  const frase = d.frase && RESPUESTA[d.frase] ? d.frase : "Sé que estás ahí.";
+  const frase = d.frase && RESPUESTA[d.frase] ? d.frase : "Sé que estás ahí.", avisos = jugadas(d, 5);
   await rueda(c, 5, "Hannover, siete y siete de la mañana", async (r) => {
     const { Q, F } = r, P = Q.planos, yo = Q.el, hoja = ["radares.txt", "", "Estacion Norte .... 14", "Estacion Delta .... 09", "Estacion Faro ..... 22", ""];
     jefa ??= new Figure("comisaria"); const J = jefa; Object.assign(J, { gesture: "", mood: "serio", lookAt: null, walking: 0 }); J.root.visible = false; J.position.set(1.4, 0, -2.75); J.heading = J.root.rotation.y = 0; Q.scene.add(J.root);
     Q.pantalla([...hoja, ""], false);
     r.toma("calle", { ...CALLE, pos: V(5.5, 4.2, 25), look: V(2.2, 2.8, 1) }, { ...CALLE, pos: V(-1.2, 8.2, 29), look: V(-1.6, 7.2, 0) }, 8); void c.curtain(false, "", 1.3); await r.espera(4.6);
-    r.toma("cuarto", P.nuca, cerca(P.nuca, 0.08), 6); await r.espera(1.6);
+    r.toma("cuarto", P.nuca, cerca(P.nuca, 0.08), 9); await r.espera(1.2);
+    if (!avisos) await r.espera(0.5);
+    else if (avisos.corte) await r.di("narrador", "Hace un rato preguntó si era Sam. Nadie le contestó.");
+    else if (avisos.fugas.length) await r.di("narrador", "nadir le avisó a tiempo. Él lo leyó y se quedó.");
+    else await r.di("el", "nadir escribe, pero no se le entiende nada.");
     await lee(r, async () => { await r.espera(0.5); await r.teclea(hoja, frase, 0.5); yo.typing = false; await r.espera(0.9); await r.di("narrador", "La última línea no la escribió ningún general."); });
     r.toma("cuarto", P.nuca, cerca(P.nuca, 0.16), 14); await r.espera(0.7); await r.di("el", RESPUESTA[frase]);
     // pasos en la escalera: primero la raya de luz, después la puerta

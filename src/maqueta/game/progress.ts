@@ -5,9 +5,9 @@ import { freshSave, save as real, writeSave, type SaveData } from "../../game/st
 
 const Q = new URLSearchParams(location.search);
 export const AUTO = Q.get("auto") === "1";
-/** Una escena suelta: ?otro=1…4 (la del final de cada acto), redada o sobre. */
-export const OTRO = Q.get("otro");
-const from = Q.get("m") ?? (OTRO ? ({ redada: "m26", sobre: "m30" }[OTRO] ?? MISSIONS.find((m) => m.act === +OTRO + 1)?.id ?? "m1") : null);
+/** Una escena suelta: ?otro=1…4 (la del final de cada acto), redada o sobre; ?llaves=2, 3 o 5. */
+export const OTRO = Q.get("otro"), LLAVES = Q.get("llaves");
+const from = Q.get("m") ?? (LLAVES ? ({ 2: "m10", 3: "m15", 5: "m25" }[LLAVES] ?? "m10") : OTRO ? ({ redada: "m26", sobre: "m30" }[OTRO] ?? MISSIONS.find((m) => m.act === +OTRO + 1)?.id ?? "m1") : null);
 export const TEST = AUTO || !!from;
 /** Directo a la terminal, para ver esa pantalla. */
 export const DIRECT = Q.get("en") === "codigo";
@@ -16,4 +16,6 @@ if (from) {
   const i = Math.max(0, MISSIONS.findIndex((m) => m.id === from));
   Object.assign(save, { done: i, introSeen: true, actIntro: Q.get("intro") === "1" ? MISSIONS[i].act - 1 : MISSIONS[i].act });
 }
+// para probar lo que cambia con lo que se decide: &dec={"llaves":{"2":{"fugas":["ruth: byte"],"salvos":3,"sospecha":0,"corte":false}}}
+if (TEST && Q.get("dec")) try { save.decisiones = JSON.parse(Q.get("dec")!) as SaveData["decisiones"]; } catch { /* mal escrito: sin decisiones */ }
 export const persist = () => { if (!TEST) writeSave(save); };

@@ -15,6 +15,7 @@ import { canvasTex, MONO, SERIF } from "../engine/textures";
 import { settings } from "../../game/settings";
 import { MENTORS, type MentorKey } from "../../game/mentors";
 import { trainingBefore, type TrainingSet } from "../../game/training";
+import { lasLlaves } from "../llaves/escena";
 import { runDeduction } from "../map/deduce";
 import { runTrace, type MapCtx } from "../map/trace";
 import { elSobre, enEscena, otroLado, type OtroCtx, redada, saltaEscena } from "../otro/escenas";
@@ -29,7 +30,7 @@ import { chatter, windowLine } from "./charla";
 import type { Ctx, P2, Shot, V3, Who } from "./contracts";
 import { FINALES } from "./finales";
 import { MENTOR_TALK } from "./mentor-lines";
-import { AUTO, DIRECT, OTRO, persist, save, TEST } from "./progress";
+import { AUTO, DIRECT, LLAVES, OTRO, persist, save, TEST } from "./progress";
 import { VIGNETTES } from "./vignettes";
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -395,7 +396,10 @@ async function mission(m: Mission) {
     if (id === "terminal") logs = await code(m); else await extra(id, m);
   }
   goal(null); await payoff(m, logs);
-  await scene_(m.debrief); await clue(m);
+  if (await llaves(m, "medio")) await curtain(false, "", 0.8 * K);
+  await scene_(m.debrief);
+  if (await llaves(m, "despues")) { void cut(wide, 0); await curtain(false, "", 0.8 * K); }
+  await clue(m);
   save.done += 1; save.briefed = save.picked = false;
   const g = groupOf(m.id); save.concepts ??= [];
   if (g && !save.concepts.includes(g.key)) { save.concepts.push(g.key); void toast("Concepto nuevo", g.title); }
@@ -412,15 +416,25 @@ async function aparte(fn: (c: OtroCtx) => Promise<void>) {
   goal(null); rush = 1; showing = true;
   try { await fn(otroCtx); } finally { showing = false; rush = 1; void cut(wide, 0); }
 }
+/** Las noches en que el intruso pide algo que sí importa, y en qué momento de la misión. */
+const NOCHES: Record<string, string> = { m10: "despues", m15: "antes", m25: "medio" };
+async function llaves(m: Mission, cuando: string): Promise<boolean> {
+  if (NOCHES[m.id] !== cuando || save.decisiones?.llaves?.[m.act]) return false;
+  const d = (save.decisiones ??= {}); await aparte(async (x) => { (d.llaves ??= {})[m.act] = await lasLlaves(m.act, x); });
+  persist(); ambiente(m.act, m.phase); return true;
+}
 let other3D: THREE.Scene | null = null, upd3D: ((dt: number, t: number) => void) | null = null;
 async function finale(act: number) {
   const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0, vista = false;
   if (d) { await scene_(d.intro); penalty = await runDeduction(act, world, mapCtx); await talk(d.outro, { film: false }); }
+  // lo que pasó con las llaves cambia el tiempo que aguanta en línea
+  const ll = save.decisiones?.llaves?.[act];
+  if (ll && act !== 5 && (ll.corte || (!ll.fugas.length && !ll.saltada))) { penalty += ll.corte ? 15000 : -8000; await talk([{ who: "ruth", text: ll.corte ? "Con tanto ruido anda nervioso. Hoy colgará antes." : "Sigue peleando con la línea. Hoy tardará más en colgar." }], { film: false }); }
   for (;;) {
     await curtain(true, "", 0.7 * K); ambiente(act, "mapa");
     const r = await runTrace(act, penalty, mapCtx), old = save.trace?.[act];
     other3D = upd3D = null; void cut(wide, 0);
-    if (act === 5 && !vista) { vista = true; await aparte((x) => redada(x)); }
+    if (act === 5 && !vista) { vista = true; await aparte((x) => redada(x, save.decisiones)); }
     if (!old || r.hops > old.hops || (r.hops === old.hops && r.left > old.left)) (save.trace ??= {})[act] = { hops: r.hops, total: r.total, left: r.left, errors: r.errors };
     // la conversación, ya de vuelta en el sótano
     await curtain(false, "", 0.7 * K); await scene_(f.dialog);
@@ -448,14 +462,15 @@ export async function run(): Promise<void> {
       if (r === "cuaderno") { await notebook(); continue; }
       if (r === "nueva") { if (!(await confirmBox("Empezar de nuevo", "Se borra la partida guardada en este navegador: misiones, pistas y código escrito.", "Borrar y empezar"))) continue; resetSave(); }
     } else if (AUTO) await cover(true);
-    if (OTRO) { await aparte(OTRO === "redada" ? redada : OTRO === "sobre" ? elSobre : (x) => otroLado(+OTRO!, x)); await curtain(false, "", K); }
+    if (LLAVES) { await aparte(async (x) => console.info("llaves", JSON.stringify(await lasLlaves(+LLAVES!, x)))); await curtain(false, "", K); }
+    if (OTRO) { await aparte(OTRO === "redada" ? (x) => redada(x, save.decisiones) : OTRO === "sobre" ? elSobre : (x) => otroLado(+OTRO!, x, save.decisiones)); await curtain(false, "", K); }
     break;
   }
   let prev: Mission | null = null;
   for (let m = MISSIONS[save.done]; m; m = MISSIONS[save.done]) {
     phase = m.id;
-    if (m.act > save.actIntro) { if (m.act > 1) await aparte((x) => otroLado(m.act - 1, x)); await openAct(m); }
-    else if (world.act !== m.act || (prev && prev.phase !== m.phase)) { await curtain(true, m.clock, 0.7 * K); if (world.act !== m.act) mount(m.act); dress(m); atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); void cut(play, 0); await lapse(900); await curtain(false, "", 0.9 * K); }
+    if (m.act > save.actIntro) { if (m.act > 1) await aparte((x) => otroLado(m.act - 1, x, save.decisiones)); await openAct(m); }
+    else if (world.act !== m.act || (prev && prev.phase !== m.phase)) { await curtain(true, m.clock, 0.7 * K); if (world.act !== m.act) mount(m.act); dress(m); atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); void cut(play, 0); await lapse(900); await llaves(m, "antes"); void cut(play, 0); await curtain(false, "", 0.9 * K); }
     else { dress(m); if (!prev) atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); else put("sam", [-1.45, -0.55], 0.4); void cut(play, prev ? 0 : 2); if (DIRECT) { save.briefed = save.picked = true; } }
     await mission(m);
     if (MISSIONS[save.done]?.act !== m.act) await finale(m.act);
@@ -551,4 +566,4 @@ function loop() {
   });
 }
 /** Para las pruebas: en qué punto va la partida. */
-Object.assign(window, { maqueta: { get phase() { return phase; }, get done() { return save.done; }, get ratio() { return ratio; }, get options() { return options.map((o) => o.id); }, get info() { return renderer.info.render; }, goTo, figs, get world() { return world; }, cam, renderer, post, scene } });
+Object.assign(window, { maqueta: { get phase() { return phase; }, get done() { return save.done; }, get ratio() { return ratio; }, get options() { return options.map((o) => o.id); }, get info() { return renderer.info.render; }, goTo, figs, get world() { return world; }, cam, renderer, post, scene, get otra() { return other3D; } } });

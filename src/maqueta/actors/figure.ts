@@ -300,6 +300,10 @@ export class Figure {
   typing = false;
   gesture: Gesture = "";
   lookAt: THREE.Vector3 | null = null;
+  /** Punto del mundo que persigue la mano derecha (lo que lleva colgado de ella). */
+  agarra: THREE.Vector3 | null = null;
+  private agarre = 0;
+  private llega = new THREE.Vector3();
   heading = 0;
 
   constructor(readonly who: Who | Mentor | Otro) {
@@ -360,7 +364,7 @@ export class Figure {
     if (t > this.nextGolpe) { this.golpeT = t; this.golpeF = rnd(0.6, 1); this.nextGolpe = t + rnd(1.3, 2.3); }
     const k = (this.golpe = campana((t - this.golpeT) / 0.62) * this.golpeF), late = campana((t - this.golpeT - 0.07) / 0.66) * this.golpeF, b = this.beat, A = b % 2 ? "L" : "R", B = b % 2 ? "R" : "L", lado = A === "L" ? 1 : -1, kes = this.mold === "kessler";
     g.pitch = g.pitch * 0.4 + k * 0.1; g.tilt = g.tilt * 0.5 + (b === 5 ? 0 : lado * -0.05); g.yaw += b === 5 ? 0 : lado * 0.06; g.twist = b === 5 ? 0 : lado * -0.06; g.lean += 0.015 + k * 0.03;
-    if (b === 5) return;
+    if (b === 5 || this.agarra) return; // con algo en la mano habla solo con la cabeza
     const free = (side: "L" | "R") => { if (kes) this.to(g, side, 0.0, 0.48, -0.24); }, marca = (side?: "L" | "R", x = 0.012, y = -0.03, z = 0.022) => { if (side !== "R") g.masL = [late * x, late * y, late * z]; if (side !== "L") g.masR = [late * x, late * y, late * z]; };
     const abiertas = () => { this.to(g, "L", 0.27, 0.66, 0.24); this.to(g, "R", 0.27, 0.66, 0.24); this.palma(g, 0.85); marca(); }, una = (y = 0.72) => { this.to(g, A, 0.23, y, 0.28); this.palma(g, 0.7, A); marca(A); free(B); }, juntas = () => { this.to(g, "L", 0.02, 0.6, 0.25); this.to(g, "R", 0.02, 0.585, 0.25); marca(undefined, 0.02, -0.012, 0.02); }, tirantes = () => { this.to(g, "L", 0.12, 0.64, 0.23); this.to(g, "R", 0.12, 0.64, 0.23); };
     switch (this.mood) {
@@ -539,6 +543,7 @@ const gira = this.vuelta; if (anda) { gira.v += (clamp(falta * 10, -9, 9) - gira
       if (this.corte) B.v.set(0, 0, 0); else B.v.lerp(V0.copy(B.h).sub(antes).divideScalar(dt), 1 - Math.exp(-dt * 20));
       this.tecla[l ? 0 : 1] *= Math.exp(-dt * 16);
     }
+    this.agarre += ((this.agarra ? 1 : 0) - this.agarre) * (1 - Math.exp(-dt * 7));
     this.corte = false;
     this.salto.paso(this.gesture === "celebra" && !this.sitting ? 1 : 0, dt, 3, 1); this.asiento.paso(this.sitting ? 1 : 0, dt, 2.6, 1);
 
@@ -577,6 +582,7 @@ const gira = this.vuelta; if (anda) { gira.v += (clamp(falta * 10, -9, 9) - gira
     }
     for (const k of LR) {
       const d = k === "L" ? 1 : -1, a = this.arm[k], B = this.brazo[k], sube = S.hombros.y; A0.set(this.sx, 0.782 + sube, 0); H0.copy(B.h); E0.copy(B.n); E0.z -= 0.012; E0.x += 0.004;
+      if (k === "R" && this.agarre > 0.001) { this.root.updateWorldMatrix(true, false); if (this.agarra) this.llega.copy(this.agarra); const q = this.root.worldToLocal(V0.copy(this.llega)); H0.lerp(q.set(-q.x, q.y, q.z), this.agarre); E0.lerp(N0.set(0.22, -1, -0.1), this.agarre); }
       if (J > 0.01) { const baja = campana((u - 0.02) / 0.4) + campana((u - 0.66) / 0.34) * 0.7; H0.y -= baja * 0.09 * J; H0.x += baja * 0.03 * J; H0.z += baja * 0.03 * J; }
       const [dobla, largo] = doblar(A0, H0, E0, UPPER, LOWER, true, 1.04, QA);
       a.up.quaternion.set(QA.x, QA.y * d, QA.z * d, QA.w); a.up.position.y = 0.782 - PECHO + sube; a.low.rotation.set(dobla, 0, 0); a.low.position.y = -UPPER * largo;

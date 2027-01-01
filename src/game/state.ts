@@ -30,6 +30,17 @@ export interface SaveData {
   concepts?: string[];
   /** Mejor rastreo de cada acto: saltos ganados, de cuántos, segundos que sobraron y errores. */
   trace?: Record<number, { hops: number; total: number; left: number; errors: number }>;
+  /** Lo que el jugador eligió o hizo y luego se nota en lo que dicen los demás. */
+  decisiones?: {
+    /** Títulos de los documentos falsos que dejó a la vista. */
+    cebo?: string[];
+    /** Última línea de radares.txt. */
+    frase?: string;
+    /** Respuestas de Sam, por momento. */
+    respuestas?: Record<string, number>;
+    /** Cómo fue cada noche de las llaves, por acto. */
+    llaves?: Record<number, { fugas: string[]; salvos: number; sospecha: number; corte: boolean; saltada?: boolean }>;
+  };
 }
 
 const KEY = "75centavos.save.v1";
@@ -80,6 +91,7 @@ export function clearSave(): void {
 export const save: SaveData = loadSave() ?? freshSave();
 
 export function resetSave(): void {
+  delete save.trace; delete save.decisiones;
   Object.assign(save, freshSave(), { concepts: [] });
   writeSave(save);
 }

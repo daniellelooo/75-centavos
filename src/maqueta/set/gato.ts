@@ -41,7 +41,7 @@ function monta(quien: string, mat: THREE.Material) {
 const v = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), QA = new THREE.Quaternion(), QB = new THREE.Quaternion(), A = v(), B = v(), POLO = v();
 
 export function gato() {
-  const cat = new THREE.Group(); cat.scale.setScalar(TAMANO); let pose: Pose = "sentado", listo: ((dt: number, t: number) => void) | null = null, acto: Acto = "", desde = 0, sigue = rnd(5, 9), sube = 0, reloj = 0;
+  const cat = new THREE.Group(); cat.scale.setScalar(TAMANO); let pose: Pose = "sentado", fijo: [number, number] | null = null, listo: ((dt: number, t: number) => void) | null = null, acto: Acto = "", desde = 0, sigue = rnd(5, 9), sube = 0, reloj = 0;
   const pide = (a: Acto) => { acto = a; desde = reloj; };
   const arma = () => {
     const tex = canvasTex(512, 512, (c) => pinta(c, 1, 0, 0, false)), mat = material(tex, null), S = monta("byte-sentado", mat), R = monta("byte-rosca", mat), C = monta("byte-cabeza", mat); cat.add(S.raiz, R.raiz); C.raiz.scale.setScalar(1.13);
@@ -63,6 +63,7 @@ export function gato() {
       // cabeza: mira a un sitio, se queda, y mira a otro
       if (t > nMira) { nMira = t + rnd(1.6, 4.8); mira = Math.random() < 0.35 ? [0, 0] : [rnd(-0.75, 0.75), rnd(-0.14, 0.2)]; }
       let y = mira[0], p = mira[1], z = mira[0] * -0.12, abre = 1, feliz = false, b = 0, lame = 0;
+      if (fijo && !acto) { [y, p] = fijo; z = y * -0.12; }
       if (Math.abs(sube) > 0.3) { y = 0; p = -Math.sign(sube) * 0.34; }
       if (acto === "saluda") { y = 0; p = -0.16; z = 0.2 * Math.sin(u * 3); feliz = env > 0.6; }
       if (acto === "bosteza") { b = suave(0.35, 0.95, u) * (1 - suave(1.7, 2.2, u)); y *= 0.3; p = -0.42 * b + 0.12 * suave(2, 2.4, u); abre = 1 - b * 1.1; }
@@ -103,6 +104,8 @@ export function gato() {
     hace(a: Acto) { pide(a); },
     /** Lo que ocupa, para saber si lo tocan. */
     caja(b: THREE.Box3) { cat.getWorldPosition(POLO); const s = cat.getWorldScale(A).x; return b.setFromCenterAndSize(B.copy(POLO).setY(POLO.y + s * (pose === "sentado" ? 0.5 : 0.24)), A.set(s * 0.8, s * (pose === "sentado" ? 1 : 0.5), s * 0.8)); },
+    /** Lo que sigue con la cabeza: [giro, altura], o null para que mire a su aire. */
+    sigue(a: [number, number] | null) { fijo = a; },
     /** Hacia dónde se mueve el suelo en que está (el ascensor): mira hacia allá. */
     set sube(x: number) { sube = x; },
     update(dt: number, t: number) { void t; dt = Math.min(dt, 0.05); reloj += dt; listo?.(dt, reloj); },

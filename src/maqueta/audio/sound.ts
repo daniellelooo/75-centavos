@@ -225,6 +225,12 @@ export const snd = {
   puerta: () => { hiss(2400, 4, 0.025, 0.18); hiss(1500, 4, 0.03, 0.12, 0.05); tone(290, 0.24, 0.014, "sawtooth", 0.09, 380, null, 0.08); tone(96, 0.26, 0.26, "sine", 0.36, 46, null, 0.004); hiss(260, 0.9, 0.2, 0.34, 0.36, 130); hiss(2100, 3, 0.03, 0.1, 0.39); },
   /** Remate de giro: golpe grave, aire que sube al revés y un acorde menor que se queda en el aire. */
   giro: () => { hiss(300, 0.8, 0.5, 0.14, 0, 1500, null, 0.44); tone(73.4, 1.9, 0.19, "triangle", 0.48, 69, null, 0.01); tone(55, 1.2, 0.17, "sine", 0.48, 34, null, 0.006); for (const m of [50, 56, 62, 65]) tone(hz(m), 2, 0.04, "sawtooth", 0.48, hz(m) * 0.994, ac ? bright() : null, 0.05); },
+  /** Manojo que choca: dos o tres golpes de metal fino, cada uno con sus parciales. */
+  llaves: (k = 1) => { const n = k > 0.7 ? 3 : 2; for (let i = 0; i < n; i++) { const f = rnd(2300, 5400), at = i * rnd(0.012, 0.04), g = k * rnd(0.014, 0.03); tone(f, rnd(0.07, 0.2), g, "sine", at, f * 0.997, null, 0.0015); tone(f * 1.51, rnd(0.04, 0.1), g * 0.55, "sine", at, f * 1.5, null, 0.0015); hiss(rnd(5200, 8200), 2, 0.02, k * 0.06, at); } },
+  /** Chispazo en la línea: lo que oye quien está al otro lado. */
+  chasquido: () => { hiss(rnd(900, 2600), 1.1, rnd(0.02, 0.05), 0.11); hiss(rnd(3000, 5200), 0.8, 0.016, 0.07, 0.01); },
+  /** Dos notas cortas: esa no se la llevó entera. */
+  salvo: () => { for (const [m, at] of [[76, 0], [81, 0.085]] as const) { tone(hz(m), 0.34, 0.06, "sine", at, hz(m), null, 0.006); tone(hz(m) * 2, 0.16, 0.014, "sine", at); } },
   /** Cohete lejano, oído detrás del cristal: golpe sordo y chisporroteo. */
   cohete: () => { const g = rnd(0.5, 1); hiss(180, 0.7, 1.1, 0.3 * g, 0, 60, null, 0.012); tone(66, 0.55, 0.15 * g, "sine", 0, 33, null, 0.006); for (let i = 0; i < 12; i++) hiss(rnd(1700, 3600), 3, 0.03, rnd(0.008, 0.035) * g, 0.25 + rnd(0, 0.8)); },
   /** Señal de comunicando, tal como suena en el auricular. */
