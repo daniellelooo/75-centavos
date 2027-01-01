@@ -1,6 +1,7 @@
 // Todo el sonido se sintetiza aquí: ambiente de cada acto, música, voces de murmullo y efectos.
 // master -> limitador -> salida. Tres buses: efectos, ambiente y música.
-type Phase = "dia" | "noche" | "mapa";
+/** «otro» es la buhardilla del intruso: ahí el número no es el acto, sino la visita. */
+type Phase = "dia" | "noche" | "mapa" | "otro";
 let LEVEL = 0.7;
 let ac: AudioContext | null = null, master: GainNode, fx: GainNode, amb: GainNode, mus: GainNode, echo: DelayNode, noise: AudioBuffer;
 let muted = false, scene: { act: number; phase: Phase } = { act: 1, phase: "dia" }, live = "";
@@ -74,6 +75,7 @@ function buildLayers() {
 
 /** Qué capas suenan en cada acto y a qué volumen. */
 function mixOf(act: number, phase: Phase): Partial<Record<Layer, number>> {
+  if (phase === "otro") return [{}, { vax: 0.22, aire: 1.1, grillos: 0.7 }, { vax: 0.22, nieve: 1, viento: 0.3 }, { vax: 0.22, nieve: 0.7 }, { vax: 0.22, nieve: 0.7, viento: 1.1 }, { vax: 0.2, nieve: 0.4, aire: 1 }, { aire: 1.1, vax: 0.3 }][act] ?? {};
   const n = phase !== "dia";
   switch (act) {
     case 1: return { vax: 1, lluvia: n ? 1 : 0.8 };
@@ -99,7 +101,7 @@ export function ambiente(act: number, phase: Phase): void { scene = { act, phase
 let nextThunder = 0, nextBird = 0, nextTick = 0;
 /** Sucesos sueltos: gotas, truenos, pájaros, tictac del calefactor. */
 function happen(now: number) {
-  const { act, phase } = scene, soft = phase === "mapa" ? 0.5 : 1;
+  const { act, phase } = scene, soft = phase === "mapa" ? 0.5 : 1; if (phase === "otro") return;
   if ((act === 1 || act === 5) && Math.random() < (act === 5 ? 0.7 : 0.4)) hiss(rnd(2200, 4800), 9, 0.03, rnd(0.02, 0.06) * soft, rnd(0, 0.24), undefined, amb);
   if (act === 5 && now > nextThunder) {
     nextThunder = now + rnd(18, 42); const len = rnd(3.5, 6), g = rnd(0.35, 0.6) * soft;
@@ -126,6 +128,9 @@ const TENSE = { scale: [62, 64, 65, 69, 70, 72, 74], songs: [
   [[38, 57, 60, 64], [38, 58, 62, 65], [43, 58, 62, 69], [45, 55, 62, 64]],
   [[38, 53, 57, 64], [36, 53, 57, 63], [46, 53, 57, 64], [45, 55, 58, 61]],
 ] };
+type Compas = [acorde: number[], canto: [pulso: number, nota: number][]];
+const TEMA: Compas[] = [[[38, 57, 65], [[0, 69], [1.5, 76], [2, 74]]], [[46, 58, 62], [[0, 65], [2, 69]]], [[43, 58, 65], [[0, 74], [1, 72], [2, 70]]], [[45, 57, 61], [[0, 69]]]];
+const TEMA_FIN: Compas[] = [[[38, 57, 66], [[0, 69], [1.5, 76], [2, 74]]], [[43, 59, 62], [[0, 66], [2, 69]]], [[45, 57, 64], [[0, 74], [1, 73], [2, 71]]], [[38, 57, 66], [[0, 74]]]];
 const SHIFT = [0, 0, 2, -3, -2, -1, 3]; // cada acto, su tono
 let bus: GainNode | null = null, bar = 0, bars = 0, nextBar = Infinity, song: number[][] = WARM.songs[0], last = 3;
 
@@ -147,6 +152,12 @@ function pad(m: number, at: number, len: number, g: number, cut: number) {
 
 function playBar(at: number): number {
   const { act, phase } = scene, up = SHIFT[act] ?? 0;
+  if (phase === "otro") { // el tema de Emil: siempre las mismas notas, como quien tararea solo. Al final resuelve en mayor
+    const fin = act === 6, beat = 60 / 62, n = bar % 4, [acorde, canto] = (fin ? TEMA_FIN : TEMA)[n], alto = bar % 8 > 3 ? 12 : 0;
+    key(acorde[0], at, beat * 3.2, 0.036); acorde.slice(1).forEach((m, i) => { key(m, at + beat * (1 + i), 1.9, 0.014); pad(m, at, beat * 3.3, 0.0055, 620); });
+    for (const [s, m] of canto) key(m + alto, at + s * beat + rnd(0, 0.03), 2.6, alto ? 0.02 : 0.032);
+    bar++; return beat * 3 + (bar % 8 === 0 ? rnd(4, 7) : 0);
+  }
   if (phase === "mapa") { // pulso grave como un corazón, un bajo quieto y alguna nota que no resuelve
     const beat = 60 / 63, len = beat * 4;
     for (let i = 0; i < 4; i++) { tone(62, 0.34, 0.13, "sine", at + i * beat, 41, bus, 0.012); tone(56, 0.26, 0.07, "sine", at + i * beat + 0.24, 39, bus, 0.012); }
@@ -175,14 +186,15 @@ function tick() {
 // ------------------------------------------------------------ voces
 
 /** Murmullos: dos formantes que cambian de vocal, con la altura y el grano de cada quien. */
-const VOICES: Record<string, { f: number; size: number; g: number }> = { sam: { f: 158, size: 1, g: 0.85 }, ruth: { f: 238, size: 1.16, g: 0.82 }, kessler: { f: 92, size: 0.84, g: 0.92 } };
+/** `tel`: llega por el auricular. */
+const VOICES: Record<string, { f: number; size: number; g: number; tel?: boolean }> = { el: { f: 132, size: 1.03, g: 0.8 }, emil: { f: 132, size: 1.03, g: 0.85 }, comprador: { f: 84, size: 0.82, g: 1.5, tel: true }, comisaria: { f: 202, size: 1.1, g: 0.82 }, greta: { f: 272, size: 1.2, g: 1.5, tel: true }, sam: { f: 158, size: 1, g: 0.85 }, ruth: { f: 238, size: 1.16, g: 0.82 }, kessler: { f: 92, size: 0.84, g: 0.92 } };
 const VOWELS = [[730, 1190], [520, 1750], [330, 2150], [480, 930], [360, 800]] as const;
 let spoke = 0, line = 0;
 function murmur(who: string) {
   if (!ac) return; const t = ac.currentTime; if (t - spoke < 0.075) return;
   if (t - spoke > 0.5) line = 0; spoke = t; if (++line % 9 === 8) { spoke = t + 0.07; return; } // respiro entre palabras
-  const v = VOICES[who] ?? { f: 138, size: 0.95, g: 0.85 }, len = rnd(0.075, 0.105), f = v.f * (1.07 - Math.min(line, 40) * 0.003) * rnd(0.93, 1.1), [a, b] = pick(VOWELS);
-  const n = ac.createGain(); n.gain.setValueAtTime(0.0001, t); n.gain.linearRampToValueAtTime(v.g, t + 0.016); n.gain.linearRampToValueAtTime(0.0001, t + len); const soft = filter("lowpass", 2400, 0.2, fx); n.connect(soft);
+  const v: (typeof VOICES)[string] = VOICES[who] ?? { f: 138, size: 0.95, g: 0.85 }, len = rnd(0.075, 0.105), f = v.f * (1.07 - Math.min(line, 40) * 0.003) * rnd(0.93, 1.1), [a, b] = pick(VOWELS);
+  const n = ac.createGain(); n.gain.setValueAtTime(0.0001, t); n.gain.linearRampToValueAtTime(v.g, t + 0.016); n.gain.linearRampToValueAtTime(0.0001, t + len); const soft = v.tel ? filter("bandpass", 1500, 1.6, fx) : filter("lowpass", 2400, 0.2, fx); n.connect(soft);
   const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * rnd(0.9, 1.07), t + len);
   o.connect(filter("bandpass", a * v.size, 5, gain(0.42, n))); o.connect(filter("bandpass", b * v.size, 7, gain(0.2, n))); o.connect(filter("lowpass", f * 1.6, 0.4, gain(0.2, n))); o.start(t); o.stop(t + len + 0.02);
   mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(0.6, t, 0.12); mus.gain.setTargetAtTime(1, t + 0.6, 0.7); // la música se aparta
@@ -213,6 +225,11 @@ export const snd = {
   puerta: () => { hiss(2400, 4, 0.025, 0.18); hiss(1500, 4, 0.03, 0.12, 0.05); tone(290, 0.24, 0.014, "sawtooth", 0.09, 380, null, 0.08); tone(96, 0.26, 0.26, "sine", 0.36, 46, null, 0.004); hiss(260, 0.9, 0.2, 0.34, 0.36, 130); hiss(2100, 3, 0.03, 0.1, 0.39); },
   /** Remate de giro: golpe grave, aire que sube al revés y un acorde menor que se queda en el aire. */
   giro: () => { hiss(300, 0.8, 0.5, 0.14, 0, 1500, null, 0.44); tone(73.4, 1.9, 0.19, "triangle", 0.48, 69, null, 0.01); tone(55, 1.2, 0.17, "sine", 0.48, 34, null, 0.006); for (const m of [50, 56, 62, 65]) tone(hz(m), 2, 0.04, "sawtooth", 0.48, hz(m) * 0.994, ac ? bright() : null, 0.05); },
+  /** Cohete lejano, oído detrás del cristal: golpe sordo y chisporroteo. */
+  cohete: () => { const g = rnd(0.5, 1); hiss(180, 0.7, 1.1, 0.3 * g, 0, 60, null, 0.012); tone(66, 0.55, 0.15 * g, "sine", 0, 33, null, 0.006); for (let i = 0; i < 12; i++) hiss(rnd(1700, 3600), 3, 0.03, rnd(0.008, 0.035) * g, 0.25 + rnd(0, 0.8)); },
+  /** Señal de comunicando, tal como suena en el auricular. */
+  ocupado: () => { tone(425, 0.48, 0.05, "sine", 0, 425, null, 0.012); tone(850, 0.48, 0.008, "sine", 0, 850, null, 0.012); },
+  lapiz: () => { hiss(2500, 1.5, 0.3, 0.075, 0, 3300, null, 0.06); },
   gato: () => { for (let i = 0; i < 16; i++) { hiss(i < 8 ? 140 : 115, 2, 0.055, 0.32, i * 0.052); tone(i < 8 ? 52 : 46, 0.05, 0.05, "sine", i * 0.052); } },
 };
 /** Filtro que se cierra solo, para los metales del giro. */

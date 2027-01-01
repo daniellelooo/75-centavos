@@ -17,6 +17,7 @@ import { MENTORS, type MentorKey } from "../../game/mentors";
 import { trainingBefore, type TrainingSet } from "../../game/training";
 import { runDeduction } from "../map/deduce";
 import { runTrace, type MapCtx } from "../map/trace";
+import { elSobre, enEscena, otroLado, type OtroCtx, redada, saltaEscena } from "../otro/escenas";
 import { buildWorld, SCREEN, type World } from "../set/basement";
 import { buildHouse } from "../set/houses";
 import { Nav } from "../set/nav";
@@ -28,7 +29,7 @@ import { chatter, windowLine } from "./charla";
 import type { Ctx, P2, Shot, V3, Who } from "./contracts";
 import { FINALES } from "./finales";
 import { MENTOR_TALK } from "./mentor-lines";
-import { AUTO, DIRECT, persist, save, TEST } from "./progress";
+import { AUTO, DIRECT, OTRO, persist, save, TEST } from "./progress";
 import { VIGNETTES } from "./vignettes";
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -405,17 +406,25 @@ const mapCtx: MapCtx = {
   env, view: (s, up) => { other3D = s; upd3D = up ?? null; }, cut: (s, t) => cam.cut(s, t), screen: (v) => cam.screen(v), shake: (k) => (cam.shake = k),
   talk: (l) => talk(l, { film: false }), curtain: (on, t, s) => curtain(on, t, (s ?? 0.6) * K), wait: lapse, snd, calm: CALM, auto: AUTO,
 };
+const otroCtx: OtroCtx = { ...mapCtx, prisa: () => rush / K, calma: () => (rush = 1) };
+/** Una escena lejos del sótano. Empieza y termina con la cortina echada. */
+async function aparte(fn: (c: OtroCtx) => Promise<void>) {
+  goal(null); rush = 1; showing = true;
+  try { await fn(otroCtx); } finally { showing = false; rush = 1; void cut(wide, 0); }
+}
 let other3D: THREE.Scene | null = null, upd3D: ((dt: number, t: number) => void) | null = null;
 async function finale(act: number) {
-  const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0;
+  const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0, vista = false;
   if (d) { await scene_(d.intro); penalty = await runDeduction(act, world, mapCtx); await talk(d.outro, { film: false }); }
   for (;;) {
     await curtain(true, "", 0.7 * K); ambiente(act, "mapa");
     const r = await runTrace(act, penalty, mapCtx), old = save.trace?.[act];
     other3D = upd3D = null; void cut(wide, 0);
+    if (act === 5 && !vista) { vista = true; await aparte((x) => redada(x)); }
     if (!old || r.hops > old.hops || (r.hops === old.hops && r.left > old.left)) (save.trace ??= {})[act] = { hops: r.hops, total: r.total, left: r.left, errors: r.errors };
     // la conversación, ya de vuelta en el sótano
     await curtain(false, "", 0.7 * K); await scene_(f.dialog);
+    if (act === 6) { await aparte(elSobre); await curtain(false, "", 1.2 * K); }
     if (f.epilogue) { void cut(wide, 4); await lapse(1500); await talk(f.epilogue, { film: false }); }
     save.actComplete = true; persist(); void cut(wide, 2.5); goal(null);
     if ((await endCard(act, f, r, AUTO)) !== "repetir") break;
@@ -439,12 +448,13 @@ export async function run(): Promise<void> {
       if (r === "cuaderno") { await notebook(); continue; }
       if (r === "nueva") { if (!(await confirmBox("Empezar de nuevo", "Se borra la partida guardada en este navegador: misiones, pistas y código escrito.", "Borrar y empezar"))) continue; resetSave(); }
     } else if (AUTO) await cover(true);
+    if (OTRO) { await aparte(OTRO === "redada" ? redada : OTRO === "sobre" ? elSobre : (x) => otroLado(+OTRO!, x)); await curtain(false, "", K); }
     break;
   }
   let prev: Mission | null = null;
   for (let m = MISSIONS[save.done]; m; m = MISSIONS[save.done]) {
     phase = m.id;
-    if (m.act > save.actIntro) await openAct(m);
+    if (m.act > save.actIntro) { if (m.act > 1) await aparte((x) => otroLado(m.act - 1, x)); await openAct(m); }
     else if (world.act !== m.act || (prev && prev.phase !== m.phase)) { await curtain(true, m.clock, 0.7 * K); if (world.act !== m.act) mount(m.act); dress(m); atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); void cut(play, 0); await lapse(900); await curtain(false, "", 0.9 * K); }
     else { dress(m); if (!prev) atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); else put("sam", [-1.45, -0.55], 0.4); void cut(play, prev ? 0 : 2); if (DIRECT) { save.briefed = save.picked = true; } }
     await mission(m);
@@ -468,6 +478,7 @@ async function pause() {
 window.addEventListener("keydown", (e) => {
   if (term || menu || (e.target as HTMLElement).closest?.("button, input")) return; const k = e.key.toLowerCase();
   if (k.startsWith("arrow") || k === " ") e.preventDefault();
+  if (k === "escape" && enEscena()) return saltaEscena();
   if (isTalking()) { if ([" ", "enter", "e"].includes(k) && !e.repeat) pressAdvance(); return; }
   if (showing && [" ", "enter", "e"].includes(k)) return hurry();
   if (!free()) return;
