@@ -1,37 +1,15 @@
 import "@fontsource/bungee/latin-400.css";
 import "@fontsource-variable/gabarito/wght.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
+import "@fontsource/chango/latin-400.css";
+import "@fontsource/courier-prime/latin-400.css";
+import "@fontsource/courier-prime/latin-700.css";
+import "./placas.css";
 // Portada: la página recorre el edificio (edificio.ts); la resta de Ruth se arregla aquí mismo, con
-// el corrector del juego, y el botón de cuenta de la barra (sin sesión, "Entrar"; con sesión, el avatar de Clerk y tu perfil).
+// el corrector del juego, y las placas muestran lo que cada jugador lleva.
 import type { Edificio, Parada } from "./edificio";
-import { entrar, getClerk, hasAccounts } from "../shared/auth";
-
-const slot = document.querySelector<HTMLElement>("#cuenta");
-
-async function paint(): Promise<void> {
-  if (!slot || !hasAccounts()) return;
-  const clerk = await getClerk();
-  if (!clerk) return;
-  if (clerk.isSignedIn) {
-    slot.innerHTML = `<a class="me" href="/perfil/">Mi perfil</a><span id="avatar"></span>`;
-    clerk.mountUserButton(slot.querySelector("#avatar") as HTMLDivElement, { afterSignOutUrl: "/" } as never);
-  } else {
-    slot.innerHTML = `<button class="enter" type="button">Entrar</button>`;
-    (slot.querySelector(".enter") as HTMLButtonElement).onclick = () => void entrar({ forceRedirectUrl: "/perfil/" });
-  }
-}
-
-void (async () => {
-  await paint();
-  const clerk = await getClerk();
-  let was = clerk?.isSignedIn;
-  clerk?.addListener(() => {
-    if (clerk.isSignedIn !== was) {
-      was = clerk.isSignedIn;
-      void paint();
-    }
-  });
-})();
+import "./cuenta";
+import { partidas } from "./partidas";
 
 // ------------------------------------------------------------------ la terminal de la portada
 const form = document.querySelector<HTMLFormElement>("#tubo")!, linea = form.querySelector("input")!, salida = form.querySelector("output")!;
@@ -54,10 +32,23 @@ form.addEventListener("submit", async (e) => {
   boton.disabled = false;
 });
 
-// el contador de Wes y el mensaje de Iris
-const contador = document.querySelector("#contador")!, cable = document.querySelector("#cable")!, descifrar = document.querySelector("#descifrar")!;
-document.querySelector("#visitar")!.addEventListener("click", () => { const n = Number(contador.textContent) + 1; contador.textContent = String(n); casa?.visita(n); });
-descifrar.addEventListener("click", () => { cable.textContent = cable.textContent!.split(" ").reverse().join(" "); descifrar.textContent = cable.textContent.startsWith("EL") ? "Volver a cifrar" : "Descifrar"; });
+// ------------------------------------------------------------------ lo que llevas
+const TAZA = `<svg class="taza" viewBox="0 0 34 30" aria-hidden="true"><path class="asa" d="M25 9h3.5a4.5 4.5 0 0 1 0 11H25"/><path class="cuerpo" d="M4 3h5l2 3 2.6-3H26v20a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></svg>`;
+const todas = partidas(), halladas = todas.filter((p) => p.taza).length;
+for (const p of todas) {
+  const boton = document.querySelector<HTMLAnchorElement>(`[data-historia="${p.id}"]`), avance = document.querySelector<HTMLElement>(`[data-avance="${p.id}"]`), fila = document.querySelector<HTMLElement>(`[data-fila="${p.id}"]`);
+  if (boton) boton.textContent = p.enMarcha ? "Seguir jugando" : p.acabada ? "Jugar otra vez" : `Jugar ${p.titulo}`;
+  if (avance && (p.enMarcha || p.acabada)) { avance.innerHTML = p.acabada ? "Historia completa" : `Misión ${p.hechas + 1} de ${p.total}<i style="--v:${p.hechas / p.total}"></i>`; avance.classList.add("llevas"); }
+  if (fila) { fila.insertAdjacentHTML("beforeend", TAZA); fila.classList.toggle("con-taza", p.taza); if (p.enMarcha || p.acabada) fila.querySelector("i")!.textContent = p.acabada ? "Completa" : `Misión ${p.hechas + 1} de ${p.total}`; }
+}
+const sigues = [...todas].reverse().find((p) => p.enMarcha), empezar = document.querySelector<HTMLAnchorElement>("#empezar")!;
+if (sigues) { empezar.href = sigues.enlace; empezar.textContent = `Seguir con ${sigues.titulo}`; document.querySelector<HTMLAnchorElement>(".barra .jugar")!.href = sigues.enlace; }
+if (halladas) document.querySelector("#tazas")!.textContent = halladas < 5 ? `Llevas ${halladas} de 5 tazas. Hay una escondida en cada historia.` : "Tienes las cinco tazas. Búscalas ahora en tu perfil.";
+
+// ------------------------------------------------------------------ los clips: se cargan y suenan en silencio solo cuando su placa está a la vista
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, clips = [...document.querySelectorAll<HTMLVideoElement>("video.clip")];
+const mira = new IntersectionObserver((es) => { for (const { target, isIntersecting } of es) { const v = target as HTMLVideoElement; if (isIntersecting && !quieto) { if (!v.src) v.src = `/clips/${v.dataset.clip}.mp4`; void v.play().catch(() => undefined); } else v.pause(); } }, { threshold: 0.35 });
+for (const v of clips) mira.observe(v);
 
 // ------------------------------------------------------------------ el edificio
 const lienzo = document.querySelector<HTMLCanvasElement>("#edificio")!, tramos = [...document.querySelectorAll<HTMLElement>(".tramo")], botones = [...document.querySelectorAll<HTMLAnchorElement>(".botonera a")], pie = document.querySelector("footer")!;
@@ -75,7 +66,7 @@ addEventListener("scroll", sigue, { passive: true }); addEventListener("resize",
 void (async () => {
   try {
     const [{ edificio }] = await Promise.all([import("./edificio"), document.fonts.load("40px Bungee"), document.fonts.load('600 30px "IBM Plex Mono"')]);
-    casa = await edificio(lienzo, (p) => tramos.find((t) => t.dataset.p === p)?.scrollIntoView({ behavior: "smooth" }), (c) => document.documentElement.style.setProperty("--cielo", c), matchMedia("(prefers-reduced-motion: reduce)").matches);
+    casa = await edificio(lienzo, (p) => tramos.find((t) => t.dataset.p === p)?.scrollIntoView({ behavior: "smooth" }), (c) => document.documentElement.style.setProperty("--cielo", c), quieto);
     sigue(); lienzo.classList.add("listo");
     if (import.meta.env.DEV) (window as never as Record<string, unknown>).casa = casa;
   } catch (e) { console.warn("Sin 3D:", e); document.documentElement.classList.add("sin3d"); } // queda la imagen fija del edificio

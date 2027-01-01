@@ -57,3 +57,13 @@ export function paisaje(t: THREE.CanvasTexture, q: Cielo) {
   }
   t.needsUpdate = true;
 }
+
+/** Rótulo de la empresa: planeta con anillo y NÉBULA en letras gordas. */
+export function nebula(): THREE.CanvasTexture {
+  const t = lienzo(1024, 420, () => {}), c = (t.image as HTMLCanvasElement).getContext("2d")!;
+  const pinta = () => {
+    c.clearRect(0, 0, 1024, 420); c.lineJoin = "round"; c.font = "190px 'Chango'"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 26; c.strokeStyle = COL.tinta; c.strokeText("Nébula", 540, 250); c.fillStyle = COL.turquesa; c.fillText("Nébula", 548, 262); c.fillStyle = COL.crema; c.fillText("Nébula", 540, 250);
+    c.save(); c.translate(150, 120); c.rotate(-0.35); c.fillStyle = COL.coral; c.strokeStyle = COL.tinta; c.lineWidth = 12; c.beginPath(); c.arc(0, 0, 74, 0, 7); c.fill(); c.stroke(); c.fillStyle = COL.mostaza; c.beginPath(); c.arc(-20, -22, 20, 0, 7); c.fill(); c.lineWidth = 34; c.beginPath(); c.ellipse(0, 6, 128, 34, 0, -0.25, Math.PI + 0.25); c.stroke(); c.lineWidth = 15; c.strokeStyle = COL.mostaza; c.stroke(); c.restore(); t.needsUpdate = true;
+  };
+  pinta(); void document.fonts.load("190px 'Chango'").then(pinta); return t;
+}

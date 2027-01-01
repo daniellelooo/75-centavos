@@ -7,19 +7,10 @@ import { NIVELES, RETOS } from "./src/retos/data";
 function retosPrerender(): Plugin {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
   const html = `
-      <section class="r-hero"><div class="r-hero-text">
-        <h1>Retos de programación</h1>
-        <p>Ejercicios cortos de JavaScript, del primer <code>if</code> a los clásicos de las pruebas técnicas. Escribes una función y unas pruebas te dicen al momento si funciona y, si no, en qué caso falla.</p>
-      </div></section>
-      ${NIVELES.map((nv) => {
-        const rs = RETOS.filter((r) => r.nivel === nv.n);
-        return `<section class="r-level"><div class="r-level-head"><div>
-          <div class="level">NIVEL ${nv.n} · ${rs.length} RETOS</div>
-          <h2>${esc(nv.titulo)}</h2><p class="r-temas">${esc(nv.temas)}</p></div></div>
-          <ol class="r-list">${rs
-            .map((r, i) => `<li><a href="#/${r.id}"><span class="num">${String(i + 1).padStart(2, "0")}</span><span class="tit">${esc(r.titulo)}</span>${r.clasico ? `<span class="tag">CLÁSICO DE ENTREVISTA</span>` : ""}<span class="st"></span></a></li>`)
-            .join("")}</ol></section>`;
-      }).join("")}`;
+      <section class="z-alto"><div><h1>Retos de programación</h1>
+        <p>Ejercicios cortos de JavaScript, del primer <code>if</code> a los clásicos de las pruebas técnicas. Escribes una función y unas pruebas te dicen al momento si funciona y, si no, en qué caso falla.</p></div></section>
+      ${NIVELES.map((nv) => `<section class="z-nivel n${nv.n}"><div class="z-quien"><h2><small>Nivel ${nv.n}</small>${esc(nv.titulo)}</h2><p>${esc(nv.temas)}</p></div>
+          <ol class="z-cuerda">${RETOS.filter((r) => r.nivel === nv.n).map((r, i) => `<li><a href="#/${r.id}"><b>${i + 1}</b><span>${esc(r.titulo)}</span>${r.clasico ? "<i>Clásico de entrevista</i>" : ""}</a></li>`).join("")}</ol></section>`).join("")}`;
   // en la portada: un nivel por mentor
   const quien = { margarita: "Margarita, que enseñó a programar a Ruth en 1971.", gus: "Gus, un radioaficionado que habla con medio mundo desde su garaje.", rochy: "Rochy, un genio al que le da pereza enseñarte, pero te enseña." };
   const portada = `<ol class="niveles">${NIVELES.map((nv) => `<li><b>${esc(nv.titulo)}</b> Con ${esc(quien[nv.personaje])}</li>`).join("")}</ol>`;

@@ -1,0 +1,36 @@
+/* Cada placa habla el idioma de su juego. Lo común (tamaño, sitio, botón del ascensor) está en edificio.css. */
+.clip { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-top: 15px; border-radius: 18px; background: var(--tinta); }
+.salida { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
+.salida .boton { margin-top: 0; flex: none; }
+.placa .avance { margin: 0; font-size: 16px; line-height: 1.3; flex: 1; }
+.avance.llevas { font-weight: 800; }
+.avance i { display: block; height: 9px; margin-top: 6px; border-radius: 9px; background: linear-gradient(var(--t), var(--t)) 0 0 / calc(var(--v) * 100%) 100% no-repeat, rgb(27 16 54 / .16); }
+
+/* ---- el directorio, con las tazas */
+.directorio a { grid-template-columns: 46px 1fr auto 30px; }
+.taza { width: 30px; height: 27px; fill: none; stroke: rgb(27 16 54 / .38); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.con-taza .taza { stroke: var(--tinta); } .con-taza .taza .cuerpo { fill: #e2392c; }
+.placa .tazas { font-size: 16px; margin-top: 14px; }
+
+/* ---- 1. Diez días: caricatura de sábado por la mañana */
+.t1.placa { --borde: #2a1550; isolation: isolate; background: #fff1d6; color: #2a1550; border: 5px solid var(--borde); border-radius: 44px 30px 50px 28px / 30px 46px 30px 48px; box-shadow: 9px 10px 0 var(--borde); }
+.t1.placa::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='230' height='190' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='6'%3E%3Cpath stroke='%23ffc79c' d='M18 42q9-15 18 0t18 0 18 0M150 150q9-15 18 0t18 0 18 0'/%3E%3Cpath stroke='%23bfe9df' d='m120 30 19 31h-38zM48 132l16 27H32z'/%3E%3Ccircle cx='196' cy='62' r='13' stroke='%23e2d3fb'/%3E%3C/svg%3E") 12px 6px / 210px; -webkit-mask: linear-gradient(197deg, #000 6%, transparent 31%); mask: linear-gradient(197deg, #000 6%, transparent 31%); }
+.t1.placa h2 { font: 400 clamp(36px, 3.35vw, 52px)/1 "Chango", "Arial Black", sans-serif; color: #fff1d6; -webkit-text-stroke: 9px #2a1550; paint-order: stroke fill; text-shadow: 5px 6px 0 #17a99e; letter-spacing: .01em; }
+article.t1.placa h2::before { background: #ff6b57; border: 5px solid #2a1550; color: #2a1550; -webkit-text-stroke: 0; text-shadow: none; letter-spacing: 0; font-size: 29px; }
+.t1 .clip { border: 5px solid var(--borde); border-radius: 30px 24px 34px 22px / 24px 32px 22px 32px; background: #2a1550; }
+.t1 .boton { font: 400 18px/1.1 "Chango", sans-serif; background: #ff6b57; border: 4px solid #2a1550; border-radius: 22px 18px 24px 16px / 18px 24px 18px 22px; box-shadow: 4px 5px 0 #2a1550; padding: 13px 22px; }
+.t1 .boton:hover { background: #ffc23c; } .t1 .boton:active { box-shadow: 1px 1px 0 #2a1550; }
+
+/* ---- 2. La consulta: página de cómic impresa a tres tintas */
+/* (ya es sticky o relative en edificio.css, así que la trama se apoya en ella) */
+.t2.placa { background: #f1e6ce; color: #16110f; border: 6px solid #16110f; border-radius: 0; box-shadow: 10px 11px 0 #16110f; font-family: "Courier Prime", "Courier New", monospace; isolation: isolate; }
+.t2.placa::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle, #eba528 2.3px, transparent 2.9px) 0 0 / 9px 9px, radial-gradient(circle, #eba528 2.3px, transparent 2.9px) 4.5px 4.5px / 9px 9px; -webkit-mask: linear-gradient(215deg, #000 0, transparent 46%); mask: linear-gradient(215deg, #000 0, transparent 46%); }
+.t2.placa p { font-size: 17px; line-height: 1.38; }
+article.t2.placa h2 { gap: 12px; } .t2.placa h2 img { width: min(74%, 330px); height: auto; margin: -6px 0 -14px; }
+article.t2.placa h2::before { background: #be472d; color: #f1e6ce; border-radius: 0; border: 5px solid #16110f; transform: rotate(-4deg); }
+.t2.placa .donde { display: inline-block; margin-top: 12px; padding: 5px 12px 3px; background: #eba528; border: 4px solid #16110f; font-size: 17px; }
+.t2 .clip { border: 5px solid #16110f; border-radius: 0; background: #16110f; margin-top: 12px; }
+.t2 .boton { font: 700 19px/1.1 "Courier Prime", monospace; background: #16110f; color: #f1e6ce; border-radius: 0; box-shadow: 6px 6px 0 #be472d; padding: 15px 22px 12px; }
+.t2 .boton:hover { background: #be472d; box-shadow: 6px 6px 0 #16110f; } .t2 .boton:active { box-shadow: 1px 1px 0 #16110f; }
+.t2 .avance i { --t: #be472d; border-radius: 0; }
+@media (max-width: 899px) { .t1.placa, .t2.placa { position: relative; } }

@@ -29,10 +29,10 @@ export class Persona {
   /** Hacia dónde mira cuando no habla: a otra persona (-1 izquierda, 1 derecha) o a Lena (0). */
   atiende = 0;
   sucio = true;
-  constructor(readonly quien: Quien, lienzo: Lienzo) {
+  constructor(readonly quien: Quien, lienzo: Pick<Lienzo, "planos"> | { planos: THREE.Object3D }, px = PX) {
     this.s = TALLA[quien][0];
     this.capas = ([-0.7, -0.592] as const).map((z, i) => {
-      const cv = document.createElement("canvas"); cv.width = cv.height = PX; const t = new THREE.CanvasTexture(cv); t.premultiplyAlpha = true; t.anisotropy = 4;
+      const cv = document.createElement("canvas"); cv.width = cv.height = px; const t = new THREE.CanvasTexture(cv); t.premultiplyAlpha = true; t.anisotropy = 4;
       const m = new THREE.Mesh(new THREE.PlaneGeometry(this.s, this.s), calcomania(t, { z: i ? 0.03 : 0.012 })); m.position.z = z; m.renderOrder = i; this.grupo.add(m); return { c: cv.getContext("2d")!, t, m };
     });
     this.grupo.visible = false; lienzo.planos.add(this.grupo); this.coloca();
@@ -61,6 +61,8 @@ export class Persona {
     if (!this.visible) return; this.calla(); this.gesto(""); const a = this.alto;
     await this.anima(rapido ? 0.16 : 0.26, (t) => { this.alto = a * (1 - t * t); }); this.alto = 0; await this.anima(0.12, (t) => { this.manos = 1 - t; }); this.manos = 0;
   }
+  /** Asomada de una vez, sin animación. */
+  ya(x: number) { this.x = x; this.alto = this.manos = 1; this.sucio = true; this.coloca(); }
   fuera() { this.mov.forEach((m) => m.fin()); this.mov = []; this.alto = this.manos = 0; this.coloca(); }
   /** Pasa por detrás del tabique: solo se le ve el pelo, subiendo y bajando al andar. */
   async pasa(de: number, a: number, vel = 0.75): Promise<void> {

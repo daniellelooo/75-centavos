@@ -50,7 +50,7 @@ article.placa h2::before { content: var(--piso); flex: none; display: grid; plac
 article.t0 { --piso: "S"; } .t1 { --piso: "1"; } .t2 { --piso: "2"; } .t3 { --piso: "3"; } .t4 { --piso: "4"; }
 .placa p { margin-top: 13px; font-size: 17.5px; line-height: 1.45; }
 .placa .donde { margin-top: 7px; font-weight: 800; font-size: 19px; }
-.t0 { --t: #17a589; } .t1 { --t: #ff6fae; } .t2 { --t: #1d9fc4; } .t3 { --t: #f0563c; } .t4 { --t: #8d78ff; } .t5 { --t: #ff8c5a; }
+.t0 { --t: #17a589; } .t1 { --t: #ff6b57; } .t2 { --t: #eba528; } .t3 { --t: #6fb7e8; } .t4 { --t: #8d78ff; } .t5 { --t: #ff8c5a; }
 code { font: 600 .92em "IBM Plex Mono", monospace; background: #ffe9a8; padding: 1px 6px; border-radius: 6px; }
 
 .boton { display: inline-block; margin-top: 20px; padding: 14px 24px 13px; background: var(--amarillo); color: var(--tinta); font: 400 19px/1.1 "Bungee", sans-serif; text-decoration: none; border-radius: 17px; box-shadow: 0 6px 0 var(--tinta); transition: transform .09s, box-shadow .09s; }

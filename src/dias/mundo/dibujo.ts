@@ -36,6 +36,8 @@ export const LUZ = {
   uFoco: { value: Array.from({ length: FOCOS }, () => new THREE.Vector4(0, 0, 0, 0.001)) },
   uFocoC: { value: Array.from({ length: FOCOS }, () => new THREE.Vector4(1, 1, 1, 0)) },
   tR: { value: RUIDO as THREE.Texture },
+  /** Desde dónde se mide la profundidad, y a qué escala: en la portada la cámara está lejísimos. */
+  uZ: { value: new THREE.Vector2(0, 1) },
 };
 const blanco = (() => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
 
@@ -47,7 +49,7 @@ export function materia(o: { mapa?: THREE.Texture; propia?: number; doble?: bool
     uniforms: { ...THREE.UniformsUtils.merge([THREE.UniformsLib.lights]), ...LUZ, tM: { value: o.mapa ?? blanco }, propia: { value: o.propia ?? 0 } },
     vertexShader: `#include <common>
       #include <shadowmap_pars_vertex>
-      attribute vec2 dato;varying vec3 vC,vN,vW;varying vec2 vU,vI;varying float vZ;
+      attribute vec2 dato;uniform vec2 uZ;varying vec3 vC,vN,vW;varying vec2 vU,vI;varying float vZ;
       void main(){vC=color;vU=uv;vI=dato;
         #include <beginnormal_vertex>
         #include <defaultnormal_vertex>
@@ -55,7 +57,7 @@ export function materia(o: { mapa?: THREE.Texture; propia?: number; doble?: bool
         #include <project_vertex>
         vec4 worldPosition=modelMatrix*vec4(transformed,1.);
         #include <shadowmap_vertex>
-        vW=worldPosition.xyz;vN=mat3(modelMatrix)*objectNormal;vZ=-mvPosition.z;}`,
+        vW=worldPosition.xyz;vN=mat3(modelMatrix)*objectNormal;vZ=(-mvPosition.z-uZ.x)*uZ.y;}`,
     fragmentShader: `#include <common>
       #include <bsdfs>
       #include <lights_pars_begin>
@@ -85,8 +87,8 @@ export function calcomania(t: THREE.Texture, o: { suma?: boolean; z?: number } =
   t.colorSpace = THREE.NoColorSpace;
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
-    uniforms: { tM: { value: t }, tI: ESCENA.tI, lienzo: ESCENA.lienzo, tinte: { value: pintura("#ffffff") }, sombra: { value: new THREE.Vector4(0, 0, 0, 0) }, alfa: { value: 1 }, mas: { value: o.suma ? 1 : 0 }, hueco: { value: o.z ?? 0.02 } },
-    vertexShader: "varying vec2 vU;varying float vZ;void main(){vU=uv;vec4 m=modelViewMatrix*vec4(position,1.);vZ=-m.z;gl_Position=projectionMatrix*m;}",
+    uniforms: { uZ: LUZ.uZ, tM: { value: t }, tI: ESCENA.tI, lienzo: ESCENA.lienzo, tinte: { value: pintura("#ffffff") }, sombra: { value: new THREE.Vector4(0, 0, 0, 0) }, alfa: { value: 1 }, mas: { value: o.suma ? 1 : 0 }, hueco: { value: o.z ?? 0.02 } },
+    vertexShader: "uniform vec2 uZ;varying vec2 vU;varying float vZ;void main(){vU=uv;vec4 m=modelViewMatrix*vec4(position,1.);vZ=(-m.z-uZ.x)*uZ.y;gl_Position=projectionMatrix*m;}",
     fragmentShader: `layout(location=1) out highp vec4 gInfo;varying vec2 vU;varying float vZ;uniform sampler2D tM,tI;uniform vec2 lienzo;uniform vec3 tinte;uniform vec4 sombra;uniform float alfa,mas,hueco;
       void main(){vec4 c=texture2D(tM,vU);if(c.a<.01||vZ>texture2D(tI,gl_FragCoord.xy/lienzo).w+hueco)discard;
         vec3 r=c.rgb*tinte;r=mix(r,sombra.rgb*c.a,sombra.a);gl_FragColor=vec4(r*alfa,c.a*alfa*(1.-mas));gInfo=vec4(vZ,0.,0.,1.);}`,
@@ -95,28 +97,37 @@ export function calcomania(t: THREE.Texture, o: { suma?: boolean; z?: number } =
 const ESCENA = { tI: { value: null as THREE.Texture | null }, lienzo: { value: new THREE.Vector2(1, 1) } };
 
 export class Lienzo {
-  private a: THREE.WebGLRenderTarget;
-  private b: THREE.WebGLRenderTarget;
+  readonly a: THREE.WebGLRenderTarget;
+  readonly b: THREE.WebGLRenderTarget;
   private q = new FullScreenQuad();
   readonly m: THREE.ShaderMaterial;
   /** Capa de los dibujos planos. */
   readonly planos = new THREE.Scene();
-  constructor(private r: THREE.WebGLRenderer) {
+  /** dentro: se pinta encima de otra escena ya pintada, respetando lo que tiene delante (los pisos de la portada). */
+  constructor(private r: THREE.WebGLRenderer, dentro = false) {
     const rt = (depth: boolean) => { const t = new THREE.WebGLRenderTarget(4, 4, { count: 2, depthBuffer: depth, generateMipmaps: false }); t.textures[0].colorSpace = THREE.NoColorSpace; const i = t.textures[1]; i.type = THREE.HalfFloatType; i.minFilter = i.magFilter = THREE.NearestFilter; return t; };
-    this.a = rt(true); this.b = rt(false); ESCENA.tI.value = this.a.textures[1];
+    this.a = rt(true); this.b = rt(false); ESCENA.tI.value = this.a.textures[1]; if (dentro) this.a.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.m = new THREE.ShaderMaterial({
-      depthTest: false, depthWrite: false,
-      uniforms: { tC: { value: this.a.textures[0] }, tI: { value: this.a.textures[1] }, tB: { value: this.b.textures[0] }, tZ: { value: this.b.textures[1] }, tR: LUZ.tR, px: { value: new THREE.Vector2() }, asp: { value: 1 }, ancho: { value: 3 }, tinta: { value: pintura("#2a1550") }, lejos: { value: pintura("#6d4fa6") }, velo: { value: new THREE.Vector4(0, 0, 0, 0) }, apaga: { value: 0 }, iris: { value: new THREE.Vector4(0.5, 0.5, 2, 0) } },
+      depthTest: dentro, depthWrite: dentro, depthFunc: dentro ? THREE.LessEqualDepth : THREE.AlwaysDepth, defines: dentro ? { DENTRO: 1 } : {},
+      uniforms: { tD: { value: this.a.depthTexture }, tC: { value: this.a.textures[0] }, tI: { value: this.a.textures[1] }, tB: { value: this.b.textures[0] }, tZ: { value: this.b.textures[1] }, tR: LUZ.tR, px: { value: new THREE.Vector2() }, asp: { value: 1 }, ancho: { value: 3 }, pulso: { value: 1 }, tinta: { value: pintura("#2a1550") }, lejos: { value: pintura("#6d4fa6") }, velo: { value: new THREE.Vector4(0, 0, 0, 0) }, apaga: { value: 0 }, iris: { value: new THREE.Vector4(0.5, 0.5, 2, 0) } },
       vertexShader: "varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}",
-      fragmentShader: `varying vec2 v;uniform sampler2D tC,tI,tB,tZ,tR;uniform vec2 px;uniform float asp,ancho,apaga;uniform vec3 tinta,lejos;uniform vec4 velo,iris;
-        void main(){vec2 s=vec2(v.x*asp,v.y);vec4 n=texture2D(tR,s*1.3),f=texture2D(tR,s*3.1+.37);
-          vec2 w=(n.rg-.5)*px*ancho*2.3+(f.rg-.5)*px*ancho*.9,p=v+w;vec4 c=texture2D(tI,p);
+      fragmentShader: `varying vec2 v;uniform sampler2D tC,tI,tB,tZ,tR;uniform vec2 px;uniform float asp,ancho,apaga,pulso;uniform vec3 tinta,lejos;uniform vec4 velo,iris;
+        
+        #ifdef DENTRO
+        uniform sampler2D tD;
+        #endif
+        void main(){
+          #ifdef DENTRO
+          float pr=texture2D(tD,v).r;if(pr>=1.)discard;gl_FragDepth=pr;
+          #endif
+          vec2 s=vec2(v.x*asp,v.y);vec4 n=texture2D(tR,s*1.3),f=texture2D(tR,s*3.1+.37);
+          vec2 w=((n.rg-.5)*px*ancho*2.3+(f.rg-.5)*px*ancho*.9)*pulso,p=v+w;vec4 c=texture2D(tI,p);
           float e=0.,k=0.,zo=1e3,R=ancho*(.62+.85*f.b)*mix(1.18,.56,smoothstep(.9,5.5,c.w));
           for(int i=0;i<18;i++){float h=sqrt((float(i)+.5)/18.),a=float(i)*2.39996;vec4 t=texture2D(tI,p+vec2(cos(a),sin(a))*h*R*px);
             if(abs(t.z-c.z)>.5){e+=1.;zo=min(zo,min(t.w,c.w));}
             else if(i<9&&c.z>.5){float d=dot(t.xy-c.xy,t.xy-c.xy);if(d>.3||abs(t.w-c.w)>.11*c.w+.03){k+=1.;zo=min(zo,min(t.w,c.w));}}}
           float li=max(smoothstep(.01,.16,e/18.),smoothstep(.02,.3,k/9.)*.92);
-          vec3 col=texture2D(tC,v+(n.ba-.5)*px*ancho*1.9).rgb;
+          vec3 col=texture2D(tC,v+(n.ba-.5)*px*ancho*1.9*pulso).rgb;
           vec4 b=texture2D(tB,v);float zb=b.a>.04?texture2D(tZ,v).x:1e3;
           vec3 ti=mix(tinta,lejos,smoothstep(2.2,7.,min(zo,20.)));
           float de=step(zo,zb);col=mix(col,ti,li*(1.-de));col=col*(1.-b.a)+b.rgb;col=mix(col,ti,li*de);
@@ -128,9 +139,10 @@ export class Lienzo {
   resize(w: number, h: number) {
     this.a.setSize(w, h); this.b.setSize(w, h); const u = this.m.uniforms; u.px.value.set(1 / w, 1 / h); u.asp.value = w / h; u.ancho.value = Math.max(1.5, h / 330); ESCENA.lienzo.value.set(w, h);
   }
-  render(s: THREE.Scene, cam: THREE.Camera) {
-    const r = this.r; r.setRenderTarget(this.a); r.setClearColor("#000000", 1); r.clear(); r.render(s, cam);
-    r.setRenderTarget(this.b); r.setClearColor("#000000", 0); r.clear(); r.render(this.planos, cam);
-    this.q.material = this.m; r.setRenderTarget(null); this.q.render(r);
+  /** caja: el trozo de pantalla que ocupa, en píxeles [x, y, ancho, alto]. */
+  render(s: THREE.Scene, cam: THREE.Camera, o: { /** null: no hay dibujos sueltos */ planos?: THREE.Object3D | null; m?: THREE.ShaderMaterial; caja?: THREE.Vector4 } = {}) {
+    const r = this.r, planos = o.planos === undefined ? this.planos : o.planos; for (const t of [this.a, this.b]) { t.scissorTest = !!o.caja; if (o.caja) t.scissor.copy(o.caja); } r.setRenderTarget(this.a); r.setClearColor("#000000", 1); r.clear(); r.render(s, cam);
+    if (planos) { r.setRenderTarget(this.b); r.setClearColor("#000000", 0); r.clear(); r.render(planos, cam); }
+    this.q.material = o.m ?? this.m; r.setRenderTarget(null); if (o.caja) { const d = r.getPixelRatio(), c = o.caja; r.setScissorTest(true); r.setScissor(c.x / d, c.y / d, c.z / d, c.w / d); } this.q.render(r); if (o.caja) r.setScissorTest(false);
   }
 }

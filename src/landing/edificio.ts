@@ -10,11 +10,15 @@ import * as T from "../maqueta/engine/textures";
 import { gato } from "../maqueta/set/gato";
 import { taller } from "../maqueta/set/taller";
 import letras from "./letras.json";
+import { Lienzo } from "../dias/mundo/dibujo";
+import { D, H, P, SHAFT, W, X0, X1, Z0, Z1 } from "./medidas";
+import { caricatura } from "./pisos/caricatura";
+import type { Piso } from "./pisos/piso";
+import { tinta } from "./pisos/tinta";
 
 type Quien = "sam" | "ruth" | "kessler" | Mentor | Otro;
 export type Parada = "calle" | "sotano" | "terminal" | "p1" | "p2" | "p3" | "p4" | "azotea";
 
-const W = 7.2, D = 4.4, H = 3.1, P = 3.45, X0 = -W / 2, X1 = W / 2, Z0 = -D / 2, Z1 = D / 2, SHAFT = 1.75;
 export const FONDO: Record<Parada, string> = { calle: "#4fc6ff", sotano: "#4a2160", terminal: "#4a2160", p1: "#4fc6ff", p2: "#ffc62e", p3: "#ff7d5c", p4: "#1f1a66", azotea: "#120f45" };
 const PARED = ["#17a589", "#ff6fae", "#1d9fc4", "#c9452f", "#5a45c9"]; // sótano, 1995, 1974, 1941, 1999
 const CREMA = "#fff4e2", TINTA = "#1b1036", AMARILLO = "#ffcc1a", ROJO = "#ff4d38";
@@ -105,19 +109,20 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   const lampara = (x: number, y: number, z: number, color: string) => { k.add(rcyl(0.012, 0.012, 0.55, 0.002, 6), mat.mate, TINTA, { p: [x, y + 0.2, z] }); k.add(turned([[0.3, 0], [0.29, 0.03], [0.15, 0.17], [0.05, 0.24], [0, 0.24]], 26), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, side: THREE.DoubleSide }), color, { p: [x, y, z] }); bulb(0.09, [x, y + 0.03, z], glow("#fff0c0", 1)); };
 
   // ---------------------------------------------------------------- obra: losas, paredes, hueco del ascensor
+  const propio = (i: number) => i === 1 || i === 2; // estos pisos los pinta su propio juego
   const pisos = [-1, 0, 1, 2, 3], suelos = ["#e9b872", "#5b6ee0", "#f1e2bd", "#a8683a", "#cfd0ea"];
   for (const [i, n] of pisos.entries()) {
     const y = n * P, c = PARED[i];
     k.add(rbox(W + SHAFT + 0.7, P - H, D + 0.35, 0.05, 3), mat.pintura, CREMA, { p: [-SHAFT / 2, y - (P - H) / 2, 0] });
     k.add(new THREE.BoxGeometry(W, H, 0.12), mat.mate, c, { p: [0, y + H / 2, Z0 - 0.06] }); // fondo
-    k.add(new THREE.BoxGeometry(0.24, H, D - 1.75), mat.mate, c, { p: [X0 - 0.12, y + H / 2, Z0 + (D - 1.75) / 2] }); // tabique del ascensor, con su puerta
-    k.add(new THREE.BoxGeometry(0.24, H - 2.25, 1.75), mat.mate, c, { p: [X0 - 0.12, y + H - (H - 2.25) / 2, Z1 - 0.875] });
+    if (!propio(i)) { k.add(new THREE.BoxGeometry(0.24, H, D - 1.75), mat.mate, c, { p: [X0 - 0.12, y + H / 2, Z0 + (D - 1.75) / 2] }); // tabique del ascensor, con su puerta
+    k.add(new THREE.BoxGeometry(0.24, H - 2.25, 1.75), mat.mate, c, { p: [X0 - 0.12, y + H - (H - 2.25) / 2, Z1 - 0.875] }); }
     for (const z of [Z1 - 0.06, Z1 - 1.7]) k.add(rbox(0.3, 2.28, 0.1, 0.025), mat.pintura, CREMA, { p: [X0 - 0.12, y + 1.14, z] });
-    k.add(rbox(W, 0.16, 0.05, 0.015), mat.pintura, CREMA, { p: [0, y + 0.08, Z0 + 0.02] }); k.add(rbox(0.24, H, 0.3, 0.03), mat.pintura, CREMA, { p: [X1 + 0.12, y + H / 2, Z0 + 0.1] });
-    k.add(new THREE.BoxGeometry(W, 0.02, D), i === 0 || i === 3 ? mat.madera : mat.mate, suelos[i], { p: [0, y + 0.012, 0] });
+    if (!propio(i)) k.add(rbox(W, 0.16, 0.05, 0.015), mat.pintura, CREMA, { p: [0, y + 0.08, Z0 + 0.02] }); k.add(rbox(0.24, H, 0.3, 0.03), mat.pintura, CREMA, { p: [X1 + 0.12, y + H / 2, Z0 + 0.1] });
+    if (!propio(i)) k.add(new THREE.BoxGeometry(W, 0.02, D), i === 0 || i === 3 ? mat.madera : mat.mate, suelos[i], { p: [0, y + 0.012, 0] });
     k.add(new THREE.BoxGeometry(SHAFT, H, 0.12), mat.mate, n < 0 ? "#36174a" : "#2c2a63", { p: [X0 - 0.24 - SHAFT / 2, y + H / 2, Z0 + 1.2] });
     k.add(rbox(0.2, P, D + 0.1, 0.03), mat.pintura, CREMA, { p: [X0 - SHAFT - 0.32, y + H / 2 - 0.1, 0] });
-    if (i === 1 || i === 4 || i === 2) for (let a = 0; a < 9; a++) for (let b = 0; b < 5; b++) if ((a + b) % 2) k.add(new THREE.BoxGeometry(W / 9, 0.006, D / 5), mat.mate, ["", "#4d5fd0", "#e2cf9f", "", "#bfc0e0"][i], { p: [X0 + (a + 0.5) * (W / 9), y + 0.024, Z0 + (b + 0.5) * (D / 5)] });
+    if (!propio(i) && i === 4) for (let a = 0; a < 9; a++) for (let b = 0; b < 5; b++) if ((a + b) % 2) k.add(new THREE.BoxGeometry(W / 9, 0.006, D / 5), mat.mate, ["", "#4d5fd0", "#e2cf9f", "", "#bfc0e0"][i], { p: [X0 + (a + 0.5) * (W / 9), y + 0.024, Z0 + (b + 0.5) * (D / 5)] });
     k.add(rbox(0.05, P, 0.05, 0.01), mat.metal, "#9aa0c8", { p: [X0 - 0.24 - SHAFT / 2, y + H / 2, Z0 + 1.32] }); // guía de la cabina
   }
   const RT = 4 * P; // azotea
@@ -175,25 +180,6 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   const monedas: THREE.Mesh[] = []; for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(rcyl(0.12, 0.12, 0.035, 0.01, 22), new THREE.MeshStandardMaterial({ color: i % 3 ? "#ffd21f" : "#eef0ff", metalness: 0.55, roughness: 0.3 })); m.visible = false; scene.add(m); monedas.push(m); }
   let lluvia = -1; const caen = monedas.map(() => ({ v: new THREE.Vector3(), g: 0 }));
 
-  // ================================================================ 1995, Nébula
-  y = 0;
-  mesa(-1.9, y, Z0 + 0.62, 1.8, "#ffd45c", "#e09a1a"); monitor(-2.1, y + 0.76, Z0 + 0.5, ["<h1>Hola</h1>", "", "boton.onclick"], "#dfe3f5"); mesa(1.9, y, Z0 + 0.62, 1.8, "#ffd45c", "#e09a1a"); const contador = monitor(1.75, y + 0.76, Z0 + 0.5, ["Visitante", "número", "  1041"], "#dfe3f5");
-  servidor(3.1, y, Z0 + 0.36, "#3d4fd1", "#7dffb0"); ventana(0.05, y + 1.85, 1.35, 1.1, CREMA, "#7ad7ff", (c, w, h) => { c.fillStyle = "#2fc268"; c.beginPath(); c.moveTo(0, h); c.lineTo(0, h * 0.7); c.quadraticCurveTo(w * 0.3, h * 0.4, w * 0.55, h * 0.72); c.quadraticCurveTo(w * 0.8, h * 0.5, w, h * 0.66); c.lineTo(w, h); c.fill(); c.fillStyle = "#fff"; for (const [a, b, q] of [[120, 90, 34], [160, 76, 44], [205, 92, 32]]) { c.beginPath(); c.arc(a, b, q, 0, 7); c.fill(); } });
-  cartel(-2.95, y + 2.05, 0.7, 0.9, (c, w, h) => { c.fillStyle = "#2b2a8a"; c.fillRect(0, 0, w, h); c.fillStyle = AMARILLO; c.beginPath(); c.arc(w / 2, h * 0.42, 100, 0, 7); c.fill(); c.strokeStyle = "#ff6fae"; c.lineWidth = 22; c.beginPath(); c.ellipse(w / 2, h * 0.42, 172, 46, -0.35, 0, 7); c.stroke(); c.fillStyle = "#fff"; c.font = "400 58px Bungee"; c.textAlign = "center"; c.fillText("NÉBULA", w / 2, h * 0.88); });
-  cartel(1.9, y + 2.35, 1.5, 0.5, (c, w, h) => { c.fillStyle = "#fff4e2"; c.fillRect(0, 0, w, h); c.fillStyle = ROJO; c.font = "400 76px Bungee"; c.textAlign = "center"; c.fillText("10 DÍAS", w / 2, h * 0.74); }, TINTA);
-  k.add(loft([{ y: 0, rx: 0.42, rz: 0.4 }, { y: 0.06, rx: 0.52, rz: 0.48 }, { y: 0.26, rx: 0.5, rz: 0.46, cz: -0.03 }, { y: 0.42, rx: 0.34, rz: 0.28, cz: -0.16 }, { y: 0.5, rx: 0.05, rz: 0.04, cz: -0.2 }], 18, 28), mat.mate, "#ff8a1f", { p: [2.95, y, 1.0] }); planta(-0.85, y, Z0 + 0.35, 1.05, "#fff4e2"); books([2.6, y + 0.76, Z0 + 0.75], 3, 0.3); mug([-1.25, y + 0.76, Z0 + 0.85], "#1d9fc4"); lampara(-0.6, y + 2.55, 0.3, "#3d4fd1");
-  k.add(rcyl(1.15, 1.15, 0.03, 0.01, 40), mat.mate, "#ffd45c", { p: [0.1, y + 0.02, 0.55] });
-
-  // ================================================================ 1974, las tablas
-  y = P;
-  for (let i = 0; i < 4; i++) cinta(0.55 + i * 0.93, y, Z0 + 0.36, i % 2 ? "#ffb12e" : "#ff7a2e", 0.88);
-  ventana(-0.85, y + 1.85, 1.05, 1.05, CREMA, "#ffd36b", (c, w, h) => { c.fillStyle = "#fff3c4"; c.beginPath(); c.arc(w * 0.68, h * 0.38, 74, 0, 7); c.fill(); c.fillStyle = "#e88a2e"; for (let i = 0; i < 6; i++) c.fillRect(i * 90 - 10, h * (0.66 - ((i * 5) % 4) * 0.05), 82, h); });
-  cartel(-2.4, y + 1.95, 1.65, 1.05, (c, w, h) => { c.fillStyle = "#1c5e55"; c.fillRect(0, 0, w, h); c.strokeStyle = c.fillStyle = "#fff"; c.lineWidth = 4; c.font = `600 30px ${T.MONO}`; [["destino", "desde"], ["Denver", "89"], ["Honolulu", "185"], ["Reno", "49"]].forEach((f, i) => { c.fillText(f[0], 44, 58 + i * 52); c.fillText(f[1], 262, 58 + i * 52); c.strokeRect(28, 22 + i * 52, 206, 52); c.strokeRect(234, 22 + i * 52, 130, 52); }); }, "#b5713a");
-  mesa(-2.35, y, Z0 + 0.62, 1.9, "#d98a45", "#8f4f22"); papers([-2.9, y + 0.76, Z0 + 0.6], 6); for (let i = 0; i < 9; i++) k.add(rbox(0.36, 0.17, 0.007, 0.002, 1), mat.mate, i % 3 ? "#ffe9b8" : "#ffc7a8", { p: [-2.2, y + 0.86, Z0 + 0.42 + i * 0.035], r: [-0.16, 0, 0] }); k.add(rbox(0.42, 0.1, 0.4, 0.02), mat.madera, "#8f4f22", { p: [-2.2, y + 0.8, Z0 + 0.56] }); planta(3.1, y, 0.9, 1.15, ROJO); lampara(-0.4, y + 2.55, 0.2, ROJO);
-  // archivo de tarjetas de Pat
-  k.at({ p: [1.75, y, 0.05] }, () => { k.add(rbox(1.5, 0.8, 0.6, 0.04, 3), mat.madera, "#c97a3c", { p: [0, 0.42, 0] }); for (let a = 0; a < 4; a++) for (let b = 0; b < 2; b++) { k.add(rbox(0.31, 0.28, 0.03, 0.012), mat.madera, "#eaa55e", { p: [-0.53 + a * 0.355, 0.26 + b * 0.33, 0.3] }); k.add(rbox(0.1, 0.03, 0.04, 0.01), mat.metal, "#ffe08a", { p: [-0.53 + a * 0.355, 0.26 + b * 0.33, 0.32] }); } });
-  mug([1.35, y + 0.82, 0.05], "#fff4e2"); listado([2.05, y + 0.82, 0.05], 0.12, 0.1);
-
   // ================================================================ 1941, Hawthorn Hall
   y = 2 * P;
   k.add(new THREE.BoxGeometry(W, 1.05, 0.05), mat.madera, "#7a3d1e", { p: [0, y + 0.53, Z0 + 0.03] }); for (let i = 0; i < 9; i++) k.add(rbox(0.62, 0.72, 0.04, 0.02), mat.madera, "#94502a", { p: [X0 + 0.4 + i * 0.8, y + 0.55, Z0 + 0.06] }); k.add(rbox(W, 0.08, 0.1, 0.02), mat.madera, "#b5713a", { p: [0, y + 1.08, Z0 + 0.06] });
@@ -227,18 +213,19 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
 
   scene.add(k.build(), dyn);
 
+  // ================================================================ los pisos con el estilo de su juego
+  r.autoClear = false; const L = new Lienzo(r, true), propios: Partial<Record<Parada, Piso>> = { p1: caricatura(L, 0), p2: tinta(r, L, P) };
+
   // ---------------------------------------------------------------- gente
   const GENTE: [Quien, Parada, number, number, number, Gesture, Mood][] = [
     ["sam", "sotano", -0.55, 0.95, 0.35, "", "preocupado"], ["ruth", "sotano", 0.62, 0.3, 0.1, "senala", "alegre"], ["kessler", "sotano", -2.15, 0.75, 0.3, "tirantes", "serio"],
-    ["lena", "p1", -0.35, 0.8, 0.2, "saluda", "alegre"], ["wes", "p1", 1.35, 0.55, -0.2, "", "alegre"],
-    ["nora", "p2", -1.15, 0.75, 0.3, "", "alegre"], ["pat", "p2", 0.55, 0.95, -0.1, "papel", "normal"],
     ["iris", "p3", 0.1, 0.95, 0.25, "piensa", "normal"], ["penrose", "p3", -1.55, 0.6, 0.35, "", "preocupado"],
     ["camilo", "p4", 0.75, 0.75, 0.1, "mira-reloj", "preocupado"], ["beatriz", "p4", -0.9, 0.85, 0.25, "cafe", "normal"],
     ["margarita", "azotea", -1.4, 1.0, 0.25, "saluda", "alegre"], ["gus", "azotea", 0.05, 0.85, 0.1, "cruzado", "normal"], ["rochy", "azotea", 2.05, 0.95, -0.1, "", "alegre"],
   ];
   const figs: { f: Figure; p: Parada; g: Gesture; m: Mood }[] = [];
   const entra = async (l: typeof GENTE) => { await cargarFiguras(l.map((q) => q[0])); for (const [who, p, x, z, h, g, m] of l) { const f = new Figure(who); f.root.position.set(x, PISO[p] * P, z); f.root.scale.multiplyScalar(1.18); f.heading = f.root.rotation.y = h + 0.12; f.gesture = g; f.mood = m; scene.add(f.root); figs.push({ f, p, g, m }); for (let i = 0; i < 12; i++) f.update(0.1); } r.shadowMap.needsUpdate = true; };
-  await entra(GENTE.slice(0, 5));
+  await entra(GENTE.slice(0, 3));
 
   // ---------------------------------------------------------------- luz
   const hemi = new THREE.HemisphereLight("#ffffff", "#ffd9b8", 1.15); scene.add(hemi);
@@ -251,7 +238,7 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   const de = { a: "calle" as Parada, b: "calle" as Parada, k: 0 }, q = { c: new THREE.Vector3(), h: 27, w: 13, yaw: 0.3, pitch: 0.1, piso: 0, noche: 0 }, fondo = new THREE.Color(), fa = new THREE.Color(), puntero = { x: 0, y: 0, sx: 0, sy: 0 };
   /** El hueco libre de texto: dónde cae el centro del edificio (−1..1) y qué parte de la pantalla ocupa. */
   function resize() {
-    w = canvas.clientWidth || innerWidth; h = canvas.clientHeight || innerHeight; const movil = w < 900; r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.75 : w * h > 2.6e6 ? 1.25 : 1.6)); r.setSize(w, h, false);
+    w = canvas.clientWidth || innerWidth; h = canvas.clientHeight || innerHeight; const movil = w < 900; r.setPixelRatio(Math.min(devicePixelRatio, movil ? 1.75 : w * h > 2.6e6 ? 1.25 : 1.6)); r.setSize(w, h, false); L.resize(Math.floor(w * r.getPixelRatio()), Math.floor(h * r.getPixelRatio()));
     cam.aspect = w / h; const barra = (movil ? 66 : 92) / h; sy = barra; alto = 1 - barra; if (movil) { sx = 0; hueco = 0.96; } else { sx = 0.42; hueco = 0.545; } cam.updateProjectionMatrix();
   }
   const mezcla = (a: number, b: number, t: number) => a + (b - a) * t, suave = (t: number) => t * t * (3 - 2 * t), noche = (p: Parada) => (p === "p4" ? 0.75 : p === "azotea" ? 1 : 0);
@@ -278,11 +265,23 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
     if (lluvia >= 0) { lluvia += dt; monedas.forEach((o, i) => { const c = caen[i]; c.v.y -= 9 * dt; o.position.addScaledVector(c.v, dt); o.rotation.x += dt * 5; o.rotation.z += dt * 3; const s = -P + 0.05; if (o.position.y < s) { o.position.y = s; c.v.multiplyScalar(0.45); c.v.y = Math.abs(c.v.y) * 0.9; if (c.v.length() < 0.5) { c.v.set(0, 0, 0); o.rotation.set(0, i, 0); } } }); if (lluvia > 6) lluvia = -1; }
     fuegos.visible = q.noche > 0.4;
     if (fuegos.visible) { cohete.forEach((c, i) => { c.t += dt; if (c.t > 1.9) { c.t = -Math.random(); } if (c.t < 0) { for (let j = 0; j < NC; j++) fc.fill(0, (i * NC + j) * 3, (i * NC + j) * 3 + 3); c.o.set(rnd(-13, 9), RT + rnd(-2.5, 7.5), -9); c.c.set([AMARILLO, "#ff6fae", "#7ad7ff", "#7dffb0", ROJO][(Math.random() * 5) | 0]); return; } const R = 3 * (1 - Math.exp(-c.t * 3)), a = Math.max(0, 1 - c.t / 1.8) * q.noche; c.dir.forEach((d, j) => { const n = (i * NC + j) * 3; fp[n] = c.o.x + d.x * R; fp[n + 1] = c.o.y + d.y * R - c.t * c.t * 0.5; fp[n + 2] = c.o.z; fc[n] = c.c.r * a; fc[n + 1] = c.c.g * a; fc[n + 2] = c.c.b * a; }); }); fg.attributes.position.needsUpdate = fg.attributes.color.needsUpdate = true; }
-    r.render(scene, cam); primera = false;
+    r.render(scene, cam); pintaPropios(dt, t, lejos); primera = false;
+  }
+  const marco = new THREE.Vector4(), tope = new THREE.Vector3(); let antes: Parada = "calle";
+  /** Los pisos con estilo propio, encima del edificio y solo en el trozo de pantalla que ocupan. */
+  function pintaPropios(dt: number, t: number, lejos: boolean) {
+    const a = de.k > 0.55 || de.a === de.b ? de.b : de.a; if (a !== antes) { antes = a; propios[a]?.llega(); }
+    const PW = Math.floor(w * r.getPixelRatio()), PH = Math.floor(h * r.getPixelRatio()); cam.updateMatrixWorld(); const pxu = (PH * alto) / q.h;
+    for (const [n, p] of Object.entries(propios) as [Parada, Piso][]) {
+      let x0 = 1, x1 = -1, y0 = 1, y1 = -1; for (let i = 0; i < 8; i++) { tope.set(i & 1 ? X1 + 0.02 : X0 - 0.26, p.y + (i & 2 ? H : 0), i & 4 ? Z1 : Z0 - 0.02).project(cam); x0 = Math.min(x0, tope.x); x1 = Math.max(x1, tope.x); y0 = Math.min(y0, tope.y); y1 = Math.max(y1, tope.y); }
+      if (x1 < -1 || x0 > 1 || y1 < -1 || y0 > 1) continue;
+      marco.set(Math.max(0, Math.floor(((x0 + 1) / 2) * PW)), Math.max(0, Math.floor(((y0 + 1) / 2) * PH)), 0, 0); marco.z = Math.min(PW, Math.ceil(((x1 + 1) / 2) * PW)) - marco.x; marco.w = Math.min(PH, Math.ceil(((y1 + 1) / 2) * PH)) - marco.y; if (marco.z < 2 || marco.w < 2) continue;
+      if (lejos) p.saluda(encima === n); p.toca(quieto ? 0 : dt, t); if (p.sombra) { p.sombra = false; r.shadowMap.needsUpdate = true; } p.pinta(cam, marco, pxu);
+    }
   }
   resize(); new ResizeObserver(resize).observe(canvas); r.shadowMap.needsUpdate = true; r.compile(scene, cam);
   const arranca = () => r.setAnimationLoop(viva && !document.hidden ? cuadro : null); document.addEventListener("visibilitychange", arranca); arranca();
-  void entra(GENTE.slice(5, 11)).then(() => entra(GENTE.slice(11)));
+  void entra(GENTE.slice(3, 7)).then(() => entra(GENTE.slice(7)));
 
   return {
     /** Entre qué dos paradas está la página, y cuánto lleva de una a otra. */
@@ -290,7 +289,7 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
     /** La página tapa el edificio: no hace falta dibujar. */
     activa(v: boolean) { if (v !== viva) { viva = v; arranca(); } },
     resuelto() { lluvia = 0; monedas.forEach((o, i) => { o.visible = true; o.position.set(1.4 + rnd(-0.3, 0.3), -P + 1.7, -1.3); caen[i].v.set(rnd(-1.6, 1.9), rnd(2, 4.2), rnd(1.4, 3.4)); }); T.redraw(salidaSotano.tex!, (c) => monitorTex(c, ["factura 2387.50", "pagado  2386.75", "", "> 0.75"])); },
-    visita(n: number) { T.redraw(contador!, (c) => monitorTex(c, ["Visitante", "número", "  " + n])); },
+    visita(_n: number) { propios.p1?.llega(); },
     fps: () => fps, llamadas: () => r.info.render,
     lista: () => figs.length === GENTE.length,
   };

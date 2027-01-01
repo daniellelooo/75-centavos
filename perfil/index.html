@@ -6,7 +6,7 @@
     <title>Perfil de jugador — Eternal Games</title>
     <meta name="description" content="Perfil de un jugador de Eternal Games: su nivel y las historias que ha resuelto programando." />
     <meta name="robots" content="noindex, follow" />
-    <meta name="theme-color" content="#0f1424" />
+    <meta name="theme-color" content="#4fc6ff" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="profile" />
@@ -16,25 +16,29 @@
     <meta property="og:image" content="https://75-centavos.vercel.app/og-eternal-games.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://75-centavos.vercel.app/og-eternal-games.jpg" />
-    <link rel="stylesheet" href="/src/landing/landing.css" />
+    <link rel="stylesheet" href="/src/landing/edificio.css" />
+    <link rel="stylesheet" href="/src/landing/perfil.css" />
   </head>
   <body>
-    <header class="bar">
-      <a class="mark" href="/">ETERNAL<span>GAMES</span></a>
+    <header class="barra">
+      <a class="marca" href="/">Eternal Games</a>
       <nav>
         <a href="/#historias">Historias</a>
+        <a href="/#como">Cómo se juega</a>
         <a href="/retos/">Retos</a>
-        <a class="play-small" href="/75-centavos/">Jugar</a>
-        <span id="cuenta" class="account"></span>
+        <span id="cuenta" class="cuenta"></span>
+        <a class="jugar" href="/maqueta/">Jugar</a>
       </nav>
     </header>
-    <main class="profile-page">
-      <div id="perfil" class="profile"><p class="muted">Cargando...</p></div>
-    </main>
+    <main id="perfil" class="cuarto"><p class="muted">Cargando...</p></main>
     <footer>
-      <p>Eternal Games es un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
+      <div>
+        <a class="marca" href="/">Eternal Games</a>
+        <p>Un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
+      </div>
+      <nav aria-label="Historias"><b>Historias</b><a href="/maqueta/">75 Centavos</a><a href="/diez-dias/">Diez días</a><a href="/la-consulta/">La consulta</a><a href="/codigo-cuervo/">Código Cuervo</a><a href="/medianoche/">Medianoche</a></nav>
+      <nav aria-label="Practicar"><b>Practicar</b><a href="/retos/">Retos de programación</a><a href="/#como">Cómo se juega</a><a href="/perfil/">Tu perfil</a></nav>
     </footer>
-    <script type="module" src="/src/landing/main.ts"></script>
-    <script type="module" src="/src/landing/perfil.ts"></script>
+        <script type="module" src="/src/landing/perfil.ts"></script>
   </body>
 </html>

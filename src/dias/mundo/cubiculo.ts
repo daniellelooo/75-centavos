@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { bloque, Cajon, plancha, plate, rcyl, tube, turned, type V3 } from "./piezas";
 import { materia } from "./dibujo";
-import { alfombrilla, COL, corcho, lienzo, moqueta, paisaje, tela, vaso, type Ctx } from "./estampados";
+import { alfombrilla, COL, corcho, lienzo, moqueta, nebula, paisaje, tela, vaso, type Ctx } from "./estampados";
 
 /** Medidas que comparten la cámara y el PC. */
 export const PANTALLA = { c: [-0.13, 1.045, -0.02] as V3, w: 0.4, h: 0.3 };
@@ -94,8 +94,7 @@ export function cubiculo() {
   const ojo = new Cajon(luz, 0); ojo.mas(bloque(0.5, 0.62, 0.02, { r: 0.06 }), "#58f0c8", { p: [-4.0, 1.66, fz + 0.115] }); const gOjo = ojo.hecho(false); grupo.add(gOjo);
   const cartel = lienzo(512, 128, (c) => { c.fillStyle = COL.crema; c.fillRect(0, 0, 512, 128); letra(c, "SERVIDORES", 256, 48, "700 58px 'Righteous'", COL.morado2); letra(c, "no abrir, hace frío", 256, 98, "30px 'Patrick Hand'", COL.coral2); }); L.mas(plancha(0.92, 0.23, 1, 1), "#ffffff", { p: [-4.0, 2.46, fz + 0.05] }, { m: materia({ mapa: cartel }) });
   // rótulo de la empresa: planeta con anillo y NÉBULA en letras gordas
-  const rotulo = lienzo(1024, 420, () => {}); const pintaRotulo = () => { const c = (rotulo.image as HTMLCanvasElement).getContext("2d")!; c.clearRect(0, 0, 1024, 420); c.lineJoin = "round"; c.font = "190px 'Chango'"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 26; c.strokeStyle = COL.tinta; c.strokeText("Nébula", 540, 250); c.fillStyle = COL.turquesa; c.fillText("Nébula", 548, 262); c.fillStyle = COL.crema; c.fillText("Nébula", 540, 250); c.save(); c.translate(150, 120); c.rotate(-0.35); c.fillStyle = COL.coral; c.strokeStyle = COL.tinta; c.lineWidth = 12; c.beginPath(); c.arc(0, 0, 74, 0, 7); c.fill(); c.stroke(); c.fillStyle = COL.mostaza; c.beginPath(); c.arc(-20, -22, 20, 0, 7); c.fill(); c.lineWidth = 34; c.beginPath(); c.ellipse(0, 6, 128, 34, 0, -0.25, Math.PI + 0.25); c.stroke(); c.lineWidth = 15; c.strokeStyle = COL.mostaza; c.stroke(); c.restore(); rotulo.needsUpdate = true; }; pintaRotulo();
-  void document.fonts.load("190px 'Chango'").then(pintaRotulo);
+  const rotulo = nebula();
   T.mas(plancha(2.9, 1.19, 1, 1), "#ffffff", { p: [-0.9, 2.3, fz + 0.05] }, { m: materia({ mapa: rotulo }), recto: true });
   // otros cubículos: tapas de tabique, monitores, plantas, un globo
   const otro = (x: number, z: number, w: number, c: string, h = 1.28) => { L.mas(bloque(w, h, 0.07, { r: 0.02 }), c, { p: [x, h / 2, z] }); L.mas(bloque(w + 0.05, 0.05, 0.11, { r: 0.02 }), COL.crema, { p: [x, h + 0.01, z] }); };

@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8" /><body style="margin:0;background:transparent"><canvas id="c" width="1500" height="360"></canvas>
+<script type="module">
+  import { word, wordWidth } from "/src/tinta/letters.ts";
+  const q = new URLSearchParams(location.search), t = q.get("t") ?? "La consulta", c = document.querySelector("#c"), x = c.getContext("2d"), o = { size: 190, weight: 0.21, seed: 9, gap: 0.2 };
+  c.width = Math.ceil(wordWidth(t, o)) + 110; x.lineJoin = "round";
+  for (const [d, col] of [[13, q.get("b") ?? "#be472d"], [0, q.get("a") ?? "#16110f"]]) word(x, t, 46 + d, 96 + d, { ...o, color: col });
+  window.listo = c.toDataURL("image/png");
+</script>

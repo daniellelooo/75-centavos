@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Retos de programación en JavaScript — Eternal Games</title>
     <meta name="description" content="Retos de JavaScript en español, del primer if a los clásicos de las pruebas técnicas (FizzBuzz, palíndromos, Two Sum, números romanos, búsqueda binaria, recursión). Escribes una función y las pruebas te dicen al momento si funciona. Gratis." />
-    <meta name="theme-color" content="#0f1424" />
+    <meta name="theme-color" content="#4fc6ff" />
     <link rel="canonical" href="https://75-centavos.vercel.app/retos/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -20,26 +20,29 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://75-centavos.vercel.app/og-eternal-games.jpg" />
-    <link rel="stylesheet" href="/src/landing/landing.css" />
+    <link rel="stylesheet" href="/src/landing/edificio.css" />
     <link rel="stylesheet" href="/src/retos/retos.css" />
   </head>
   <body>
-    <header class="bar">
-      <a class="mark" href="/">ETERNAL<span>GAMES</span></a>
+    <header class="barra">
+      <a class="marca" href="/">Eternal Games</a>
       <nav>
         <a href="/#historias">Historias</a>
+        <a href="/#como">Cómo se juega</a>
         <a href="/retos/" aria-current="page">Retos</a>
-        <a class="play-small" href="/75-centavos/">Jugar</a>
-        <span id="cuenta" class="account"></span>
+        <span id="cuenta" class="cuenta"></span>
+        <a class="jugar" href="/maqueta/">Jugar</a>
       </nav>
     </header>
-    <main class="retos-page">
-      <div id="retos"><p class="muted">Cargando...</p></div>
-    </main>
+    <main id="retos" class="azotea"><p class="muted">Cargando...</p></main>
     <footer>
-      <p>Eternal Games es un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
+      <div>
+        <a class="marca" href="/">Eternal Games</a>
+        <p>Un proyecto de Eternal Growth. Gratis, sin anuncios.</p>
+      </div>
+      <nav aria-label="Historias"><b>Historias</b><a href="/maqueta/">75 Centavos</a><a href="/diez-dias/">Diez días</a><a href="/la-consulta/">La consulta</a><a href="/codigo-cuervo/">Código Cuervo</a><a href="/medianoche/">Medianoche</a></nav>
+      <nav aria-label="Practicar"><b>Practicar</b><a href="/retos/">Retos de programación</a><a href="/#como">Cómo se juega</a><a href="/perfil/">Tu perfil</a></nav>
     </footer>
-    <script type="module" src="/src/landing/main.ts"></script>
-    <script type="module" src="/src/retos/main.ts"></script>
+        <script type="module" src="/src/retos/main.ts"></script>
   </body>
 </html>

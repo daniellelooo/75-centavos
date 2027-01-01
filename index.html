@@ -120,7 +120,7 @@
         <div class="texto">
           <h1>Aprende a programar resolviendo un caso</h1>
           <p>Berkeley, 1986. Las cuentas del laboratorio no cuadran por 75 centavos y alguien se está colando en la computadora. Cada pista la consigues escribiendo JavaScript de verdad.</p>
-          <a class="boton grande" href="/maqueta/">Jugar 75 Centavos</a>
+          <a class="boton grande" id="empezar" href="/maqueta/">Jugar 75 Centavos</a>
           <p class="nota">Gratis, en español y desde el navegador, sin instalar nada. ¿Ya sabes algo de programación? <a href="/retos/">Prueba los retos</a> o <a href="#historias">elige otra historia</a>.</p>
         </div>
       </section>
@@ -128,14 +128,15 @@
       <section class="tramo" id="historias" data-p="calle">
         <div class="placa">
           <h2>Las historias</h2>
-          <p>Cinco historias, cinco épocas, cinco lugares. Cada una es un nivel: empiezas sin saber programar con 75 Centavos y en cada historia aprendes algo nuevo, de JavaScript a las bases de datos.</p>
+          <p>Cinco juegos, cinco épocas y cinco maneras de dibujar. Empiezas sin saber programar con 75 Centavos y en cada historia aprendes algo nuevo, de JavaScript a las bases de datos.</p>
           <ol class="directorio">
-            <li><a href="#medianoche"><b class="t4">4</b><span>Medianoche</span><i>Bogotá, 1999</i></a></li>
-            <li><a href="#codigo-cuervo"><b class="t3">3</b><span>Código Cuervo</span><i>Inglaterra, 1941</i></a></li>
-            <li><a href="#la-consulta"><b class="t2">2</b><span>La consulta</span><i>San José, 1974</i></a></li>
-            <li><a href="#diez-dias"><b class="t1">1</b><span>Diez días</span><i>Mountain View, 1995</i></a></li>
-            <li><a href="#setenta-y-cinco"><b class="t0">S</b><span>75 Centavos</span><i>Berkeley, 1986</i></a></li>
+            <li><a href="#medianoche" data-fila="medianoche"><b class="t4">4</b><span>Medianoche</span><i>Bogotá, 1999</i></a></li>
+            <li><a href="#codigo-cuervo" data-fila="codigo-cuervo"><b class="t3">3</b><span>Código Cuervo</span><i>Inglaterra, 1941</i></a></li>
+            <li><a href="#la-consulta" data-fila="la-consulta"><b class="t2">2</b><span>La consulta</span><i>San José, 1974</i></a></li>
+            <li><a href="#diez-dias" data-fila="diez-dias"><b class="t1">1</b><span>Diez días</span><i>Mountain View, 1995</i></a></li>
+            <li><a href="#setenta-y-cinco" data-fila="75-centavos"><b class="t0">S</b><span>75 Centavos</span><i>Berkeley, 1986</i></a></li>
           </ol>
+          <p class="tazas" id="tazas">En cada historia hay una taza roja desportillada. Quien las junta todas entiende algo que ninguna historia cuenta sola.</p>
         </div>
       </section>
 
@@ -143,10 +144,10 @@
         <article class="placa t0">
           <h2>75 Centavos</h2>
           <p class="donde">Nivel 1. Berkeley, 1986</p>
-          <p>Sam es astrónomo, se le acabó la beca y lo mandan al sótano a cuidar la computadora. Un descuadre de 75 centavos en la factura lo lleva hasta un espía al otro lado del océano. Inspirada en un caso real, con personajes ficticios.</p>
-          <p><b>Aprendes</b> variables, condiciones, bucles, funciones, arrays y objetos, filter y map, closures, clases, async y promesas.</p>
-          <p>6 actos, 30 misiones y 24 ejercicios con tres mentores. Unas 5 a 7 horas.</p>
-          <a class="boton" href="/maqueta/">Jugar 75 Centavos</a>
+          <video class="clip" data-clip="75-centavos" poster="/img/portada/75-centavos.webp" width="640" height="360" muted loop playsinline preload="none" aria-label="Sam escribe código en la terminal del laboratorio y la factura cuadra"></video>
+          <p>Sam es astrónomo, se le acabó la beca y lo mandan al sótano a cuidar la computadora. Un descuadre de 75 centavos lo lleva hasta un espía al otro lado del océano. Inspirada en un caso real.</p>
+          <p><b>Aprendes</b> variables, condiciones, bucles, funciones, arrays y objetos, clases, async y promesas.</p>
+          <div class="salida"><a class="boton" href="/maqueta/" data-historia="75-centavos">Jugar</a><p class="avance" data-avance="75-centavos">6 actos, 30 misiones, de 5 a 7 horas</p></div>
         </article>
       </section>
 
@@ -169,22 +170,21 @@
         <article class="placa t1">
           <h2>Diez días</h2>
           <p class="donde">Nivel 2. Mountain View, 1995</p>
-          <p>Lena acaba de entrar en Nébula, una empresa que hace un navegador. Tienen diez días para que las páginas web, hasta ahora papel quieto, respondan a los clics. Tu código transforma una página de 1995 y la ves cambiar en la terminal. Inspirada en cómo nació JavaScript.</p>
-          <div class="juguete"><p>Eres el visitante número <b id="contador">1041</b></p><button type="button" id="visitar">Firmar visita</button></div>
+          <video class="clip" data-clip="diez-dias" poster="/img/portada/diez-dias.webp" width="640" height="360" muted loop playsinline preload="none" aria-label="El código de Lena cambia una página web de 1995 y Kraus se asoma a celebrarlo"></video>
+          <p>Lena entra en Nébula, una empresa que hace un navegador, y quedan diez días para que las páginas respondan a los clics. Tu código cambia una página de 1995 delante de todos. Inspirada en cómo nació JavaScript.</p>
           <p><b>Aprendes</b> el DOM, querySelector, clases y estilos, eventos, formularios, y crear y borrar elementos.</p>
-          <p>3 actos, 12 misiones, alrededor de una hora.</p>
-          <a class="boton" href="/diez-dias/">Jugar Diez días</a>
+          <div class="salida"><a class="boton" href="/diez-dias/" data-historia="diez-dias">Jugar</a><p class="avance" data-avance="diez-dias">3 actos, 12 misiones, alrededor de una hora</p></div>
         </article>
       </section>
 
       <section class="tramo" id="la-consulta" data-p="p2">
         <article class="placa t2">
-          <h2>La consulta</h2>
+          <h2><img src="/img/portada/titulo-la-consulta.webp" width="1642" height="360" alt="La consulta" /></h2>
           <p class="donde">Nivel 3. San José, 1974</p>
-          <p>Los datos viven en cintas y tarjetas perforadas, y cada pregunta cuesta un programa nuevo. Un matemático propone guardarlo todo en tablas y preguntar en un idioma casi humano. Nora tiene que demostrarlo antes de que la aerolínea pierda la paciencia. Con SQL de verdad, sin instalar nada.</p>
-          <p><b>Aprendes</b> tablas, SELECT, WHERE, ORDER BY, COUNT, SUM y AVG, GROUP BY, JOIN y UPDATE.</p>
-          <p>3 actos, 12 misiones, alrededor de una hora.</p>
-          <a class="boton" href="/la-consulta/">Jugar La consulta</a>
+          <video class="clip" data-clip="la-consulta" poster="/img/portada/la-consulta.webp" width="640" height="360" muted loop playsinline preload="none" aria-label="Una consulta en el teletipo hace caer las tarjetas que no cumplen la condición"></video>
+          <p>Un hombre saltó de un avión con doscientos mil dólares y nadie sabe quién era. El caso se cierra el 31 de diciembre y solo quedan cuarenta mil tarjetas perforadas. Nora las convierte en tablas y les pregunta.</p>
+          <p><b>Aprendes</b> tablas, SELECT, WHERE, ORDER BY, COUNT, GROUP BY, JOIN y UPDATE, con SQL de verdad.</p>
+          <div class="salida"><a class="boton" href="/la-consulta/" data-historia="la-consulta">Jugar</a><p class="avance" data-avance="la-consulta">3 actos, 12 misiones, alrededor de una hora</p></div>
         </article>
       </section>
 
@@ -192,11 +192,10 @@
         <article class="placa t3">
           <h2>Código Cuervo</h2>
           <p class="donde">Nivel 4. Inglaterra, 1941</p>
-          <p>Iris ganó un concurso de crucigramas y la reclutaron sin decirle para qué. En una mansión del campo llegan mensajes cifrados que esconden la ruta de los convoyes. Descifrarlos a tiempo es cuestión de horas, y de saber trabajar con textos.</p>
-          <div class="juguete"><p id="cable" class="cable" aria-live="polite">ALBA AL SALE CONVOY EL</p><button type="button" id="descifrar">Descifrar</button></div>
-          <p><b>Aprendes</b> a recorrer textos, mayúsculas y búsquedas, objetos como contadores, ordenar, split y join, y funciones que usan funciones.</p>
-          <p>3 actos, 12 misiones, alrededor de una hora.</p>
-          <a class="boton" href="/codigo-cuervo/">Jugar Código Cuervo</a>
+          <video class="clip" data-clip="codigo-cuervo" poster="/img/portada/codigo-cuervo.webp" width="640" height="360" muted loop playsinline preload="none" aria-label="Iris descifra un mensaje letra por letra"></video>
+          <p>Iris ganó un concurso de crucigramas y la reclutaron sin decirle para qué. A una mansión del campo llegan mensajes cifrados que esconden la ruta de los convoyes, y descifrarlos a tiempo es cuestión de horas.</p>
+          <p><b>Aprendes</b> a recorrer textos, contar con objetos, ordenar, split y join, y funciones que usan funciones.</p>
+          <div class="salida"><a class="boton" href="/codigo-cuervo/" data-historia="codigo-cuervo">Jugar</a><p class="avance" data-avance="codigo-cuervo">3 actos, 12 misiones, alrededor de una hora</p></div>
         </article>
       </section>
 
@@ -204,10 +203,10 @@
         <article class="placa t4">
           <h2>Medianoche</h2>
           <p class="donde">Nivel 5. Bogotá, 1999</p>
-          <p>En el Banco Cafetero del Sur los programas guardan el año con dos cifras. Cuando el reloj pase de 99 a 00, el sistema creerá que es 1900. Camilo, el practicante, tiene hasta la medianoche del 31 de diciembre para que nada se rompa.</p>
-          <p><b>Aprendes</b> fechas, split y padStart, años bisiestos, Date, toFixed, try y catch, ordenar y probar el código.</p>
-          <p>3 actos, 12 misiones, alrededor de una hora.</p>
-          <a class="boton" href="/medianoche/">Jugar Medianoche</a>
+          <video class="clip" data-clip="medianoche" poster="/img/portada/medianoche.webp" width="640" height="360" muted loop playsinline preload="none" aria-label="Camilo corrige un programa del banco antes de la medianoche"></video>
+          <p>En el Banco Cafetero del Sur los programas guardan el año con dos cifras: cuando pase de 99 a 00, creerán que es 1900. Camilo, el practicante, tiene hasta la medianoche del 31 de diciembre para que nada se rompa.</p>
+          <p><b>Aprendes</b> fechas, split y padStart, años bisiestos, try y catch, y a probar el código.</p>
+          <div class="salida"><a class="boton" href="/medianoche/" data-historia="medianoche">Jugar</a><p class="avance" data-avance="medianoche">3 actos, 12 misiones, alrededor de una hora</p></div>
         </article>
       </section>
 
