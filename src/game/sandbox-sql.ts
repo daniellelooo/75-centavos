@@ -23,6 +23,11 @@ function sql(): Promise<SqlJsStatic> {
   return engine;
 }
 
+/** Deja cargado el motor: así lo que tarde después es de la consulta y no de la descarga. */
+export async function loadSql(): Promise<void> {
+  await sql();
+}
+
 /** Ejecuta varias sentencias y devuelve la tabla de la última que es una consulta,
  *  aunque no tenga filas (o null si ninguna era una consulta). */
 function lastTable(db: Database, code: string): SqlTable | null {

@@ -12,6 +12,7 @@ function clonable(v: unknown): unknown {
 
 self.onmessage = (ev: MessageEvent<{ code: string; probes: string[] }>) => {
   const { code, probes } = ev.data;
+  (self as unknown as Worker).postMessage("listo"); // ya cargó: desde aquí el tiempo es del código
   const outs = probes.map((probe) => {
     const o = runSandboxed({ code, globals: {}, capture: [], probe });
     return { ...o, values: { __probe: clonable(o.values.__probe) } };

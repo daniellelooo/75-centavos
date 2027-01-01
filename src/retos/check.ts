@@ -5,7 +5,7 @@ import { locateSyntax } from "../game/syntax";
 import { translateError, typoHint, TIMEOUT_ERROR } from "../game/errors";
 import type { Reto } from "./data";
 
-const TIMEOUT_MS = 2000;
+const TIMEOUT_MS = 2000, ARRANQUE_MS = 30_000;
 
 export interface CasoResultado {
   llamada: string;
@@ -55,20 +55,20 @@ const llamada = (r: Reto, args: unknown[]) => `${r.fn}(${args.map(mostrar).join(
 function enWorker(code: string, reto: Reto): Promise<RunOutput[] | null> {
   return new Promise((resolve) => {
     const w = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    const timer = setTimeout(() => {
+    const fin = (outs: RunOutput[] | null) => {
+      clearTimeout(reloj);
       w.terminate();
-      resolve(null);
-    }, TIMEOUT_MS);
-    w.onmessage = (ev: MessageEvent<RunOutput[]>) => {
-      clearTimeout(timer);
-      w.terminate();
-      resolve(ev.data);
+      resolve(outs);
     };
-    w.onerror = () => {
-      clearTimeout(timer);
-      w.terminate();
-      resolve([{ ok: false, logs: [], values: {}, calls: {}, error: { name: "Error", message: "El corrector no pudo arrancar. Recarga la página." } }]);
+    const noArranca = () => fin([{ ok: false, logs: [], values: {}, calls: {}, error: { name: "Error", message: "El corrector no pudo arrancar. Recarga la página." } }]);
+    // el límite cuenta desde que el código empieza a correr; bajar y arrancar el corrector va aparte
+    let reloj = setTimeout(noArranca, ARRANQUE_MS);
+    w.onmessage = (ev: MessageEvent<RunOutput[] | "listo">) => {
+      if (ev.data !== "listo") return fin(ev.data);
+      clearTimeout(reloj);
+      reloj = setTimeout(() => fin(null), TIMEOUT_MS);
     };
+    w.onerror = noArranca;
     w.postMessage({ code, probes: reto.casos.map((c) => probeFor(reto.fn, c.args)) });
   });
 }
