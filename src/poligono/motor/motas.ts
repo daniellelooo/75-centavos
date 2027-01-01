@@ -36,7 +36,7 @@ export function lluvia(x0: number, x1: number, y0: number, y1: number, z0: numbe
 interface Hoja { p: THREE.Vector3; v: THREE.Vector3; r: THREE.Euler; w: THREE.Vector3; t: number; d: number; s: number; quieta: boolean }
 /** Papeles que salen volando y caen al piso: recibos, billetes, tarjetas. */
 export class Papeles extends THREE.Group {
-  private L: Hoja[] = []; private im: THREE.InstancedMesh; private M = new THREE.Matrix4(); private Q = new THREE.Quaternion(); private E = new THREE.Vector3();
+  private L: Hoja[] = []; private im: THREE.InstancedMesh; /** desde dónde se mira una cara: las hojas que pasen por delante no se dibujan */ ojo: V3 | null = null; private M = new THREE.Matrix4(); private Q = new THREE.Quaternion(); private E = new THREE.Vector3();
   constructor(tx: THREE.Texture, w: number, h: number, readonly tope = 120, readonly piso = 0.015) {
     super(); this.im = new THREE.InstancedMesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { tI: { value: tx }, uRes: G.uRes, uSalto: G.uSalto, uEspejo: G.uEspejo, uLuz: G.uLuz }, vertexShader: `${SALTO} uniform vec3 uLuz[8]; varying vec2 vU; varying vec3 vL; void main(){ vec4 p = salta(projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.)); gl_Position = p; vU = uv; vec3 n = normalize(mat3(instanceMatrix) * vec3(0., 0., 1.)); vL = (uLuz[0] * .55 + uLuz[1] * .5 + .25) * (.7 + .3 * abs(n.y)); }`, fragmentShader: "uniform sampler2D tI; varying vec2 vU; varying vec3 vL; void main(){ gl_FragColor = vec4(texture2D(tI, vU).rgb * vL, 1.); }" }), tope); this.im.count = 0; this.im.frustumCulled = false; this.add(this.im);
   }
@@ -45,6 +45,6 @@ export class Papeles extends THREE.Group {
   get hay() { return this.L.length; }
   toca(dt: number) {
     for (const o of this.L) { o.t += dt; if (o.quieta) continue; o.v.multiplyScalar(Math.exp(-1.5 * dt)); o.v.y -= 2.6 * dt; o.p.addScaledVector(o.v, dt); o.p.x += Math.sin(o.t * 5 + o.w.x) * dt * 0.25; o.r.x += o.w.x * dt; o.r.y += o.w.y * dt; o.r.z += o.w.z * dt; if (o.p.y < this.piso) { o.p.y = this.piso + Math.random() * 0.01; o.r.set(-Math.PI / 2, 0, o.r.z); o.quieta = true; } } this.L = this.L.filter((o) => o.t < o.d);
-    this.L.forEach((o, i) => { const f = Math.min(1, (o.d - o.t) * 2) * o.s; this.im.setMatrixAt(i, this.M.compose(o.p, this.Q.setFromEuler(o.r), this.E.set(f, f, f))); }); this.im.count = this.L.length; this.im.instanceMatrix.needsUpdate = true;
+    const e = this.ojo; this.L.forEach((o, i) => { const f = e && Math.hypot(o.p.x - e[0], o.p.y - e[1], o.p.z - e[2]) < 1.6 ? 0 : Math.min(1, (o.d - o.t) * 2) * o.s; this.im.setMatrixAt(i, this.M.compose(o.p, this.Q.setFromEuler(o.r), this.E.set(f, f, f))); }); this.im.count = this.L.length; this.im.instanceMatrix.needsUpdate = true;
   }
 }
