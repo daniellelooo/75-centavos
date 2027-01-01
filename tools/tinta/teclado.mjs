@@ -22,7 +22,7 @@ for (const [id, how] of Object.entries(PLAN)) {
     const s = await st(); if (s.done) break; if (s.beat !== last) { last = s.beat; tried = new Set(); stuck = 0; }
     if (how.letras && s.phase === "anagrama") { for (const ch of how.letras) await hit((f) => f === `Letra ${ch}`); for (let i = 0; i < 12 && !(await st()).done; i++) { await p.waitForTimeout(350); await p.keyboard.press("ArrowRight"); } break; }
     const list = await seen("#capa button.punto"), check = (await seen("#capa button")).find((n) => /^(COMPROBAR|ELEGIR)$/.test(n));
-    if (how.rondas && list.length && how.rondas[round]) { for (const re of how.rondas[round]) for (const n of list.filter((n) => re.test(n)).slice(0, how.uno ? 1 : 99)) if (!(await hit((f) => f === n))) lost = n; if (!(await hit((f) => /^(COMPROBAR|ELEGIR)$/.test(f)))) lost = "COMPROBAR"; round++; await p.waitForTimeout(700); continue; }
+    if (how.rondas && list.length && how.rondas[round]) { for (const re of how.rondas[round]) for (const n of list.filter((n) => re.test(n)).slice(0, how.uno ? 1 : 99)) if (!(await hit((f) => f === n))) lost = n; if (!(await hit((f) => /^(COMPROBAR|ELEGIR)$/.test(f)))) lost = "COMPROBAR"; round++; for (let i = 0; i < 16; i++) { await p.waitForTimeout(300); const z = await st(); if (z.done || z.beat !== s.beat) break; await p.keyboard.press("ArrowRight"); } await p.waitForTimeout(300); continue; }
     const next = (how.rondas ? [] : list).filter((n) => !tried.has(n) && (!how.pulsa || how.pulsa.test(n)))[0];
     if (next) { tried.add(next); if (!(await hit((f) => f === next))) lost = next; await p.waitForTimeout(260); continue; }
     await p.keyboard.press("ArrowRight"); await p.waitForTimeout(260); if (++stuck > 26 && !how.rondas) { tried = new Set(); stuck = 0; } void check;

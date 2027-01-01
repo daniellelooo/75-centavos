@@ -8,6 +8,8 @@ import { applySettings, mountTabs } from "./ui/menu";
 
 await Promise.all(["400 20px 'Courier Prime'", "700 20px 'Courier Prime'"].map((f) => document.fonts.load(f)));
 Object.assign(window, { tintaFps: () => fps.now, tintaComp: () => fps.comp, tintaCost: cost, tintaTune: tune }); boot(); applySettings(); mountMobileGate("La consulta");
+// el texto para buscadores no se ve: que el tabulador no se pare en su enlace
+for (const a of document.querySelectorAll<HTMLElement>(".seo-copy a")) a.tabIndex = -1;
 // los careos y las deducciones llevan contrabajo y chasquidos; donde hay que pensar, el tema baja
 onPhase.add((p) => { if (["careo", "pruebas", "sospecha", "tablero"].includes(p)) sound.music("careo"); else if (["buscar", "predecir", "mapa", "anagrama"].includes(p)) sound.music("trabajo"); });
 const page = params.get("pagina");
