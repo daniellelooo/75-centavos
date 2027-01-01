@@ -62,7 +62,7 @@ export function cubiculo() {
     K.junto(() => { K.mas(bloque(0.05, 0.035, 0.22, { panza: -0.1, r: 0.016 }), COL.morado2, { p: [-0.07, 0.085, 0] }); for (const z of [-0.085, 0.085]) K.mas(bloque(0.062, 0.04, 0.06, { r: 0.018 }), COL.morado2, { p: [-0.07, 0.066, z] }); });
   });
   const lava = new THREE.Group(); { // la lámpara de lava se mueve aparte
-    K.en({ p: [-0.95, 0.745, -0.3] }, () => { K.mas(turned([[0, 0], [0.065, 0], [0.072, 0.01], [0.04, 0.1], [0.046, 0.11], [0, 0.112]], 22), COL.mostaza, {}, { brillo: 1 }); K.mas(turned([[0, 0.33], [0.036, 0.33], [0.024, 0.385], [0, 0.39]], 20), COL.mostaza, {}, { brillo: 1 }); });
+    const q = new Cajon(P, 0); q.mas(turned([[0, 0], [0.065, 0], [0.072, 0.01], [0.04, 0.1], [0.046, 0.11], [0, 0.112]], 22), COL.mostaza, {}, { brillo: 1 }); q.mas(turned([[0, 0.33], [0.036, 0.33], [0.024, 0.385], [0, 0.39]], 20), COL.mostaza, {}, { brillo: 1 }); lava.add(q.hecho());
     const v = new Cajon(luz, 0); v.mas(turned([[0.044, 0.112], [0.056, 0.18], [0.05, 0.26], [0.036, 0.33]], 22), "#ff9d8c"); lava.add(v.hecho(false)); lava.position.set(-0.95, 0.745, -0.3); grupo.add(lava);
     for (let i = 0; i < 4; i++) { const b = new Cajon(luz, 0); b.mas(new THREE.SphereGeometry(0.022 - i * 0.003, 12, 10), "#e3352f"); const g = b.hecho(false); g.userData.f = i * 1.7; lava.add(g); }
   }
