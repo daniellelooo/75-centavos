@@ -91,8 +91,14 @@ export async function toast(small: string, text: string): Promise<void> {
   const t = el("aviso", `<small>${esc(small)}</small>${esc(text)}`); await wait(3200); t.classList.add("fuera"); await wait(500); t.remove();
 }
 
+/** Quien venía pasando líneas con la barra no pulsa sin querer lo que acaba de salir: al principio no se hace caso a la barra
+ *  ni a Enter, y un botón nunca se pulsa por dejarlas apretadas. Devuelve cómo quitarlo. */
+export function gracia(ms = 550): () => void {
+  const t0 = performance.now(), f = (e: KeyboardEvent) => { if ((e.key === " " || e.key === "Enter") && (performance.now() - t0 < ms || (e.repeat && (e.target as HTMLElement).closest?.("button")))) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  addEventListener("keydown", f, true); addEventListener("keyup", f, true); return () => { removeEventListener("keydown", f, true); removeEventListener("keyup", f, true); };
+}
 /** Espera a que se pulse uno de los botones con data-r y devuelve su valor. */
 export const pickButton = (box: HTMLElement): Promise<string> => new Promise((res) => {
-  box.querySelectorAll<HTMLButtonElement>("button[data-r]").forEach((b) => (b.onclick = () => res(b.dataset.r!)));
+  const ya = gracia(); box.querySelectorAll<HTMLButtonElement>("button[data-r]").forEach((b) => (b.onclick = () => { ya(); res(b.dataset.r!); }));
   box.querySelector<HTMLButtonElement>("button[data-r]")?.focus();
 });

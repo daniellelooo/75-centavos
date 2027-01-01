@@ -16,7 +16,7 @@ import { failHtml, passHtml, tropiezo } from "./terminal-report";
 import { ordenar } from "./ordenar";
 import { encontrar, predecir, type Reto } from "./terminal-retos";
 import { settings } from "../../game/settings";
-import { el, esc, LETRA, wait } from "./ui";
+import { el, esc, gracia, LETRA, wait } from "./ui";
 
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Terminal {
@@ -151,7 +151,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
     taller.hidden = keys.hidden = true; box.hidden = false; reto = m.predict ? predecir(box, m) : m.spot ? encontrar(box, m) : ordenar(box, m);
     void reto.done.then(() => { if (!gone) work(); });
   } else work();
-  const wake = setTimeout(() => { scr.classList.add("on"); papers.classList.add("on"); keys.classList.add("on"); if (reto) reto.focus(); else ed.view.focus(); }, 60);
+  let ya = () => {}; const wake = setTimeout(() => { ya = gracia(); scr.classList.add("on"); papers.classList.add("on"); keys.classList.add("on"); if (reto) reto.focus(); else ed.view.focus(); }, 60);
 
   let last = "";
   return {
@@ -177,7 +177,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
       await wait(fast ? 60 : 500); await run();
     },
     destroy() {
-      gone = true; film?.cerrar(); clearTimeout(wake); window.removeEventListener("keydown", key, true);
+      gone = true; film?.cerrar(); clearTimeout(wake); ya(); window.removeEventListener("keydown", key, true);
       for (const e of [scr, papers, keys]) e.classList.remove("on"); scr.classList.add("off");
       setTimeout(() => { ed.view.destroy(); scr.remove(); papers.remove(); keys.remove(); }, 200);
     },

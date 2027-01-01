@@ -34,7 +34,7 @@ const quieta = () => p.evaluate(async () => { const c = window.maqueta.cam.cam.p
 
 /** Resuelve la terminal abierta como lo haría una persona (rápida). */
 const terminal = async () => {
-  const m = await mision(), fallar = ["m2", "m5", "m9", "m13", "m18", "m22", "m27"].includes(m.id); await pausa(350);
+  const m = await mision(), fallar = ["m2", "m5", "m9", "m13", "m18", "m22", "m27"].includes(m.id); await pausa(700);
   if (await p.isVisible(".cristal .reto")) {
     if (m.predict !== undefined) { const ops = await p.$$(".opciones button"); await (fallar ? ops.find((_, i) => i !== 0) ?? ops[0] : await p.$(`.opciones [data-i="${m.predict}"]`)).click(); await p.click(".tras .seguir", { timeout: 6000 }); }
     else if (m.spot !== undefined) { await p.click(`.registro [data-i="${m.spot === 0 ? 1 : 0}"]`); await pausa(200); await p.click(`.registro [data-i="${m.spot}"]`); await p.click(".tras .seguir"); }
