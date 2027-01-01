@@ -166,13 +166,13 @@ export class Page implements Scene {
   private put(p: Panel, l: Line, size: number): Sticker {
     const sp = l.voice ?? "habla", o = { size, weight: 0.13, seed: l.text.length }, max = l.max ?? Math.min(330, Math.max(190, p.w * 0.62)), b = layout(l.text, max, o), words = l.text.split(" ").length;
     const actor = p.d.cast?.find((a) => a.who === l.who), born = now(), mine = p.stickers;
+    const heads: [number, number, number, number][] = (p.d.cast ?? []).map((a) => [p.x + a.x, p.y + a.y - 10 * a.k, 168 * a.k, 205 * a.k]);
     if (l.who === "narrador" || l.who === "maquina") {
       const [w, h] = captionSize(b, size), at = l.at ?? [0, mine.length ? 1 : 0]; let x = Math.max(M - 6, Math.min((this.o.wide ?? VW) - M - w, p.x + at[0] * (p.w - w) + (at[0] < 0.5 ? -8 : 8))); const y = Math.max(M - 8, Math.min(VH - M - h, p.y + at[1] * (p.h - h) + (at[1] < 0.5 ? -7 : 7)));
       if (x + w > this.cam.to + VW - CORNER && y + h > VH - CORNER) x = this.cam.to + VW - CORNER - w;
       const col = l.who === "maquina" ? PAPER : capFill(), txt = l.who === "maquina" ? "`" + l.text + "`" : l.text;
-      return { draw: (c, n) => { caption(c, cut(txt, n), x, y, max, { ...o, color: l.who === "maquina" ? K : capInk() }, col); }, box: [x, y, x + w, y + h], words: l.who === "maquina" ? words : 0, born, done: false, bad: w > p.w + 30 || h > p.h * 0.46 ? 1 : 0 };
+      return { draw: (c, n) => { caption(c, cut(txt, n), x, y, max, { ...o, color: l.who === "maquina" ? K : capInk() }, col); }, box: [x, y, x + w, y + h], words: l.who === "maquina" ? words : 0, born, done: false, bad: w > p.w + 30 || h > p.h * 0.46 || heads.some(([hx, hy, hw, hh]) => Math.hypot(Math.max(0, x - hx, hx - x - w) / hw, Math.max(0, y - hy, hy - y - h) / hh) < 0.6) ? 1 : 0 };
     }
-    const heads: [number, number, number, number][] = (p.d.cast ?? []).map((a) => [p.x + a.x, p.y + a.y - 10 * a.k, 168 * a.k, 205 * a.k]);
     let tail: XY | null = null, src: XY = [p.x + p.w / 2, p.y + p.h / 2];
     if (actor) { src = [p.x + actor.x + (actor.flip ? -44 : 44) * actor.k, p.y + actor.y + 96 * actor.k]; } else if (l.tail) { tail = [p.x + l.tail[0] * p.w, p.y + l.tail[1] * p.h]; src = tail; }
     const last = mine.length ? mine[mine.length - 1].box : null, W = this.o.wide ?? VW;
