@@ -15,6 +15,8 @@ import { canvasTex, MONO, SERIF } from "../engine/textures";
 import { settings } from "../../game/settings";
 import { MENTORS, type MentorKey } from "../../game/mentors";
 import { trainingBefore, type TrainingSet } from "../../game/training";
+import { floja } from "../cebo/datos";
+import { elCebo } from "../cebo/escena";
 import { lasLlaves } from "../llaves/escena";
 import { runDeduction } from "../map/deduce";
 import { runTrace, type MapCtx } from "../map/trace";
@@ -383,6 +385,8 @@ function dress(m: Mission) {
 }
 async function mission(m: Mission) {
   if (!save.briefed) { if (!SKIP) await training(m); await briefing(m); }
+  // antes de fabricar los archivos hay que decidir cómo se llaman
+  if (m.id === "m10" && !DIRECT && !save.decisiones?.cebo) { const d = (save.decisiones ??= {}); await aparte(async (x) => { d.cebo = await elCebo(m.act, x); }); persist(); ambiente(m.act, m.phase); void cut(play, 0); await curtain(false, "", 0.8 * K); }
   await pickup(m);
   const doc = stageOf(m.id).pickup?.doc; if (doc && !paper.visible) carry(doc.title, doc.body);
   let logs: string[] | null = null;
@@ -397,7 +401,7 @@ async function mission(m: Mission) {
   }
   goal(null); await payoff(m, logs);
   if (await llaves(m, "medio")) await curtain(false, "", 0.8 * K);
-  await scene_(m.debrief);
+  await scene_(m.debrief, `${m.id}.debrief`);
   if (await llaves(m, "despues")) { void cut(wide, 0); await curtain(false, "", 0.8 * K); }
   await clue(m);
   save.done += 1; save.briefed = save.picked = false;
@@ -410,7 +414,7 @@ const mapCtx: MapCtx = {
   env, view: (s, up) => { other3D = s; upd3D = up ?? null; }, cut: (s, t) => cam.cut(s, t), screen: (v) => cam.screen(v), shake: (k) => (cam.shake = k),
   talk: (l) => talk(l, { film: false }), curtain: (on, t, s) => curtain(on, t, (s ?? 0.6) * K), wait: lapse, snd, calm: CALM, auto: AUTO,
 };
-const otroCtx: OtroCtx = { ...mapCtx, prisa: () => rush / K, calma: () => (rush = 1) };
+const otroCtx: OtroCtx = { ...mapCtx, prisa: () => rush / K, calma: () => (rush = 1), rayo: (x, y) => { ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), cam.cam); return ray.ray; } };
 /** Una escena lejos del sótano. Empieza y termina con la cortina echada. */
 async function aparte(fn: (c: OtroCtx) => Promise<void>) {
   goal(null); rush = 1; showing = true;
@@ -427,9 +431,11 @@ let other3D: THREE.Scene | null = null, upd3D: ((dt: number, t: number) => void)
 async function finale(act: number) {
   const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0, vista = false;
   if (d) { await scene_(d.intro); penalty = await runDeduction(act, world, mapCtx); await talk(d.outro, { film: false }); }
-  // lo que pasó con las llaves cambia el tiempo que aguanta en línea
-  const ll = save.decisiones?.llaves?.[act];
-  if (ll && act !== 5 && (ll.corte || (!ll.fugas.length && !ll.saltada))) { penalty += ll.corte ? 15000 : -8000; await talk([{ who: "ruth", text: ll.corte ? "Con tanto ruido anda nervioso. Hoy colgará antes." : "Sigue peleando con la línea. Hoy tardará más en colgar." }], { film: false }); }
+  // lo que pasó con las llaves y con el cebo cambia el tiempo que aguanta en línea; de las dos cosas, se dice una
+  const ll = save.decisiones?.llaves?.[act], cebo = act === 2 ? save.decisiones?.cebo ?? [] : [], sosa = floja(cebo), limpia = !!ll && !ll.fugas.length && !ll.saltada && !ll.corte;
+  const aviso = act === 5 ? "" : ll?.corte ? "Con tanto ruido anda nervioso. Hoy colgará antes." : sosa ? `${sosa.pega} Hoy colgará antes.` : cebo.length ? "Lleva una hora con tus carpetas. Hoy tardará más en colgar." : limpia ? "Sigue peleando con la línea. Hoy tardará más en colgar." : "";
+  if (act !== 5) penalty += (ll?.corte ? 15000 : limpia ? -8000 : 0) + (sosa ? 8000 * cebo.filter((t) => floja([t])).length : cebo.length ? -6000 : 0);
+  if (aviso) await talk([{ who: "ruth", text: aviso }], { film: false });
   for (;;) {
     await curtain(true, "", 0.7 * K); ambiente(act, "mapa");
     const r = await runTrace(act, penalty, mapCtx), old = save.trace?.[act];
@@ -437,7 +443,7 @@ async function finale(act: number) {
     if (act === 5 && !vista) { vista = true; await aparte((x) => redada(x, save.decisiones)); }
     if (!old || r.hops > old.hops || (r.hops === old.hops && r.left > old.left)) (save.trace ??= {})[act] = { hops: r.hops, total: r.total, left: r.left, errors: r.errors };
     // la conversación, ya de vuelta en el sótano
-    await curtain(false, "", 0.7 * K); await scene_(f.dialog);
+    await curtain(false, "", 0.7 * K); await scene_(f.dialog, `final${act}.dialogo`);
     if (act === 6) { await aparte(elSobre); await curtain(false, "", 1.2 * K); }
     if (f.epilogue) { void cut(wide, 4); await lapse(1500); await talk(f.epilogue, { film: false }); }
     save.actComplete = true; persist(); void cut(wide, 2.5); goal(null);
@@ -462,6 +468,7 @@ export async function run(): Promise<void> {
       if (r === "cuaderno") { await notebook(); continue; }
       if (r === "nueva") { if (!(await confirmBox("Empezar de nuevo", "Se borra la partida guardada en este navegador: misiones, pistas y código escrito.", "Borrar y empezar"))) continue; resetSave(); }
     } else if (AUTO) await cover(true);
+    if (CEBO) { await aparte(async (x) => console.info("cebo", JSON.stringify(((save.decisiones ??= {}).cebo = await elCebo(2, x))))); await curtain(false, "", K); }
     if (LLAVES) { await aparte(async (x) => console.info("llaves", JSON.stringify(await lasLlaves(+LLAVES!, x)))); await curtain(false, "", K); }
     if (OTRO) { await aparte(OTRO === "redada" ? (x) => redada(x, save.decisiones) : OTRO === "sobre" ? elSobre : (x) => otroLado(+OTRO!, x, save.decisiones)); await curtain(false, "", K); }
     break;

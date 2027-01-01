@@ -8,13 +8,14 @@ import type { Shot } from "../game/contracts";
 import { V } from "../game/camera";
 import type { MapCtx } from "../map/trace";
 import { ambiente } from "../audio/sound";
+import { buena, carpeta } from "../cebo/datos";
 import { el, pressAdvance, say } from "../ui/ui";
 import { cuarto, type Cuarto, type Visita } from "./cuarto";
 import { fachada, type Fachada, type Noche } from "./fachada";
 import { sobre } from "./sobre";
 
 /** Lo del mapa y, además, a qué velocidad corre la escena (sube mientras el jugador la acelera). */
-export interface OtroCtx extends MapCtx { prisa(): number; /** Vuelve al paso normal. */ calma(): void }
+export interface OtroCtx extends MapCtx { prisa(): number; /** Vuelve al paso normal. */ calma(): void; /** Por dónde mira un píxel de la pantalla. */ rayo(x: number, y: number): THREE.Ray }
 /** Lo que el jugador decidió o hizo antes, y aquí se nota. */
 export type Decisiones = NonNullable<SaveData["decisiones"]>;
 
@@ -81,6 +82,8 @@ interface Rodaje {
 async function lee(r: Rodaje, fn: () => Promise<void>) { r.Q.el.root.visible = r.Q.silla.visible = false; r.toma("cuarto", r.Q.planos.pantalla, cerca(r.Q.planos.pantalla, 0.1), 9); await fn(); r.Q.el.root.visible = r.Q.silla.visible = true; }
 
 /** Cómo fue la noche de las llaves de ese acto, si se jugó. */
+/** Lo que se cuela de la noche del cebo: qué compró quien pagó y qué le sobró a él. */
+const mordida = (d: Decisiones) => { const l = (d.cebo ?? []).map((t) => carpeta(t)).filter((x) => !!x); return { mala: l.find((x) => !buena(x)) ?? null, falla: (l.find(buena) ?? l[0])?.falla ?? "En la página nueve hay un satélite que no existe." }; };
 const jugadas = (d: Decisiones, acto: number) => { const l = d.llaves?.[acto]; return l && !l.saltada ? l : null; };
 
 // ------------------------------------------------------------------ agosto: la factura
@@ -104,7 +107,7 @@ const noviembre = async (r: Rodaje, d: Decisiones) => {
   Q.pantalla(["SDINET", "", "misiles.txt", "satelites.txt", "presupuesto.txt", "", "> "]);
   r.toma("calle", CALLE, { ...CALLE, pos: V(-0.6, 8.6, 29), look: V(-1.4, 7, 0) }, 9); void c.curtain(false, "", 1.3); await r.espera(2);
   await r.di("narrador", "Allí ya nieva. Él lleva semanas leyendo lo que escribió Sam.");
-  r.toma("cuarto", P.papel, cerca(P.papel, 0.08), 7); c.snd.papel(); await r.espera(0.5); for (let i = 0; i < 6; i++) { if (c.prisa() < 3) c.snd.lapiz(); await r.tween(0.44, (k) => (Q.subraya = (i + k) / 6)); } await r.di("narrador", "No hay una sola palabra cierta. Él lo subraya todo.");
+  r.toma("cuarto", P.papel, cerca(P.papel, 0.08), 7); c.snd.papel(); await r.espera(0.5); for (let i = 0; i < 6; i++) { if (c.prisa() < 3) c.snd.lapiz(); await r.tween(0.44, (k) => (Q.subraya = (i + k) / 6)); } await r.di("narrador", `No hay una sola palabra cierta. Él lo subraya todo.${mordida(d).mala?.subraya ?? ""}`);
   r.toma("cuarto", P.nuca, cerca(P.nuca, 0.12), 12); await r.descuelga();
   await r.di("comprador", "¿Es bueno?"); await r.di("el", "Es lo mejor que he encontrado.");
   if (claves) { await r.di("comprador", "¿Y las claves?"); await r.di("el", claves.fugas.length ? "Una funciona." : "Llegaron rotas. Esa línea tiene ruido."); await r.di("comprador", claves.fugas.length ? "Mil marcos." : "Entonces, mil marcos. Ni uno más."); }
@@ -132,7 +135,7 @@ const ultimaNoche = async (r: Rodaje, d: Decisiones) => {
   r.toma("cuarto", P.telefono, cerca(P.telefono, 0.12), 9); await r.espera(0.5); await r.cuelga("colgado"); await r.espera(1.1); await r.timbra(2);
   r.toma("cuarto", P.nuca, cerca(P.nuca, 0.12), 14); await r.descuelga();
   await r.di("el", "¿Greta?"); if (nodos) await r.di("comprador", nodos.fugas.length ? "La lista de nodos era buena. Lo demás, no." : "La lista de nodos llegó podrida. Y lo demás es peor.");
-  await r.di("comprador", "En la página nueve hay un satélite que no existe."); await r.di("el", "Yo solo copio lo que hay."); await r.di("comprador", "Entonces alguien te está escribiendo las páginas.");
+  await r.di("comprador", mordida(d).falla); await r.di("el", "Yo solo copio lo que hay."); await r.di("comprador", "Entonces alguien te está escribiendo las páginas.");
   c.snd.ficha(); await r.cuelga("acoplado");
   r.toma("cuarto", P.cenicero, cerca(P.cenicero, 0.12), 6); await r.espera(2.2);
   r.toma("cuarto", P.general, cerca(P.general, 0.12), 8); Q.el.typing = true; await r.di("narrador", "Podría apagarlo todo y bajar a la calle. Vuelve a conectarse."); fiesta = false; await r.espera(0.5);

@@ -235,6 +235,8 @@ export const snd = {
   cohete: () => { const g = rnd(0.5, 1); hiss(180, 0.7, 1.1, 0.3 * g, 0, 60, null, 0.012); tone(66, 0.55, 0.15 * g, "sine", 0, 33, null, 0.006); for (let i = 0; i < 12; i++) hiss(rnd(1700, 3600), 3, 0.03, rnd(0.008, 0.035) * g, 0.25 + rnd(0, 0.8)); },
   /** Señal de comunicando, tal como suena en el auricular. */
   ocupado: () => { tone(425, 0.48, 0.05, "sine", 0, 425, null, 0.012); tone(850, 0.48, 0.008, "sine", 0, 850, null, 0.012); },
+  /** Sello de madera contra papel y mesa. */
+  sello: () => { tone(150, 0.13, 0.34, "sine", 0, 52, null, 0.002); tone(310, 0.05, 0.1, "triangle", 0, 140, null, 0.002); hiss(900, 0.9, 0.05, 0.3, 0, 380); hiss(2600, 1.2, 0.02, 0.12); hiss(1900, 2, 0.05, 0.05, 0.1, 2700); },
   lapiz: () => { hiss(2500, 1.5, 0.3, 0.075, 0, 3300, null, 0.06); },
   gato: () => { for (let i = 0; i < 16; i++) { hiss(i < 8 ? 140 : 115, 2, 0.055, 0.32, i * 0.052); tone(i < 8 ? 52 : 46, 0.05, 0.05, "sine", i * 0.052); } },
 };
