@@ -22,7 +22,9 @@ let opened = false, back: Element | null = null;
 export const menuOpen = () => opened;
 /** Abre una hoja encima de todo y deja lo de abajo quieto. */
 export function open(make: () => void) { if (!opened) { opened = true; back = document.activeElement; block(true); sound.muffle(true); } sound.sfx("papel"); make(); }
-export function close() { if (!opened) return; opened = false; overlay(null); block(false); sound.muffle(false); sound.sfx("papel"); (back as HTMLElement | null)?.focus?.({ preventScroll: true }); }
+export function close() { if (!opened) return; opened = false; overlay(null); block(false); sound.muffle(false); sound.sfx("papel"); home()?.focus({ preventScroll: true }); }
+/** Adónde vuelve el cursor: a lo que se tocaba o, si se abrió con la pestaña o sin nada elegido, al papel. */
+const home = () => { const b = back as HTMLElement | null, lost = !b || b === document.body || !b.isConnected || tabs.contains(b); return lost ? document.querySelector<HTMLElement>(".cm-content[contenteditable=true]") ?? b : b; };
 
 const actNow = () => { const n = Math.min(story.data.done, MISSIONS.length - 1); return CONTENT.acts[MISSIONS[n].act - 1]; };
 function progress(c: Ctx, x: number, y: number) { MISSIONS.forEach((m, i) => { const X = x + i * 53 + (m.act - 1) * 12, on = i < story.data.done; poly(c, on ? PAPER : K, [[X + 7, y], [X + 46, y], [X + 46, y + 25], [X, y + 25], [X, y + 7]]); c.strokeStyle = on ? K : PAPER; c.lineWidth = 2.5; c.stroke(new Path2D(`M${X + 7} ${y}H${X + 46}V${y + 25}H${X}V${y + 7}Z`)); if (on) { c.fillStyle = K; for (let j = 0; j < 7; j++) c.fillRect(X + 7 + j * 5, y + 7 + ((i * 7 + j * 5) % 4) * 4, 2.6, 3.6); } }); }
@@ -80,5 +82,5 @@ export function mountTabs() {
   tabs.className = "pestanas-fijas"; const mk = (t: string, label: string, f: () => void) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-label", label); b.addEventListener("click", (e) => { e.stopPropagation(); f(); }); tabs.append(b); return b; };
   const sk = mk("SALTAR ESCENA", "Saltar esta escena", () => { sound.sfx("papel"); skipScene(); }), ps = mk("PAUSA", "Pausa, libreta y opciones (Escape)", () => open(pause)); let hide = 0; const wake = () => { tabs.classList.add("asoma"); clearTimeout(hide); hide = window.setTimeout(() => { if (!tabs.matches(":hover, :focus-within")) tabs.classList.remove("asoma"); }, 2600); };
   window.addEventListener("pointermove", wake); tabs.addEventListener("focusin", wake); onPhase.add((p) => { const cover = p === "portada"; tabs.hidden = cover; sk.hidden = p !== "historia"; }); void ps;
-  window.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; if (opened) { e.preventDefault(); close(); return; } if (tabs.hidden || document.activeElement?.closest(".cm-editor")) return; e.preventDefault(); open(pause); });
+  window.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; /* en el papel, la primera solo saca el cursor (así el tabulador llega a los botones) y asoma la pestaña */ if (e.defaultPrevented) { wake(); return; } if (opened) { e.preventDefault(); close(); return; } if (tabs.hidden || document.activeElement?.closest(".cm-editor")) return; e.preventDefault(); open(pause); });
 }

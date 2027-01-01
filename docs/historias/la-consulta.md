@@ -101,7 +101,8 @@ La interfaz también es cómic y teletipo: fichas, cartelas, libreta de taquigra
 ## Herramientas (`tools/tinta/`)
 `play` la juega sola y avisa de errores; `mano` escribe las consultas tecla a tecla, con fallos; `fallos` lanza 180 consultas
 equivocadas y enseña qué contesta cada una; `teclado` resuelve los acertijos sin ratón; `recarga` cierra a medias y comprueba
-adónde se vuelve; `fps` mide cuadros y coste; `letra` busca textos por debajo de 14 px; `paginas` hace hojas de contacto;
+adónde se vuelve; `menus` abre pausa, libreta y opciones en cada clase de página y mira que todo siga donde estaba; `fps` mide cuadros y coste; `letra` busca textos por debajo de 14 px; `paginas` hace hojas de contacto
+(`LETRA=1.28` con la letra enorme);
 `piezas` y `clip` sacan la imagen social, la lámina y el clip de la portada; `dura`, `sonido`, `foto` y `tira`, lo que dicen.
 
 ## De dónde sale «Lo que pasó de verdad»
