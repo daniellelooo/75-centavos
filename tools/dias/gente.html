@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#ffc79c;display:flex;flex-wrap:wrap}canvas{width:25vw;height:25vw}</style><body><script type="module">
+// Banco del reparto: ?fila=animo|gesto&quien=wes
+import "@fontsource/righteous";
+import { pinta, POSTURA } from "/src/dias/gente/reparto.ts";
+const Q = new URLSearchParams(location.search), A = Q.get("quien")?.split(",") ?? ["wes", "kraus", "dot", "grant"], an = Q.get("animo")?.split(",") ?? ["normal"], ge = Q.get("gesto")?.split(",") ?? [""], bo = (Q.get("boca") ?? "0").split(",").map(Number), n = Math.max(A.length, an.length, ge.length, bo.length);
+await document.fonts.load("20px Righteous");
+for (let i = 0; i < n; i++) { const c = document.createElement("canvas"); c.width = c.height = 1000; document.body.append(c); const x = c.getContext("2d"), q = { ...POSTURA, animo: an[i % an.length], gesto: ge[i % ge.length], boca: bo[i % bo.length], g: 1, giro: +(Q.get("giro") ?? 0), sube: +(Q.get("sube") ?? 0), t: 0.7 }, w = A[i % A.length]; pinta(x, w, q); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#6a3fb0"; x.fillRect(0, 820, 1000, 40); x.fillStyle = "#17a99e"; x.fillRect(0, 860, 1000, 140); const d = document.createElement("canvas"); d.width = d.height = 1000; pinta(d.getContext("2d"), w, q, "delante"); x.drawImage(d, 0, 0); }
+</script>
