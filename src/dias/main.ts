@@ -1,5 +1,6 @@
 // Arranque de Diez días: fuentes, partida, portada, opciones y la fila de los doce días.
 import "@fontsource/chango/latin-400.css"; import "@fontsource/righteous/latin-400.css"; import "@fontsource/patrick-hand/latin-400.css"; import "@fontsource/patrick-hand/latin-ext-400.css"; import "@fontsource/shrikhand/latin-400.css"; import "@fontsource/anonymous-pro/latin-400.css"; import "@fontsource/anonymous-pro/latin-700.css";
+import { empieza } from "../shared/conteo";
 import { mountMobileGate } from "../shared/mobile-gate";
 import { CONTENT } from "../stories/diez-dias/content";
 import { StoryState } from "../story/state";
@@ -45,7 +46,7 @@ async function arranca() {
   const G = j.o.gente, M0 = CONTENT.missions[Math.min(N - 1, d.done)]; j.donde = "portada"; j.o.cam.actual = { ...SITIOS.portada, p: SITIOS.portada.p.clone() }; j.o.cub.lava.visible = false; j.hoja.pon(M0, Math.min(N - 1, d.done), 0, ""); document.body.classList.add("listo"); void j.pc.pon(j.paginaDe(0)); j.pc.nav.coloca(150, 30, 700, 660); j.pc.nav.abre(); j.pc.esc.hora("9:10"); j.escena = true; void espera(0.9).then(async () => { if (!document.querySelector(".portada")) return; await G.wes.asoma(-0.06); G.wes.animo("alegre"); await espera(0.5); if (!document.querySelector(".portada")) return; await G.kraus.asoma(0.48); G.kraus.animo("alegre"); G.kraus.gesto("celebra"); await espera(2.4); G.kraus.gesto(""); });
   await Promise.race([nube, espera(1.4)]); const hay = d.introSeen || d.done > 0;
   const q = await U.portada(hay, hay && d.finished ? "Terminaste la demo. La oficina sigue abierta." : hay ? `${d.done} de ${N} trabajos hechos. ${d.done < N ? `Sigue: ${CONTENT.missions[Math.min(N - 1, d.done)].title}` : ""}` : "California, 1995. Las páginas de internet no se mueven. Tienes diez días para cambiarlo, escribiendo código de verdad."); despierta(); sonido("empieza"); j.o.cub.lava.visible = true; for (const p of Object.values(G)) void p.baja(true);
-  if (q === "nueva") st.reset(); await nube;
+  if (q === "nueva") st.reset(); await nube; empieza(st.id, d.done);
   if (!d.introSeen) { suenaTema("oficina"); await j.va("pc", 1.5); await j.habla(CONTENT.intro.slice(0, 1), {}); void j.va("silla", 2.2).then(() => G.wes.pasa(-1.7, 1.7, 0.9)); await espera(1.5); await j.habla(CONTENT.intro.slice(1), {}); d.introSeen = true; st.write(); }
   if (!d.finished) { for (let i = Math.max(0, d.done - (j.extra().pend ? 1 : 0)); i < N; i++) await j.dia(i); await final(j); }
   for (;;) await libre();

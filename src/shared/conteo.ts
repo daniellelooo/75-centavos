@@ -23,12 +23,19 @@ function avisa(juego: string, h: string): void {
   try { if (!navigator.sendBeacon?.("/api/pasos", new Blob([cuerpo], { type: "application/json" }))) void fetch("/api/pasos", { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: cuerpo }).catch(() => undefined); } catch { /* si no se puede avisar, no pasa nada */ }
 }
 
+/** Se llama al pulsar «Empezar» o «Continuar», con las misiones que ya lleva la partida. Abrir la portada y cerrarla no es empezar. */
+export function empieza(juego: string, hechas = 0): void {
+  if (!(juego in MISIONES)) return;
+  const e = lee(), u = (e.j[juego] ??= {}); if (u.n !== undefined) return;
+  u.n = hechas; if (guarda(e) && hechas === 0) avisa(juego, "empieza");
+}
 /** Se llama cada vez que se guarda la partida. Solo cuenta lo que se gana aquí, misión a misión: una partida que llega de la
  *  cuenta o de antes del conteo es el punto de partida, y empezar de nuevo no suma otra vez. */
 export function avanza(juego: string, hechas: number, termino = false): void {
   if (!(juego in MISIONES)) return;
   const e = lee(), u = (e.j[juego] ??= {}), antes = u.n, avisos: string[] = [];
-  if (antes === undefined) { u.n = hechas; if (hechas <= 1) { avisos.push("empieza"); if (hechas === 1) avisos.push("m1"); } else if (termino) u.f = true; }
+  if (antes === undefined && !hechas) return; // todavía está en la portada
+  if (antes === undefined) { u.n = hechas; if (hechas === 1) avisos.push("empieza", "m1"); else if (termino) u.f = true; }
   else if (hechas === antes + 1) { u.n = hechas; avisos.push(`m${hechas}`); }
   else if (hechas > antes) { u.n = hechas; if (termino) u.f = true; }
   if (termino && !u.f) { u.f = true; avisos.push("fin"); }

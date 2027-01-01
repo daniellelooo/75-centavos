@@ -19,19 +19,22 @@ describe("el aviso del navegador", () => {
   const hitos = () => enviados.map((s) => (JSON.parse(s) as { h: string }).h);
 
   it("avisa al empezar y una vez por misión, sin nada más", async () => {
-    const { avanza } = await conteo(); avanza("75-centavos", 0); avanza("75-centavos", 0); avanza("75-centavos", 1); avanza("75-centavos", 1); avanza("75-centavos", 2);
+    const { avanza, empieza } = await conteo(); empieza("75-centavos"); empieza("75-centavos"); avanza("75-centavos", 0); avanza("75-centavos", 1); avanza("75-centavos", 1); avanza("75-centavos", 2);
     expect(enviados).toEqual(['{"j":"75-centavos","h":"empieza"}', '{"j":"75-centavos","h":"m1"}', '{"j":"75-centavos","h":"m2"}']);
   });
-  it("empezar de nuevo no suma otra vez", async () => { const { avanza } = await conteo(); for (const n of [0, 1, 2, 0, 1, 2, 3]) avanza("medianoche", n); expect(hitos()).toEqual(["empieza", "m1", "m2", "m3"]); });
+  it("abrir la portada y cerrarla no es empezar", async () => { const { avanza } = await conteo(); avanza("diez-dias", 0); avanza("diez-dias", 0); expect(enviados).toEqual([]); expect(baul).toEqual({}); });
+  it("si un juego olvida avisar que empezó, se sabe al pasar la primera", async () => { const { avanza } = await conteo(); avanza("diez-dias", 0); avanza("diez-dias", 1); expect(hitos()).toEqual(["empieza", "m1"]); });
+  it("continuar una partida de antes no es empezar", async () => { const { avanza, empieza } = await conteo(); empieza("medianoche", 4); avanza("medianoche", 5); expect(hitos()).toEqual(["m5"]); });
+  it("empezar de nuevo no suma otra vez", async () => { const { avanza, empieza } = await conteo(); for (const n of [0, 1, 2, 0, 1, 2, 3]) { if (!n) empieza("medianoche"); avanza("medianoche", n); } expect(hitos()).toEqual(["empieza", "m1", "m2", "m3"]); });
   it("una partida que llega de otro lado es el punto de partida", async () => { const { avanza } = await conteo(); avanza("la-consulta", 7); avanza("la-consulta", 8); expect(hitos()).toEqual(["m8"]); });
-  it("una partida terminada que baja de la cuenta no cuenta como final", async () => { const { avanza } = await conteo(); avanza("la-consulta", 0); avanza("la-consulta", 12, true); avanza("la-consulta", 12, true); expect(hitos()).toEqual(["empieza"]); });
-  it("el final se avisa una vez", async () => { const { avanza } = await conteo(); for (let n = 0; n <= 12; n++) avanza("diez-dias", n); avanza("diez-dias", 12, true); avanza("diez-dias", 12, true); expect(hitos().filter((h) => h === "fin")).toHaveLength(1); expect(hitos()).toHaveLength(14); });
+  it("una partida terminada que baja de la cuenta no cuenta como final", async () => { const { avanza, empieza } = await conteo(); empieza("la-consulta"); avanza("la-consulta", 12, true); avanza("la-consulta", 12, true); expect(hitos()).toEqual(["empieza"]); });
+  it("el final se avisa una vez", async () => { const { avanza, empieza } = await conteo(); empieza("diez-dias"); for (let n = 0; n <= 12; n++) avanza("diez-dias", n); avanza("diez-dias", 12, true); avanza("diez-dias", 12, true); expect(hitos().filter((h) => h === "fin")).toHaveLength(1); expect(hitos()).toHaveLength(14); });
   it("el teléfono se avisa una vez por juego", async () => { const { desdeTelefono } = await conteo(); desdeTelefono("75-centavos"); desdeTelefono("75-centavos"); desdeTelefono("otra-cosa"); expect(hitos()).toEqual(["telefono"]); });
   it("no avisa en local, ni apagado, ni si el navegador pide que no", async () => {
-    const c = await conteo(); c.ponConteo(false); c.avanza("medianoche", 0); expect(c.cuenta()).toBe(false); c.ponConteo(true); nav.globalPrivacyControl = true; c.avanza("medianoche", 1); nav.globalPrivacyControl = false; nav.doNotTrack = "1"; c.avanza("medianoche", 2); nav.doNotTrack = null;
+    const c = await conteo(); c.ponConteo(false); c.empieza("medianoche"); expect(c.cuenta()).toBe(false); c.ponConteo(true); nav.globalPrivacyControl = true; c.avanza("medianoche", 1); nav.globalPrivacyControl = false; nav.doNotTrack = "1"; c.avanza("medianoche", 2); nav.doNotTrack = null;
     vi.stubGlobal("location", { hostname: "localhost" }); c.avanza("medianoche", 3); expect(enviados).toEqual([]);
   });
-  it("sin dónde recordar, no cuenta", async () => { vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => { throw new Error("lleno"); } }); const { avanza } = await conteo(); avanza("medianoche", 0); avanza("medianoche", 0); expect(enviados).toEqual([]); });
+  it("sin dónde recordar, no cuenta", async () => { vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => { throw new Error("lleno"); } }); const { avanza, empieza } = await conteo(); empieza("medianoche"); empieza("medianoche"); avanza("medianoche", 1); expect(enviados).toEqual([]); });
   it("sabe cuántas misiones tiene cada juego", async () => {
     const { MISIONES } = await conteo(); expect(MISIONES["75-centavos"]).toBe(MISSIONS.length);
     for (const id of ["diez-dias", "la-consulta", "codigo-cuervo", "medianoche"]) expect(MISIONES[id], id).toBe(((await import(`../src/stories/${id}/content.ts`)) as { CONTENT: { missions: unknown[] } }).CONTENT.missions.length);
