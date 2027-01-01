@@ -1,7 +1,9 @@
 // Frases sueltas de Ruth, de Kessler y de la ventana: las mismas del juego actual (LabScene.ts).
 import type { Line, Mission } from "../../game/types";
 
-export function chatter(who: "ruth" | "kessler", m: Mission | undefined): Line {
+import { ecos, recuerdos } from "./respuestas";
+
+export function chatter(who: "ruth" | "kessler", m: Mission | undefined, r?: Record<string, number>): Line {
   const act = m?.act ?? 7;
   const pick = (opts: string[]) => opts[Math.floor(Math.random() * opts.length)];
   if (who === "ruth" && m && m.giver !== "ruth")
@@ -24,8 +26,8 @@ export function chatter(who: "ruth" | "kessler", m: Mission | undefined): Line {
     6: ["Me han pedido una charla sobre seguridad informática. A mí.", "Gracias, Sam. Lo digo una vez y no lo repito."],
     7: ["La puerta de mi despacho está abierta. Literalmente: se rompió el pestillo."],
   };
-  const pool = (who === "ruth" ? RUTH : KESSLER)[Math.min(act, 7)];
-  return { who, text: pick(pool) };
+  const mios = recuerdos(who, m, r), pool = (who === "ruth" ? RUTH : KESSLER)[Math.min(act, 7)];
+  return ecos("pasillo", [{ who, text: pick(mios.length && Math.random() < 0.5 ? mios : pool) }], act > 1 && act < 7 ? r : undefined)[0];
 }
 
 /** Lo que ve Sam por la ventana según el mes del acto. */

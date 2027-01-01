@@ -24,6 +24,7 @@ import { elSobre, enEscena, otroLado, type OtroCtx, redada, saltaEscena } from "
 import { buildWorld, SCREEN, type World } from "../set/basement";
 import { buildHouse } from "../set/houses";
 import { Nav } from "../set/nav";
+import { elige } from "../ui/elige";
 import { confirmBox, cover, endCard, notebook, pauseMenu } from "../ui/menus";
 import { openTerminal, type Terminal } from "../ui/terminal";
 import { actCard, balloon, balloons, curtain, goal, isTalking, pressAdvance, say, showTag, toast, wait } from "../ui/ui";
@@ -32,7 +33,8 @@ import { chatter, windowLine } from "./charla";
 import type { Ctx, P2, Shot, V3, Who } from "./contracts";
 import { FINALES } from "./finales";
 import { MENTOR_TALK } from "./mentor-lines";
-import { AUTO, DIRECT, LLAVES, OTRO, persist, save, TEST } from "./progress";
+import { AUTO, CEBO, DIRECT, LLAVES, OTRO, persist, save, TEST } from "./progress";
+import { ecos, PREGUNTAS } from "./respuestas";
 import { VIGNETTES } from "./vignettes";
 
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -155,10 +157,20 @@ async function talk(lines: Line[], o: { film?: boolean; gesture?: Figure["gestur
     if (w) last = w; first = false;
   }
 }
+/** Un diálogo con lo que se nota de lo ya contestado y, si toca, con una respuesta a elegir en medio. */
+async function charla(clave: string, lines: Line[], o: { film?: boolean } = {}): Promise<void> {
+  const l = ecos(clave, lines, save.decisiones?.respuestas), q = PREGUNTAS[clave]; if (!q) return talk(l, o);
+  const hasta = Math.min(q.tras, l.length), antes = [...l.slice(0, hasta), ...(q.antes ?? [])], resto = l.slice(hasta + q.quita); let i = save.decisiones?.respuestas?.[q.id];
+  if (i !== undefined) return talk([...antes, q.opciones[i].dice, ...q.opciones[i].replica, ...resto], o);
+  await talk(antes, o); const s = figs.sam; void cut(single(s), o.film === false ? 0.6 : 0);
+  i = await elige(q.opciones.map((x) => x.dice.text), AUTO, (on) => { s.mood = (on ? q.opciones[i ?? 0].dice.mood ?? "normal" : "normal") as Mood; s.speaking = on; });
+  const d = (save.decisiones ??= {}); (d.respuestas ??= {})[q.id] = i; if (q.id === "frase") d.frase = q.opciones[i].dice.text; persist();
+  const r = q.opciones[i].replica, w = r[0].who; if (isWho(w) && figs[w].root.visible) void cut(single(figs[w]), 0); await talk([...r, ...resto], o);
+}
 /** Junta a Sam con quienes hablan en esas líneas (entrando por la puerta si no estaban) y habla. */
-async function scene_(lines: Line[], spots?: Partial<Record<Who, P2>>): Promise<void> {
-  const cast = [...new Set<Who>(["sam", ...lines.map((l) => l.who).filter(isWho)])];
-  const base = { sam: [-1.45, -0.55], ruth: [-0.35, -0.95], kessler: cast.includes("ruth") ? [0.75, -0.35] : [-0.25, -0.75], margarita: [-0.35, -0.95], gus: [-0.35, -0.95], rochy: [-0.35, -0.95], ...spots } as Record<Who, P2>;
+async function scene_(lines: Line[], clave = ""): Promise<void> {
+  const cast = [...new Set<Who>(["sam", ...[...lines, ...(PREGUNTAS[clave]?.antes ?? [])].map((l) => l.who).filter(isWho)])];
+  const base = { sam: [-1.45, -0.55], ruth: [-0.35, -0.95], kessler: cast.includes("ruth") ? [0.75, -0.35] : [-0.25, -0.75], margarita: [-0.35, -0.95], gus: [-0.35, -0.95], rochy: [-0.35, -0.95] } as Record<Who, P2>;
   const late = cast.filter((w) => !figs[w].root.visible);
   for (const w of cast) if (!late.includes(w)) put(w, base[w], figs[w].heading);
   gather(cast.filter((w) => !late.includes(w)).map((w) => figs[w])); for (const w of cast) snap(figs[w]);
@@ -168,7 +180,7 @@ async function scene_(lines: Line[], spots?: Partial<Record<Who, P2>>): Promise<
     gather(cast.map((w) => figs[w]));
   }
   void cut(cast.length > 1 ? group(cast.map((w) => figs[w])) : single(figs.sam), 0); for (const w of cast) snap(figs[w]);
-  await lapse(450); await talk(lines);
+  await lapse(450); await charla(clave, lines);
 }
 
 // ------------------------------------------------------------------ andar libre
@@ -204,7 +216,7 @@ function carry(title: string, body: string) {
 const other = (m: Mission): Who => (m.giver === "kessler" ? "kessler" : "ruth");
 async function chat(id: string, m: Mission, ask?: Line[]) {
   const f = figs[id as Who]; gather([figs.sam, f]); void cut(twoShot(figs.sam, f), 0.8); await lapse(500);
-  await talk(ask ?? [chatter(id as "ruth" | "kessler", m)], { film: false });
+  await talk(ask ?? [chatter(id as "ruth" | "kessler", m, save.decisiones?.respuestas)], { film: false });
   figs.sam.lookAt = f.lookAt = null; void cut(play, 0.9);
 }
 /** Lo que siempre se puede mirar aunque no toque: la ventana y los compañeros. */
@@ -224,7 +236,7 @@ async function briefing(m: Mission) {
     for (;;) { const id = await roam(() => [optSpot("terminal", true), ...extras()]); if (id === "terminal") break; await extra(id, m); }
     goal(null); face(figs.sam, SCREEN.x, SCREEN.z); void closeUp("terminal", 1); await lapse(500);
     if (figs.ruth.root.visible) { figs.ruth.lookAt = V(SCREEN.x, 1.1, SCREEN.z); }
-    await talk(m.briefing, { film: m.briefing.some((l) => l.who === "ruth") });
+    await charla(`${m.id}.briefing`, m.briefing, { film: m.briefing.some((l) => l.who === "ruth") });
   } else {
     const w = other(m); goal(w === "ruth" ? "Habla con Ruth." : "Habla con Kessler.", m.title);
     for (;;) {
@@ -234,7 +246,7 @@ async function briefing(m: Mission) {
     }
     goal(null); const cast = [...new Set<Who>(["sam", w, ...m.briefing.map((l) => l.who).filter(isWho)])].filter((x) => figs[x].root.visible);
     gather(cast.map((x) => figs[x])); void cut(group(cast.map((x) => figs[x])), 1); await lapse(700);
-    await talk(m.briefing);
+    await charla(`${m.id}.briefing`, m.briefing);
     for (const x of cast) figs[x].lookAt = null;
     if (w === "ruth" && m.phase === "dia") { const k = world.marks.ruth; figs.ruth.heading = k.heading; figs.ruth.gesture = k.gesture ?? ""; }
   }
@@ -445,7 +457,7 @@ async function finale(act: number) {
     // la conversación, ya de vuelta en el sótano
     await curtain(false, "", 0.7 * K); await scene_(f.dialog, `final${act}.dialogo`);
     if (act === 6) { await aparte(elSobre); await curtain(false, "", 1.2 * K); }
-    if (f.epilogue) { void cut(wide, 4); await lapse(1500); await talk(f.epilogue, { film: false }); }
+    if (f.epilogue) { void cut(wide, 4); await lapse(1500); await talk(ecos(`final${act}.epilogo`, f.epilogue, save.decisiones?.respuestas), { film: false }); }
     save.actComplete = true; persist(); void cut(wide, 2.5); goal(null);
     if ((await endCard(act, f, r, AUTO)) !== "repetir") break;
     penalty = 0;
