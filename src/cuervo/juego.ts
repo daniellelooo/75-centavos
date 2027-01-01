@@ -99,7 +99,7 @@ export class Juego {
     let ocupado = false, fin = false; await new Promise<void>((ok) => {
       const tags = new Map<string, HTMLButtonElement>(), muestra = (si: boolean) => { for (const t of tags.values()) t.classList.toggle("ve", si); meta.classList.toggle("ve", si); L.manos = si; }, mira = async (k: string) => { if (ocupado || fin) return; ocupado = true; muestra(false); this.ui.nombra(null); suena("solapa"); visto.add(k); const f = o.cosas[k]!; if (typeof f === "string") await this.dice(f); else await f(); tags.get(k)!.classList.add("visto"); cuenta(); this.pista = { faltan: basta.filter((b) => !visto.has(b)) }; ocupado = false; if (basta.every((b) => visto.has(b))) { fin = true; muestra(false); for (const t of tags.values()) t.remove(); meta.remove(); ok(); return; } this.fase = "busca"; void this.T.general(0.9); muestra(true); };
       for (const k of ks) { const c = q.cosas[k]!, b = boton(c.nombre, "tag", () => void mira(k)); b.dataset.cosa = k; this.ui.raiz.append(b); tags.set(k, b); const hijo = c.o.children[0]; q.pl.toca(c.o, { nombre: c.nombre, clic: () => void mira(k), activo: () => !ocupado && !fin && !visto.has(k), sobre: (si) => { if (hijo) { hijo.scale.setScalar(si ? 1.035 : 1); L.c.sucio = 2; } } }); }
-      const p = new THREE.Vector3(); L.tarea(() => { if (fin) return false; for (const [k, b] of tags) { const c = q.cosas[k]!; p.set(c.x ?? 0, c.y ?? 1, 0); c.o.updateWorldMatrix(true, false); p.applyMatrix4(c.o.matrixWorld); const s = L.pantalla(p); b.style.transform = `translate(${Math.round(Math.max(10, Math.min(innerWidth - b.offsetWidth - 10, s.x - b.offsetWidth / 2)))}px, ${Math.round(Math.max(70, s.y - b.offsetHeight))}px)`; } return true; }); muestra(true);
+      const p = new THREE.Vector3(); L.tarea(() => { if (fin) return false; for (const [k, b] of tags) { const c = q.cosas[k]!; p.set(c.x ?? 0, c.y ?? 1, 0); c.o.updateWorldMatrix(true, false); p.applyMatrix4(c.o.matrixWorld); const s = L.pantalla(p); this.clava(b, s.x, s.y); } return true; }); muestra(true);
     }); L.manos = true;
   }
   /** Alguien pregunta y el jugador contesta. */
@@ -118,13 +118,31 @@ export class Juego {
     const r = await new Promise<number>((ok) => { let fin = false; const bs: HTMLButtonElement[] = [], acaba = (i: number) => { if (fin) return; fin = true; for (const b of bs) b.remove(); suena("solapa"); ok(i); }; rs.forEach((R, i) => {
       let k = 0; const vuelve = async (a: number) => { const b = k; suena("tira"); await L.tween(0.5, (t) => { k = b + (a - b) * t; R.en(k); L.c.sucio = 2; }); if (a === 1) acaba(i); }; const b = boton(R.nombre, "tag ve", () => void vuelve(1)); this.ui.raiz.append(b); bs.push(b);
       q.pl.toca(R.o, { nombre: `Arrastra: ${R.nombre}`, clic: () => {}, activo: () => !fin, coge: () => { const p = Array.from({ length: 41 }, (_, j) => L.pantalla(R.pt(j / 40))), mueve = (e: PointerEvent) => { let m = 1e9, n = 0; p.forEach((s, j) => { const d = (s.x - e.clientX) ** 2 + (s.y - e.clientY) ** 2; if (d < m) { m = d; n = j; } }); k = n / 40; R.en(k); L.c.sucio = 2; }, suelta = () => { window.removeEventListener("pointermove", mueve); window.removeEventListener("pointerup", suelta); void vuelve(k > 0.72 ? 1 : 0); }; window.addEventListener("pointermove", mueve); window.addEventListener("pointerup", suelta); } });
-      L.tarea(() => { if (fin) return false; const s = L.pantalla(R.pt(k)); b.style.transform = `translate(${Math.round(s.x - b.offsetWidth / 2)}px, ${Math.round(s.y - b.offsetHeight - 26)}px)`; return true; });
+      L.tarea(() => { if (fin) return false; const s = L.pantalla(R.pt(k)); this.clava(b, s.x, s.y - 26); return true; });
     }); }); meta.remove(); return r;
   }
   /** Una tira arriba con lo que hay que hacer. */
   meta(t: string): HTMLElement { const m = papel(h("div", "meta ve")); m.append(h("span", "", formato(t))); this.ui.raiz.append(m); return m; }
   /** Una etiqueta clavada a una pieza de la mesa. */
-  etiqueta(t: string, o: THREE.Object3D, alto: number, f: () => void): HTMLElement { const b = boton(t, "tag ve", f), p = new THREE.Vector3(); this.ui.raiz.append(b); this.L.tarea(() => { if (!b.isConnected) return false; o.updateWorldMatrix(true, false); p.set(0, alto, 0).applyMatrix4(o.matrixWorld); const s = this.L.pantalla(p); b.style.transform = `translate(${Math.round(s.x - b.offsetWidth / 2)}px, ${Math.round(s.y - b.offsetHeight)}px)`; return true; }); return b; }
+  etiqueta(t: string, o: THREE.Object3D, alto: number, f: () => void): HTMLElement {
+    const b = boton(t, "tag ve", f), p = new THREE.Vector3(); this.ui.raiz.append(b);
+    this.L.tarea(() => {
+      if (!b.isConnected) return false; o.updateWorldMatrix(true, false); p.set(0, alto, 0).applyMatrix4(o.matrixWorld); const s = this.L.pantalla(p); this.clava(b, s.x, s.y); return true;
+    }); return b;
+  }
+  /** Clava una etiqueta con la punta de abajo en ese punto de la pantalla, sin tapar caras, sombreros, el cartel ni otras etiquetas. */
+  private clava(b: HTMLElement, x: number, y: number): void { for (const k of this.puestas.keys()) if (!k.isConnected) this.puestas.delete(k); const w = b.offsetWidth, h = b.offsetHeight, q = this.aparta(b, Math.max(10, Math.min(innerWidth - w - 10, x - w / 2)), Math.max(70, y - h), w, h); b.style.transform = `translate(${Math.round(q[0])}px, ${Math.round(q[1])}px)`; }
+  private puestas = new Map<HTMLElement, [number, number, number, number]>(); private corridas = new WeakMap<HTMLElement, [number, number]>();
+  /** Lo que una etiqueta no puede tapar: la cabeza de cada uno, con su sombrero. */
+  cabezas(): [number, number, number, number][] { return [...this.T.en.values()].filter((m) => m.pie).map((m) => { const a = this.L.pantalla(m.punto(1.03)), z = this.L.pantalla(m.punto(0.56)), r = Math.abs(z.y - a.y) * 0.56; return [a.x - r, a.y, a.x + r, z.y]; }); }
+  /** Corre la etiqueta lo mínimo hasta que no pise una cabeza ni otra etiqueta. Si ya estaba corrida, se queda donde estaba. */
+  private aparta(b: HTMLElement, x: number, y: number, w: number, h: number): [number, number] {
+    const no = this.cabezas(), de = this.corridas.get(b) ?? [0, 0], x0 = x, y0 = y; for (const [k, r] of this.puestas) { if (k === b) break; if (k.classList.contains("ve")) no.push(r); } const m = this.ui.raiz.querySelector(".meta.ve")?.getBoundingClientRect(); if (m) no.push([m.left, m.top, m.right, m.bottom]);
+    const libre = (u: number, v: number): boolean => !no.some((r) => u < r[2] + 4 && u + w > r[0] - 4 && v < r[3] + 4 && v + h > r[1] - 4);
+    if (!libre(x, y)) { let menos = Infinity; const xs = [x0, ...no.flatMap((r) => [r[0] - 6 - w, r[2] + 6])], ys = [y0, ...no.flatMap((r) => [r[1] - 6 - h, r[3] + 6])]; for (const u of xs) for (const v of ys) { if (u < 4 || u + w > innerWidth - 4 || v < 52 || v + h > innerHeight - 4 || !libre(u, v)) continue; const d = Math.hypot(u - x0, v - y0) - (Math.hypot(u - x0 - de[0]!, v - y0 - de[1]!) < 14 ? 18 : 0); if (d < menos) { menos = d; x = u; y = v; } } }
+    this.corridas.set(b, [x - x0, y - y0]);
+    this.puestas.set(b, [x, y, x + w, y + h]); return [x, y];
+  }
   suena(n: Parameters<typeof suena>[0]): void { suena(n); }
   haz(n: string, ...a: unknown[]): unknown { return pideHaz(this.T.hoja!, n, ...a); }
 }

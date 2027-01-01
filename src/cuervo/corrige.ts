@@ -13,8 +13,11 @@ function fallo(codigo: string, o: RunOutput[]): Veredicto | null {
   if (e.name === "WorkerError") return { bien: false, texto: "La máquina no pudo arrancar tu código, y no es culpa tuya: hay una versión nueva del juego. Recarga la página; tu partida y lo escrito se guardan.", logs, outs: o, parado: true };
   const t = translateError(e.name, e.message), donde = e.name === "SyntaxError" || !e.line ? locateSyntax(codigo) : null; return { bien: false, texto: `${t.title}. ${t.hint}`, logs, outs: o, linea: donde?.line ?? e.line, error: e.message, parado: e.name === "SyntaxError" };
 }
+/** Con el equipo muy ocupado, un código correcto también se pasa del tiempo. Antes de acusar a un bucle se corre uno vacío: si
+ *  ese también tarda, el lento es el equipo y se vuelve a intentar. */
+const LENTO = 600;
 export async function corrige(m: StoryMission, codigo: string): Promise<Veredicto> {
-  const st = { id: "codigo-cuervo", mission: m }; let r = await runMission(m.id, codigo, st); for (let i = 0; i < 3 && r.kind === "timeout" && !/\b(for|while|do)\b/.test(codigo); i++) r = await runMission(m.id, codigo, st);
+  const st = { id: "codigo-cuervo", mission: m }, una = (c: string) => runMission(m.id, c, st); let r = await una(codigo); for (let i = 0; i < 3 && r.kind === "timeout"; i++) { const t = performance.now(), v = await una(""); if (/\b(for|while|do)\b/.test(codigo) && v.kind === "done" && performance.now() - t < LENTO) break; r = await una(codigo); }
   if (r.kind === "timeout") return tarde(); const f = fallo(codigo, r.outs); if (f) return f; const v = m.check(r.outs, m.cases); return { bien: v.pass, texto: v.feedback, logs: r.outs[0]?.logs ?? [], outs: r.outs };
 }
 let w: Worker | null = null;

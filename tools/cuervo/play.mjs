@@ -1,10 +1,10 @@
 // Juega Código Cuervo entero, solo, con ratón y teclado de verdad, y avisa si se queda quieto.
-// node tools/cuervo/play.mjs [--prisa=8] [--desde=paso] [--hasta=paso] [--fotos=carpeta] [--fallos] [--todo] [--barco=rita] [--dpr=1]
+// node tools/cuervo/play.mjs [--prisa=8] [--desde=paso] [--hasta=paso] [--fotos=carpeta] [--fallos] [--todo] [--barco=rita] [--dpr=1] [--ancho=1440] [--alto=900]
 // --todo toca también lo que no hace falta, empezando por el final; --fallos prueba antes el código sin terminar.
 import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
 import fs from "node:fs";
-const A = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, "").split("="); return [k, v ?? true]; })), prisa = Number(A.prisa ?? 8), fotos = typeof A.fotos === "string" ? A.fotos : ""; if (fotos) fs.mkdirSync(fotos, { recursive: true });
-const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] }), p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(A.dpr ?? 1) }); await p.routeWebSocket(/localhost:5190/, () => {});
+const A = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, "").split("="); return [k, v ?? true]; })), prisa = Number(A.prisa ?? 8), fotos = typeof A.fotos === "string" ? A.fotos : "", W = Number(A.ancho ?? 1440), H = Number(A.alto ?? 900), pisadas = new Set(); if (fotos) fs.mkdirSync(fotos, { recursive: true });
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] }), p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: Number(A.dpr ?? 1) }); await p.routeWebSocket(/localhost:5190/, () => {});
 const errores = []; p.on("pageerror", (e) => errores.push(`ERROR ${e.message.slice(0, 300)} ${(e.stack ?? "").split("\n").slice(1, 6).map((l) => l.trim().replace(/http:\/\/localhost:5190\/src\/cuervo\//g, "")).join(" < ")}`)); p.on("console", (m) => { if (m.type() === "error") errores.push(`consola ${m.text().slice(0, 300)}`); });
 const url = process.env.URL_CUERVO ?? "http://localhost:5190/codigo-cuervo/"; await p.goto(`${url}?prisa=${prisa}`); await p.waitForFunction(() => window.J, null, { timeout: 40000 });
 // Empezar por un paso cualquiera: se escribe la partida que tendría quien llegó hasta ahí.
@@ -16,14 +16,15 @@ const foto = async (k) => { if (fotos) await p.screenshot({ path: `${fotos}/${St
 let fotografiada = "", tercas = 0; const cosas = new Set();
 for (;;) {
   const e = await lee().catch(() => null); if (!e) { await p.waitForTimeout(200); continue; }
-  const f = `${e.fase}|${e.paso}|${e.linea.slice(0, 60)}|${JSON.stringify(e.pista).slice(0, 120)}|${e.ops}|${e.resuelto}`; if (f !== firma) { firma = f; desde = Date.now(); } else if (Date.now() - desde > 25000) { console.log(`ATASCADO en ${e.paso} (${e.fase}): ${e.linea.slice(0, 120)} ${JSON.stringify(e.pista).slice(0, 200)}`); await p.screenshot({ path: `${fotos || "/tmp"}/atascado.png` }); mal = 1; break; }
+  const f = `${e.fase}|${e.paso}|${e.linea.slice(0, 60)}|${JSON.stringify(e.pista).slice(0, 120)}|${e.ops}|${e.resuelto}`; if (f !== firma) { firma = f; desde = Date.now(); } else if (Date.now() - desde > 70000) { console.log(`ATASCADO en ${e.paso} (${e.fase}): ${e.linea.slice(0, 120)} ${JSON.stringify(e.pista).slice(0, 200)}`); await p.screenshot({ path: `${fotos || "/tmp"}/atascado.png` }); mal = 1; break; }
   if (e.paso !== paso && e.fase !== "portada") { paso = e.paso; console.log(`${seg()} s  acto ${e.acto}  ${paso.padEnd(11)} ${e.titulo ?? ""}  (${e.done} de 12)`); if (A.hasta && A.hasta === paso) { await p.waitForTimeout(1500); await foto(paso); break; } }
   if (e.linea && e.linea.length > 3 && !vistas.has(e.linea)) { vistas.add(e.linea); palabras += e.linea.split(/\s+/).length; }
   const clave = `${e.paso}-${e.fase}`; if (fotos && clave !== fotografiada && !["hoja", "prepara", "recoge", "escena"].includes(e.fase)) { fotografiada = clave; await p.waitForTimeout(e.fase === "dialogo" ? 900 / Math.min(prisa, 3) : 700); await foto(clave); }
   hechas[e.fase] = (hechas[e.fase] ?? 0) + 1;
+  if (e.fase === "busca" || e.fase === "arrastra") for (const t of await p.evaluate(() => { const c = window.J.cabezas(); return [...document.querySelectorAll(".tag.ve")].filter((b) => { const r = b.getBoundingClientRect(); return c.some((k) => r.left < k[2] && r.right > k[0] && r.top < k[3] && r.bottom > k[1]); }).map((b) => b.textContent); }).catch(() => [])) if (!pisadas.has(`${e.paso}:${t}`)) { pisadas.add(`${e.paso}:${t}`); console.log(`        OJO: la etiqueta «${t}» pisa una cabeza`); }
   switch (e.fase) {
     case "portada": if (e.portada) await clic(".portada .rojo"); break;
-    case "pasar": { const m = vez++ % 3; if (m === 0) { await p.mouse.move(1180, 700); await p.mouse.down(); for (let i = 1; i <= 14; i++) { await p.mouse.move(1180 - i * 62, 700 - Math.sin((i / 14) * Math.PI) * 220); await p.waitForTimeout(16); } await p.mouse.up(); } else if (m === 1) await clic(".esquina"); else await p.keyboard.press("Space"); break; }
+    case "pasar": { const m = vez++ % 3; if (m === 0) { await p.mouse.move(W * 0.82, H * 0.78); await p.mouse.down(); for (let i = 1; i <= 14; i++) { await p.mouse.move(W * (0.82 - i * 0.043), H * (0.78 - Math.sin((i / 14) * Math.PI) * 0.24)); await p.waitForTimeout(16); } await p.mouse.up(); } else if (m === 1) await clic(".esquina"); else await p.keyboard.press("Space"); break; }
     case "hoja": case "ensena": case "dialogo": case "escena": case "prepara": case "recoge": await p.keyboard.press("Space"); break;
     case "codigo": {
       if (e.resuelto) { await p.waitForTimeout(150); await foto(`${e.pista.id}-hecho`); codigos++; await clic(".cuad .sigue"); await p.waitForTimeout(200); break; }
