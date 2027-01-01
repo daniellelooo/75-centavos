@@ -9,6 +9,8 @@ export interface DomInput {
   code: string;
   html: string;
   probe?: string;
+  /** Avisa cada vez que se imprime una línea (lo usa la cámara lenta). */
+  onLog?: () => void;
 }
 
 function format(v: unknown): string {
@@ -48,7 +50,7 @@ export function runDom(input: DomInput): RunOutput {
   };
   const fakeConsole = {
     log: (...args: unknown[]) => {
-      if (logs.length < 500) logs.push(args.map(format).join(" "));
+      if (logs.length < 500) { logs.push(args.map(format).join(" ")); input.onLog?.(); }
     },
   };
   const alerts: string[] = [];
@@ -82,7 +84,7 @@ export function runDom(input: DomInput): RunOutput {
   };
   const alert = (msg: unknown) => {
     alerts.push(format(msg));
-    logs.push(`[alert] ${format(msg)}`);
+    logs.push(`[alert] ${format(msg)}`); input.onLog?.();
   };
 
   const names = ["console", "document", "window", "alert", ...Object.keys(helpers)];

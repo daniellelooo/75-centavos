@@ -9,6 +9,8 @@ export interface RunInput {
   capture: string[];
   /** Expresión opcional evaluada al final (p. ej. para llamar a sus funciones). */
   probe?: string;
+  /** Avisa cada vez que se imprime una línea (lo usa la cámara lenta). */
+  onLog?: () => void;
 }
 
 export interface RunOutput {
@@ -47,7 +49,7 @@ export function runSandboxed(input: RunInput): RunOutput {
   const calls: Record<string, number> = {};
   const fakeConsole = {
     log: (...args: unknown[]) => {
-      if (logs.length < 500) logs.push(args.map(format).join(" "));
+      if (logs.length < 500) { logs.push(args.map(format).join(" ")); input.onLog?.(); }
     },
   };
 
@@ -105,7 +107,7 @@ export async function runSandboxedAsync(input: RunInput): Promise<RunOutput> {
   const calls: Record<string, number> = {};
   const fakeConsole = {
     log: (...args: unknown[]) => {
-      if (logs.length < 500) logs.push(args.map(format).join(" "));
+      if (logs.length < 500) { logs.push(args.map(format).join(" ")); input.onLog?.(); }
     },
   };
   let pending = 0;
