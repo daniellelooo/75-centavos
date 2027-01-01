@@ -125,9 +125,15 @@ describe("medianoche: errores típicos", () => {
   });
 
   it("mn9: cuenta un número escrito a mano", async () => {
-    const r = await grade(m("mn9"), "function probar(casos) {\n  return 3;\n}\nconsole.log(probar(casos));");
+    const r = await grade(m("mn9"), "function probar(casos) {\n  return 1;\n}\nconsole.log(probar(casos));");
     expect(r.pass).toBe(false);
     expect(r.feedback).toMatch(/a mano/);
+  });
+
+  it("mn9: cuenta los casos que pasan en vez de los que fallan", async () => {
+    const r = await grade(m("mn9"), "function probar(casos) {\n  let n = 0;\n  for (const c of casos) if (anioCompleto(c.entrada) === c.esperado) n++;\n  return n;\n}\nconsole.log(probar(casos));");
+    expect(r.pass).toBe(false);
+    expect(r.feedback).toMatch(/los casos que pasan/);
   });
 
   it("mn10: sin try/catch el lote se cae", async () => {

@@ -39,7 +39,7 @@ const matSuma = new THREE.ShaderMaterial({ uniforms: comunes, transparent: true,
 const matHalo = new THREE.ShaderMaterial({ uniforms: comunes, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `attribute vec4 aDat; attribute vec3 aCol; attribute vec3 aEsq; uniform vec3 uLuz[8]; ${SALTO} varying vec3 vC; varying vec2 vE; void main(){ vec4 m = viewMatrix * modelMatrix * vec4(position,1.); float z = -m.z; m.xyz += normalize(-m.xyz) * min(aEsq.z * .9, z * .3); m.xy += aEsq.xy * aEsq.z; gl_Position = projectionMatrix * m; vC = aCol * uLuz[int(aDat.y)] * aDat.z; vE = aEsq.xy; }`, fragmentShader: `varying vec3 vC; varying vec2 vE; void main(){ float r = length(vE); if (r > 1.) discard; float a = (1. - r) * (1. - r); gl_FragColor = vec4(vC * (a * .75 + smoothstep(.22, .0, r) * .5), 1.); }` });
 const matVidrio = new THREE.ShaderMaterial({ uniforms: { ...comunes, uTex: pila }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: VM, fragmentShader: `uniform sampler2DArray uTex; ${NIEBLA} varying vec3 vC; varying vec2 vU; varying vec4 vD; void main(){ vec4 t = texture(uTex, vec3(vU, floor(vD.x + .5))); gl_FragColor = vec4(niebla(t.rgb * vC, vD.z), vD.y); }` });
 
-export interface Hecho { raiz: THREE.Group; partes: Record<string, THREE.Mesh>; cajas: Float32Array; nCajas: number; choques: [number, number, number, number][]; vertices: number }
+export interface Hecho { raiz: THREE.Group; partes: Record<string, THREE.Mesh>; cajas: Float32Array; nCajas: number; /** lo mismo sin los muros: estorba a la cámara */ muebles: Float32Array; nMuebles: number; choques: [number, number, number, number][]; vertices: number }
 const corta = (ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, B: Float32Array, n: number) => {
   for (let i = 0; i < n; i++) {
     const k = i * 6; let a = 0.002, b = 0.985;
@@ -50,9 +50,12 @@ const corta = (ox: number, oy: number, oz: number, dx: number, dy: number, dz: n
 };
 export const tapado = (o: V3, p: V3, h: { cajas: Float32Array; nCajas: number }) => corta(o[0], o[1], o[2], p[0] - o[0], p[1] - o[1], p[2] - o[2], h.cajas, h.nCajas);
 
+/** Entre dos puntos no se atraviesa ningún mueble. Los muros no cuentan: por detrás no se ven. */
+export const despejado = (o: V3, p: V3, h: { muebles: Float32Array; nMuebles: number }) => !corta(o[0], o[1], o[2], p[0] - o[0], p[1] - o[1], p[2] - o[2], h.muebles, h.nMuebles);
+
 export class Obra {
   private cubos = new Map<string, Cubo>([["", cubo()]]); private cual = ""; private M = new THREE.Matrix4(); private pila: THREE.Matrix4[] = [];
-  private v = new THREE.Vector3(); private nn = new THREE.Vector3(); private cajas: number[] = []; readonly choques: [number, number, number, number][] = [];
+  private v = new THREE.Vector3(); private nn = new THREE.Vector3(); private cajas: number[] = []; private sueltas: number[] = []; readonly choques: [number, number, number, number][] = [];
   private suma = cubo(); private halos: { p: V3; r: number; c: V3; g: number; f: number }[] = []; private vid = cubo(); readonly luces: Luz[] = [];
 
   /** Dibuja con otra posición y giro. */
@@ -86,7 +89,7 @@ export class Obra {
     if (o.s !== false && Math.max(w, h, d) > 0.28 && w * h + h * d + w * d > 0.05) this.tapa(x0, y, z0, x1, y1, z1);
   }
   /** Caja invisible que solo hace sombra. */
-  tapa(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number) { let a: V3 = [9e9, 9e9, 9e9], b: V3 = [-9e9, -9e9, -9e9]; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) { const p = this.pt([x, y, z]); a = a.map((v, i) => Math.min(v, p[i])) as V3; b = b.map((v, i) => Math.max(v, p[i])) as V3; } this.cajas.push(...a, ...b); }
+  tapa(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, muro = false) { let a: V3 = [9e9, 9e9, 9e9], b: V3 = [-9e9, -9e9, -9e9]; for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) { const p = this.pt([x, y, z]); a = a.map((v, i) => Math.min(v, p[i])) as V3; b = b.map((v, i) => Math.max(v, p[i])) as V3; } this.cajas.push(...a, ...b); if (!muro) this.sueltas.push(...a, ...b); }
   /** Donde la gente no puede pisar. */
   choca(x: number, z: number, w: number, d: number) { const c = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([i, j]) => this.pt([x + (i * w) / 2, 0, z + (j * d) / 2])); this.choques.push([Math.min(...c.map((p) => p[0])), Math.min(...c.map((p) => p[2])), Math.max(...c.map((p) => p[0])), Math.max(...c.map((p) => p[2]))]); }
   /** Muro visto desde adentro, de izquierda a derecha, con huecos [desde, hasta, abajo, arriba]. */
@@ -95,7 +98,7 @@ export class Obra {
     for (let i = 0; i + 1 < S.length; i++) for (let j = 0; j + 1 < Y.length; j++) {
       const ms = (S[i] + S[i + 1]) / 2, my = (Y[j] + Y[j + 1]) / 2; if (huecos.some((h) => ms > h[0] && ms < h[1] && my > h[2] && my < h[3])) continue;
       const a = S[i], b = S[i + 1], p = (s: number, y: number): V3 => [x0 + dx * s, y, z0 + dz * s]; this.quad(p(a, Y[j]), p(b, Y[j]), p(b, Y[j + 1]), p(a, Y[j + 1]), o);
-      const ex = dz * 0.16, ez = -dx * 0.16, [A, B] = [p(a, Y[j]), p(b, Y[j + 1])]; if (o.s !== false) this.tapa(Math.min(A[0], B[0], A[0] + ex, B[0] + ex), Y[j], Math.min(A[2], B[2], A[2] + ez, B[2] + ez), Math.max(A[0], B[0], A[0] + ex, B[0] + ex), Y[j + 1], Math.max(A[2], B[2], A[2] + ez, B[2] + ez));
+      const ex = dz * 0.16, ez = -dx * 0.16, [A, B] = [p(a, Y[j]), p(b, Y[j + 1])]; if (o.s !== false) this.tapa(Math.min(A[0], B[0], A[0] + ex, B[0] + ex), Y[j], Math.min(A[2], B[2], A[2] + ez, B[2] + ez), Math.max(A[0], B[0], A[0] + ex, B[0] + ex), Y[j + 1], Math.max(A[2], B[2], A[2] + ez, B[2] + ez), true);
     }
   }
   piso(x0: number, z0: number, x1: number, z1: number, o: Op = {}, y = 0) { this.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], { seg: 0.4, ...o }); }
@@ -155,7 +158,7 @@ export class Obra {
       const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("aEsq", new THREE.Float32BufferAttribute(E, 3)); g.setAttribute("aCol", new THREE.Float32BufferAttribute(K, 3)); g.setAttribute("aDat", new THREE.Float32BufferAttribute(D, 4)); g.setIndex(I);
       const m = new THREE.Mesh(g, matHalo); m.renderOrder = 7; m.frustumCulled = false; raiz.add(m); partes.halos = m;
     }
-    return { raiz, partes, cajas: B, nCajas: nb, choques: this.choques, vertices };
+    return { raiz, partes, cajas: B, nCajas: nb, muebles: new Float32Array(this.sueltas), nMuebles: this.sueltas.length / 6, choques: this.choques, vertices };
   }
 }
 

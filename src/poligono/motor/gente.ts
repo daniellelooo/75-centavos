@@ -26,11 +26,11 @@ export class Pieza {
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(this.N, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(this.U, 2)); g.setAttribute("aCol", new THREE.Float32BufferAttribute(this.C, 3)); g.setIndex(this.I); return g; }
 }
 
-const VP = /* glsl */`attribute vec3 aCol; ${SALTO} uniform vec3 uAmb; uniform vec3 uLD[3]; uniform vec3 uLC[3]; uniform vec3 uRim;
+const VP = /* glsl */`attribute vec3 aCol; ${SALTO} uniform vec3 uAmb; uniform vec3 uLD[3]; uniform vec3 uLC[3]; uniform vec3 uRim; uniform float uCal; uniform vec3 uPro;
 varying vec3 vC; varying vec2 vU; varying float vZ; varying vec3 vP; varying vec3 vN; varying vec3 vK;
 void main(){ vec4 w = modelMatrix * vec4(position, 1.); vec4 p = salta(projectionMatrix * viewMatrix * w); gl_Position = p; vec3 n = normalize(mat3(modelMatrix) * normal); vec3 m = n; m.y *= uEspejo; vec3 l = uAmb * (.82 + .18 * m.y);
 for (int i = 0; i < 3; i++) { float q = max(0., dot(m, uLD[i]) * .66 + .34); l += uLC[i] * q * q * 1.08; }
-vec3 v = normalize(cameraPosition - w.xyz); float r = pow(1. - max(0., dot(n, v)), 3.); l += uRim * r * (.5 + .5 * m.y); vC = aCol * l; vK = aCol; vU = uv; vZ = p.w; vP = w.xyz; vP.y *= uEspejo; vN = m; }`;
+l = mix(l, dot(l, vec3(.32, .56, .12)) * vec3(1.13, .985, .86), uCal); vec3 v = normalize(cameraPosition - w.xyz); float fr = max(0., dot(n, v)); l += uPro * (.4 + .6 * fr); float r = pow(1. - fr, 3.); l += uRim * r * (.5 + .5 * m.y); vC = aCol * l; vK = aCol; vU = uv; vZ = p.w; vP = w.xyz; vP.y *= uEspejo; vN = m; }`;
 const FP = /* glsl */`uniform sampler2D tM; uniform float uLin; ${LINTERNA} ${NIEBLA} varying vec3 vC; varying vec2 vU; varying float vZ; varying vec3 vP; varying vec3 vN; varying vec3 vK;
 void main(){ vec4 t = texture2D(tM, vU); vec3 c = t.rgb * (vC + vK * linterna(vP, normalize(vN)) * uLin); gl_FragColor = vec4(niebla(c / (1. + .34 * c * c), vZ), 1.); }`;
 const SOMBRA = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, uniforms: { uRes: G.uRes, uSalto: G.uSalto, uEspejo: G.uEspejo }, vertexShader: `attribute float aA; ${SALTO} varying float vA; void main(){ gl_Position = salta(projectionMatrix * viewMatrix * modelMatrix * vec4(position,1.)); vA = aA; if (uEspejo < 0.) gl_Position = vec4(3.,3.,3.,1.); }`, fragmentShader: "varying float vA; void main(){ gl_FragColor = vec4(0., .01, .02, vA); }" });
@@ -59,7 +59,7 @@ export class Persona {
   constructor(f: Ficha) {
     this.ficha = f; this.caretas = new Caretas(f.rasgos); const m = f.m, ps = Object.fromEntries(ORDEN.map((k) => [k, new Pieza()])) as Record<Hueso, Pieza>; f.viste(ps, f);
     const e = document.createElement("canvas"); e.width = e.height = 128; const p = pincel(e, 3); p.f("#ffffff"); f.ropa(p); p.r(0, 120, 10, 8, "#ffffff"); const tx = new THREE.CanvasTexture(e); tx.magFilter = THREE.NearestFilter; tx.minFilter = THREE.NearestMipmapLinearFilter; tx.colorSpace = THREE.NoColorSpace;
-    const U = { uRes: G.uRes, uSalto: G.uSalto, uEspejo: G.uEspejo, uNiebla: G.uNiebla, uNieblaD: G.uNieblaD, uLintP: G.uLintP, uLintD: G.uLintD, uLintC: G.uLintC, uAmb: { value: new THREE.Vector3(0.5, 0.5, 0.5) }, uLD: { value: [0, 1, 2].map(() => new THREE.Vector3(0, 1, 0)) }, uLC: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, uRim: { value: new THREE.Vector3(0.1, 0.16, 0.18) }, uLin: { value: 1 } };
+    const U = { uRes: G.uRes, uSalto: G.uSalto, uEspejo: G.uEspejo, uNiebla: G.uNiebla, uNieblaD: G.uNieblaD, uLintP: G.uLintP, uLintD: G.uLintD, uLintC: G.uLintC, uAmb: { value: new THREE.Vector3(0.5, 0.5, 0.5) }, uLD: { value: [0, 1, 2].map(() => new THREE.Vector3(0, 1, 0)) }, uLC: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, uRim: { value: new THREE.Vector3(0.1, 0.16, 0.18) }, uLin: { value: 1 }, uCal: { value: 0.62 }, uPro: { value: new THREE.Vector3() } };
     this.mp = new THREE.ShaderMaterial({ uniforms: { ...U, tM: { value: tx } }, vertexShader: VP, fragmentShader: FP, side: THREE.DoubleSide }); this.mc = new THREE.ShaderMaterial({ uniforms: { ...U, tM: { value: this.caretas.da("normal", 0, 0) } }, vertexShader: VP, fragmentShader: FP });
     const hz = (k: Hueso, padre: THREE.Object3D, x: number, y: number, z: number) => { const o = new THREE.Group(); o.position.set(x, y, z); o.rotation.order = k === "cab" || k === "tor" ? "YXZ" : "ZXY"; padre.add(o); this.h[k] = o; const q = ps[k]; if (q.I.length) { const ms = new THREE.Mesh(q.geo(), this.mp); ms.frustumCulled = false; o.add(ms); } return o; };
     const cad = hz("cad", this.raiz, 0, m.pierna, 0), tor = hz("tor", cad, 0, 0, 0), cab = hz("cab", tor, 0, m.torso, m.joroba ?? 0);
@@ -80,7 +80,9 @@ export class Persona {
   /** Camina por los puntos y avisa al llegar. */
   anda(ruta: THREE.Vector3[], paso = 1.35) { this.ruta = ruta.slice(); this.paso = paso; if (this.pose !== "quieto" && this.pose !== "carga") this.pose = "quieto"; return new Promise<void>((r) => { if (!ruta.length) return r(); this.alLlegar?.(); this.alLlegar = r; }); }
   para() { this.ruta = []; this.vel = 0; this.alLlegar?.(); this.alLlegar = null; }
-  luces(amb: THREE.Vector3, dir: THREE.Vector3[], col: THREE.Vector3[], k = 1) { const u = this.mp.uniforms; (u.uAmb.value as THREE.Vector3).lerp(amb, k); for (let i = 0; i < 3; i++) { (u.uLD.value as THREE.Vector3[])[i].lerp(dir[i], k).normalize(); (u.uLC.value as THREE.Vector3[])[i].lerp(col[i], k); } }
+  /** Luz propia: cuánto se le ve siempre la cara aunque el cuarto esté a oscuras. Sube en los primeros planos. */
+  claro = 0.4; private pro = new THREE.Vector3();
+  luces(amb: THREE.Vector3, dir: THREE.Vector3[], col: THREE.Vector3[], k = 1) { const u = this.mp.uniforms; (u.uAmb.value as THREE.Vector3).lerp(amb, k); const lum = (c: THREE.Vector3) => c.x * 0.32 + c.y * 0.56 + c.z * 0.12, hay = lum(amb) * 0.85 + col.reduce((s, c) => s + lum(c) * 0.42, 0), falta = Math.max(0, this.claro - hay); (u.uPro.value as THREE.Vector3).lerp(this.pro.set(1.06, 0.93, 0.82).multiplyScalar(falta * 1.15), k); for (let i = 0; i < 3; i++) { (u.uLD.value as THREE.Vector3[])[i].lerp(dir[i], k).normalize(); (u.uLC.value as THREE.Vector3[])[i].lerp(col[i], k); } }
   set linterna(v: number) { this.mp.uniforms.uLin.value = v; }
   private aplica(t: number) {
     const f = this.fase, v = Math.min(1, this.vel / 1.2), c = this.act, an = Math.sin(f) * v, corre = entre((this.vel - 1.7) / 1.4, 0, 1), amp = 0.5 + corre * 0.3, res = this.quieta || this.vel > 0.05 ? 0 : Math.sin(Math.floor(t * 7) / 7 * 1.5 + this.ficha.voz.f) * 0.5 + 0.5;

@@ -1,7 +1,7 @@
-// Medianoche — Bogotá, diciembre de 1999. En el Banco Cafetero del Sur (ficticio)
-// los programas guardan los años con dos cifras y, al pasar a "00", creerán que es 1900.
-// Camilo, el practicante, aprende a trabajar con fechas, textos con formato y a probar
-// su código antes de la medianoche del 31. Personajes y empresa inventados.
+// Medianoche: Bogotá, 31 de diciembre de 1999. En el Banco Cafetero del Sur (ficticio) los programas guardan
+// el año con dos cifras. El simulacro adelanta el reloj y el edificio entero se cree en 1900. Camilo, el
+// practicante que vino a contar monitores, lo recorre piso a piso arreglando fechas. Personajes y banco inventados.
+// Aquí viven las misiones y lo que se dice al darlas; el recorrido está en src/poligono/historia.
 import type { StoryContent, StoryMission } from "../types";
 import type { RunOutput } from "../../game/sandbox";
 import type { TestCase } from "../../game/types";
@@ -128,12 +128,10 @@ const cierreRef = (cs: Cuenta[], corte: number) => {
   return { total, vencidas, errores };
 };
 
-// La rutina de Wilson: la de siempre y la "parchada".
-const rutinaVieja = (aa: number) => 1900 + aa;
-const rutinaParche = (aa: number) => (aa < 49 ? 2000 + aa : 1900 + aa);
-const casosDe = (entradas: number[]) => entradas.map((e) => ({ entrada: e, esperado: completo(e) }));
-const CASOS_A = casosDe([99, 87, 0, 5, 49, 50]);
-const CASOS_B = casosDe([0, 49, 50, 12, 98]);
+// Años de nacimiento para probar la regla de la ventana. Con los mayores de 50 años se equivoca.
+const casosDe = (anios: number[]) => anios.map((a) => ({ entrada: a % 100, esperado: a }));
+const CASOS_A = casosDe([1952, 1950, 1980, 1957, 1900]);
+const CASOS_B = casosDe([1912, 1931, 1955, 1908, 1963, 1949, 1900]);
 const fallosDe = (fn: (n: number) => number, cs: { entrada: number; esperado: number }[]) =>
   cs.filter((c) => fn(c.entrada) !== c.esperado).length;
 
@@ -144,25 +142,25 @@ const missions: StoryMission[] = [
   {
     id: "mn1",
     act: 1,
-    giver: "beatriz",
-    title: "Partir la fecha",
+    giver: "wilson",
+    title: "La puerta de los tres tambores",
     concept: "split y Number",
     briefing: [
-      { who: "beatriz", text: "Mijo, deje el inventario un momento. Siéntese aquí, que esto es más urgente." },
-      { who: "beatriz", text: "Las fechas del banco llegan como texto: \"31/12/99\". Para hacer cuentas con ellas hay que partirlas en día, mes y año." },
-      { who: "beatriz", text: "Le dejé una en la variable fecha. Pártala y conviértala en números, por favor." },
+      { who: "wilson", text: "La puerta recibe la fecha como un solo texto: \"31/12/99\". Pero tiene tres tambores, y los tambores solo entienden números." },
+      { who: "wilson", text: "Hay que partir el texto por las barras y volver número cada pedazo. Día, mes y año. Desde el terminal de la mesa se puede." },
+      { who: "beatriz", text: "Con calma, mijo. Esa puerta lleva treinta y siete años ahí; aguanta diez minutos más." },
     ],
     lesson: {
       title: "Partir un texto y volverlo número",
       body: "`texto.split(\"/\")` corta un texto en cada barra y devuelve una lista con los pedazos. Esos pedazos siguen siendo texto: \"05\" no es el número 5, y \"05\" + 1 da \"051\". Para convertirlos usa `Number(...)`: `Number(\"05\")` vale 5.",
       example: 'let hora = "07:45";\nlet partes = hora.split(":");\nconsole.log(partes); // ["07","45"]\nlet h = Number(partes[0]);\nconsole.log(h + 1); // 8',
     },
-    task: "Parte `fecha` con `split(\"/\")` y guarda en `dia`, `mes` y `anio` sus tres pedazos convertidos a número con `Number`. Muestra `anio` con `console.log`.",
+    task: "Parte `fecha` con `split(\"/\")`. Guarda sus tres pedazos en `dia`, `mes` y `anio`, convertidos a número con `Number`. Muestra `anio` con `console.log`.",
     starter: START,
     borrowed: ["fecha"],
     cases: [
-      { label: "el cierre", globals: () => ({ fecha: "31/12/99" }) },
-      { label: "el primer lunes del año", globals: () => ({ fecha: "05/01/00" }) },
+      { label: "el día en que entró", globals: () => ({ fecha: "31/12/99" }) },
+      { label: "el reloj de pruebas", globals: () => ({ fecha: "01/01/00" }) },
     ],
     capture: ["dia", "mes", "anio"],
     check: (outs, cases) =>
@@ -181,39 +179,39 @@ const missions: StoryMission[] = [
         }
         if (!printed(o, String(Number(a)))) return "Las tres partes están bien. Falta mostrar anio con console.log(anio).";
         return null;
-      }, "Día, mes y año, y ya son números. Ahora sí se puede hacer cuentas."),
+      }, "Día, mes y año, y ya son números. Los tambores giran."),
     hints: [
       "Primero guarda la lista: let partes = fecha.split(\"/\"); El día es partes[0].",
       "let dia = Number(partes[0]); y lo mismo con partes[1] para mes y partes[2] para anio.",
       'let partes = fecha.split("/");\nlet dia = Number(partes[0]);\nlet mes = Number(partes[1]);\nlet anio = Number(partes[2]);\nconsole.log(anio);',
     ],
     debrief: [
-      { who: "camilo", text: "El año me da 99. O cero, si la fecha es del próximo año. ¿Eso es grave?", mood: "sorpresa", giro: "El 99 se vuelve 00" },
-      { who: "beatriz", text: "Para un computador, cero es menos que noventa y nueve. Por eso está usted aquí, mijo.", mood: "serio" },
+      { who: "camilo", text: "El año de hoy me da cero. ¿Eso es grave?", mood: "sorpresa", giro: "El 99 se vuelve 00" },
+      { who: "beatriz", text: "Para una máquina, cero es menos que noventa y nueve. Todo lo que está pasando esta noche cabe en esa frase.", mood: "serio" },
     ],
   },
   {
     id: "mn2",
     act: 1,
     giver: "wilson",
-    title: "La ventana",
+    title: "El reloj maestro",
     concept: "Regla de ventana",
     briefing: [
-      { who: "wilson", text: "Yo escribí eso en el ochenta y cuatro. En tarjetas perforadas cada columna costaba, y nadie iba a gastar dos en \"19\"." },
-      { who: "wilson", text: "Mi rutina hace 1900 más el año. Funcionó quince años sin una sola queja, joven." },
-      { who: "beatriz", text: "Funcionó hasta ahora, Wilson. Camilo, necesitamos una regla para saber el siglo de cada año de dos cifras." },
+      { who: "wilson", text: "Esa rutina la escribí en el 84. En tarjeta perforada cada columna costaba plata, y nadie iba a gastar dos en escribir \"19\"." },
+      { who: "wilson", text: "Hace 1900 más el año y ya. Quince años sin una sola queja, joven." },
+      { who: "beatriz", text: "Hasta hoy, Wilson. Camilo, dele al reloj una regla para saber de qué siglo es cada año de dos cifras." },
     ],
     lesson: {
       title: "Una ventana para adivinar el siglo",
       body: "Con dos cifras no se sabe el siglo, así que se elige una regla: de 00 a 49 es 20xx y de 50 a 99 es 19xx. Eso es un `if` con `else` dentro de una función que devuelve el año completo con `return`. Sin `return`, la función devuelve `undefined`.",
       example: "function temporada(mes) {\n  if (mes <= 6) {\n    return \"primer semestre\";\n  } else {\n    return \"segundo semestre\";\n  }\n}\nconsole.log(temporada(12)); // segundo semestre",
     },
-    task: "Escribe la función `anioCompleto(aa)` que recibe un año de dos cifras (un número) y devuelve el año de cuatro: de 0 a 49 suma 2000, de 50 a 99 suma 1900.",
+    task: "Escribe la función `anioCompleto(aa)`. Recibe un año de dos cifras (un número) y devuelve el de cuatro: de 0 a 49 suma 2000, de 50 a 99 suma 1900.",
     starter: START,
     borrowed: [],
     probe: "typeof anioCompleto === 'function' ? __casos.map((x) => anioCompleto(x)) : null",
     cases: [
-      { label: "años del archivo", globals: () => ({ __casos: [99, 0, 49, 50, 5] }) },
+      { label: "años del reloj", globals: () => ({ __casos: [99, 0, 49, 50, 5] }) },
       { label: "otros años", globals: () => ({ __casos: [87, 12, 50, 49, 1] }) },
     ],
     capture: [],
@@ -228,33 +226,36 @@ const missions: StoryMission[] = [
           const want = completo(xs[k]);
           if (got[k] === want) continue;
           if (xs[k] < 10 && got[k] === 1900 + xs[k])
-            return `anioCompleto(${xs[k]}) dio ${show(got[k])}: justo el error del banco. De 0 a 49 es 20xx.`;
+            return `anioCompleto(${xs[k]}) dio ${show(got[k])}: la misma cuenta de 1984. De 0 a 49 es 20xx.`;
           if (xs[k] === 49 || xs[k] === 50)
             return `anioCompleto(${xs[k]}) dio ${show(got[k])} y debía ser ${want}. Revisa el límite: 49 es 2049 y 50 es 1950. ¿Usaste < en vez de <=?`;
           return `anioCompleto(${xs[k]}) dio ${show(got[k])} y debía ser ${want}.`;
         }
         return null;
-      }, "99 es 1999 y 00 es 2000. El banco ya sabe en qué siglo vive."),
+      }, "99 es 1999 y 00 es 2000. El edificio cambia de siglo."),
     hints: [
       "Dentro de la función pregunta: if (aa <= 49). Si es así, el año es 2000 + aa.",
       "En el else, devuelve 1900 + aa. No olvides el return en los dos caminos.",
       "function anioCompleto(aa) {\n  if (aa <= 49) {\n    return 2000 + aa;\n  } else {\n    return 1900 + aa;\n  }\n}",
     ],
     debrief: [
+      { who: "sistema", text: "Corrijo: hoy es sábado 1 de enero de 2000. Disculpen el siglo." },
+      { who: "sistema", text: "Archivo la regla nueva. Nombre: anioCompleto. Autor: practicante. Hora: 18:52." },
       { who: "wilson", text: "¿Y en el 2050 qué? Ahí vuelve el problema.", mood: "serio" },
       { who: "camilo", text: "En el 2050 ya habrá otro practicante, don Wilson.", mood: "alegre" },
-      { who: "wilson", text: "Eso mismo decía yo en el ochenta y cuatro." },
+      { who: "wilson", text: "Eso mismo decía yo en el 84." },
     ],
   },
   {
     id: "mn3",
     act: 1,
-    giver: "beatriz",
-    title: "Ceros a la izquierda",
+    giver: "wilson",
+    title: "El letrero del archivo",
     concept: "padStart",
     briefing: [
-      { who: "beatriz", text: "Los extractos salen impresos con fechas como 5/1/2000. El formato del banco es 05/01/2000, con ceros." },
-      { who: "beatriz", text: "Si no, la impresora de matriz corre las columnas y el cliente ve su saldo debajo de la fecha. Un desastre." },
+      { who: "wilson", text: "Los estantes leen su letrero por columnas: dos espacios para el día, dos para el mes y cuatro para el año. Con las barras, diez justos." },
+      { who: "wilson", text: "La máquina está mandando 1/1/2000, que son ocho. Se corre todo y los motores no saben a qué estante le hablan." },
+      { who: "beatriz", text: "Como una mesa coja. Póngale los ceros que le faltan, mijo." },
     ],
     lesson: {
       title: "Rellenar con ceros",
@@ -266,8 +267,8 @@ const missions: StoryMission[] = [
     borrowed: [],
     probe: "typeof formatear === 'function' ? __casos.map((c) => formatear(c[0], c[1], c[2])) : null",
     cases: [
-      { label: "extractos de enero", globals: () => ({ __casos: [[5, 1, 2000], [31, 12, 1999], [9, 9, 1999]] }) },
-      { label: "extractos de febrero", globals: () => ({ __casos: [[1, 2, 2000], [24, 12, 1999], [15, 10, 2001]] }) },
+      { label: "estantes de enero", globals: () => ({ __casos: [[5, 1, 2000], [31, 12, 1999], [9, 9, 1999]] }) },
+      { label: "estantes de febrero", globals: () => ({ __casos: [[1, 2, 2000], [24, 12, 1999], [15, 10, 2001]] }) },
     ],
     capture: [],
     check: (outs, cases) =>
@@ -287,31 +288,31 @@ const missions: StoryMission[] = [
           return `formatear(${d}, ${m}, ${a}) dio ${show(got[k])} y debía ser "${want}".`;
         }
         return null;
-      }, "05/01/2000. La matriz de puntos queda derechita."),
+      }, "Diez espacios en cada fecha. Los estantes ya saben leer."),
     hints: [
       "El día como texto de dos cifras es String(dia).padStart(2, \"0\"). Haz lo mismo con el mes.",
       "Une las partes con una plantilla: `${d}/${m}/${anio}`, donde d y m ya llevan sus ceros.",
       "function formatear(dia, mes, anio) {\n  const d = String(dia).padStart(2, \"0\");\n  const m = String(mes).padStart(2, \"0\");\n  return `${d}/${m}/${anio}`;\n}",
     ],
     debrief: [
-      { who: "beatriz", text: "Mírelo, Wilson. Derechito.", mood: "alegre" },
-      { who: "wilson", text: "En mi época eso se hacía con un formato PIC 99. Pero sí, quedó bien." },
+      { who: "wilson", text: "¡Aire! Bueno, aire con polvo de 1984.", mood: "alegre" },
+      { who: "wilson", text: "En mi época eso se hacía con un formato PIC 99. Pero sí, quedó derechito." },
     ],
   },
   {
     id: "mn4",
     act: 1,
     giver: "wilson",
-    title: "Comparar fechas",
+    title: "Pases vencidos",
     concept: "Fecha como AAAAMMDD",
     briefing: [
-      { who: "wilson", text: "Le cuento lo que me tiene sin dormir. Para saber si una cuenta venció, el programa compara textos." },
-      { who: "wilson", text: "Y \"01/01/00\" es menor que \"31/12/99\" para la máquina. Así que el primero de enero queda antes que la Navidad." },
-      { who: "wilson", text: "Necesito una forma de comparar que no falle. Usted que es de la nueva generación." },
+      { who: "wilson", text: "El torniquete mira si el pase vence después de la última entrada. Y compara las dos fechas como texto, letra por letra." },
+      { who: "wilson", text: "Para él, \"05/01/00\" va antes que \"31/12/99\". Cree que todos los pases vencieron antes de usarse." },
+      { who: "wilson", text: "Hay que volver cada fecha un solo número que se pueda comparar: año, mes y día, en ese orden." },
     ],
     lesson: {
       title: "Comparar fechas como números",
-      body: "Los textos se comparan letra por letra, así que \"01/01/00\" < \"31/12/99\" es `true`. El truco es convertir cada fecha en un número AAAAMMDD: año por 10000, más mes por 100, más día. Así 31/12/1999 es 19991231 y 1/1/2000 es 20000101: el número mayor siempre es la fecha posterior.",
+      body: "Los textos se comparan letra por letra, así que `\"01/01/00\" < \"31/12/99\"` es `true`. El truco es convertir cada fecha en un número AAAAMMDD: año por 10000, más mes por 100, más día. Así 31/12/1999 es 19991231 y 1/1/2000 es 20000101: el número mayor siempre es la fecha posterior.",
       example: 'console.log("01/01/00" < "31/12/99"); // true\nlet n = 2000 * 10000 + 3 * 100 + 15;\nconsole.log(n); // 20000315',
     },
     task: "Escribe la función `clave(texto)` que recibe una fecha \"dd/mm/aa\" y devuelve el número AAAAMMDD, con el siglo según la ventana (de 00 a 49 es 20xx, de 50 a 99 es 19xx). `clave(\"31/12/99\")` devuelve 19991231.",
@@ -319,8 +320,8 @@ const missions: StoryMission[] = [
     borrowed: [],
     probe: "typeof clave === 'function' ? __casos.map((t) => clave(t)) : null",
     cases: [
-      { label: "vencimientos de diciembre", globals: () => ({ __casos: ["31/12/99", "01/01/00", "05/01/00", "15/06/87"] }) },
-      { label: "vencimientos de marzo", globals: () => ({ __casos: ["24/12/99", "02/01/00", "28/02/49", "01/03/50"] }) },
+      { label: "pases de diciembre", globals: () => ({ __casos: ["31/12/99", "01/01/00", "05/01/00", "15/06/87"] }) },
+      { label: "pases de marzo", globals: () => ({ __casos: ["24/12/99", "02/01/00", "28/02/49", "01/03/50"] }) },
     ],
     capture: [],
     check: (outs, cases) =>
@@ -344,7 +345,7 @@ const missions: StoryMission[] = [
           return `clave("${ts[k]}") dio ${show(r)} y debía ser ${want}.`;
         }
         return null;
-      }, "20000101 es mayor que 19991231. El primero de enero vuelve a ir después de Navidad."),
+      }, "20000105 es mayor que 19991231. Los pases todavía sirven."),
     hints: [
       "Parte el texto con split(\"/\") y convierte cada pedazo con Number, como en la primera misión.",
       "Con el año: if (anio <= 49) { anio = 2000 + anio; } else { anio = 1900 + anio; }. Al final, return anio * 10000 + mes * 100 + dia;",
@@ -361,12 +362,12 @@ const missions: StoryMission[] = [
     id: "mn5",
     act: 2,
     giver: "beatriz",
-    title: "El 29 de febrero",
+    title: "Un día que no existe",
     concept: "Años bisiestos",
     briefing: [
-      { who: "beatriz", text: "Me llamaron de Contraloría. Quieren saber si el sistema sabe que el 2000 tiene 29 de febrero." },
-      { who: "camilo", text: "Pues claro, es múltiplo de cuatro." },
-      { who: "beatriz", text: "1900 también era múltiplo de cuatro y no tuvo 29 de febrero, mijo. Lea bien la regla antes de opinar.", mood: "serio" },
+      { who: "beatriz", text: "El ascensor no sube sin su plan de mantenimiento aprobado, y el plan tiene una visita el 29 de febrero del 2000." },
+      { who: "sistema", text: "Ese día no existe. 1900 no tuvo 29 de febrero, y todos los años que terminan en 00 son iguales." },
+      { who: "beatriz", text: "Iguales no son. La regla tiene una excepción, y la excepción tiene otra. Enséñesela.", mood: "serio" },
     ],
     lesson: {
       title: "La regla completa del bisiesto",
@@ -378,8 +379,8 @@ const missions: StoryMission[] = [
     borrowed: [],
     probe: "typeof esBisiesto === 'function' ? __casos.map((a) => esBisiesto(a)) : null",
     cases: [
-      { label: "años de la circular", globals: () => ({ __casos: [1996, 1999, 1900, 2000, 2004, 2100] }) },
-      { label: "años de Contraloría", globals: () => ({ __casos: [2001, 1988, 1800, 2400, 1997, 2000] }) },
+      { label: "años del plan", globals: () => ({ __casos: [1996, 1999, 1900, 2000, 2004, 2100] }) },
+      { label: "años del almanaque", globals: () => ({ __casos: [2001, 1988, 1800, 2400, 1997, 2000] }) },
     ],
     capture: [],
     check: (outs, cases) =>
@@ -401,26 +402,27 @@ const missions: StoryMission[] = [
           return `esBisiesto(${a}) dio ${r} y debía ser ${bisiesto(a)}.`;
         }
         return null;
-      }, "1900 no, 2000 sí. Contraloría puede dormir tranquila."),
+      }, "1900 no, 2000 sí. El 29 de febrero aparece en el calendario."),
     hints: [
       "Son dos maneras de ser bisiesto: (divisible por 4 y no por 100) o (divisible por 400).",
       "La primera parte es anio % 4 === 0 && anio % 100 !== 0. La segunda, anio % 400 === 0. Únelas con ||.",
       "function esBisiesto(anio) {\n  return (anio % 4 === 0 && anio % 100 !== 0) || anio % 400 === 0;\n}",
     ],
     debrief: [
-      { who: "camilo", text: "O sea que el 2000 es bisiesto de rebote. Por ser múltiplo de 400.", mood: "sorpresa" },
-      { who: "beatriz", text: "Eso. Y ahora vamos a ver cuántos días tiene cada mes, que de eso depende el interés.", mood: "alegre" },
+      { who: "camilo", text: "O sea que el 2000 es bisiesto de rebote, por ser múltiplo de 400.", mood: "sorpresa" },
+      { who: "sistema", text: "Plan de mantenimiento aprobado. Le debía un día a la humanidad. Queda anotado." },
     ],
   },
   {
     id: "mn6",
     act: 2,
     giver: "wilson",
-    title: "Días del mes",
+    title: "Doce ventanas",
     concept: "Listas e índice desde 0",
     briefing: [
-      { who: "wilson", text: "Treinta días trae noviembre, con abril, junio y septiembre. Así me lo enseñó mi mamá." },
-      { who: "wilson", text: "El programa de liquidación necesita saber los días de cada mes. Febrero según el año, con su función de ayer." },
+      { who: "wilson", text: "Un gerente quiso que la fachada fuera un calendario: doce ventanas, doce meses, y en cada una tantas láminas abiertas como días." },
+      { who: "wilson", text: "Hoy todas creen que su mes tiene cero días. Sin ventanas no hay fotocelda, y sin fotocelda este piso no le da corriente al ascensor." },
+      { who: "wilson", text: "Treinta días trae noviembre, con abril, junio y septiembre. Así me lo enseñó mi mamá. Para febrero ya tiene su función." },
     ],
     lesson: {
       title: "Una lista como tabla",
@@ -432,8 +434,8 @@ const missions: StoryMission[] = [
     borrowed: ["esBisiesto(anio): la función de la misión anterior"],
     probe: "typeof diasDelMes === 'function' ? __casos.map((c) => diasDelMes(c[0], c[1])) : null",
     cases: [
-      { label: "liquidación de diciembre", globals: () => ({ esBisiesto: bisiesto, __casos: [[2, 2000], [2, 1900], [12, 1999], [4, 2000], [1, 2000]] }) },
-      { label: "liquidación de enero", globals: () => ({ esBisiesto: bisiesto, __casos: [[2, 1996], [2, 1999], [11, 1999], [1, 2000], [2, 2100]] }) },
+      { label: "ventanas de la fachada", globals: () => ({ esBisiesto: bisiesto, __casos: [[2, 2000], [2, 1900], [12, 1999], [4, 2000], [1, 2000]] }) },
+      { label: "fachadas de otros años", globals: () => ({ esBisiesto: bisiesto, __casos: [[2, 1996], [2, 1999], [11, 1999], [1, 2000], [2, 2100]] }) },
     ],
     capture: [],
     check: (outs, cases) =>
@@ -459,27 +461,27 @@ const missions: StoryMission[] = [
           return `diasDelMes(${m}, ${a}) dio ${show(r)} y debía ser ${want}.`;
         }
         return null;
-      }, "Treinta días trae noviembre, y la máquina ya se lo sabe."),
+      }, "Cada ventana abre tantas láminas como días tiene su mes."),
     hints: [
       "Crea la lista dentro de la función: const dias = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];",
       "Antes de leer la lista, pregunta: if (mes === 2 && esBisiesto(anio)) { return 29; }. Si no, return dias[mes - 1];",
       "function diasDelMes(mes, anio) {\n  const dias = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];\n  if (mes === 2 && esBisiesto(anio)) {\n    return 29;\n  }\n  return dias[mes - 1];\n}",
     ],
     debrief: [
-      { who: "wilson", text: "Mi mamá estaría contenta. Aunque ella nunca confió en las calculadoras.", mood: "alegre" },
-      { who: "beatriz", text: "Wilson, cuéntele lo de los intereses. Ese es el que más miedo da.", mood: "serio" },
+      { who: "wilson", text: "Mi mamá estaría contenta. Ella nunca confió en las calculadoras.", mood: "alegre" },
+      { who: "beatriz", text: "Camilo, veo luz por la rendija. Dígame que es el segundo piso y no el cielo.", mood: "preocupado" },
     ],
   },
   {
     id: "mn7",
     act: 2,
     giver: "beatriz",
-    title: "Días entre fechas",
+    title: "La última revisión",
     concept: "Date.UTC",
     briefing: [
-      { who: "beatriz", text: "El interés de un CDT se paga por los días que el dinero estuvo quieto. Del último pago hasta el corte." },
-      { who: "beatriz", text: "Si el sistema cree que el corte es en 1900, salen menos treinta y seis mil días. Imagínese el extracto." },
-      { who: "beatriz", text: "JavaScript trae un reloj propio. Úselo para contar los días bien, mijo." },
+      { who: "beatriz", text: "La placa dice cuándo fue la última revisión, y la norma permite noventa días. Hoy la máquina cuenta desde otro siglo." },
+      { who: "beatriz", text: "JavaScript trae su propio calendario. Dele las dos fechas y que reste él, que de días sabe más que nosotros." },
+      { who: "beatriz", text: "Y apúrese, mijo, que ya me sé la musiquita." },
     ],
     lesson: {
       title: "Contar días con Date.UTC",
@@ -492,17 +494,17 @@ const missions: StoryMission[] = [
     probe: "typeof diasEntre === 'function' ? __casos.map((p) => diasEntre(p[0], p[1])) : null",
     cases: [
       {
-        label: "CDT de noviembre",
+        label: "ascensor principal",
         globals: () => ({
           __casos: [
-            [{ dia: 15, mes: 11, anio: 1999 }, { dia: 31, mes: 12, anio: 1999 }],
+            [{ dia: 12, mes: 11, anio: 1999 }, { dia: 1, mes: 1, anio: 2000 }],
             [{ dia: 31, mes: 12, anio: 1999 }, { dia: 1, mes: 1, anio: 2000 }],
             [{ dia: 1, mes: 2, anio: 2000 }, { dia: 1, mes: 3, anio: 2000 }],
           ],
         }),
       },
       {
-        label: "CDT de diciembre",
+        label: "ascensor de carga",
         globals: () => ({
           __casos: [
             [{ dia: 1, mes: 12, anio: 1999 }, { dia: 31, mes: 12, anio: 1999 }],
@@ -536,7 +538,7 @@ const missions: StoryMission[] = [
           return `${txt} te dio ${show(r)} y son ${want} días.`;
         }
         return null;
-      }, "Del 1 al 29 de febrero, 29 días. El reloj de JavaScript sí sabe del bisiesto."),
+      }, "Cincuenta días. Menos de noventa: el ascensor está en regla."),
     hints: [
       "Convierte cada fecha: Date.UTC(a.anio, a.mes - 1, a.dia). Los meses de Date.UTC empiezan en 0.",
       "Resta la de b menos la de a y divide entre 1000 * 60 * 60 * 24.",
@@ -551,12 +553,12 @@ const missions: StoryMission[] = [
     id: "mn8",
     act: 2,
     giver: "wilson",
-    title: "Intereses del día",
+    title: "El cajero generoso",
     concept: "toFixed",
     briefing: [
-      { who: "wilson", text: "Ahora la plata. El interés del día es saldo por tasa anual, entre cien, entre 365, por los días." },
-      { who: "wilson", text: "Y se imprime con dos decimales. En el banco nadie confía en un número con quince decimales." },
-      { who: "wilson", text: "Y si los días salen negativos, que es lo que pasa con lo de 1900, no se paga nada. Cero." },
+      { who: "wilson", text: "El cajero está liquidando intereses de cien años y los quiere entregar todos hoy." },
+      { who: "wilson", text: "La cuenta es saldo por tasa, entre cien, entre 365, por los días. Con dos decimales: en el banco nadie confía en un número con quince." },
+      { who: "wilson", text: "Y si los días salen negativos, no se paga nada. Cero pesos con cero centavos." },
     ],
     lesson: {
       title: "Redondear para imprimir",
@@ -568,7 +570,7 @@ const missions: StoryMission[] = [
     borrowed: [],
     probe: "typeof interes === 'function' ? __casos.map((c) => interes(c[0], c[1], c[2])) : null",
     cases: [
-      { label: "CDT de doña Gloria", globals: () => ({ __casos: [[1500000, 24, 30], [850000, 18, 1], [2000000, 30, -36500]] }) },
+      { label: "cuentas del cajero", globals: () => ({ __casos: [[1500000, 24, 30], [850000, 18, 1], [2000000, 30, -36500]] }) },
       { label: "CDT de la cooperativa", globals: () => ({ __casos: [[3200000, 22, 46], [120000, 12, 15], [500000, 24, -36524]] }) },
     ],
     capture: [],
@@ -593,15 +595,15 @@ const missions: StoryMission[] = [
           return `interes(${s}, ${t}, ${d}) dio ${show(r)} y debía ser "${want}".`;
         }
         return null;
-      }, "Dos decimales y nada de intereses negativos. Wilson asiente, que en él es mucho."),
+      }, "Dos decimales y ni un peso de más. El cajero se traga los billetes."),
     hints: [
       "Primero el caso raro: if (dias < 0) { return \"0.00\"; }",
       "Después calcula const valor = saldo * tasa / 100 / 365 * dias; y devuelve valor.toFixed(2).",
       "function interes(saldo, tasa, dias) {\n  if (dias < 0) {\n    return \"0.00\";\n  }\n  const valor = saldo * tasa / 100 / 365 * dias;\n  return valor.toFixed(2);\n}",
     ],
     debrief: [
-      { who: "wilson", text: "Le voy a decir algo, pelado. Esto lo habría tardado yo una semana con las tarjetas." },
-      { who: "beatriz", text: "No se acostumbre a los elogios, Camilo. Él los da una vez por década.", mood: "alegre" },
+      { who: "wilson", text: "Le voy a decir algo, pelado. Esto a mí me habría tomado una semana con las tarjetas." },
+      { who: "beatriz", text: "No se acostumbre. Los elogios de Wilson son uno por década, y la década se acaba hoy.", mood: "alegre" },
     ],
   },
 
@@ -610,24 +612,25 @@ const missions: StoryMission[] = [
     id: "mn9",
     act: 3,
     giver: "beatriz",
-    title: "Probar antes",
+    title: "Probar antes de firmar",
     concept: "Pruebas",
     briefing: [
-      { who: "beatriz", text: "Wilson dice que ya arregló su rutina de años. Yo no firmo nada que no se haya probado." },
-      { who: "beatriz", text: "Le dejé rutinaWilson y una lista casos, cada uno con la entrada y lo que debería dar. Cuénteme cuántos fallan." },
+      { who: "beatriz", text: "Yo no firmo nada que no se haya probado, y su regla la firmamos a las carreras." },
+      { who: "beatriz", text: "Esta es una lista de casos: el año de nacimiento en dos cifras y el que debería dar. Cuénteme cuántos fallan." },
+      { who: "wilson", text: "Con cariño, joven. A mí también me dolió la primera vez." },
     ],
     lesson: {
       title: "Probar con casos esperados",
       body: "Probar es comparar lo que da una función con lo que debería dar. Se arma una lista de casos `{ entrada, esperado }`, se recorre y se cuenta cada vez que el resultado es distinto (`!==`) de lo esperado. Si la cuenta da 0, la función pasó todas las pruebas.",
       example: "function doble(n) { return n * 2; }\nconst pruebas = [{ entrada: 2, esperado: 4 }, { entrada: 5, esperado: 11 }];\nlet malas = 0;\nfor (const p of pruebas) {\n  if (doble(p.entrada) !== p.esperado) malas++;\n}\nconsole.log(malas); // 1",
     },
-    task: "Escribe la función `probar(casos)` que llama a `rutinaWilson(c.entrada)` con cada caso y devuelve cuántos dan distinto de `c.esperado`. Luego muestra `probar(casos)` con `console.log`.",
+    task: "Escribe la función `probar(casos)`. Llama a `anioCompleto(c.entrada)` con cada caso y devuelve cuántos dan distinto de `c.esperado`. Luego muestra `probar(casos)` con `console.log`.",
     starter: START,
-    borrowed: ["rutinaWilson(aa): la rutina de años de Wilson", "casos"],
+    borrowed: ["anioCompleto(aa): tu regla de las 18:52", "casos"],
     probe: "typeof probar === 'function' ? probar(casos) : null",
     cases: [
-      { label: "la rutina de siempre", globals: () => ({ rutinaWilson: rutinaVieja, casos: CASOS_A.map((c) => ({ ...c })) }) },
-      { label: "la rutina parchada", globals: () => ({ rutinaWilson: rutinaParche, casos: CASOS_B.map((c) => ({ ...c })) }) },
+      { label: "los que estamos en el banco", globals: () => ({ anioCompleto: completo, casos: CASOS_A.map((c) => ({ ...c })) }) },
+      { label: "los clientes de Pensiones", globals: () => ({ anioCompleto: completo, casos: CASOS_B.map((c) => ({ ...c })) }) },
     ],
     capture: [],
     check: (outs, cases) =>
@@ -635,26 +638,25 @@ const missions: StoryMission[] = [
         const { err, v } = probeOf(o, "probar");
         if (err) return err;
         const cs = g.casos as { entrada: number; esperado: number }[];
-        const fn = i === 0 ? rutinaVieja : rutinaParche;
-        const want = fallosDe(fn, cs);
+        const want = fallosDe(completo, cs);
         if (v === undefined) return "probar devuelve undefined: te falta el return con la cuenta.";
         if (v === cs.length - want && v !== want)
           return `probar dio ${show(v)}: contaste los casos que pasan. Suma solo cuando el resultado es distinto (!==) de lo esperado.`;
         if (v !== want) {
           if (i > 0) return `Con ${cases[i].label}, probar dio ${show(v)} y fallan ${want}. ¿Escribiste el número a mano?`;
-          return `probar dio ${show(v)} y fallan ${want} casos.`;
+          return `probar dio ${show(v)} y ${want === 1 ? "falla 1 caso" : `fallan ${want} casos`}.`;
         }
         if (!printed(o, String(want))) return "La función cuenta bien. Falta mostrar el resultado: console.log(probar(casos)).";
         return null;
-      }, "Tres fallos en la vieja, uno en la parchada. Los números no mienten, Wilson."),
+      }, "Uno entre los que estamos aquí. Cinco entre los pensionados. La regla nueva también se equivoca."),
     hints: [
       "Dentro de probar, empieza con let fallos = 0; y recorre casos con for (const c of casos).",
-      "En cada vuelta: if (rutinaWilson(c.entrada) !== c.esperado) { fallos++; }. Al final, return fallos;",
-      "function probar(casos) {\n  let fallos = 0;\n  for (const c of casos) {\n    if (rutinaWilson(c.entrada) !== c.esperado) {\n      fallos++;\n    }\n  }\n  return fallos;\n}\nconsole.log(probar(casos));",
+      "En cada vuelta: if (anioCompleto(c.entrada) !== c.esperado) { fallos++; }. Al final, return fallos;",
+      "function probar(casos) {\n  let fallos = 0;\n  for (const c of casos) {\n    if (anioCompleto(c.entrada) !== c.esperado) {\n      fallos++;\n    }\n  }\n  return fallos;\n}\nconsole.log(probar(casos));",
     ],
     debrief: [
-      { who: "wilson", text: "Puse menor que en vez de menor o igual. El 49 se me fue a 1949.", mood: "serio" },
-      { who: "wilson", text: "Treinta años programando y me pilla un practicante con una lista de casos. Bueno. Lo arreglo." },
+      { who: "camilo", text: "Falla con todos los que nacieron antes del 50. Mi regla los manda al futuro.", mood: "preocupado" },
+      { who: "wilson", text: "Bienvenido al oficio. Toda regla es una apuesta, y alguien siempre queda del lado que pierde." },
     ],
   },
   {
@@ -664,8 +666,8 @@ const missions: StoryMission[] = [
     title: "El lote sucio",
     concept: "try, catch y throw",
     briefing: [
-      { who: "wilson", text: "Hoy es 31. A las seis llegó el lote de las sucursales, digitado a mano. Mire esto: \"3l/12/99\", con ele." },
-      { who: "wilson", text: "Si una fecha mala tumba el proceso, se cae todo el lote. Las malas se apartan y las buenas siguen." },
+      { who: "wilson", text: "Este es el lote de las sucursales. Lo digitaron hoy a mano, con un pie en la fiesta. Mire: \"3l/12/99\", con ele." },
+      { who: "wilson", text: "Una sola fecha mala tumba el proceso completo. Las malas se apartan y las buenas siguen." },
     ],
     lesson: {
       title: "Lanzar y atrapar errores",
@@ -677,8 +679,8 @@ const missions: StoryMission[] = [
     borrowed: ["clave(texto): la función de la misión 4", "lote"],
     probe: "typeof leerFecha === 'function' ? [(() => { try { leerFecha('ab/cd/ef'); return 'no lanzó'; } catch (e) { return 'lanzó'; } })(), (() => { try { leerFecha('311299'); return 'no lanzó'; } catch (e) { return 'lanzó'; } })(), leerFecha('05/01/00')] : null",
     cases: [
-      { label: "lote de Chapinero", globals: () => ({ clave: claveRef, lote: [...LOTE_A] }) },
-      { label: "lote de Kennedy", globals: () => ({ clave: claveRef, lote: [...LOTE_B] }) },
+      { label: "lote de Aguaclara", globals: () => ({ clave: claveRef, lote: [...LOTE_A] }) },
+      { label: "lote de San Telmo", globals: () => ({ clave: claveRef, lote: [...LOTE_B] }) },
     ],
     capture: ["buenas", "malas"],
     check: (outs, cases) =>
@@ -703,7 +705,7 @@ const missions: StoryMission[] = [
       "let buenas = 0;\nlet malas = 0;\nfunction leerFecha(texto) {\n  const partes = texto.split(\"/\");\n  if (partes.length !== 3) {\n    throw new Error(\"Fecha mala: \" + texto);\n  }\n  for (const p of partes) {\n    if (Number.isNaN(Number(p))) {\n      throw new Error(\"Fecha mala: \" + texto);\n    }\n  }\n  return clave(texto);\n}\nfor (const t of lote) {\n  try {\n    leerFecha(t);\n    buenas++;\n  } catch (e) {\n    malas++;\n  }\n}\nconsole.log(buenas, malas);",
     ],
     debrief: [
-      { who: "wilson", text: "En el ochenta y nueve un lote así me tumbó la nómina entera. La gente cobró el 3 de enero. Todavía me lo recuerdan.", mood: "serio" },
+      { who: "wilson", text: "En el 89 un lote así me tumbó la nómina entera. La gente cobró el 3 de enero. Todavía me lo recuerdan.", mood: "serio" },
       { who: "camilo", text: "Esta vez nadie se queda sin aguinaldo, don Wilson.", mood: "alegre" },
     ],
   },
@@ -711,11 +713,11 @@ const missions: StoryMission[] = [
     id: "mn11",
     act: 3,
     giver: "beatriz",
-    title: "En orden",
+    title: "La fila",
     concept: "sort con comparador",
     briefing: [
-      { who: "beatriz", text: "Son las diez de la noche. Los movimientos de la última semana llegaron revueltos y el extracto los quiere en orden." },
-      { who: "beatriz", text: "Del más viejo al más nuevo. Y ojo, mijo: ya sabe lo que pasa si los ordena como texto." },
+      { who: "beatriz", text: "Los movimientos de las sucursales llegaron revueltos y Genaro los atiende como van cayendo. Por eso la fila no avanza desde la mañana." },
+      { who: "beatriz", text: "Del más viejo al más nuevo. Y ya sabe qué pasa si los ordena como texto." },
     ],
     lesson: {
       title: "Ordenar con sort",
@@ -726,8 +728,8 @@ const missions: StoryMission[] = [
     starter: START,
     borrowed: ["clave(texto): la función de la misión 4", "movimientos"],
     cases: [
-      { label: "semana de Navidad", globals: () => ({ clave: claveRef, movimientos: MOV_A.map((m) => ({ ...m })) }) },
-      { label: "semana de Año Nuevo", globals: () => ({ clave: claveRef, movimientos: MOV_B.map((m) => ({ ...m })) }) },
+      { label: "fila de Navidad", globals: () => ({ clave: claveRef, movimientos: MOV_A.map((m) => ({ ...m })) }) },
+      { label: "fila de Año Nuevo", globals: () => ({ clave: claveRef, movimientos: MOV_B.map((m) => ({ ...m })) }) },
     ],
     capture: ["ordenados"],
     check: (outs, cases) =>
@@ -746,26 +748,26 @@ const missions: StoryMission[] = [
         const comoTexto = [...movs].sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
         if (same(v, comoTexto)) return `Los ordenaste como texto y "${comoTexto[0].fecha}" quedó primero. Compara con clave(...), que convierte la fecha en número.`;
         return `El primero quedó ${show((v[0] as Mov | undefined)?.fecha)} y debía ser "${want[0].fecha}".`;
-      }, "Del 15 de diciembre al 2 de enero, en su sitio. El extracto ya se puede imprimir."),
+      }, "Del 15 de diciembre al 2 de enero, cada uno en su puesto. La fila se mueve."),
     hints: [
       "La flecha de sort recibe dos movimientos, a y b. Compara sus fechas convertidas: clave(a.fecha) y clave(b.fecha).",
       "const ordenados = movimientos.sort((a, b) => clave(a.fecha) - clave(b.fecha));",
       "const ordenados = movimientos.sort((a, b) => clave(a.fecha) - clave(b.fecha));\nconsole.log(ordenados[0].fecha);",
     ],
     debrief: [
-      { who: "narrador", text: "En la sala de cómputo hace frío. Afuera llueve y en el radio de Wilson ya empezaron a contar las horas." },
-      { who: "beatriz", text: "Falta una sola cosa, Camilo. La corrida del cierre. Y esa no se puede repetir.", mood: "serio" },
+      { who: "narrador", text: "Por primera vez en todo el día, el tablero de turnos avanza." },
+      { who: "beatriz", text: "Falta una sola cosa, Camilo. El cierre del año. Y ese no se puede repetir.", mood: "serio" },
     ],
   },
   {
     id: "mn12",
     act: 3,
     giver: "beatriz",
-    title: "La corrida de las 23:59",
+    title: "El cierre de las 23:59",
     concept: "Todo junto",
     briefing: [
-      { who: "beatriz", text: "Son las 23:59. Esta es la corrida del cierre: todas las cuentas, con su saldo y su fecha de vencimiento." },
-      { who: "beatriz", text: "Necesito el total de lo que se puede leer, cuántas vencen hasta el corte y cuántas fechas vienen malas." },
+      { who: "beatriz", text: "Este es el cierre: cada cuenta con su saldo y su vencimiento, sucursal por sucursal. Sale por esa antena." },
+      { who: "beatriz", text: "Necesito el total de lo que se puede leer, cuántas vencen hasta hoy y cuántas fechas vienen malas." },
       { who: "wilson", text: "Las malas no se suman, joven. Esas se revisan el lunes con calma.", mood: "serio" },
     ],
     lesson: {
@@ -778,8 +780,8 @@ const missions: StoryMission[] = [
     borrowed: ["leerFecha(texto): devuelve AAAAMMDD o lanza un error", "corte", "cuentas"],
     probe: "typeof cierre === 'function' ? cierre(cuentas) : null",
     cases: [
-      { label: "sucursal Chapinero", globals: () => ({ leerFecha: leerFechaRef, corte: CORTE, cuentas: CUENTAS_A.map((c) => ({ ...c })) }) },
-      { label: "sucursal Kennedy", globals: () => ({ leerFecha: leerFechaRef, corte: CORTE, cuentas: CUENTAS_B.map((c) => ({ ...c })) }) },
+      { label: "sucursal Aguaclara", globals: () => ({ leerFecha: leerFechaRef, corte: CORTE, cuentas: CUENTAS_A.map((c) => ({ ...c })) }) },
+      { label: "sucursal San Telmo", globals: () => ({ leerFecha: leerFechaRef, corte: CORTE, cuentas: CUENTAS_B.map((c) => ({ ...c })) }) },
     ],
     capture: [],
     check: (outs, cases) =>
@@ -808,66 +810,66 @@ const missions: StoryMission[] = [
         }
         if (!o.logs.some((l) => l.includes(`"total":${want.total}`))) return "El cierre cuadra. Falta mostrarlo: console.log(cierre(cuentas)).";
         return null;
-      }, "Total, vencidas y errores. 23:59:59. El cierre cuadra."),
+      }, "Total, vencidas y errores. El cierre cuadra."),
     hints: [
       "Empieza con let total = 0; let vencidas = 0; let errores = 0; y recorre cuentas con for (const c of cuentas).",
       "Dentro del for: try { const v = leerFecha(c.vence); total += c.saldo; if (v <= corte) vencidas++; } catch (e) { errores++; }. Al final, return { total, vencidas, errores };",
       "function cierre(cuentas) {\n  let total = 0;\n  let vencidas = 0;\n  let errores = 0;\n  for (const c of cuentas) {\n    try {\n      const v = leerFecha(c.vence);\n      total += c.saldo;\n      if (v <= corte) {\n        vencidas++;\n      }\n    } catch (e) {\n      errores++;\n    }\n  }\n  return { total, vencidas, errores };\n}\nconsole.log(cierre(cuentas));",
     ],
     debrief: [
-      { who: "sistema", text: "CIERRE 31/12/1999 ... OK. FECHA DEL SISTEMA: 01/01/2000 00:00:00." },
-      { who: "camilo", text: "Dice 2000. Dos mil. No mil novecientos.", mood: "sorpresa" },
+      { who: "sistema", text: "Cierre del 31 de diciembre de 1999: cuadra." },
+      { who: "camilo", text: "Cuadra. ¿Y ahora qué hacemos?", mood: "sorpresa" },
+      { who: "beatriz", text: "Ahora se mira el cielo, mijo.", mood: "alegre" },
     ],
   },
 ];
 
 export const CONTENT: StoryContent = {
   intro: [
-    { who: "narrador", text: "Bogotá, diciembre de 1999. Llueve todas las tardes, suenan villancicos en el centro y todo el mundo habla del fin del milenio." },
-    { who: "narrador", text: "En el sótano del Banco Cafetero del Sur, la sala de cómputo está a dieciocho grados y huele a tinto recalentado." },
-    { who: "narrador", text: "Los programas del banco guardan los años con dos cifras. \"99\" es 1999. Y cuando el reloj pase a \"00\", creerán que es 1900." },
-    { who: "beatriz", text: "Intereses negativos, cuentas vencidas hace un siglo, cajeros que no dan plata. Eso es lo que nos espera si no hacemos nada.", mood: "serio" },
-    { who: "camilo", text: "A mí me contrataron para el inventario de diciembre. Contar monitores, más que todo.", mood: "sorpresa" },
-    { who: "beatriz", text: "Los monitores pueden esperar, mijo. Tómese ese tinto y siéntese. Tenemos hasta la medianoche del 31." },
+    { who: "narrador", text: "Bogotá, 31 de diciembre de 1999. Media ciudad está en tierra caliente. La otra media está haciendo natilla." },
+    { who: "narrador", text: "En el sótano del Banco Cafetero del Sur quedan tres personas, una greca y un computador de 1984." },
+    { who: "beatriz", text: "Los programas del banco guardan el año con dos cifras. Esta noche el 99 pasa a 00, y nadie ha visto todavía qué hacen con eso.", mood: "serio" },
+    { who: "wilson", text: "Mi rutina hace 1900 más el año. Lleva quince años sin una queja." },
+    { who: "camilo", text: "A mí me contrataron para contar monitores.", mood: "sorpresa" },
+    { who: "beatriz", text: "Y los va a contar, mijo. Pero primero el simulacro: adelantamos el reloj de pruebas a las doce y miramos qué se daña.", mood: "alegre" },
   ],
   acts: [
     {
       n: 1,
       title: "Dos cifras",
-      date: "Lunes 13 de diciembre de 1999",
+      date: "31 de diciembre de 1999, 6:00 p. m.",
       opening: [
-        { who: "narrador", text: "Faltan dieciocho días. En la sala de cómputo, Doña Beatriz pega en la pared un calendario con los días tachados en rojo." },
-        { who: "narrador", text: "Wilson, que escribió media aplicación en los ochenta, mira al practicante nuevo por encima de las gafas." },
+        { who: "narrador", text: "El edificio entero cree que es 1900. Las puertas se cerraron, el ascensor se detuvo y el archivo se tragó a Wilson." },
+        { who: "narrador", text: "A las doce de la noche, la de verdad, pasará lo mismo en las cuarenta sucursales del banco." },
       ],
     },
     {
       n: 2,
-      title: "Bisiesto",
-      date: "Lunes 20 de diciembre de 1999",
+      title: "Edad: cero años",
+      date: "31 de diciembre de 1999, 8:05 p. m.",
       opening: [
-        { who: "narrador", text: "Faltan once días. Ya llegó la prima de diciembre y en la oficina rezan la novena a las cinco, con natilla y buñuelos." },
-        { who: "narrador", text: "Las fechas ya se leen bien. Ahora toca contar días, y los días tienen trampas." },
+        { who: "narrador", text: "El edificio ya sabe que va para el 2000. Todavía no sabe contar los días." },
+        { who: "narrador", text: "Y en el cuarto piso hay alguien que no registra salida." },
       ],
     },
     {
       n: 3,
       title: "Medianoche",
-      date: "Viernes 31 de diciembre de 1999",
+      date: "31 de diciembre de 1999, 10:20 p. m.",
       opening: [
-        { who: "narrador", text: "El último día del milenio. Media ciudad salió para tierra caliente. En el sótano del banco quedan tres personas y una greca." },
-        { who: "narrador", text: "Lo que no se pruebe hoy no se arregla mañana. Mañana ya es 2000." },
+        { who: "narrador", text: "Falta una hora y cuarenta minutos. La regla nueva tiene un error, y el error cumple años hoy." },
+        { who: "narrador", text: "Lo que no se pruebe esta noche no se arregla mañana. Mañana ya es 2000." },
       ],
     },
   ],
   missions,
   ending: [
-    { who: "narrador", text: "Afuera estallan los voladores. En el radio, la cuenta regresiva llega a cero y los relojes de la sala pasan a 00." },
-    { who: "narrador", text: "Los cajeros siguen dando plata. Los intereses salen positivos. Nadie llama. Nada se rompe." },
+    { who: "narrador", text: "El reloj llega a las doce. Las luces siguen prendidas. Los cajeros siguen quietos. En cuarenta sucursales no pasa absolutamente nada." },
     { who: "beatriz", text: "Mañana los periódicos van a decir que el efecto 2000 fue puro cuento. Que no pasó nada.", mood: "alegre" },
     { who: "beatriz", text: "Y no pasó nada porque ustedes trabajaron. Así se ve el éxito en sistemas, mijo: nadie se entera." },
-    { who: "wilson", text: "Tome, pelado. Esta taza me acompañó desde la primera tarjeta perforada. Ya no la necesito.", mood: "normal" },
+    { who: "wilson", text: "Tome, pelado. Llegó en una caja de computadores usados, de una empresa de California que quebró. Viene con un golpe; se bebe por el otro lado." },
     { who: "camilo", text: "Don Wilson... ¿y usted en qué se va a tomar el tinto?", mood: "sorpresa" },
-    { who: "wilson", text: "En una nueva. Año nuevo, taza nueva. Usted me enseñó que las cosas viejas también se prueban.", mood: "alegre" },
+    { who: "wilson", text: "En una nueva. Las cosas viejas también se prueban, y esa ya pasó la prueba.", mood: "alegre" },
     { who: "narrador", text: "Partir fechas, adivinar siglos, contar días, probar antes de confiar. Camilo vino a contar monitores y aprendió a cuidar el tiempo." },
   ],
 };
