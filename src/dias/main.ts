@@ -46,7 +46,7 @@ async function arranca() {
   await Promise.race([nube, espera(1.4)]); const hay = d.introSeen || d.done > 0;
   const q = await U.portada(hay, hay && d.finished ? "Terminaste la demo. La oficina sigue abierta." : hay ? `${d.done} de ${N} trabajos hechos. ${d.done < N ? `Sigue: ${CONTENT.missions[Math.min(N - 1, d.done)].title}` : ""}` : "California, 1995. Las páginas de internet no se mueven. Tienes diez días para cambiarlo, escribiendo código de verdad."); despierta(); sonido("empieza"); for (const p of Object.values(G)) void p.baja(true);
   if (q === "nueva") st.reset(); await nube;
-  if (!d.introSeen) { suenaTema("oficina"); await j.va("atras", 1.6); await j.habla(CONTENT.intro, {}); d.introSeen = true; st.write(); }
+  if (!d.introSeen) { suenaTema("oficina"); await j.va("pc", 1.5); await j.habla(CONTENT.intro.slice(0, 1), {}); void j.va("silla", 2.2).then(() => G.wes.pasa(-1.7, 1.7, 0.9)); await espera(1.5); await j.habla(CONTENT.intro.slice(1), {}); d.introSeen = true; st.write(); }
   if (!d.finished) { for (let i = Math.max(0, d.done - (j.extra().pend ? 1 : 0)); i < N; i++) await j.dia(i); await final(j); }
   for (;;) await libre();
 

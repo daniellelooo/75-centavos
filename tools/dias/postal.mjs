@@ -1,0 +1,5 @@
+// Imagen para compartir (1200×630) y captura para la portada del sitio. node tools/dias/postal.mjs
+import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] });
+const una = async (w, h, k, salida, quita) => { const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: k }); await p.routeWebSocket(/localhost:5190/, () => {}); await p.goto("http://localhost:5190/diez-dias/"); await p.waitForFunction("window.J"); await p.addStyleTag({ content: quita }); await p.waitForTimeout(4600); await p.screenshot({ path: salida, type: "jpeg", quality: 86 }); await p.close(); };
+await Promise.all([una(1200, 630, 1, "public/og-diez-dias.jpg", ".po-b,.mandos{display:none!important}"), una(1280, 800, 1.25, "public/img/portada/diez-dias.jpg", ".portada,.mandos{display:none!important}")]); await b.close();

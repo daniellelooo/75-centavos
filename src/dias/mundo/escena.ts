@@ -20,7 +20,7 @@ const TONOS: Record<Hora, Tono> = {
 };
 /** Sitios desde los que mira Lena. El del PC depende de la forma de la ventana. */
 export const SITIOS = {
-  silla: sitio([0, 1.25, 1.08], [-0.01, 1.13, -0.6], 48, 0.55, 0.2),
+  silla: sitio([0, 1.27, 1.14], [-0.01, 1.2, -0.6], 51, 0.55, 0.2),
   charla: sitio([0, 1.37, 0.7], [0, 1.53, -0.95], 45, 0.2, 0.07),
   /** La portada: el PC a la derecha y sitio para el título. */
   portada: sitio([-0.3, 1.3, 1.3], [-0.4, 1.29, -0.6], 48, 0.16, 0.05),
