@@ -1,8 +1,8 @@
 // Objetos del caso, dibujados para que se reconozcan de un vistazo. Cada uno con su origen en la base o el centro.
-import { A, at, B, blob, clip, closed, cold, dry, fill, glow, grade, hot, ink, K, line, outline, PAPER, poly, shape, slab, stroke, type Ctx, type P, type XY } from "../ink";
+import { A, at, B, blob, clip, closed, cold, dry, fill, glow, grade, hot, ink, K, legible, line, outline, PAPER, poly, scrawl, shape, slab, stroke, type Ctx, type P, type XY } from "../ink";
 import { word } from "../letters";
 
-const tt = (c: Ctx, t: string, x: number, y: number, size: number, col = K, align: CanvasTextAlign = "center") => { c.font = `700 ${size}px "Courier Prime"`; c.fillStyle = col; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillText(t, x, y); c.textAlign = "left"; };
+const tt = (c: Ctx, t: string, x: number, y: number, size: number, col = K, align: CanvasTextAlign = "center") => { if (!legible(c, size)) return scrawl(c, t, align === "center" ? x - t.length * size * 0.3 : align === "right" ? x - t.length * size * 0.6 : x, y, size, col); c.font = `700 ${size}px "Courier Prime"`; c.fillStyle = col; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillText(t, x, y); c.textAlign = "left"; };
 
 /** La taza roja desportillada. Origen en el centro de la base. Unos 190 de alto. */
 export function cup(c: Ctx, chipRight = true, steam = -1) {
@@ -58,8 +58,8 @@ export function cardBox(c: Ctx, w: number, h: number, label: string, seed = 0, o
   poly(c, K, [[w, -2], [w + w * 0.13, h * 0.12], [w + w * 0.13, h * 0.94], [w, h]]);
   if (open) { slab(c, PAPER, [[8, -h * 0.28], [w - 4, -h * 0.3], [w, 4], [0, 4]], 4, seed); for (let i = 1; i < 9; i++) line(c, K, 3, 8 + (i * w) / 9, -h * 0.27, 6 + (i * w) / 9, 2, i); }
   slab(c, seed % 3 === 1 ? PAPER : seed % 3 ? cold(0.5) : cold(0.95), [[0, 0], [w, -2], [w, h], [0, h]], 5, seed);
-  slab(c, PAPER, [[w * 0.14, h * 0.24], [w * 0.86, h * 0.23], [w * 0.86, h * 0.66], [w * 0.14, h * 0.67]], 3, seed + 3);
-  tt(c, label, w / 2, h * 0.24 + h * 0.31, Math.min(h * 0.26, (w * 0.66) / Math.max(3, label.length) / 0.62)); c.fillStyle = K; c.beginPath(); c.ellipse(w / 2, h * 0.83, w * 0.09, h * 0.055, 0, 0, 7); c.fill();
+  slab(c, PAPER, [[w * 0.07, h * 0.24], [w * 0.93, h * 0.23], [w * 0.93, h * 0.66], [w * 0.07, h * 0.67]], 3, seed + 3);
+  tt(c, label, w / 2, h * 0.24 + h * 0.31, Math.min(h * 0.27, (w * 0.8) / Math.max(3, label.length) / 0.6)); c.fillStyle = K; c.beginPath(); c.ellipse(w / 2, h * 0.83, w * 0.09, h * 0.055, 0, 0, 7); c.fill();
 }
 /** Corbata de clip sobre su bolsa de pruebas. Origen arriba, centro. 300 de alto. */
 export function clipTie(c: Ctx) {

@@ -1,5 +1,5 @@
 // El escenario: la página impresa, el reloj, las transiciones, la capa de botones y la entrada de teclado y ratón.
-import { canvas, ease, PAPER, type Ctx, type ThemeName } from "./ink";
+import { canvas, ease, PAPER, unit, type Ctx, type ThemeName } from "./ink";
 import { Press } from "./press";
 import { settings } from "./settings";
 import { sound } from "./sound";
@@ -45,7 +45,7 @@ export const under = (c: Ctx) => scene.draw(c, T);
 function resize() {
   const w = innerWidth, h = innerHeight; let d = Math.min(2, Math.max(1.5, devicePixelRatio || 1)); if (w * d > 2900) d = 2900 / w;
   plate.width = Math.round(w * d); plate.height = Math.round(h * d);
-  view.s = Math.min(w / VW, h / VH); view.x = (w - VW * view.s) / 2; view.y = (h - VH * view.s) / 2; view.d = d; view.z = view.s * d;
+  view.s = Math.min(w / VW, h / VH); view.x = (w - VW * view.s) / 2; view.y = (h - VH * view.s) / 2; view.d = d; view.z = unit.z = view.s * d;
   layer.style.setProperty("--s", String(view.s)); layer.style.left = `${view.x}px`; layer.style.top = `${view.y}px`; const up = el("sobre"); up.style.setProperty("--s", String(view.s)); up.style.left = layer.style.left; up.style.top = layer.style.top;
   dirty = true; for (const f of onResize) f();
 }

@@ -57,7 +57,10 @@ export function wordWidth(t: string, o: Lettering, kind: Piece["kind"] = ""): nu
   for (const ch of chars(t)) { w += (glyph(BASE[ch]?.[0] ?? ch).w + gap + kern(prev, ch)) * o.size; prev = ch; }
   return (w - gap * o.size) * (kind === "*" ? 1.06 : 1);
 }
+/** Para `tools/tinta/letra.mjs`: avisa de cada palabra rotulada y su tamaño. */
+export const spy: { on?: (t: string, size: number, c: Ctx) => void } = {};
 export function word(c: Ctx, t: string, x: number, y: number, o: Lettering, kind: Piece["kind"] = ""): number {
+  if (kind !== "`") spy.on?.(t, o.size, c);
   if (kind === "`") {
     c.font = mono(o.size); c.fillStyle = o.color ?? K; c.textBaseline = "alphabetic";
     c.fillText(t, x, y + o.size);

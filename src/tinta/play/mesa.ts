@@ -48,10 +48,10 @@ export class Mesa implements Scene {
   private paint(c: Ctx, k: Card, t: number) {
     c.save(); c.translate(k.x, k.y); c.rotate(k.r); c.scale(k.k, k.k); const X = -CARD_W / 2, Y = -CARD_H / 2;
     if (k.ghost) { c.setLineDash([20, 15]); c.lineWidth = 7; c.strokeStyle = K; c.strokeRect(X + 8, Y + 8, CARD_W - 16, CARD_H - 16); c.setLineDash([]); c.font = `700 ${74}px "Courier Prime"`; c.fillStyle = K; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("NULL", 0, 8); c.textAlign = "left"; c.restore(); return; }
-    const s = cardSheet(k.fields, k.w, { tint: k.warm ? "calida" : k.deck ? "fria" : "papel", taped: k.taped }, view.z * 0.8, "mesa"); c.drawImage(s, X - 3, Y - 3, CARD_W + 12, CARD_H + 14);
+    const s = cardSheet(k.fields, k.w, { tint: k.warm ? "calida" : k.deck ? "fria" : "papel", taped: k.taped, plain: true }, view.z * 0.8, "mesa"); c.drawImage(s, X - 3, Y - 3, CARD_W + 12, CARD_H + 14);
     if (k.bars.length) for (const i of k.bars) { const u = ease((t - k.barAt - i * 50) / 200), [a, b] = fieldSpan(k.w, i); if (u > 0) { c.fillStyle = K; c.fillRect(X + a, Y + 8 + (i % 2) * 2, (b - a) * u, CARD_H - 16); } }
     if (k.clip) { c.lineCap = "round"; for (const [w, col] of [[15, K], [6, hot()]] as const) { c.strokeStyle = col; c.lineWidth = w; c.stroke(new Path2D(`M${-X - 26} -24H${-X + 20}V8H${-X - 34}V-36H${-X + 32}`)); } }
-    if (k.tab && !k.fall) { const size = 15.5 / Math.max(0.3, k.k), pad = size * 0.6; c.font = `700 ${size}px "Courier Prime"`; const w = c.measureText(k.tab).width + pad * 2, h = size * 1.5, x = X + 14; c.fillStyle = K; c.fillRect(x - 4, Y - h * 0.74 - 4, w + 8, h + 4); c.fillStyle = k.mark < 0 ? cold(0.3) : PAPER; c.fillRect(x, Y - h * 0.74, w, h); c.fillStyle = K; c.textBaseline = "middle"; c.fillText(k.tab, x + pad, Y - h * 0.74 + h * 0.54); }
+    if (k.tab && !k.fall) { const size = 16.4 / Math.max(0.3, k.k), pad = size * 0.6; c.font = `700 ${size}px "Courier Prime"`; const w = c.measureText(k.tab).width + pad * 2, h = size * 1.5, x = X + 14; c.fillStyle = K; c.fillRect(x - 4, Y - h * 0.74 - 4, w + 8, h + 4); c.fillStyle = PAPER; c.fillRect(x, Y - h * 0.74, w, h); c.fillStyle = K; c.textBaseline = "middle"; c.fillText(k.tab, x + pad, Y - h * 0.74 + h * 0.54); }
     if (k.mark && t > k.markAt) { const q = ease((t - k.markAt) / 120), z = mix(1.8, 1, q) * 1.25; c.globalAlpha = q; c.drawImage(k.mark > 0 ? this.ok : this.no, -X - 110 - 50 * (z - 1), -50 * z + 30, 100 * z, 90 * z); }
     c.restore();
   }

@@ -19,7 +19,7 @@ export function machine(c: Ctx, head: string) {
   const { x0, x1 } = SHEET; poly(c, K, [[x0 + 12, -20], [x1 + 14, -20], [x1 + 16, 626], [x0 + 10, 626]]); poly(c, PAPER, [[x0, -20], [x1, -20], [x1 + 2, 626], [x0 - 2, 626]]);
   const band = theme.name === "uno" ? ink(0, 0.13) : theme.name === "dos" || theme.name === "enero" ? ink(0, 0, 0.11) : ink(0, 0.02, 0.1); c.fillStyle = band; for (let y = 64; y < 610; y += 54) c.fillRect(x0 + 40, y, x1 - x0 - 80, 27);
   for (const x of [x0 + 38, x1 - 38]) { c.fillStyle = ink(0.95); for (let y = -6; y < 620; y += 9) c.fillRect(x, y, 2.4, 4.4); } c.fillStyle = K; for (let y = 8; y < 612; y += 25) for (const x of [x0 + 19, x1 - 19]) { c.beginPath(); c.arc(x, y, 5.4, 0, 7); c.fill(); }
-  line(c, K, 5, x0, -20, x0 - 2, 626, 3); line(c, K, 6, x1, -20, x1 + 2, 626, 5); tt(c, head, SHEET.tx, 44, 15.5); for (let x = SHEET.tx; x < SHEET.tx + SHEET.tw; x += 15) { c.fillStyle = K; c.fillRect(x, 283, 8, 2.4); }
+  line(c, K, 5, x0, -20, x0 - 2, 626, 3); line(c, K, 6, x1, -20, x1 + 2, 626, 5); tt(c, head, SHEET.tx, 44, 16); for (let x = SHEET.tx; x < SHEET.tx + SHEET.tw; x += 15) { c.fillStyle = K; c.fillRect(x, 283, 8, 2.4); }
   // rodillo
   poly(c, K, [[500, 606], [1392, 604], [1392, 652], [500, 654]]); stroke(c, cold(), 7, [[540, 617], [900, 614], [1350, 616]], "firme"); stroke(c, PAPER, 3, [[700, 626], [900, 624], [1100, 625]], "ambos"); for (const x of [508, 1384]) { const k = blob(x, 629, 25, 30); fill(c, hot(), k); outline(c, k, 7); for (let i = -2; i < 3; i++) line(c, K, 3.4, x - 15, 629 + i * 9, x + 15, 628 + i * 9, i); }
   // cuerpo

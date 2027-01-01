@@ -1,5 +1,5 @@
 // El mapa de la pared, con las seis ciudades; el cajón abierto con su hueco; la torre de control.
-import { at, blob, cold, fill, hatch, hot, ink, K, line, onCold, outline, PAPER, poly, slab, stroke, strong, type Ctx, type P, type XY } from "../ink";
+import { at, blob, cold, fill, hatch, hot, ink, K, legible, line, onCold, outline, PAPER, poly, slab, stroke, strong, type Ctx, type P, type XY } from "../ink";
 import { word } from "../letters";
 import { rain } from "../props/things";
 import { CITIES, coast } from "./room";
@@ -20,8 +20,8 @@ export const cityAt = (n: string, x: number, y: number, w: number, h: number): X
 
 /** El cajón abierto visto desde arriba: fichas de canto y, entre la 0041 y la 0043, nada. */
 export function gapDrawer(c: Ctx, w: number, h: number, back = false) {
-  c.fillStyle = K; c.fillRect(0, 0, w, h); const n = 7, sw = (w - 60) / n, lab = ["0039", "0040", "0041", "", "0043", "0044", "0045"];
-  for (let i = 0; i < n; i++) { const x = 30 + i * sw, y = h * 0.3 + Math.sin(i * 2) * 4; if (i === 3 && !back) { hatch(c, hot(), [[x + 6, y + 20, 1], [x + sw - 6, y + 20, 1], [x + sw - 6, h - 20, 1], [x + 6, h - 20, 1]], -0.8, 20, 4, 2); continue; } const odd = i === 3; slab(c, odd ? hot() : PAPER, [[x + 4, y], [x + sw - 22, y], [x + sw - 6, y + 18], [x + sw - 6, h + 20], [x + 4, h + 20]], 5, i); c.font = `700 ${Math.min(26, sw * 0.26)}px "Courier Prime"`; c.fillStyle = K; c.textAlign = "center"; c.fillText(odd ? "0042" : lab[i], x + sw / 2 - 2, y + 46); c.textAlign = "left"; for (let j = 0; j < 8; j++) { c.fillStyle = K; c.fillRect(x + 16 + ((j * 37 + i * 23) % Math.max(10, sw - 42)), y + 66 + j * 20, 6, 11); } }
+  c.fillStyle = K; c.fillRect(0, 0, w, h); const n = 7, sw = (w - 60) / n, four = sw * 0.26 >= 17, fs = four ? Math.min(26, sw * 0.26) : Math.min(24, sw * 0.44), lab = ["0039", "0040", "0041", "0042", "0043", "0044", "0045"];
+  for (let i = 0; i < n; i++) { const x = 30 + i * sw, y = h * 0.3 + Math.sin(i * 2) * 4; if (i === 3 && !back) { hatch(c, hot(), [[x + 6, y + 20, 1], [x + sw - 6, y + 20, 1], [x + sw - 6, h - 20, 1], [x + 6, h - 20, 1]], -0.8, 20, 4, 2); continue; } const odd = i === 3; slab(c, odd ? hot() : PAPER, [[x + 4, y], [x + sw - 22, y], [x + sw - 6, y + 18], [x + sw - 6, h + 20], [x + 4, h + 20]], 5, i); c.font = `700 ${fs}px "Courier Prime"`; c.fillStyle = K; c.textAlign = "center"; if (legible(c, fs)) c.fillText(four ? lab[i] : lab[i].slice(2), x + sw / 2 - 2, y + 46); c.textAlign = "left"; for (let j = 0; j < 8; j++) { c.fillStyle = K; c.fillRect(x + 16 + ((j * 37 + i * 23) % Math.max(10, sw - 42)), y + 66 + j * 20, 6, 11); } }
   slab(c, cold(0.95), [[0, 0], [w, 0], [w, h * 0.17], [0, h * 0.17]], 6); stroke(c, K, 8, [[w * 0.4, h * 0.1], [w * 0.5, h * 0.12], [w * 0.6, h * 0.1]], "ambos");
 }
 /** La torre de control por dentro, de noche: ventanales inclinados, pista al fondo y el pupitre. 1200 x 700. */

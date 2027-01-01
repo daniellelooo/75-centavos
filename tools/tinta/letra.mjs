@@ -1,0 +1,26 @@
+// ¿Hay letra demasiado pequeña? Recorre el juego y apunta todo texto que se ve por debajo de 14 píxeles de pantalla.
+// node tools/tinta/letra.mjs [desde] [hasta] [ritmo]   ·   node tools/tinta/letra.mjs menus   ·       ANCHO=1280 ALTO=720 para el tamaño pequeño; MIN=14
+// Cuenta la letra de teletipo del lienzo, el rotulado a pincel (su altura de mayúscula, pasada a cuerpo de letra) y todo el texto de la página.
+import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
+const [from = "prologo", to = from, pace = "6"] = process.argv.slice(2), W = +(process.env.ANCHO ?? 1280), H = +(process.env.ALTO ?? 720), MIN = +(process.env.MIN ?? 14);
+const b = await chromium.launch({ channel: "chrome", headless: true, args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"] }), p = await b.newPage({ viewport: { width: W, height: H } }); await p.routeWebSocket(/./, () => {});
+const errs = []; p.on("pageerror", (e) => errs.push(e.message)); process.on("SIGTERM", () => process.exit(1));
+await p.addInitScript(([MIN]) => {
+  localStorage.setItem("eternal.tinta.ajustes.v1", JSON.stringify({ speed: "ya" })); const seen = (window.__letra = new Map()), step = () => window.tinta?.step || "portada";
+  const note = (kind, t, px) => { if (!t.trim() || px >= MIN - 0.05) return; const k = `${kind}|${t.trim().slice(0, 40)}|${step()}`; if (!(seen.get(k) < px)) seen.set(k, px); };
+  const old = CanvasRenderingContext2D.prototype.fillText; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { const m = this.getTransform(), s = parseFloat(/([\d.]+)px/.exec(this.font)?.[1] ?? "0"); note("lienzo", String(t), (s * Math.hypot(m.a, m.b)) / (window.__d ?? 1.5)); return old.call(this, t, ...a); };
+  window.__pincel = (t, size, c) => { const m = c.getTransform(); note("pincel", t, (size * 1.42 * Math.hypot(m.a, m.b)) / (window.__d ?? 1.5)); };
+  setInterval(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode, e = n.parentElement; if (!e || !n.textContent.trim() || e.closest("script,style,#lectura,[hidden],.solo-lector") || !e.getClientRects().length) continue; const cs = getComputedStyle(e); if (cs.visibility === "hidden" || +cs.opacity === 0) continue; const r = e.getBoundingClientRect(), k = e.offsetWidth ? r.width / e.offsetWidth : 1; if (r.width < 3 || r.bottom < 0 || r.top > innerHeight) continue; note("página", n.textContent, parseFloat(cs.fontSize) * (k || 1)); } }, 250);
+}, [MIN]);
+const all = [], U = "http://localhost:5190/la-consulta/", ear = () => p.evaluate(async () => { const l = await import("/src/tinta/letters.ts"), s = await import("/src/tinta/stage.ts"); window.__d = s.view.d; l.spy.on = window.__pincel; s.redraw(); }), take = async () => all.push(...(await p.evaluate(() => [...window.__letra].map(([k, v]) => [...k.split("|"), v]))));
+if (from === "menus") {
+  // portada, índice, pausa, libreta, opciones, hoja en blanco y contraportada, con una partida a medias
+  const on = async (q, f) => { await p.goto(U + q); await ear(); await f(); await p.waitForTimeout(500); await take(); }, press = (n, exact = true) => p.getByRole("button", { name: n, exact }).first().click(), wait = (ms) => p.waitForTimeout(ms);
+  await on("", () => wait(1200)); await p.evaluate(() => { localStorage.setItem("eternal.la-consulta.tinta.v1", JSON.stringify({ step: "lc6-antes", top: 24, clues: ["cartel", "clip", "taza", "ruiz", "nudo", "sueldo", "ruta", "hueco", "huellas", "llave"], board: {}, suspect: "", answers: {} })); localStorage.setItem("eternal.la-consulta.v1", JSON.stringify({ version: 1, briefed: false, introSeen: true, actIntro: 0, finished: false, hintsUsed: {}, attempts: { lc1: 2 }, playMs: 0, done: 5, drafts: { lc5: "SELECT COUNT(*) AS billetes, SUM(valor) AS total\nFROM billetes;" } })); });
+  await on("", async () => { await wait(900); await press("VOLVER A LEER"); await wait(500); await p.keyboard.press("Escape"); await wait(200); await press("DESDE EL PRINCIPIO"); await wait(400); await p.keyboard.press("Escape"); await wait(200); await press(/SEGUIR/, false); await wait(2600); await p.mouse.move(700, 300); await wait(300); await p.keyboard.press("Escape"); await wait(500); await press("LIBRETA"); await wait(500); await press("VOLVER"); await wait(200); await press("OPCIONES"); await wait(500); await press("LISTO"); });
+  await on("?paso=fin", () => wait(1500)); for (const t of ["TABLAS", "PISTAS"]) await on("?paso=lc9", async () => { await p.waitForFunction(() => window.tinta?.phase === "escribir"); await p.getByRole("tab", { name: t }).click(); });
+} else {
+  await p.goto(`${U}?auto=1&paso=${from}&hasta=${to}&ritmo=${pace}`); await ear(); await p.waitForFunction(() => window.tinta?.done, null, { timeout: 56000 }).catch(() => console.log("no ha terminado a tiempo:", to)); await take();
+}
+const r = all, by = new Map(); for (const [kind, t, step, px] of r) { const k = `${kind} · ${t}`, o = by.get(k) ?? { px: 99, steps: new Set() }; o.px = Math.min(o.px, px); o.steps.add(step); by.set(k, o); }
+for (const [k, o] of [...by].sort((a, b) => a[1].px - b[1].px)) console.log(o.px.toFixed(1).padStart(5), k, "·", [...o.steps].join(" ")); console.log(by.size, "textos pequeños a", `${W}x${H}`, "· errores", JSON.stringify(errs)); await b.close();

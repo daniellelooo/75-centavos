@@ -212,6 +212,12 @@ export function canvas(w: number, h: number): [HTMLCanvasElement, Ctx] {
   cv.height = Math.max(1, Math.ceil(h));
   return [cv, cv.getContext("2d")!];
 }
+/** Píxeles de lámina por unidad de página. Lo pone el escenario al ajustarse a la ventana. */
+export const unit = { z: 1.5 };
+/** ¿Se leería una letra de este cuerpo aquí? Por debajo (14 píxeles en una ventana de 1280) se dibuja un garabato, como en los fondos de los tebeos. */
+export const legible = (c: Ctx, size: number) => { const m = c.getTransform(); return (size * Math.hypot(m.a, m.b)) / unit.z >= 15.75; };
+/** Letra de mentira: un trazo por palabra, del ancho que tendría. */
+export const scrawl = (c: Ctx, t: string, x: number, y: number, size: number, col = K) => { c.save(); c.strokeStyle = col; c.lineWidth = size * 0.3; c.lineCap = "round"; let X = x; for (const w of t.split(" ")) { const W = w.length * size * 0.6; c.beginPath(); c.moveTo(X + size * 0.15, y - size * 0.28); for (let i = 1; i <= w.length; i++) c.lineTo(X + (W * i) / w.length - size * 0.15, y - size * (0.28 + (i % 2 ? 0.1 : -0.06))); c.stroke(); X += W + size * 0.6; } c.restore(); };
 /** Lámina dibujada una vez, a z píxeles por unidad. */
 export function once(w: number, h: number, z: number, f: (c: Ctx) => void): HTMLCanvasElement { const [cv, c] = canvas(w * z, h * z); c.scale(z, z); f(c); return cv; }
 export const at = (c: Ctx, x: number, y: number, k: number, f: () => void, rot = 0, flip = false) => { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(flip ? -k : k, k); f(); c.restore(); };
