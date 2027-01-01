@@ -8,6 +8,7 @@ import { azar, caja, patron } from "./tinta";
 import { hoja, textura } from "./tijera";
 
 export interface Toma { de: [number, number, number]; a: [number, number, number]; fov?: number; /** Desplaza la imagen: fracción del ancho que ocupa el panel a la derecha. */ panel?: number }
+interface LuzDe { p: [number, number, number]; color?: number; fuerza?: number; radio?: number }
 export const TOMAS = {
   general: { de: [0, 8.15, 15.45], a: [0, 1.06, -0.3], fov: 30 }, cerrado: { de: [2.6, 9.6, 9.2], a: [2.6, -0.1, 0.1], fov: 30 }, charla: { de: [0, 4.9, 11.4], a: [0, 0.98, -0.2], fov: 28 },
 } satisfies Record<string, Toma>;
@@ -84,10 +85,12 @@ export class Libro {
   pantalla(p: THREE.Vector3): { x: number; y: number } { const q = p.clone().project(this.cam); return { x: (q.x * 0.5 + 0.5) * innerWidth, y: (-q.y * 0.5 + 0.5) * innerHeight }; }
   /** Un poco de luz cálida sobre quien habla. */ private cara = { p: V(0, 2, 2), k: 0, m: null as THREE.Vector3 | null };
   alumbra(p: THREE.Vector3 | null): void { if (p && this.cara.k < 0.02) this.cara.p.copy(p); this.cara.m = p; }
+  /** La lámpara de cada página: se apaga la de antes y se enciende la nueva. */ private lam = { f: 0, hay: null as LuzDe | null, va: null as LuzDe | null };
+  foco(l: LuzDe | null): void { this.lam.va = l; }
   /** Sube las texturas a la tarjeta antes de enseñar la página. */
   async calienta(o: THREE.Object3D): Promise<void> { const v = new Set<THREE.Texture>(); o.traverse((x) => { const t = ((x as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms?.uMapa?.value as THREE.Texture | undefined; if (t) v.add(t); }); for (const t of v) { this.r.initTexture(t); await aire(5); } }
   cuadro(dt: number): void { dt *= this.prisa;
-    this.t += dt; { const c = this.cara, q = 1 - Math.exp(-dt * 5); c.k += ((c.m ? 1 : 0) - c.k) * q; if (c.m) c.p.lerp(c.m, q); this.c.lampara(1, c.k > 0.01 ? c.p : null, 0xffd3a0, 0.62 * c.k, 2.7); } for (const f of [...this.tareas]) if (!f(dt)) this.tareas.delete(f); for (const p of [this.actual, this.otro]) if (p?.g.visible) for (const f of p.vivos) f(dt, this.t);
+    this.t += dt; { const c = this.cara, q = 1 - Math.exp(-dt * 5); c.k += ((c.m ? 1 : 0) - c.k) * q; if (c.m) c.p.lerp(c.m, q); this.c.lampara(1, c.k > 0.01 ? c.p : null, 0xffd3a0, 0.62 * c.k, 2.7); const l = this.lam, igual = l.hay === l.va; l.f += ((igual ? (l.hay?.fuerza ?? 0.8) : 0) - l.f) * (1 - Math.exp(-dt * (igual ? 2.6 : 7))); if (!igual && l.f < 0.03) l.hay = l.va; this.c.lampara(0, l.hay && l.f > 0.01 ? V(...l.hay.p) : null, l.hay?.color ?? 0xffcf8a, l.f, l.hay?.radio ?? 4); } for (const f of [...this.tareas]) if (!f(dt)) this.tareas.delete(f); for (const p of [this.actual, this.otro]) if (p?.g.visible) for (const f of p.vivos) f(dt, this.t);
     const v = this.viaje; if (v) { v.t += dt; const k = io(Math.min(1, v.t / v.d)); this.de.lerpVectors(v.de0, V(...v.k.de), k); this.a.lerpVectors(v.a0, V(...v.k.a), k); this.cam.fov = v.f0 + (v.k.fov - v.f0) * k; this.panel = v.p0 + (v.k.panel - v.p0) * k; if (v.t >= v.d) { this.viaje = null; v.fin(); } }
     const m = this.raton, s = 1 - Math.exp(-dt * 4); m.sx += (m.x - m.sx) * s; m.sy += (m.y - m.sy) * s;
     const d = this.de.clone().sub(this.a), e = new THREE.Spherical().setFromVector3(d); e.theta += m.sx * 0.062 * this.cabeza; e.phi = Math.max(0.05, Math.min(1.5, e.phi + m.sy * 0.03 * this.cabeza)); this.cam.position.setFromSpherical(e).add(this.a); this.cam.lookAt(this.a);

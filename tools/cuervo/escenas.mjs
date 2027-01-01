@@ -1,0 +1,9 @@
+// Una foto de cada doble página, abierta y a medio levantar. node tools/cuervo/escenas.mjs [--fotos=carpeta] [--dpr=1] [--medias] [id...]
+import { chromium } from "/Users/lelo/.npm/_npx/9833c18b2d85bc59/node_modules/playwright/index.mjs";
+import fs from "node:fs";
+const args = process.argv.slice(2), A = Object.fromEntries(args.filter((a) => a.startsWith("--")).map((a) => { const [k, v] = a.slice(2).split("="); return [k, v ?? true]; })), ids = args.filter((a) => !a.startsWith("--")), dir = A.fotos ?? "/tmp/cuervo"; fs.mkdirSync(dir, { recursive: true });
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--mute-audio"] }), p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(A.dpr ?? 1) }); await p.routeWebSocket(/localhost:5190/, () => {});
+p.on("pageerror", (e) => console.log("ERROR", e.message.slice(0, 300), (e.stack ?? "").split("\n").slice(1, 4).map((l) => l.trim().replace(/http:\/\/localhost:5190\/src\/cuervo\//g, "")).join(" < ")));
+await p.goto(process.env.URL_CUERVO ?? "http://localhost:5190/codigo-cuervo/"); await p.waitForFunction(() => window.J, null, { timeout: 40000 }); await p.waitForTimeout(500);
+let n = 0; for (const id of ids.length ? ids : await p.evaluate(() => window.J.escenasFps)) { const t0 = Date.now(), v = p.evaluate((id) => window.J.ponFps(id), id), k = `${String(n++).padStart(2, "0")}-${id.replace(":", "-")}`; if (A.medias) { await p.waitForFunction(() => window.J.L.phi > 1.35 && window.J.L.phi < 3, null, { timeout: 30000 }).catch(() => {}); await p.screenshot({ path: `${dir}/${k}-media.jpg`, type: "jpeg", quality: 84 }); } await v; await p.waitForTimeout(700); await p.screenshot({ path: `${dir}/${k}.jpg`, type: "jpeg", quality: 86 }); console.log(k, Date.now() - t0, "ms"); }
+await b.close();

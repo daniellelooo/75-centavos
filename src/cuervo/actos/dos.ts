@@ -118,8 +118,8 @@ export const DOS: Paso[] = [
     }
     await j.mision("cc7");
   } },
-  { id: "dilema", titulo: "Dos barcos", acto: 2, hoja: "mapas", mision: "cc8", async va(j) {
-    await j.pagina("mapas", { penrose: [-3.3, 1], iris: [-1.5, 1], hale: [1.3, -1, "atras"] });
+  { id: "dilema", titulo: "Dos barcos", acto: 2, hoja: "mapas:dos", mision: "cc8", async va(j) {
+    await j.pagina("mapas:dos", { penrose: [-3.3, 1], iris: [-1.5, 1], hale: [1.3, -1, "atras"] });
     await j.mision("cc8");
     if (!j.x("aviso") || j.relee) {
       await j.dice(`

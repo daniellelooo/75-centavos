@@ -63,6 +63,7 @@ export const TRES: Paso[] = [
         penrose/alegre: La máquina, la tetera y la taza. Los oficiales tienen piernas.
         * penrose saca taza
         * suena golpe
+        * haz golpe
         * penrose guarda taza
         * suena taza
         * espera 0.7
@@ -72,6 +73,7 @@ export const TRES: Paso[] = [
         * penrose saca rota
         penrose/alegre>bebe: Bueno. Ahora se bebe por el otro lado.
         * suena golpe
+        * haz golpe
         hale/serio: Si supiéramos cuándo se van.
         tilly>escucha: Lo están diciendo. Ahora mismo, por radio. Cifrado.`);
     }
