@@ -31,7 +31,7 @@ body { background: #17a589; }
 /* ---- suelo: cuenta */
 .suelo { margin: 64px calc(50% - 50vw) -96px; padding: 46px clamp(18px, 4vw, 64px) 66px; background: #e9b872; border-top: 16px solid var(--crema); }
 .suelo > * { max-width: 1272px; margin-inline: auto; }
-.suelo p { margin-top: 10px; max-width: none; font-size: 18px; } .suelo .boton { border: 0; cursor: pointer; }
+.suelo p { margin-top: 10px; font-size: 18px; } .suelo > p { max-width: 1272px; } .suelo .boton { border: 0; cursor: pointer; } .suelo > .boton { display: block; width: fit-content; margin: 18px auto 0 max(0px, calc((100% - 1272px) / 2)); }
 .datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 26px; } .datos h2, .datos .ancho { grid-column: 1 / -1; }
 .datos label { display: grid; gap: 7px; font-weight: 700; } .datos input:not([type="checkbox"]) { font: inherit; padding: 12px 15px; border: 4px solid var(--tinta); border-radius: 14px; background: #fff; color: inherit; min-width: 0; } .datos .si { display: flex; align-items: center; gap: 12px; } .datos input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--tinta); }
 .datos .fila { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; } .datos .boton { margin: 0; } .datos code { background: var(--crema); overflow-wrap: anywhere; } .copiar { font: 800 17px/1 "Gabarito Variable", sans-serif; padding: 11px 16px; border: 3px solid var(--tinta); border-radius: 12px; background: none; color: inherit; cursor: pointer; } .copiar:hover { background: #ffe9a8; }

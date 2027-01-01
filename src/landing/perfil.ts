@@ -7,7 +7,7 @@ import "@fontsource/courier-prime/latin-700.css";
 // lo que lleva este navegador (y, con sesión, tu cuenta), las tazas que has encontrado y los retos.
 import "./cuenta";
 import { partidas, type Historia } from "./partidas";
-import { api, entrar, getClerk, hasAccounts, type Perfil } from "../shared/auth";
+import { api, entrar, hasAccounts, siHaySesion, type Perfil } from "../shared/auth";
 import { NIVELES, PERSONAJES, RETOS } from "../retos/data";
 import { progreso } from "../retos/progreso";
 
@@ -54,9 +54,9 @@ async function propio(): Promise<void> {
   const pinta = (titulo: string, sub: string, nube: Juego[], suelo = "") => { root.innerHTML = `<div class="placa-nombre"><h1>${titulo}</h1><p>${sub}</p></div>${pared(historias(nube), null, true)}${suelo}`; };
   const jugadas = partidas().filter((p) => p.hechas).length;
   pinta("Tu cuarto", jugadas ? "Lo que llevas jugado en este navegador." : "Todavía vacío. Se llena según juegas.", []);
-  const clerk = hasAccounts() ? await getClerk() : null;
-  if (!clerk) return;
-  if (!clerk.isSignedIn) {
+  if (!hasAccounts()) return;
+  const clerk = await siHaySesion();
+  if (!clerk?.isSignedIn) {
     root.insertAdjacentHTML("beforeend", `<section class="suelo"><h2>Guárdalo en tu cuenta</h2><p>Entra con Google o con tu correo para seguir desde cualquier computador y tener un perfil que puedes compartir. Jugar sigue siendo gratis y sin cuenta.</p><button type="button" class="boton" id="entrar">Entrar</button></section>`);
     root.querySelector<HTMLButtonElement>("#entrar")!.onclick = () => void entrar(); return;
   }

@@ -86,17 +86,10 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
     image(T.canvasTex(256, 256, (c) => { c.fillStyle = "#fffaf0"; c.beginPath(); c.arc(128, 128, 127, 0, 7); c.fill(); c.strokeStyle = TINTA; c.lineCap = "round"; for (let i = 0; i < 12; i++) { c.save(); c.translate(128, 128); c.rotate((i * Math.PI) / 6); c.lineWidth = i % 3 ? 6 : 13; c.beginPath(); c.moveTo(0, -108); c.lineTo(0, i % 3 ? -94 : -84); c.stroke(); c.restore(); }
       for (const [a, l, w] of [[((hora % 12) + min / 60) / 12, 56, 15], [min / 60, 84, 10]]) { c.save(); c.translate(128, 128); c.rotate(a * Math.PI * 2); c.lineWidth = w; c.beginPath(); c.moveTo(0, 12); c.lineTo(0, -l); c.stroke(); c.restore(); } }), 0.46 * e, 0.46 * e, [x, y, Z0 + 0.09], [0, 0, 0], { transparent: true });
   };
-  const ventana = (x: number, y: number, w: number, h: number, marco: string, cielo: string, dibuja?: (c: T.Ctx, w: number, h: number) => void) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: T.canvasTex(512, Math.round((512 * h) / w), (c) => { const hh = (512 * h) / w; c.fillStyle = cielo; c.fillRect(0, 0, 512, hh); dibuja?.(c, 512, hh); }) })); m.position.set(x, y, Z0 + 0.03); dyn.add(m);
-    for (const s of [-1, 1]) { k.add(rbox(0.1, h + 0.2, 0.12, 0.025), mat.pintura, marco, { p: [x + s * (w / 2 + 0.03), y, Z0 + 0.05] }); k.add(rbox(w + 0.24, 0.1, 0.12, 0.025), mat.pintura, marco, { p: [x, y + s * (h / 2 + 0.03), Z0 + 0.05] }); }
-    k.add(rbox(0.05, h, 0.07, 0.015), mat.pintura, marco, { p: [x, y, Z0 + 0.05] }); k.add(rbox(w + 0.36, 0.07, 0.26, 0.025), mat.pintura, marco, { p: [x, y - h / 2 - 0.08, Z0 + 0.12] });
-  };
   const cartel = (x: number, y: number, w: number, h: number, dibuja: (c: T.Ctx, w: number, h: number) => void, marco: string | null = null) => {
     if (marco) k.add(rbox(w + 0.12, h + 0.12, 0.05, 0.02), mat.madera, marco, { p: [x, y, Z0 + 0.03] });
     image(T.canvasTex(400, Math.round((400 * h) / w), (c) => dibuja(c, 400, (400 * h) / w)), w, h, [x, y, Z0 + (marco ? 0.062 : 0.012)]);
   };
-  const archivador = (x: number, y: number, z: number, color: string, n = 3) => k.at({ p: [x, y, z] }, () => { k.add(rbox(0.56, n * 0.42 + 0.06, 0.6, 0.03, 2), mat.pintura, color, { p: [0, n * 0.21 + 0.03, 0] }); for (let i = 0; i < n; i++) { k.add(rbox(0.48, 0.36, 0.03, 0.015), mat.pintura, color, { p: [0, 0.24 + i * 0.42, 0.31] }); k.add(rbox(0.16, 0.035, 0.05, 0.012), mat.metal, "#f0e6d0", { p: [0, 0.3 + i * 0.42, 0.335] }); } });
-  /** Armario de cintas: dos carretes que giran y sus luces. */
   const cinta = (x: number, y: number, z: number, color: string, w = 0.86, h = 2.0) => {
     k.at({ p: [x, y, z] }, () => { k.add(rbox(w, h, 0.62, 0.04, 3), mat.pintura, color, { p: [0, h / 2, 0] }); k.add(rbox(w - 0.12, h * 0.56, 0.03, 0.03), mat.pintura, "#fff8ea", { p: [0, h * 0.66, 0.31] }); k.add(rbox(w - 0.18, h * 0.5, 0.02, 0.02), mat.plastico, "#33305a", { p: [0, h * 0.66, 0.326] }); for (let i = 0; i < 5; i++) k.add(rbox(w - 0.24, 0.02, 0.02, 0.006, 1), mat.mate, TINTA, { p: [0, 0.18 + i * 0.07, 0.315] }); });
     for (const s of [0, 1]) { const g = new THREE.Group(), q = new Kit(); q.add(rcyl(0.21, 0.21, 0.03, 0.01, 30), mat.plastico, "#6d3a24", { r: [Math.PI / 2, 0, 0] }); q.add(rcyl(0.09, 0.09, 0.04, 0.01, 20), mat.plastico, s ? ROJO : AMARILLO, { r: [Math.PI / 2, 0, 0] }); for (let i = 0; i < 3; i++) q.add(rbox(0.035, 0.15, 0.012, 0.005, 1), mat.plastico, "#fff8ea", { p: [Math.sin(i * 2.094) * 0.045, Math.cos(i * 2.094) * 0.045, 0.045], r: [0, 0, -i * 2.094] }); g.add(q.build(false)); g.position.set(x, y + h * (0.79 - s * 0.26), z + 0.34); dyn.add(g); const v = rnd(1.5, 3); tick.push((_, t) => { g.rotation.z = -(Math.sin(t * 0.4 + x) > -0.3 ? t : 0) * v; }); }
@@ -109,7 +102,7 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   const lampara = (x: number, y: number, z: number, color: string) => { k.add(rcyl(0.012, 0.012, 0.55, 0.002, 6), mat.mate, TINTA, { p: [x, y + 0.2, z] }); k.add(turned([[0.3, 0], [0.29, 0.03], [0.15, 0.17], [0.05, 0.24], [0, 0.24]], 26), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, side: THREE.DoubleSide }), color, { p: [x, y, z] }); bulb(0.09, [x, y + 0.03, z], glow("#fff0c0", 1)); };
 
   // ---------------------------------------------------------------- obra: losas, paredes, hueco del ascensor
-  const propio = (i: number) => i === 1 || i === 2; // estos pisos los pinta su propio juego
+  const propio = (i: number) => i === 1 || i === 2 || i === 4; // estos pisos los pinta su propio juego
   const pisos = [-1, 0, 1, 2, 3], suelos = ["#e9b872", "#5b6ee0", "#f1e2bd", "#a8683a", "#cfd0ea"];
   for (const [i, n] of pisos.entries()) {
     const y = n * P, c = PARED[i];
@@ -122,7 +115,6 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
     if (!propio(i)) k.add(new THREE.BoxGeometry(W, 0.02, D), i === 0 || i === 3 ? mat.madera : mat.mate, suelos[i], { p: [0, y + 0.012, 0] });
     k.add(new THREE.BoxGeometry(SHAFT, H, 0.12), mat.mate, n < 0 ? "#36174a" : "#2c2a63", { p: [X0 - 0.24 - SHAFT / 2, y + H / 2, Z0 + 1.2] });
     k.add(rbox(0.2, P, D + 0.1, 0.03), mat.pintura, CREMA, { p: [X0 - SHAFT - 0.32, y + H / 2 - 0.1, 0] });
-    if (!propio(i) && i === 4) for (let a = 0; a < 9; a++) for (let b = 0; b < 5; b++) if ((a + b) % 2) k.add(new THREE.BoxGeometry(W / 9, 0.006, D / 5), mat.mate, ["", "#4d5fd0", "#e2cf9f", "", "#bfc0e0"][i], { p: [X0 + (a + 0.5) * (W / 9), y + 0.024, Z0 + (b + 0.5) * (D / 5)] });
     k.add(rbox(0.05, P, 0.05, 0.01), mat.metal, "#9aa0c8", { p: [X0 - 0.24 - SHAFT / 2, y + H / 2, Z0 + 1.32] }); // guía de la cabina
   }
   const RT = 4 * P; // azotea
@@ -191,15 +183,6 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   k.at({ p: [1.35, y, 0.35] }, () => { k.add(rcyl(0.62, 0.62, 0.07, 0.03, 36), mat.madera, "#c97a3c", { p: [0, 0.66, 0] }); k.add(rcyl(0.09, 0.07, 0.62), mat.madera, "#8f4f22", { p: [0, 0.05, 0] }); k.add(rcyl(0.34, 0.3, 0.06), mat.madera, "#8f4f22"); }); papers([1.2, y + 0.73, 0.35], 5); mug([1.72, y + 0.73, 0.25], "#fff4e2"); books([1.55, y + 0.73, 0.62], 2, 0.6);
   k.add(rbox(3.6, 0.03, 1.9, 0.01), mat.mate, "#2f7d62", { p: [-0.6, y + 0.03, 0.75] }); k.add(rbox(3.3, 0.032, 1.6, 0.01), mat.mate, "#f3c04e", { p: [-0.6, y + 0.034, 0.75] }); k.add(rbox(3.1, 0.034, 1.4, 0.01), mat.mate, "#2f7d62", { p: [-0.6, y + 0.038, 0.75] }); lampara(-0.6, y + 2.55, 0.2, "#2f7d62"); reloj(-1.02, y + 2.0, 4, 35, "#5d2f17", 0.9);
 
-  // ================================================================ 1999, Banco Cafetero del Sur
-  y = 3 * P;
-  ventana(0.1, y + 1.75, 2.2, 1.35, CREMA, "#17134f", (c, w, h) => { for (let i = 0; i < 9; i++) { const a = i * 58 - 6, hh = h * (0.25 + ((i * 7) % 5) * 0.09); c.fillStyle = i % 2 ? "#2d2880" : "#38329a"; c.fillRect(a, h - hh, 54, hh); c.fillStyle = "#ffd96b"; for (let q = 0; q < 10; q++) if ((q * 7 + i * 3) % 4) c.fillRect(a + 9 + (q % 2) * 22, h - hh + 12 + Math.floor(q / 2) * 22, 12, 11); } for (const [a, b, q, col] of [[110, 80, 56, "#ff6fae"], [330, 62, 44, "#7dffb0"], [430, 110, 34, "#ffd21f"]] as const) { c.strokeStyle = col; c.lineWidth = 5; for (let i = 0; i < 12; i++) { const z = (i * Math.PI) / 6; c.beginPath(); c.moveTo(a + Math.cos(z) * q * 0.35, b + Math.sin(z) * q * 0.35); c.lineTo(a + Math.cos(z) * q, b + Math.sin(z) * q); c.stroke(); } } });
-  servidor(-3.05, y, Z0 + 0.36, "#ffcc1a", "#ff5a3c"); servidor(-2.1, y, Z0 + 0.36, "#ffcc1a", "#7dffb0"); mesa(2.15, y, Z0 + 0.62, 1.9, "#ff8fb8", "#c94a7e"); monitor(1.95, y + 0.76, Z0 + 0.5, ["31/12/99", "23:58", "", "01/01/00 ?"], "#dfe3f5"); reloj(2.15, y + 2.3, 11, 58, ROJO, 1.25); archivador(3.2, y, 0.05, "#1d9fc4", 2); mug([2.85, y + 0.76, Z0 + 0.85], ROJO);
-  // arbolito
-  k.at({ p: [3.0, y, 1.25] }, () => { k.add(rcyl(0.17, 0.2, 0.26), mat.pintura, ROJO); for (let i = 0; i < 4; i++) k.add(turned([[0.001, 0], [0.5 - i * 0.1, 0], [0.47 - i * 0.1, 0.05], [0.1 - i * 0.02, 0.42], [0, 0.44]], 22), mat.mate, i % 2 ? "#23a85c" : "#1c9450", { p: [0, 0.26 + i * 0.28, 0] }); });
-  { const cs = [ROJO, AMARILLO, "#7ad7ff", "#ff6fae"].map((c) => glow(c, 1)); for (let i = 0; i < 18; i++) { const h = i / 18, a = i * 2.1, q = 0.48 * (1 - h * 0.84); bulb(0.042, [3.0 + Math.cos(a) * q, y + 0.36 + h * 1.0, 1.25 + Math.sin(a) * q], cs[i % 4]); } bulb(0.075, [3.0, y + 1.6, 1.25], cs[1]); for (let i = 0; i < 26; i++) { const x = X0 + 0.15 + i * 0.275; bulb(0.045, [x, y + 2.86 - Math.abs(Math.sin(i * 0.52)) * 0.18, Z0 + 0.12], cs[i % 4]); } tick.push((_, t) => cs.forEach((m, i) => m.color.copy(m.userData.base as THREE.Color).multiplyScalar(0.55 + 0.45 * Math.sin(t * 2.4 + i * 1.6)))); }
-  lampara(-0.6, y + 2.5, 0.4, AMARILLO); papers([-0.9, y + 0.02, 0.4], 2);
-
   // ================================================================ azotea: los tres mentores
   y = RT;
   k.add(rbox(1.5, 0.12, 0.55, 0.04, 3), mat.madera, "#ffcc1a", { p: [-2.9, y + 0.46, 0.55] }); for (const x of [-3.45, -2.35]) k.add(rbox(0.1, 0.42, 0.45, 0.02), mat.madera, "#e09a1a", { p: [x, y + 0.22, 0.55] }); planta(-4.75, y, 1.2, 1.1, "#1d9fc4"); planta(3.15, y, 1.1, 1.1, "#ff6fae");
@@ -220,7 +203,6 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   const GENTE: [Quien, Parada, number, number, number, Gesture, Mood][] = [
     ["sam", "sotano", -0.55, 0.95, 0.35, "", "preocupado"], ["ruth", "sotano", 0.62, 0.3, 0.1, "senala", "alegre"], ["kessler", "sotano", -2.15, 0.75, 0.3, "tirantes", "serio"],
     ["iris", "p3", 0.1, 0.95, 0.25, "piensa", "normal"], ["penrose", "p3", -1.55, 0.6, 0.35, "", "preocupado"],
-    ["camilo", "p4", 0.75, 0.75, 0.1, "mira-reloj", "preocupado"], ["beatriz", "p4", -0.9, 0.85, 0.25, "cafe", "normal"],
     ["margarita", "azotea", -1.4, 1.0, 0.25, "saluda", "alegre"], ["gus", "azotea", 0.05, 0.85, 0.1, "cruzado", "normal"], ["rochy", "azotea", 2.05, 0.95, -0.1, "", "alegre"],
   ];
   const figs: { f: Figure; p: Parada; g: Gesture; m: Mood }[] = [];
@@ -281,7 +263,9 @@ export async function edificio(canvas: HTMLCanvasElement, alPulsar: (p: Parada) 
   }
   resize(); new ResizeObserver(resize).observe(canvas); r.shadowMap.needsUpdate = true; r.compile(scene, cam);
   const arranca = () => r.setAnimationLoop(viva && !document.hidden ? cuadro : null); document.addEventListener("visibilitychange", arranca); arranca();
-  void entra(GENTE.slice(3, 7)).then(() => entra(GENTE.slice(7)));
+  // el motor de Medianoche llega después, para no demorar la primera vista
+  void import("./pisos/poligono").then((m) => m.poligono(r, 3 * P)).then((p) => { propios.p4 = p; }, (e: unknown) => console.warn("piso 4", e));
+  void entra(GENTE.slice(3, 5)).then(() => entra(GENTE.slice(5)));
 
   return {
     /** Entre qué dos paradas está la página, y cuánto lleva de una a otra. */

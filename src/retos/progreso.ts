@@ -1,6 +1,6 @@
 // Progreso de los retos: siempre en este navegador y, con sesión iniciada, también
 // en la cuenta (como una partida más, juego "retos"). Al entrar se juntan los dos.
-import { api, getClerk } from "../shared/auth";
+import { api, siHaySesion } from "../shared/auth";
 import { NIVELES, RETOS } from "./data";
 
 const KEY = "eternal.retos.v1";
@@ -79,7 +79,7 @@ export function marcarResuelto(id: string): boolean {
 
 /** Con sesión: trae lo guardado en la cuenta y lo junta con lo de este navegador. */
 export async function conectar(): Promise<boolean> {
-  const clerk = await getClerk();
+  const clerk = await siHaySesion();
   if (!clerk?.isSignedIn) return false;
   try {
     const r = await api<{ datos: Partial<Progreso> } | null>("/api/partida?juego=retos");
