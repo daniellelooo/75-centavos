@@ -84,7 +84,7 @@ for (;;) {
   if (s.tarjeta) { await p.keyboard.press("Space"); await pausa(90); continue; }
   if (/Sella|Queda/.test(s.guia)) { for (let k = 0; k < 3; k++) { await p.keyboard.press(["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"][Math.floor(Math.random() * 4)]); await pausa(120); } await p.keyboard.press("Space"); await pausa(900); if (Math.random() < 0.5) await foto("cebo"); continue; }
   if (s.hoja) {
-    const i = await p.evaluate(async () => { const [{ DEDUCTIONS }, { TRACES }] = await Promise.all([import("/src/game/deductions.ts"), import("/src/game/trace.ts")]), t = document.querySelector(".tr-hoja h3").innerText.trim(), q = [...Object.values(DEDUCTIONS).flatMap((d) => d?.questions ?? []), ...Object.values(TRACES).flatMap((d) => d.questions)].find((x) => (x.q ?? x.ask).trim() === t); return q ? q.answer : 0; });
+    const i = await p.evaluate(async () => { const [{ DEDUCTIONS }, { TRACES }] = await Promise.all([import("/src/game/deductions.ts"), import("/src/game/trace.ts")]), t = document.querySelector(".tr-hoja h3")?.innerText.trim(), q = [...Object.values(DEDUCTIONS).flatMap((d) => d?.questions ?? []), ...Object.values(TRACES).flatMap((d) => d.questions)].find((x) => (x.q ?? x.ask).trim() === t); return q ? q.answer : 0; });
     const k = await p.$(`.tr-hoja:last-of-type [data-i="${i}"]:not(:disabled):not(.bien)`); if (k) { if (Math.random() < 0.15) await foto(s.fase + "-hoja"); await k.click({ timeout: 900 }).catch(() => {}); } await pausa(260); continue;
   }
   if (s.ficha) { await pausa(500); await foto("ficha"); await p.click(".expediente button[data-r=seguir]"); await pausa(700); await deja(); continue; }

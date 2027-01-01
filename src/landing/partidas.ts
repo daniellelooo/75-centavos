@@ -2,7 +2,7 @@
 export type Historia = "75-centavos" | "diez-dias" | "la-consulta" | "codigo-cuervo" | "medianoche";
 export interface Partida { id: Historia; titulo: string; enlace: string; hechas: number; total: number; acabada: boolean; /** Ya empezó y le falta. */ enMarcha: boolean; taza: boolean; horas: number }
 
-const DATOS: [Historia, string, string, number][] = [["75-centavos", "75 Centavos", "/maqueta/", 30], ["diez-dias", "Diez días", "/diez-dias/", 12], ["la-consulta", "La consulta", "/la-consulta/", 12], ["codigo-cuervo", "Código Cuervo", "/codigo-cuervo/", 12], ["medianoche", "Medianoche", "/medianoche/", 12]];
+const DATOS: [Historia, string, string, number][] = [["75-centavos", "75 Centavos", "/75-centavos/", 30], ["diez-dias", "Diez días", "/diez-dias/", 12], ["la-consulta", "La consulta", "/la-consulta/", 12], ["codigo-cuervo", "Código Cuervo", "/codigo-cuervo/", 12], ["medianoche", "Medianoche", "/medianoche/", 12]];
 const lee = <T>(k: string, si: T): T => { try { return (JSON.parse(localStorage.getItem(k) ?? "null") as T) ?? si; } catch { return si; } };
 
 /** La taza roja desportillada: hay una escondida en cada historia. */

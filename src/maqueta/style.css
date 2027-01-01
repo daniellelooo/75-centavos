@@ -87,3 +87,4 @@ kbd { font: 600 14px var(--serif); }
 .mobile-gate { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 24px; overflow: auto; background: #17110f; color: #f7eeda; font-family: var(--serif); }
 .mg-card { max-width: 420px; display: grid; gap: 14px; } .mg-card small { font-size: 15px; } .mg-card h1 { margin: 0; font-size: 46px; font-weight: 800; line-height: 1; } .mg-card p { margin: 0; font-size: 18px; line-height: 1.45; }
 .mg-card button, .mg-card a { padding: 14px 20px; font: 600 18px var(--serif); text-align: center; border-radius: 4px; color: #fff6e6; } .mg-copy { background: var(--rojo); } .mg-home, .mg-anyway { background: rgba(247, 238, 218, .14); text-decoration: none; }
+.seo-copy { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

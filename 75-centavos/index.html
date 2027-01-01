@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>75 Centavos — juego para aprender JavaScript desde cero</title>
-    <meta name="description" content="Juego pixel art para aprender JavaScript desde cero. Berkeley, 1986: la contabilidad no cuadra por 75 centavos." />
-    <meta name="theme-color" content="#0f1424" />
+    <title>75 Centavos: juego para aprender JavaScript desde cero</title>
+    <meta name="description" content="Berkeley, 1986. Al laboratorio le faltan 75 centavos y alguien entra de noche. Aprende JavaScript desde cero siguiéndole el rastro. Gratis y en español." />
+    <meta name="theme-color" content="#0b090f" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Eternal Games" />
-    <meta property="og:title" content="75 Centavos — juego para aprender JavaScript desde cero" />
-    <meta property="og:description" content="Berkeley, 1986. La contabilidad no cuadra por 75 centavos. Aprende JavaScript real programando para atrapar a un intruso." />
+    <meta property="og:title" content="75 Centavos: juego para aprender JavaScript desde cero" />
+    <meta property="og:description" content="Berkeley, 1986. Al laboratorio le faltan 75 centavos y alguien entra de noche. Aprende a programar siguiéndole el rastro dentro de una maqueta de juguete. Gratis." />
     <meta property="og:image" content="https://75-centavos.vercel.app/og-75-centavos.jpg" />
     <meta property="og:url" content="https://75-centavos.vercel.app/75-centavos/" />
     <link rel="canonical" href="https://75-centavos.vercel.app/75-centavos/" />
@@ -20,19 +20,18 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://75-centavos.vercel.app/og-75-centavos.jpg" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "75 Centavos", "url": "https://75-centavos.vercel.app/75-centavos/", "description": "Juego pixel art para aprender JavaScript desde cero resolviendo un caso en Berkeley, 1986.", "image": "https://75-centavos.vercel.app/og-75-centavos.jpg", "inLanguage": "es", "genre": ["Educativo", "Aventura", "Misterio"], "gamePlatform": "Navegador web", "applicationCategory": "Game", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Eternal Growth"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "75 Centavos", "url": "https://75-centavos.vercel.app/75-centavos/", "description": "Juego de detectives dentro de una maqueta de juguete para aprender JavaScript desde cero. Berkeley, 1986.", "image": "https://75-centavos.vercel.app/og-75-centavos.jpg", "inLanguage": "es", "genre": ["Educativo", "Aventura", "Misterio"], "gamePlatform": "Navegador web", "applicationCategory": "Game", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Eternal Growth"}}</script>
   </head>
   <body>
     <section class="seo-copy">
       <h1>75 Centavos</h1>
       <p>Berkeley, 1986. Sam es astrónomo, se le acabó la beca y lo mandan al sótano a cuidar la computadora. Un descuadre de 75 centavos en la factura lo lleva hasta un espía al otro lado del océano. Inspirada en un caso real, con personajes ficticios.</p>
-      <p>Aprendes: variables, condiciones, bucles, funciones, arrays y objetos, filter y map, closures, clases, async y promesas.</p>
+      <p>Aprendes variables, condiciones, bucles, funciones, arrays y objetos, filter y map, closures, clases, async y promesas. Son 6 actos y 30 misiones.</p>
       <p>Gratis, en español y desde el navegador, sin instalar nada. <a href="/">Más historias de Eternal Games</a>.</p>
     </section>
-    <div id="stage">
-      <div id="game"></div>
-      <div id="ui"></div>
-    </div>
-    <script type="module" src="/src/main.ts"></script>
+    <canvas id="vista" tabindex="-1" aria-label="El sótano del laboratorio de Berkeley, 1986, como una maqueta"></canvas>
+    <div id="ui"></div>
+    <noscript>75 Centavos necesita JavaScript. Es justo lo que enseña.</noscript>
+    <script type="module" src="/src/maqueta/main.ts"></script>
   </body>
 </html>
