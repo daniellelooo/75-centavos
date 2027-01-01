@@ -299,6 +299,61 @@ function beatriz() {
   return { tono, sx: 0.146, lx: 0.066, rz: 0.114, falda: true, piezas: [cabeza({ tono, dentro: "#dc9a78", mand: [0.208, 0.148, 0.192], nariz: [0.021, 1.074, 0.254] }), H, oro, ...V.piezas] };
 }
 
+// ================================================================ los de Diez días, 1995
+/** Traje de hombreras: saco abierto con solapas, camisa y corbata a listas. */
+function traje(d) {
+  const o = { saco: "#c98a2e", solapa: "#b27621", camisa: "#fbf6ea", corbata: "#d9543f", listas: "#17a398", pantalon: "#3f4a66", zapato: "#3a2620", boton: "#6b4214", sx: 0.186, lx: 0.084, k: 1, abajo: 0.575, ...d }, { sx, lx, tono, k } = o;
+  const sec = [[0.318, 0.166 * k, 0.13 * k, 0.004], [0.42, 0.166 * k, 0.136 * k, 0.01], [0.55, 0.166 * k, 0.136 * k, 0.01], [0.68, 0.18 * k, 0.13 * k, 0.005], [0.77, 0.184 * k, 0.112], [0.828, 0.118 * k, 0.088], [0.864, 0.07, 0.066]];
+  const J = tronco("saco", o.saco, sec, { tris: 1900, brillo: 0.82 }).menos(pinza(o.abajo, 0.33), 0.01).menos((x, y, z) => Math.max(Math.abs(x) - 0.0035, y - o.abajo, -z), 0.006), C = tronco("camisa", o.camisa, sec.map(([y, a, b, c]) => [y + 0.004, a - 0.011, b - 0.011, c]), { tris: 700, brillo: 0.75 }), full = secciones(sec);
+  J.relieve((x, y, z) => 0.0022 * Math.sin(y * 74 + Math.atan2(x, z) * 2.2) * Math.exp(-(((y - 0.44) / 0.05) ** 2)));
+  const V = pieza("solapas", o.solapa, { brillo: 0.78, tris: 1100 });
+  for (const s of S) {
+    V.mas(cinta([[s * 0.012, o.abajo + 0.006], [s * 0.05, o.abajo + 0.085], [s * 0.088, o.abajo + 0.17], [s * 0.082, 0.815]].map(([x, y]) => pegar(full, [x, y, 0], "delante", 0.003)).concat([[s * 0.074, 0.866, -0.012], [0, 0.873, -0.066]]), [0.006, 0.027, 0.036, 0.026, 0.018, 0.016], 0.0075, full, { n: 26 }), 0.003);
+    V.mas(cinta([0.07, 0.128].map((x) => pegar(full, [s * x, 0.425, 0], "delante", 0.002)), 0.0115, 0.007, full, { n: 6 }), 0.002);
+  }
+  boton(V, full, 0.014, o.abajo - 0.035, 0.0115, o.boton); boton(V, full, 0.014, o.abajo - 0.105, 0.0115, o.boton);
+  if (o.panuelo) V.mas(caja(pegar(full, [0.103, 0.7, 0], "delante", 0.004), [0.036, 0.022, 0.01], 0.004, [0, 0.5, 0.25]), 0.001, o.panuelo);
+  const T = corbata(C.f, o.corbata, o.abajo + 0.01), lisa = corbata(C.f, o.corbata, o.abajo + 0.01).f; if (o.listas) for (const y of [0.79, 0.752, 0.714, 0.676, 0.638, 0.6]) { const q = caja(pegar(lisa, [0, y, 0], "delante", 0), [0.12, 0.013, 0.06], 0.002, [-0.2, 0, 0.55]); T.mas((X, Y, Z) => Math.max(q(X, Y, Z), lisa(X, Y, Z) - 0.0012), 0.0002, o.listas); }
+  return [J, C, V, T, cuelloCamisa(C.f, o.cuello ?? "#ffffff", { a: 1.06 }), manga({ sx, color: o.saco, w: 1.1, brillo: 0.82 }), puno({ sx, color: o.camisa, w: 0.92 }), mano({ sx, tono, mano: o.mano ?? 1.04 }),
+    tronco("cadera", o.pantalon, [[0.27, 0.108 * k, 0.084], [0.33, 0.148 * k, 0.112], [0.39, 0.15 * k, 0.114]], { tris: 300 }), pantalon({ lx, color: o.pantalon, w: 1.05 }), dobladillo({ lx, color: o.pantalon, w: 1.02 }), zapato({ lx, color: o.zapato })];
+}
+/** El jefe: pelo hacia atrás con gomina, saco mostaza y corbata que se oye. */
+function kraus() {
+  const tono = "#f0b890", pelo0 = "#5a3520", F = cabeza({ tono, dentro: "#cc7f5c", mand: [0.216, 0.158, 0.196, 1.03], mej: 1.14, nariz: [0.031, 1.068, 0.262, 1.15, 1], oreja: 1.12, orejaX: 0.266, cuello: 0.064 });
+  const H = pelo({ color: pelo0, linea: 1.325, nuca: 0.98, ancho: 0.214, frente: 1.05, k: 1.05, tris: 3000, brillo: 0.3 });
+  // de la frente a la nuca, por encima de la cabeza: x fija y giro en el plano de perfil
+  const sag = (x, t, k) => { const r = Math.sqrt(Math.max(0.05, 1 - (x / 0.262) ** 2)); return [x * k, CR[1] + Math.sin(t) * RR[1] * r * k, CR[2] + Math.cos(t) * RR[2] * r * k]; };
+  for (const x of [-0.2, -0.125, -0.042, 0.042, 0.125, 0.2]) H.mas(mecha([sag(x * 0.94, 0.86, 1.05), sag(x, 1.12, 1.15), sag(x, 1.6, 1.145), sag(x, 2.2, 1.13), sag(x * 0.96, 2.9, 1.11), sag(x * 0.86, 3.75, 1.0)], [0.034, 0.047, 0.05, 0.05, 0.046, 0.012], [0.02, 0.03, 0.026, 0.025, 0.024, 0.008], 4, 24), 0.012);
+  for (const s of S) for (const [a, e, w] of [[1.22, -0.02, 0.032], [1.62, -0.1, 0.05], [2.05, -0.5, 0.058]]) H.mas(mecha([cab(s * (a - 0.34), 0.78, 1.04), cab(s * a, 0.52, 1.1), cab(s * (a + 0.1), 0.18, 1.1), cab(s * (a + 0.1), e, 1.03)], [0.026, w, w, 0.014], [0.018, 0.024, 0.022, 0.009]), 0.011);
+  return { tono, sx: 0.186, lx: 0.084, rz: 0.13, piezas: [F, H, ...traje({ tono, panuelo: "#17a398" })] };
+}
+/** El consultor: traje pizarra, raya perfecta, ni un pelo fuera de sitio. */
+function grant() {
+  const tono = "#f7cda6", F = cabeza({ tono, dentro: "#dc9a78", mand: [0.208, 0.152, 0.194], nariz: [0.022, 1.066, 0.258, 1.05], cuello: 0.056 }), H = pelo({ color: "#c8984e", linea: 1.285, nuca: 0.985, ancho: 0.222, k: 1.06, tris: 3400, brillo: 0.4 });
+  for (const [a0, a1, a2, e, w] of [[-0.62, -0.3, 0.02, 0.5, 0.056], [-0.66, -0.15, 0.42, 0.46, 0.062], [-0.7, 0.05, 0.8, 0.36, 0.064], [-0.8, 0.3, 1.14, 0.2, 0.062]]) H.mas(mecha([cab(a0, 0.86, 1.05), cab((a0 + a1) / 2, 1.02, 1.2), cab(a1 * 1.2, 0.98, 1.25), cab((a1 + a2) / 2, 0.76, 1.2), cab(a2, e, 1.08)], [0.03, w, w * 1.05, w, 0.012], [0.022, 0.032, 0.034, 0.028, 0.009], 4, 20), 0.011);
+  for (const [a0, a1, e, w] of [[-0.66, -1.0, 0.3, 0.04], [-0.72, -1.3, 0.05, 0.048]]) H.mas(mecha([cab(a0, 0.95, 1.05), cab((a0 + a1) / 2, 0.8, 1.12), cab(a1, e, 1.05)], [0.028, w, 0.012], [0.018, 0.022, 0.008]), 0.011);
+  for (const s of S) for (const [a, e, w] of [[1.3, 0.0, 0.036], [1.7, -0.3, 0.054], [2.2, -0.58, 0.062], [2.75, -0.64, 0.066]]) H.mas(mecha([cab(s * a * 0.9, 1.05, 1.05), cab(s * a, 0.55, 1.12), cab(s * a, 0.05, 1.11), cab(s * a, e, 1.03)], [0.03, w, w, w * 0.6, 0.01], [0.02, 0.025, 0.024, 0.017, 0.008]), 0.011);
+  return { tono, sx: 0.18, lx: 0.082, rz: 0.12, piezas: [F, H, ...traje({ tono, saco: "#56658c", solapa: "#48567b", corbata: "#7d2440", listas: null, pantalon: "#4b597d", zapato: "#221d28", boton: "#2b3247", sx: 0.18, lx: 0.082, k: 0.94, mano: 0.98 })] };
+}
+/** La de los servidores: moño clavado con un lápiz, gafas con cadena y chaqueta de punto con puños a rayas. */
+function dot() {
+  const sx = 0.15, lx = 0.072, tono = "#eebf98", gris = "#6f6a79", H = recogido(gris, 1.12);
+  H.mas(mecha([cab(0.1, 1.2, 1.07), cab(0.34, 0.95, 1.15), cab(0.6, 0.55, 1.155), cab(0.72, 0.1, 1.1)], [0.016, 0.03, 0.032, 0.01], [0.018, 0.026, 0.026, 0.009]), 0.004, "#e6e4ee"); // el mechón blanco
+  const M = new Pieza("mono", { color: gris, tris: 1000, paso: 0.0052, brillo: 0.6, hueso: CABEZA }), c = [0.03, 1.44, -0.13]; M.mas(elip(c, [0.1, 0.082, 0.095]));
+  for (const [a, b] of [[0, 0.5], [1.05, 0.2], [2.1, 0.45], [3.14, 0.3], [4.2, 0.5], [5.2, 0.2]]) M.mas(cinta([[c[0] + Math.cos(a) * 0.095, c[1] - 0.035, c[2] + Math.sin(a) * 0.09], [c[0] + Math.cos(a + 0.6) * 0.09, c[1] + 0.035, c[2] + Math.sin(a + 0.6) * 0.085], [c[0] + Math.cos(a + 1.5) * 0.035, c[1] + 0.084, c[2] + Math.sin(a + 1.5) * 0.034]], [0.02, 0.034, 0.012], [0.012, 0.018, 0.01], elip(c, [0.1, 0.082, 0.095]), { surcos: 2 }), 0.008);
+  const L = new Pieza("lapiz", { color: "#f2b52e", tris: 420, paso: 0.004, brillo: 0.4, hueso: CABEZA }).mas(tramo([-0.16, 1.41, -0.1], [0.2, 1.5, -0.14], 0.0115)).mas(tramo([0.2, 1.5, -0.14], [0.224, 1.506, -0.1427], 0.0125), 0.001, "#e8837a").mas(tramo([-0.16, 1.41, -0.1], [-0.19, 1.4025, -0.0967], 0.0115, 0.003), 0.001, "#e9cfa0");
+  const K = new Pieza("cadena", { color: "#e0aa38", tris: 500, paso: 0.0034, brillo: 0.3, hueso: (q) => { const t = paso(0.86, 0.98, q[1]); return [[1, t], [0, 1 - t]]; } }); for (const s of S) K.mas(cinta([[s * 0.276, 1.118, 0.03], [s * 0.285, 1.03, 0.02], [s * 0.2, 0.93, -0.01], [s * 0.09, 0.874, -0.066]], 0.0042, 0.0042, null, { n: 16 }));
+  const sec = [[0.3, 0.166, 0.136], [0.4, 0.158, 0.132], [0.52, 0.15, 0.122], [0.66, 0.152, 0.118], [0.755, 0.148, 0.1], [0.822, 0.098, 0.078], [0.86, 0.06, 0.058]], lana0 = "#1f7f78", canto = "#17625d", full = secciones(sec);
+  const J = tronco("chaqueta", lana0, sec, { tris: 1800 }).menos(pinza(0.6, 0.38), 0.012), C = tronco("blusa", "#f8efdc", sec.slice(1).map(([y, a, b]) => [y, a - 0.009, b - 0.009]), { tris: 600, brillo: 0.75 });
+  J.relieve((x, y, z) => 0.0013 * Math.cos(Math.atan2(x, z) * 44) + 0.002 * Math.sin(y * 74 + Math.atan2(x, z) * 2) * Math.exp(-(((y - 0.42) / 0.05) ** 2)));
+  const V = pieza("ribete", canto, { brillo: 0.9, tris: 1200 }); for (const s of S) V.mas(cinta([[0, 0.6], [s * 0.034, 0.7], [s * 0.064, 0.79], [s * 0.073, 0.84]].map(([x, y]) => pegar(full, [x, y, 0], "delante", 0.002)).concat([[s * 0.066, 0.866, -0.015], [0, 0.87, -0.062]]), 0.0135, 0.0085, full, { n: 26 }), 0.004);
+  V.mas(cinta([0.61, 0.52, 0.42, 0.31].map((y) => pegar(full, [0, y, 0], "delante", 0.001)), 0.016, 0.007, full), 0.003); for (let i = 0; i < 4; i++) boton(V, V.f, 0, 0.57 - i * 0.07, 0.0135, "#8a5426");
+  for (const s of S) V.mas(caja(pegar(full, [s * 0.09, 0.4, 0], "delante", 0.001), [0.078, 0.066, 0.011], 0.006, [0, s * 0.4, 0]), 0.002, canto);
+  const P = puno({ sx, color: "#e8604c", w: 1.04, canale: true }); P.mas(secciones([[HOMBRO - 0.35, 0.0462, 0.0492], [HOMBRO - 0.341, 0.0468, 0.0498]], 0.003, sx), 0.0005, "#fbefd8").mas(secciones([[HOMBRO - 0.331, 0.0476, 0.0506], [HOMBRO - 0.322, 0.0484, 0.0514]], 0.003, sx), 0.0005, "#fbefd8");
+  return { tono, sx, lx, rz: 0.125, piezas: [cabeza({ tono, dentro: "#cf8a66", mand: [0.208, 0.15, 0.194], nariz: [0.024, 1.066, 0.256, 1.05] }), H, M, L, K, gafas({ color: "#b8452f", w: 0.085, h: 0.08, e: 2, r: 0.0082, z: 0.276 }), J, C, V, cuelloCamisa(C.f, "#fff4dc", { a: 0.94, y: 0.868 }), manga({ sx, color: lana0, w: 1.02 }), P, mano({ sx, tono, mano: 0.96, brazo: 0.031 }),
+    tronco("cadera", "#4b4658", [[0.27, 0.1, 0.082], [0.33, 0.142, 0.112], [0.38, 0.144, 0.114]], { tris: 300 }), pantalon({ lx, color: "#4b4658", w: 1.02 }), dobladillo({ lx, color: "#4b4658", w: 1 }), zapato({ lx, color: "#7a4a2c" })] };
+}
+
 /** Forma de cada cabeza. Se aplica a todo lo que va en ella (cara, pelo, gafas) después de esculpir:
  *  alto = estirón vertical, sien / mejilla / barbilla = ancho a cada altura, fondo = nuca. */
 const CABEZAS = { // caras redondas: la barbilla casi tan ancha como la mejilla, nunca en punta
@@ -312,6 +367,7 @@ const CABEZAS = { // caras redondas: la barbilla casi tan ancha como la mejilla,
   margarita: { alto: 0.95, sien: 0.98, mejilla: 1.05, barbilla: 1.04, fondo: 1 },
   gus: { alto: 1.04, sien: 1.02, mejilla: 1.03, barbilla: 1.2, fondo: 1.04 },
   rochy: { alto: 0.95, sien: 0.96, mejilla: 1.13, barbilla: 1.18, fondo: 1.03 },
+  kraus: { alto: 0.99, sien: 0.98, mejilla: 1.07, barbilla: 1.13, fondo: 1 }, dot: { alto: 0.96, sien: 1.01, mejilla: 1.05, barbilla: 1.05, fondo: 1 }, grant: { alto: 1.05, sien: 0.97, mejilla: 0.99, barbilla: 1.02, fondo: 1 },
 };
 const mezcla = (a, b, t) => a + (b - a) * t;
 export function deforma(quien) {
@@ -321,5 +377,5 @@ export function deforma(quien) {
     return [x * mezcla(1, w, t), y > 0.92 ? 0.92 + (y - 0.92) * k.alto : y, z * mezcla(1, mezcla(1, w, 0.35) * (z < 0 ? k.fondo : 1), t)];
   };
 }
-export const FIGURAS = { sam, ruth, kessler, margarita, gus, rochy, lena, wes, nora, pat, iris, penrose, camilo, beatriz };
+export const FIGURAS = { sam, ruth, kessler, margarita, gus, rochy, lena, wes, nora, pat, iris, penrose, camilo, beatriz, kraus, dot, grant };
 void clamp;
