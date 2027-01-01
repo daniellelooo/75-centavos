@@ -1,7 +1,7 @@
 // Láminas de prueba del cómic: /tools/tinta/lamina.html?que=reparto&quien=nora&tema=uno
 import "@fontsource/courier-prime/latin-700.css";
 import { Press } from "../../src/tinta/press";
-import { A, B, canvas, fill, ink, K, PAPER, type ThemeName } from "../../src/tinta/ink";
+import { A, B, canvas, cold, fill, ink, K, PAPER, type ThemeName } from "../../src/tinta/ink";
 import { drawPerson, PEOPLE, type Who } from "../../src/tinta/cast/people";
 import type { Light, Mood } from "../../src/tinta/cast/face";
 import { word } from "../../src/tinta/letters";
@@ -30,6 +30,9 @@ if (que === "gestos") {
   const who = (q.get("quien") ?? "nora") as Who, n = 4, w = W / n, h = H_ / 3;
   MOODS.forEach((m, i) => cell((i % n) * w + 6, Math.floor(i / n) * h + 6, w - 12, h - 12, () => { const k = h / 470; c.translate(w * 0.46, h * 0.5); c.scale(k, k); drawPerson(c, who, { mood: m, light: (q.get("luz") ?? "lado") as Light, tilt: (i % 3 - 1) * 0.05 }); }, i));
   cell(3 * w + 6, 2 * h + 6, w - 12, h - 12, () => { const k = h / 470; c.translate(w * 0.46, h * 0.5); c.scale(k, k); drawPerson(c, who, { mood: "normal", light: "abajo", alt: "credencial" }); }, 2);
+} else if (que === "figuras") {
+  const F = await import("../../src/tinta/cast/figures"); const l = ["nora", "azafata", "pat", "fenton", "halston", "ibarra", "grady", "hombre"] as const; c.fillStyle = PAPER; c.fillRect(0, 0, 1440, 400); c.fillStyle = cold(); c.fillRect(0, 400, 1440, 10);
+  l.forEach((f, i) => { c.save(); c.translate(100 + i * 178, 392); c.scale(0.6, 0.6); F.figure(c, f); c.restore(); }); c.fillStyle = K; c.fillRect(0, 410, 1440, 400); for (let i = 0; i < 6; i++) { c.save(); c.translate(130 + i * 236, 760); c.scale(1.2, 1.2); F.exec(c, i); c.restore(); }
 } else if (que === "sitio") {
   const L: Record<string, [number, number, () => void]> = { cuarto: [2400, 900, () => R.room(c)], archivo: [1600, 900, () => Ar.archive(c, { missing: true })], cajones: [1200, 620, () => { Ar.drawers(c); }], cabina: [1600, 900, () => Fl.cabin(c)], tormenta: [1440, 810, () => Fl.storm(c, 900)], escalera: [1000, 800, () => Fl.tailStairs(c, 500)], aeropuerto: [1600, 900, () => Ci.airport(c, 500)], edificio: [1200, 900, () => Ci.building(c, 500)], noche: [1200, 900, () => Ci.building(c, 500, { night: true })], juntas: [2000, 900, () => { Ci.boardroom(c, 500); c.translate(1560, 600); Ci.cart(c); }], cartel: [380, 540, () => R.poster(c, 380, 540)] };
   const names = (q.get("n") ?? "cuarto").split(","), cols = names.length > 2 ? 2 : 1, w = W / cols, h = H_ / Math.ceil(names.length / cols);

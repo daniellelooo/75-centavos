@@ -19,7 +19,7 @@ const TOP = 226, MID = 512;
 const n$ = (n: number, one: string, many: string) => `*${n}* ${n === 1 ? one : many}`;
 
 /** Foco de la lámpara: la tinta del acto en el centro y puntos negros que crecen hasta cerrar en negro. */
-function light(c: Ctx) {
+export function light(c: Ctx) {
   c.fillStyle = K; c.fillRect(-400, -400, VW + 800, VH + 800); c.fillStyle = cold(0.95); c.beginPath(); c.ellipse(720, 500, 1010, 520, 0, 0, 7); c.fill();
   c.fillStyle = K; for (let y = -10; y < VH + 20; y += 15) for (let x = (Math.round(y / 15) % 2) * 8.5; x < VW + 20; x += 17) { const d = Math.hypot((x - 720) / 1010, (y - 500) / 520), r = (d - 0.62) * 27; if (r > 0.6) { c.beginPath(); c.arc(x, y, Math.min(13, r), 0, 7); c.fill(); } }
 }

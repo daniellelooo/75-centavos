@@ -1,5 +1,5 @@
 // El vuelo 214: la cabina por dentro, la escalera de cola en el aire y el avión en la tormenta.
-import { A, at, blob, clip, closed, cold, fill, glow, hatch, hot, ink, K, line, outline, PAPER, poly, rng, shape, slab, stroke, type Ctx, type P, type XY } from "../ink";
+import { A, at, blob, clip, closed, cold, fill, glow, hatch, hot, K, line, outline, PAPER, poly, rng, shape, slab, stroke, type Ctx, type P, type XY } from "../ink";
 import { plane, rain } from "../props/things";
 
 /** Cabina vista desde el pasillo: filas de asientos en fuga, ventanillas ovaladas, luz baja. 1600 x 900. */
@@ -20,9 +20,16 @@ export function seat(c: Ctx, x: number, y: number, w: number, h: number, s = 1) 
   shape(c, hot(), b, Math.max(4, w * 0.035), s); clip(c, closed(b), () => { fill(c, K, [[x + w * 0.66, y - h * 0.1, 1], [x + w * 1.1, y - h * 0.1, 1], [x + w * 1.1, y + h, 1], [x + w * 0.78, y + h, 1]]); slab(c, PAPER, [[x + w * 0.24, y - 4], [x + w * 0.72, y - 4], [x + w * 0.7, y + h * 0.15], [x + w * 0.26, y + h * 0.16]], Math.max(3, w * 0.018), s); line(c, K, Math.max(3, w * 0.018), x + w * 0.08, y + h * 0.5, x + w * 0.9, y + h * 0.5, s); });
 }
 /** El avión cruzando la tormenta. 1440 x 810. */
+/** Un cúmulo: panza plana y lomo de borlas, con la sombra a brochazos. */
+function cumulus(c: Ctx, x: number, y: number, k: number, col: string, flash: number, seed: number) {
+  // borlas de tamaños distintos sobre una panza plana; el contorno sale de pintarlas antes un poco más grandes
+  const r = rng(seed * 31 + 7), n = 8, puffs: [number, number, number][] = []; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, dome = Math.sin(u * Math.PI); puffs.push([x + (u - 0.5) * 560 * k, y - dome * (74 + r() * 46) * k, (38 + dome * (30 + r() * 34)) * k]); } const order = [...puffs].sort((a, b) => a[1] - b[1]), base: P[] = [[x - 300 * k, y + 6 * k], [x - 250 * k, y - 34 * k], [x + 250 * k, y - 34 * k], [x + 304 * k, y + 8 * k], [x + 120 * k, y + 30 * k], [x - 140 * k, y + 28 * k]];
+  const blobs = (g: number, q: string) => { c.fillStyle = q; for (const [a, b, d] of order) { c.beginPath(); c.arc(a, b, d + g, 0, 7); c.fill(); } const s = new Path2D(); base.forEach(([a, b], i) => { const X = x + (a - x) * (1 + g / 300), Y = b + (b > y ? g : -g); if (i) s.lineTo(X, Y); else s.moveTo(X, Y); }); s.closePath(); c.fill(s); };
+  blobs(7, flash > 0.5 ? PAPER : PAPER); blobs(4.5, K); blobs(0, col); c.lineCap = "round"; order.forEach(([a, b, d], i) => { if (i % 2) return; c.strokeStyle = K; c.lineWidth = 5 * k; c.beginPath(); c.arc(a, b, d * 0.72, 0.15, 1.5); c.stroke(); });
+  for (let i = 0; i < 4; i++) stroke(c, K, (17 - i * 3.4) * k, [[x - (270 - i * 34) * k, y + (12 - i * 19) * k], [x + (i * 20 - 20) * k, y + (22 - i * 20) * k], [x + (262 - i * 52) * k, y + (10 - i * 19) * k]], "ambos", seed + i);
+}
 export function storm(c: Ctx, t = 0, stairs = true, flash = 0) {
-  const r = rng(6); c.fillStyle = K; c.fillRect(0, 0, 1440, 810); for (const [y, h, v, col] of [[90, 120, 0.02, cold(1, 0.25)], [230, 150, 0.035, cold(0.95)], [520, 190, 0.06, cold(1, 0.2)], [690, 200, 0.1, cold(0.8)]] as const) { const p: P[] = [[-200, 900, 1]], off = (t * v) % 260; for (let i = 0; i < 9; i++) p.push([-180 + i * 260 - off, y + r() * 50], [-60 + i * 260 - off, y - h * 0.5 - r() * 40]); p.push([2300, 900, 1]); fill(c, col, p); stroke(c, flash > 0.5 ? PAPER : ink(1), 6, p.slice(1, -1), "firme", y); }
-  hatch(c, K, [[0, 560, 1], [1440, 620, 1], [1440, 810, 1], [0, 810, 1]], -0.12, 22, 7, 4);
+  c.fillStyle = K; c.fillRect(0, 0, 1440, 810); for (const [y, k, v, col, seed] of [[150, 0.8, 0.02, cold(1, 0.3), 2], [330, 1.05, 0.035, cold(0.9, 0.12), 5], [640, 1.5, 0.06, cold(1, 0.25), 8], [800, 1.7, 0.1, cold(0.8), 11]] as const) { const r = rng(seed), W = 560 * k; for (let i = -1; i < 4; i++) cumulus(c, ((i * W * 1.02 + r() * 120 - t * v) % (W * 5) + W * 5) % (W * 5) - W, y + r() * 50, k, col, flash, seed + i); }
   if (flash > 0) { stroke(c, PAPER, 14 * flash, [[1120, -10], [1080, 120, 1], [1140, 140, 1], [1060, 300, 1], [1110, 312, 1], [1020, 470]], "sale"); }
   at(c, 690, 380 + Math.sin(t * 0.0011) * 6, 1.25, () => plane(c, stairs), -0.06); rain(c, 1440, 810, t, 70, PAPER, 0.36);
 }

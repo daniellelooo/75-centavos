@@ -70,7 +70,8 @@ export class Page implements Scene {
   private over: Sticker[] = [];
   private arrow = 0;
   private cam = { x: 0, to: 0 };
-  constructor(private defs: PanelDef[], private o: { bg?: string; layout?: XY[][]; wide?: number; numero?: string } = {}) {
+  /** `over`: se dibuja encima de otra escena, sin tapar lo de debajo. */
+  constructor(private defs: PanelDef[], private o: { bg?: string; layout?: XY[][]; wide?: number; over?: boolean } = {}) {
     this.edge = o.bg ?? PAPER;
   }
   private build(i: number): Panel {
@@ -101,13 +102,13 @@ export class Page implements Scene {
     return dirty;
   }
   draw(c: Ctx, t: number) {
-    c.fillStyle = this.o.bg ?? PAPER; c.fillRect(-400, -400, VW + 800, VH + 800);
+    if (!this.o.over) { c.fillStyle = this.o.bg ?? PAPER; c.fillRect(-400, -400, VW + 800, VH + 800); }
     c.save(); c.translate(-this.cam.x, 0);
     for (const p of this.panels) {
       if (p.born < 0) continue; const calm = settings.calm || FAST, u = calm ? 1 : Math.min(1, (t - p.born) / 380), e = ease(u), from = p.d.from ?? "abajo"; c.save();
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2; if (from === "golpe") { const k = mix(1.22, 1, e); c.translate(cx, cy); c.rotate((1 - e) * 0.05); c.scale(k, k); c.translate(-cx, -cy); } else if (from !== "corte") c.translate((from === "izq" ? -46 : from === "der" ? 46 : 0) * (1 - e), (from === "abajo" ? 40 : from === "arriba" ? -40 : 0) * (1 - e));
       c.globalAlpha = Math.min(1, u * 2.4 + 0.1);
-      const path = new Path2D(); p.q.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath();
+      const path = new Path2D(); p.q.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath(); if (this.o.over) { c.save(); c.translate(9, 11); c.fillStyle = K; c.fill(path); c.restore(); }
       clip(c, path, () => { const k = p.d.push && !calm ? mix(1, p.d.push, ease((t - p.born) / 5200)) : 1; if (k !== 1) { c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy); } c.drawImage(p.cv, p.x, p.y, p.w, p.h); });
       if (!p.d.bare) outline(c, p.q.map(([x, y]) => [x, y, 1] as P), 7, K, p.w, [-0.55, -0.83], 0.72);
       c.restore();
@@ -150,7 +151,7 @@ export class Page implements Scene {
       const col = l.who === "maquina" ? PAPER : capFill(), txt = l.who === "maquina" ? "`" + l.text + "`" : l.text;
       return { draw: (c, n) => { caption(c, cut(txt, n), x, y, max, { ...o, color: l.who === "maquina" ? K : capInk() }, col); }, box: [x, y, x + w, y + h], words: l.who === "maquina" ? words : 0, born, done: false };
     }
-    const heads: [number, number, number, number][] = (p.d.cast ?? []).map((a) => [p.x + a.x, p.y + a.y - 10 * a.k, 168 * a.k, 190 * a.k]);
+    const heads: [number, number, number, number][] = (p.d.cast ?? []).map((a) => [p.x + a.x, p.y + a.y - 10 * a.k, 168 * a.k, 205 * a.k]);
     let tail: XY | null = null, src: XY = [p.x + p.w / 2, p.y + p.h / 2];
     if (actor) { src = [p.x + actor.x + (actor.flip ? -44 : 44) * actor.k, p.y + actor.y + 96 * actor.k]; } else if (l.tail) { tail = [p.x + l.tail[0] * p.w, p.y + l.tail[1] * p.h]; src = tail; }
     const last = mine.length ? mine[mine.length - 1].box : null, W = this.o.wide ?? VW;
@@ -159,9 +160,11 @@ export class Page implements Scene {
       const [RX, RY] = balloonSize(layout(l.text, m, o), size, sp);
       if (l.at) { if (!rx) { best = [p.x + l.at[0] * p.w, p.y + l.at[1] * p.h]; rx = RX; ry = RY; fit = m; } continue; }
       for (let i = 0; i <= 14; i++) for (let j = 0; j <= 12; j++) {
-        const x = mix(p.x + RX - 18, p.x + p.w - RX + 18, i / 14), y = mix(p.y + RY - 16, p.y + p.h - RY + 12, j / 12); let s = (1 - m / max) * 260; if (x - RX < M - 10 || x + RX > W - M + 10 || y - RY < M - 12 || y + RY > VH - M + 10) s += 4e4;
-        heads.forEach(([hx, hy, hw, hh]) => { const dx = Math.max(0, Math.abs(x - hx) - RX), dy = Math.max(0, Math.abs(y - hy) - RY), q = Math.hypot(dx / hw, dy / hh); if (q < 1) s += (1 - q) * 9000 + 1200; });
+        const x = mix(p.x + RX - 18, p.x + p.w - RX + 18, i / 14), y = mix(Math.max(p.y + RY - 16, M - 11 + RY), Math.min(p.y + p.h - RY + 12, VH - M + 9 - RY), j / 12); let s = (1 - m / max) * 260; if (x - RX < M - 10 || x + RX > W - M + 10 || y - RY < M - 12 || y + RY > VH - M + 10) s += 4e4;
+        heads.forEach(([hx, hy, hw, hh]) => { const dx = Math.max(0, Math.abs(x - hx) - RX), dy = Math.max(0, Math.abs(y - hy) - RY), q = Math.hypot(dx / hw, dy / (y < hy ? hh * 0.74 : hh)); if (q < 1) s += (1 - q) * 9000 + 1200; });
         for (const q of this.over) { const [a0, b0, a1, b1] = q.box, ox = Math.min(x + RX, a1) - Math.max(x - RX, a0), oy = Math.min(y + RY, b1) - Math.max(y - RY, b0); if (ox > -6 && oy > -6) s += 6000 + Math.max(0, ox) * Math.max(0, oy) * 0.6; }
+        // el rabillo no puede pasar por encima de otro globo
+        if (actor || tail) for (let q = 1; q < 12; q++) { const X = mix(x, src[0], q / 12), Y = mix(y, src[1], q / 12); if (this.over.some((v) => X > v.box[0] - 6 && X < v.box[2] + 6 && Y > v.box[1] - 4 && Y < v.box[3] + 4)) { s += 3800; break; } }
         if (last) { const ly = (last[1] + last[3]) / 2, lx = (last[0] + last[2]) / 2; if (y < ly - 12) s += 1500 + (ly - y) * 6; if (Math.abs(y - ly) < 40 && x < lx) s += 1400; }
         s += Math.hypot(x - src[0], (y - src[1]) * 0.8) * 0.9 + (y - p.y) * (last ? 0.25 : 1.1); if (s < score) { score = s; best = [x, y]; rx = RX; ry = RY; fit = m; }
       }
