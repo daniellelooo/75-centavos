@@ -9,13 +9,15 @@ import { V } from "../game/camera";
 import type { MapCtx } from "../map/trace";
 import { ambiente } from "../audio/sound";
 import { buena, carpeta } from "../cebo/datos";
-import { el, pressAdvance, say } from "../ui/ui";
+import { el, pickButton, pressAdvance, say } from "../ui/ui";
 import { cuarto, type Cuarto, type Visita } from "./cuarto";
 import { fachada, type Fachada, type Noche } from "./fachada";
+import type { Cuenta } from "../game/cuenta";
+import { recibo } from "./recibo";
 import { sobre } from "./sobre";
 
 /** Lo del mapa y, además, a qué velocidad corre la escena (sube mientras el jugador la acelera). */
-export interface OtroCtx extends MapCtx { prisa(): number; /** Vuelve al paso normal. */ calma(): void; /** Por dónde mira un píxel de la pantalla. */ rayo(x: number, y: number): THREE.Ray }
+export interface OtroCtx extends MapCtx { prisa(): number; /** Vuelve al paso normal. */ calma(): void; /** Por dónde mira un píxel de la pantalla. */ rayo(x: number, y: number): THREE.Ray; /** Una imagen de la escena, al tamaño que se pida. */ retrata(w: number, h: number, s: THREE.Scene, shot: Shot): HTMLCanvasElement }
 /** Lo que el jugador decidió o hizo antes, y aquí se nota. */
 export type Decisiones = NonNullable<SaveData["decisiones"]>;
 
@@ -215,4 +217,17 @@ export async function elSobre(c: OtroCtx): Promise<void> {
   c.snd.papel(); for (let i = 1; i <= 3; i++) { void tween(0.55, (k) => S.moneda(i - 1, k)); await tween(0.42, () => {}); c.snd.ficha(); }
   await tween(0.9, () => {}); await di("narrador", "Dentro había tres monedas de veinticinco."); await di("kessler", "Ahora sí cuadra.");
   await c.curtain(true, "", 1); c.view(null); S.dispose();
+}
+
+/** El recibo de la partida, con la foto del último día. Se firma, se guarda como imagen y se sigue. */
+export async function elRecibo(c: OtroCtx, datos: Cuenta, foto: HTMLCanvasElement, nombre = ""): Promise<void> {
+  await c.curtain(true, "", 0.7); await cargarFiguras(["sam", "ruth"]); const R = recibo(c.env ?? null, datos, foto), anims = new Set<(dt: number) => void>(); let q = 0;
+  const tween = (secs: number, fn: (k: number) => void) => new Promise<void>((ok) => { let k = 0; const f = (dt: number) => { k = Math.min(1, k + (dt * c.prisa()) / secs); fn(k); if (k >= 1) { anims.delete(f); ok(); } }; anims.add(f); });
+  ambiente(6, "otro"); R.firma(nombre); c.view(R.scene, (dt, t) => { for (const f of [...anims]) f(dt); R.update(dt, t); }); await c.cut(() => mezcla(R.planos.cerca, R.planos.mesa, q * q * (3 - 2 * q)), 0); await c.wait(500); await c.curtain(false, "", 1);
+  await tween(0.7, () => {}); c.snd.papel(); await tween(0.5, R.cae); void tween(c.auto ? 0.5 : 3.2, R.revela); await tween(1.5, () => {}); void tween(2.6, (k) => (q = k)); await tween(1.9, () => {});
+  let dado = false; await tween(0.9, (k) => { R.sella(k); if (k >= 0.45 && !dado) { dado = true; c.snd.sello(); c.shake(0.5); } });
+  const box = el("rubrica", `<label>Firma<input maxlength="24" placeholder="Tu nombre" autocomplete="off" spellcheck="false" value="${nombre.replace(/["&<]/g, "")}"></label><button data-g>Guardar imagen</button><button class="claro" data-r="seguir">Volver al laboratorio</button>`), campo = box.querySelector("input")!, g = box.querySelector<HTMLButtonElement>("[data-g]")!;
+  campo.oninput = () => { R.firma(campo.value.trim()); c.snd.pulso(); }; campo.onkeydown = (e) => { if (e.key === "Enter") g.focus(); };
+  g.onclick = () => { const im = c.retrata(1080, 1350, R.scene, R.planos.imagen); im.toBlob((b) => { if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "recibo-75-centavos.jpg"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); g.textContent = "Guardada"; c.snd.chincheta(); setTimeout(() => (g.textContent = "Guardar imagen"), 1800); }, "image/jpeg", 0.93); };
+  if (c.auto) await c.wait(900); else { const r = pickButton(box); campo.focus(); await r; } box.classList.add("fuera"); await c.curtain(true, "", 0.8); box.remove(); c.view(null); R.dispose();
 }

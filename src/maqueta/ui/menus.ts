@@ -18,7 +18,7 @@ export async function cover(auto: boolean): Promise<string> {
   const m = MISSIONS[save.done], started = save.done > 0 || save.briefed;
   const c = el("portada title", `<h1>75 Centavos</h1><p>Aprende JavaScript resolviendo un caso inspirado en hechos reales.</p>
     ${m && started ? `<p class="donde">Acto ${m.act}, ${esc(ACTS[m.act - 1].title)}. Misión ${save.done + 1} de ${MISSIONS.length}: ${esc(m.title)}</p>` : ""}
-    <div class="fila">${m ? `<button data-r="seguir">${started ? "Continuar" : "Empezar"}</button>` : `<button data-r="cuaderno">Abrir el cuaderno</button>`}${started ? `<button class="claro" data-r="nueva">Empezar de nuevo</button>` : ""}</div>`);
+    <div class="fila">${m ? `<button data-r="seguir">${started ? "Continuar" : "Empezar"}</button>` : `<button data-r="recibo">Ver el recibo</button><button data-r="cuaderno">Abrir el cuaderno</button>`}${started ? `<button class="claro" data-r="nueva">Empezar de nuevo</button>` : ""}</div>`);
   const r = auto ? (await wait(600), "seguir") : await pickButton(c);
   void close(c); return r;
 }
@@ -78,7 +78,7 @@ export async function endCard(act: number, f: Finale, t: TraceResult, auto: bool
     ${t.total ? `<p>${t.cut ? `Rastreo cortado en el salto ${t.hops + 1} de ${t.total}. El resto llegó tarde, por los registros.` : `Rastreo completo. Sobraron ${t.left} segundos${t.errors ? `, con ${t.errors} error${t.errors > 1 ? "es" : ""}` : ", sin errores"}.`}</p>` : ""}
     <p>${f.closing ? "Nivel alcanzado: <b>Desarrollador JavaScript junior</b>" : `Nuevo rango: <b>${esc(rankOf(save.done))}</b>`}</p>
     ${f.closing ? "" : `<p class="tenue">${rich(f.teaser)}</p>`}
-    <div class="fila"><button data-r="seguir">${f.next ? `Continuar: acto ${f.next}` : "Volver al laboratorio"}</button>${t.cut ? `<button class="claro" data-r="repetir">Repetir el rastreo</button>` : ""}</div></div>`);
+    <div class="fila"><button data-r="seguir">${f.next ? `Continuar: acto ${f.next}` : "Firmar el recibo"}</button>${t.cut ? `<button class="claro" data-r="repetir">Repetir el rastreo</button>` : ""}</div></div>`);
   const r = auto ? (await wait(900), "seguir") : await pickButton(c);
   void close(c); return r;
 }

@@ -6,8 +6,8 @@ import { freshSave, save as real, writeSave, type SaveData } from "../../game/st
 const Q = new URLSearchParams(location.search);
 export const AUTO = Q.get("auto") === "1";
 /** Una escena suelta: ?otro=1…4 (la del final de cada acto), redada o sobre; ?llaves=2, 3 o 5; ?cebo=1. */
-export const OTRO = Q.get("otro"), LLAVES = Q.get("llaves"), CEBO = Q.get("cebo");
-const from = Q.get("m") ?? (CEBO ? "m10" : LLAVES ? ({ 2: "m10", 3: "m15", 5: "m25" }[LLAVES] ?? "m10") : OTRO ? ({ redada: "m26", sobre: "m30" }[OTRO] ?? MISSIONS.find((m) => m.act === +OTRO + 1)?.id ?? "m1") : null);
+export const OTRO = Q.get("otro"), LLAVES = Q.get("llaves"), CEBO = Q.get("cebo"), RECIBO = Q.get("recibo");
+const from = Q.get("m") ?? (CEBO ? "m10" : RECIBO ? "m30" : LLAVES ? ({ 2: "m10", 3: "m15", 5: "m25" }[LLAVES] ?? "m10") : OTRO ? ({ redada: "m26", sobre: "m30" }[OTRO] ?? MISSIONS.find((m) => m.act === +OTRO + 1)?.id ?? "m1") : null);
 export const TEST = AUTO || !!from;
 /** Directo a la terminal, para ver esa pantalla. */
 export const DIRECT = Q.get("en") === "codigo";

@@ -2,10 +2,11 @@
 // Byte ocupa el noveno hueco. Detrás, el mismo sótano de siempre.
 import * as THREE from "three";
 import type { Figure } from "../actors/figure";
-import { Kit, plate, rbox, rcyl, turned, type V3 } from "../engine/build";
+import { Kit, plate, rbox, rcyl, type V3 } from "../engine/build";
 import * as T from "../engine/textures";
 import { V } from "../game/camera";
 import type { Shot } from "../game/contracts";
+import { marcaDeSello, selloMadera } from "../set/objetos";
 import { taller } from "../set/taller";
 import { trasera, trio } from "../set/trasera";
 import { ANOCHE, BYTE, CARPETAS } from "./datos";
@@ -57,10 +58,7 @@ export function mesaCebo(act: number, env: THREE.Texture | null): MesaCebo {
   T.redraw(hoja, pintaHoja); const listado = echado(hoja, 0.68, 1.017, PAPEL, 0.022); dyn.add(listado); k.add(rbox(0.68, 0.0175, 1.017, 0.002), mat.mate, "#e8dec4", { p: [PAPEL[0], Y + 0.009, PAPEL[2]], r: [0, 0.022, 0] });
 
   // ---------------------------------------------------------------- carpetas
-  const sello = T.canvasTex(660, 190, (c) => {
-    c.strokeStyle = c.fillStyle = "#b8231a"; c.lineWidth = 13; c.strokeRect(14, 14, 632, 162); c.lineWidth = 4; c.strokeRect(32, 32, 596, 126); c.font = `900 104px ${T.SERIF}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("SECRETO", 330, 101, 560);
-    c.globalCompositeOperation = "destination-out"; for (let i = 0; i < 520; i++) { c.globalAlpha = 0.25 + Math.random() * 0.6; c.beginPath(); c.arc(Math.random() * 660, Math.random() * 190, 0.8 + Math.random() * 3.4, 0, 7); c.fill(); }
-  });
+  const sello = marcaDeSello("SECRETO");
   const carpetas = CARPETAS.map((f, i) => {
     const g = new THREE.Group(), kk = new Kit(), ry = [0.03, -0.035, 0.02, -0.025, 0.045, -0.02, 0.028, -0.03][i], [x, z] = sitio(i);
     // tapa de atrás con pestaña, hojas que asoman y tapa de delante
@@ -79,9 +77,7 @@ export function mesaCebo(act: number, env: THREE.Texture | null): MesaCebo {
   // ---------------------------------------------------------------- lo que hay alrededor
   k.at({ p: TAMPON, r: [0, -0.12, 0] }, () => { k.add(rbox(0.27, 0.024, 0.17, 0.008), mat.metal, "#6b6f78", { p: [0, 0.012, 0] }); k.add(rbox(0.235, 0.012, 0.135, 0.005), mat.mate, "#8c1d17", { p: [0, 0.026, 0] }); k.add(rbox(0.27, 0.018, 0.17, 0.008), mat.metal, "#7a7f89", { p: [0, 0.07, -0.118], r: [1.25, 0, 0] }); });
   mug([1.215, Y, 0.06], "#2f4f76"); k.at({ p: [1.2, Y + 0.011, 0.38], r: [0, 1.15, 0] }, () => { k.add(rcyl(0.0105, 0.0105, 0.26, 0.002, 6), mat.pintura, "#c22c1f", { r: [0, 0, Math.PI / 2] }); k.add(rcyl(0.0105, 0.001, 0.035, 0.001, 6), mat.madera, "#e3c292", { p: [-0.26, 0, 0], r: [0, 0, Math.PI / 2] }); });
-  // el sello: goma, taco y puño torneado
-  const est = new THREE.Group(), ke = new Kit(); ke.add(rbox(0.3, 0.016, 0.088, 0.004), mat.mate, "#7d1f18", { p: [0, 0.008, 0] }); ke.add(rbox(0.316, 0.034, 0.104, 0.01), mat.madera, "#a46a3a", { p: [0, 0.033, 0] }); ke.add(turned([[0, 0], [0.034, 0], [0.03, 0.012], [0.016, 0.03], [0.015, 0.06], [0.026, 0.085], [0.034, 0.11], [0.032, 0.135], [0.02, 0.152], [0, 0.156]], 26), mat.madera, "#5b2f1a", { p: [0, 0.05, 0] }); ke.add(turned([[0.0355, 0], [0.037, 0.004], [0.0355, 0.012]], 26), mat.metal, "#a87a2c", { p: [0, 0.049, 0] });
-  est.add(ke.build()); est.position.set(TAMPON[0], Y + 0.034, TAMPON[2]); scene.add(est);
+  const est = selloMadera(mat); est.position.set(TAMPON[0], Y + 0.034, TAMPON[2]); scene.add(est);
 
   // ---------------------------------------------------------------- gente
   const { sam, ruth, byte } = trio();

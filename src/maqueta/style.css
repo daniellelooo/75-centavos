@@ -11,8 +11,8 @@ kbd { font: 600 14px var(--serif); }
 .portada { position: absolute; left: 6vw; bottom: 9vh; transition: opacity .6s; }
 .portada h1 { margin: 0; font-size: clamp(52px, 7.4vw, 116px); font-weight: 800; line-height: .95; letter-spacing: -.025em; text-shadow: 0 3px 40px rgba(0, 0, 0, .65); }
 .portada p { margin: 18px 0 28px; max-width: 30em; font-size: 20px; line-height: 1.45; text-shadow: 0 1px 14px #000; }
-.portada button, .fin button { padding: 14px 30px 15px; font-size: 20px; background: var(--rojo); color: #fff6e6; border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 0 #651812, 0 12px 28px rgba(0, 0, 0, .5); }
-.portada button:active, .fin button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 1px 0 #651812; }
+.portada button, .fin button, .rubrica button { padding: 14px 30px 15px; font-size: 20px; background: var(--rojo); color: #fff6e6; border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 0 #651812, 0 12px 28px rgba(0, 0, 0, .5); }
+.portada button:active, .fin button:active, .rubrica button:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 1px 0 #651812; }
 .portada.fuera { opacity: 0; }
 
 .tarjeta { position: absolute; left: 50%; bottom: 6vh; width: min(720px, 90vw); min-height: 116px; transform: translateX(-50%) rotate(-.35deg); padding: 20px 30px 26px; color: var(--tinta);
@@ -38,12 +38,18 @@ kbd { font: 600 14px var(--serif); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
 
 .fila { display: flex; flex-wrap: wrap; gap: 14px; } .portada .donde { margin: -8px 0 24px; font-weight: 600; }
-.portada button.claro, .hoja button.claro { background: rgba(247, 238, 218, .14); color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+.portada button.claro, .hoja button.claro, .rubrica button.claro { background: rgba(247, 238, 218, .14); color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
 .objetivo small { display: block; margin-bottom: 3px; font-size: 16px; font-weight: 500; color: #f3cf8e; }
 .tarjeta.kessler b { color: #3d4a35; } .tarjeta.sistema { background: #1b0c03; color: #ffbe3d; box-shadow: inset 0 0 0 2px #7a430f, 0 18px 44px rgba(0, 0, 0, .55); } .tarjeta.sistema p { font: 600 20px/1.5 var(--mono); } .tarjeta.sistema kbd { color: #cf8f45; }
 .tarjeta.el b, .tarjeta.emil b { color: #2c6a47; } .tarjeta.comprador b { color: #55586a; } .tarjeta.comisaria b { color: #7c5a2c; } .tarjeta.greta b { color: #a8322a; } .tarjeta.comprador p, .tarjeta.greta p { font-style: italic; }
 .saltar { position: absolute; right: 30px; top: 26px; padding: 7px 15px 8px 9px; font-size: 16px; color: var(--tinta); background: var(--papel); border-radius: 3px; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); animation: aparece .6s; } .saltar kbd { margin-right: 9px; padding: 2px 7px 3px; color: var(--papel); background: var(--tinta); border-radius: 3px; }
 .llaves-guia { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: min(720px, 62vw); padding: 11px 22px 13px; font-size: 21px; font-weight: 600; text-align: center; color: var(--tinta); background: var(--papel); border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); animation: aparece .35s; } .llaves-guia kbd { padding: 1px 8px 3px; font: inherit; font-size: 17px; color: var(--papel); background: var(--tinta); border-radius: 3px; }
+/* la foto y la firma del recibo */
+.destello { position: fixed; inset: 0; z-index: 9; background: #fffdf4; pointer-events: none; animation: destello .9s ease-out forwards; } @keyframes destello { to { opacity: 0; } }
+.rubrica { position: absolute; left: 5vw; bottom: 8vh; width: min(290px, 26vw); display: grid; gap: 12px; pointer-events: auto; animation: sube .4s backwards; transition: opacity .3s; } .rubrica.fuera { opacity: 0; }
+.rubrica { color: #f7eeda; } .rubrica button.claro { background: rgba(48, 20, 8, .5); box-shadow: inset 0 0 0 2px currentColor; }
+.rubrica label { display: grid; gap: 5px; padding: 11px 16px 13px; font-size: 17px; font-weight: 600; color: var(--tinta); background: var(--papel); border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); rotate: -.6deg; }
+.rubrica input { width: 100%; padding: 2px 0 4px; font-family: inherit; font-size: 25px; font-style: italic; font-weight: 700; line-height: 1.2; color: #26335c; background: none; border: 0; border-bottom: 2px solid #b3a688; outline: none; } .rubrica input:focus { border-color: #26335c; } .rubrica input::placeholder { color: #8b806a; font-weight: 500; }
 /* lo que contesta Sam: tiras de papel */
 .elige { position: absolute; left: 50%; bottom: 6vh; width: min(660px, 88vw); transform: translateX(-50%); display: grid; gap: 9px; pointer-events: auto; transition: opacity .16s; } .elige.fuera { opacity: 0; }
 .elige button { display: flex; align-items: center; gap: 15px; padding: 12px 22px 14px 14px; font-size: 21px; font-weight: 600; line-height: 1.3; text-align: left; color: var(--tinta); background: var(--papel); border-radius: 3px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); rotate: calc((var(--i) - 1) * -.35deg); animation: sube .32s backwards; animation-delay: calc(var(--i) * 70ms); transition: translate .14s, background .14s, opacity .25s; }

@@ -4,6 +4,7 @@ import { plate, rbox, rcyl, rnd, type V3 } from "../engine/build";
 import * as T from "../engine/textures";
 import type { Shot } from "../game/contracts";
 import { V } from "../game/camera";
+import { monedas } from "../set/objetos";
 import { taller } from "../set/taller";
 
 export interface Sobre { scene: THREE.Scene; planos: [Shot, Shot]; /** Deja caer la moneda i; k va de 0 a 1. */ moneda(i: number, k: number): void; update(dt: number, t: number): void; dispose(): void }
@@ -40,8 +41,7 @@ export function sobre(env: THREE.Texture | null): Sobre {
   t.mug([-0.86, 0, -0.62], "#2f4f76"); k.at({ p: [0.86, 0.018, 0.24], r: [0, 0.9, 0] }, () => { k.add(rcyl(0.016, 0.016, 0.42, 0.003, 6), mat.pintura, "#c22c1f", { p: [0, 0, -0.2], r: [Math.PI / 2, 0, 0] }); k.add(rcyl(0.015, 0.003, 0.06, 0.001, 6), mat.madera, "#e3c08c", { p: [0, 0, 0.22], r: [Math.PI / 2, 0, 0] }); k.add(rcyl(0.0165, 0.0165, 0.05, 0.002, 14), mat.metal, "#c9a24a", { p: [0, 0, -0.25], r: [Math.PI / 2, 0, 0] }); });
   // caen en fila justo debajo de lo que faltaba, sin tapar ninguna cifra
   const en = (px: number, py: number): V3 => { const x = (px - 310) / 1000, y = (400 - py) / 1000, c = Math.cos(-0.14), s = Math.sin(-0.14); return [0.36 + x * c - y * s, 0.01, -0.02 - (x * s + y * c)]; }, ruta: V3[] = [en(262, 528), en(392, 538), en(520, 526)];
-  const cara = T.canvasTex(256, 256, (c) => { const g = c.createRadialGradient(100, 90, 20, 128, 128, 128); g.addColorStop(0, "#f2eee2"); g.addColorStop(1, "#a9a496"); c.fillStyle = g; c.fillRect(0, 0, 256, 256); c.strokeStyle = "#77725f"; c.lineWidth = 7; c.beginPath(); c.arc(128, 128, 110, 0, 7); c.stroke(); c.fillStyle = "#4d4a40"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `800 124px ${T.SERIF}`; c.fillText("25", 128, 124); c.font = `800 24px ${T.SERIF}`; c.fillText("CENTAVOS", 128, 198); });
-  const mon = ruta.map((p, i) => { const g = new THREE.Group(), b = new THREE.Mesh(rcyl(0.058, 0.058, 0.011, 0.003, 40), new THREE.MeshStandardMaterial({ color: "#c9c4b6", metalness: 0.85, roughness: 0.34 })), f = new THREE.Mesh(new THREE.CircleGeometry(0.0545, 36), new THREE.MeshStandardMaterial({ map: cara, metalness: 0.35, roughness: 0.42 })); b.castShadow = b.receiveShadow = true; f.rotation.x = -Math.PI / 2; f.position.y = 0.0114; g.add(b, f); g.visible = false; g.position.set(...p); g.rotation.y = [0.3, -0.5, 1.1][i]; dyn.add(g); return g; });
+  const mon = monedas(3); mon.forEach((g, i) => { g.visible = false; g.position.set(...ruta[i]); dyn.add(g); });
 
   const lam = new THREE.SpotLight("#ffc98a", 9, 7, 0.62, 0.9, 0.9); lam.position.set(-1.5, 2.1, 0.5); lam.target.position.set(0.05, 0, -0.1); lam.castShadow = true; lam.shadow.mapSize.set(1024, 1024); lam.shadow.normalBias = 0.006; lam.shadow.bias = -0.0003; lam.shadow.radius = 4; scene.add(lam, lam.target); scene.add(new THREE.HemisphereLight("#8fa0d8", "#3a2012", 0.5)); const sol = new THREE.DirectionalLight("#ffe2b8", 0.9); sol.position.set(3, 4, 2); scene.add(sol);
   scene.add(k.build(), dyn);

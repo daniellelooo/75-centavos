@@ -13,6 +13,8 @@ import { ambiente, setVolume, snd, startAudio } from "../audio/sound";
 import { Post, turnosDeSombra } from "../engine/post";
 import { canvasTex, MONO, SERIF } from "../engine/textures";
 import { settings } from "../../game/settings";
+import { accountName } from "../../game/cloud";
+import { formatTime, totalTime } from "../../game/playtime";
 import { MENTORS, type MentorKey } from "../../game/mentors";
 import { trainingBefore, type TrainingSet } from "../../game/training";
 import { floja } from "../cebo/datos";
@@ -20,7 +22,7 @@ import { elCebo } from "../cebo/escena";
 import { lasLlaves } from "../llaves/escena";
 import { runDeduction } from "../map/deduce";
 import { runTrace, type MapCtx } from "../map/trace";
-import { elSobre, enEscena, otroLado, type OtroCtx, redada, saltaEscena } from "../otro/escenas";
+import { elRecibo, elSobre, enEscena, otroLado, type OtroCtx, redada, saltaEscena } from "../otro/escenas";
 import { buildWorld, SCREEN, type World } from "../set/basement";
 import { buildHouse } from "../set/houses";
 import { Nav } from "../set/nav";
@@ -33,7 +35,8 @@ import { chatter, windowLine } from "./charla";
 import type { Ctx, P2, Shot, V3, Who } from "./contracts";
 import { FINALES } from "./finales";
 import { MENTOR_TALK } from "./mentor-lines";
-import { AUTO, CEBO, DIRECT, LLAVES, OTRO, persist, save, TEST } from "./progress";
+import { cuenta } from "./cuenta";
+import { AUTO, CEBO, DIRECT, LLAVES, OTRO, persist, RECIBO, save, TEST } from "./progress";
 import { ecos, PREGUNTAS } from "./respuestas";
 import { VIGNETTES } from "./vignettes";
 
@@ -426,7 +429,7 @@ const mapCtx: MapCtx = {
   env, view: (s, up) => { other3D = s; upd3D = up ?? null; }, cut: (s, t) => cam.cut(s, t), screen: (v) => cam.screen(v), shake: (k) => (cam.shake = k),
   talk: (l) => talk(l, { film: false }), curtain: (on, t, s) => curtain(on, t, (s ?? 0.6) * K), wait: lapse, snd, calm: CALM, auto: AUTO,
 };
-const otroCtx: OtroCtx = { ...mapCtx, prisa: () => rush / K, calma: () => (rush = 1), rayo: (x, y) => { ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), cam.cam); return ray.ray; } };
+const otroCtx: OtroCtx = { ...mapCtx, prisa: () => rush / K, calma: () => (rush = 1), rayo: (x, y) => { ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), cam.cam); return ray.ray; }, retrata: (w, h, s, shot) => retrata(w, h, s, shot) };
 /** Una escena lejos del sótano. Empieza y termina con la cortina echada. */
 async function aparte(fn: (c: OtroCtx) => Promise<void>) {
   goal(null); rush = 1; showing = true;
@@ -439,9 +442,32 @@ async function llaves(m: Mission, cuando: string): Promise<boolean> {
   const d = (save.decisiones ??= {}); await aparte(async (x) => { (d.llaves ??= {})[m.act] = await lasLlaves(m.act, x); });
   persist(); ambiente(m.act, m.phase); return true;
 }
+/** La foto del último día: Ruth, Sam, Kessler y Byte en el sótano. Con `posa` se ve cómo se hace; si no, se dispara con la cortina echada. */
+async function retrato(posa: boolean): Promise<HTMLCanvasElement> {
+  const shot: Shot = { pos: V(-0.12, 1.22, 4.05), look: V(-0.12, 0.86, -0.8), fov: 28, focus: V(-0.12, 1, -0.7), aperture: 0.5 }, { sam, ruth, kessler } = figs;
+  if (posa) await curtain(true, "", 0.5 * K);
+  for (const [f, id, x, z, h] of [[ruth, "ruth", -0.95, -0.85, 0.16], [sam, "sam", -0.14, -0.68, 0.02], [kessler, "kessler", 0.7, -0.88, -0.14]] as [Figure, Who, number, number, number][]) { f.root.visible = true; put(id, [x, z], h); Object.assign(f, { gesture: "", mood: f === kessler ? "serio" : "alegre", lookAt: V(-0.12, 1.3, 4), sitting: false, typing: false, agarra: null }); }
+  kessler.gesture = "cruzado"; world.michi.put({ p: [0.3, 0, 0.0], ry: 0.06, pose: "sentado" }); await cut(() => shot, 0);
+  if (posa) {
+    await lapse(300); await curtain(false, "", 0.5 * K);
+    await talk([{ who: "ruth", text: "Una foto. Tiene temporizador, así que quietos.", mood: "alegre" }, { who: "kessler", text: "¿Y qué hago con la cara?", mood: "serio" }, { who: "ruth", text: "Esa vale.", mood: "alegre" }], { film: false });
+    ruth.mood = sam.mood = "alegre"; kessler.mood = "serio"; ruth.gesture = "saluda"; for (let i = 0; i < 3; i++) { snd.pulso(); await lapse(520); }
+  } else await wait(900);
+  // el flas: lo de cerca se aclara y el fondo se queda en su noche
+  const im = document.createElement("canvas"), c = im.getContext("2d")!, o = retrata(560, 560, scene, shot), g = c.createRadialGradient(280, 300, 90, 280, 300, 400); im.width = im.height = 560;
+  c.filter = "brightness(1.28) contrast(.96) saturate(1.06)"; c.drawImage(o, 0, 0); c.filter = "none"; g.addColorStop(0, "rgba(255, 240, 214, .2)"); g.addColorStop(1, "rgba(40, 24, 20, .12)"); c.globalCompositeOperation = "soft-light"; c.fillStyle = g; c.fillRect(0, 0, 560, 560); c.globalCompositeOperation = "screen"; c.fillStyle = "#1a1410"; c.fillRect(0, 0, 560, 560);
+  if (posa) { snd.chincheta(); const d = document.createElement("div"); d.className = "destello"; document.body.append(d); setTimeout(() => d.remove(), 1000); await lapse(1100); }
+  for (const f of [sam, ruth, kessler]) { f.gesture = ""; f.mood = "normal"; f.lookAt = null; } return im;
+}
+/** Las opciones de la portada que no son jugar. Dice si ya las atendió. */
+async function aparteDeJugar(r: string): Promise<boolean> {
+  if (r === "cuaderno") { await notebook(); return true; }
+  if (r === "recibo") { await curtain(true, "", 0.6 * K); const im = await retrato(false); await aparte((x) => elRecibo(x, cuenta(save, formatTime(totalTime())), im, accountName() ?? "")); await curtain(false, "", 0.9 * K); return true; }
+  return false;
+}
 let other3D: THREE.Scene | null = null, upd3D: ((dt: number, t: number) => void) | null = null;
 async function finale(act: number) {
-  const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0, vista = false;
+  const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0, vista = false, foto: HTMLCanvasElement | null = null;
   if (d) { await scene_(d.intro); penalty = await runDeduction(act, world, mapCtx); await talk(d.outro, { film: false }); }
   // lo que pasó con las llaves y con el cebo cambia el tiempo que aguanta en línea; de las dos cosas, se dice una
   const ll = save.decisiones?.llaves?.[act], cebo = act === 2 ? save.decisiones?.cebo ?? [] : [], sosa = floja(cebo), limpia = !!ll && !ll.fugas.length && !ll.saltada && !ll.corte;
@@ -456,12 +482,13 @@ async function finale(act: number) {
     if (!old || r.hops > old.hops || (r.hops === old.hops && r.left > old.left)) (save.trace ??= {})[act] = { hops: r.hops, total: r.total, left: r.left, errors: r.errors };
     // la conversación, ya de vuelta en el sótano
     await curtain(false, "", 0.7 * K); await scene_(f.dialog, `final${act}.dialogo`);
-    if (act === 6) { await aparte(elSobre); await curtain(false, "", 1.2 * K); }
+    if (act === 6) { foto = await retrato(true); await aparte(elSobre); await curtain(false, "", 1.2 * K); }
     if (f.epilogue) { void cut(wide, 4); await lapse(1500); await talk(ecos(`final${act}.epilogo`, f.epilogue, save.decisiones?.respuestas), { film: false }); }
     save.actComplete = true; persist(); void cut(wide, 2.5); goal(null);
     if ((await endCard(act, f, r, AUTO)) !== "repetir") break;
     penalty = 0;
   }
+  if (foto) { const im = foto; await aparte((x) => elRecibo(x, cuenta(save, formatTime(totalTime())), im, accountName() ?? "")); await curtain(false, "", K); }
 }
 async function openAct(m: Mission) {
   const a = ACTS[m.act - 1]; await curtain(true, "", 0.6 * K);
@@ -477,11 +504,12 @@ export async function run(): Promise<void> {
     if (!TEST) {
       ambiente(first.act, first.phase); void cut(wide, 1.5);
       const r = await cover(AUTO); startAudio(); setVolume(settings.sfxVol); ambiente(first.act, first.phase);
-      if (r === "cuaderno") { await notebook(); continue; }
+      if (await aparteDeJugar(r)) continue;
       if (r === "nueva") { if (!(await confirmBox("Empezar de nuevo", "Se borra la partida guardada en este navegador: misiones, pistas y código escrito.", "Borrar y empezar"))) continue; resetSave(); }
     } else if (AUTO) await cover(true);
     if (CEBO) { await aparte(async (x) => console.info("cebo", JSON.stringify(((save.decisiones ??= {}).cebo = await elCebo(2, x))))); await curtain(false, "", K); }
     if (LLAVES) { await aparte(async (x) => console.info("llaves", JSON.stringify(await lasLlaves(+LLAVES!, x)))); await curtain(false, "", K); }
+    if (RECIBO) { const im = await retrato(RECIBO === "posa"); await aparte((x) => elRecibo(x, cuenta(save, formatTime(totalTime())), im)); await curtain(false, "", K); }
     if (OTRO) { await aparte(OTRO === "redada" ? (x) => redada(x, save.decisiones) : OTRO === "sobre" ? elSobre : (x) => otroLado(+OTRO!, x, save.decisiones)); await curtain(false, "", K); }
     break;
   }
@@ -496,7 +524,7 @@ export async function run(): Promise<void> {
     prev = m;
   }
   phase = "fin"; void cut(wide, 3); atMark("ruth", "ruth");
-  for (;;) { await cover(false); await notebook(); }
+  for (;;) { const r = await cover(false); if (!(await aparteDeJugar(r)) && (await confirmBox("Empezar de nuevo", "Se borra la partida guardada en este navegador: misiones, pistas y código escrito.", "Borrar y empezar"))) { resetSave(); location.reload(); } }
 }
 
 // ------------------------------------------------------------------ entrada
@@ -547,6 +575,12 @@ const FIJO = +(new URLSearchParams(location.search).get("fijo") ?? 0);
 const nivelIni = () => (settings.graficos === "ligera" ? CALIDAD.findIndex(([, l]) => l) : 0);
 let nivel = FIJO ? FIJO - 1 : nivelIni(), ratio = 1, slow = 0.0167, n = 0, held = false, antes = 0, pintado = 0, calma = 0, subidas = 0;
 const resize = () => { const W = innerWidth, H = innerHeight, [r, ligero] = CALIDAD[nivel]; ratio = r; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); cam.cam.aspect = W / H; post.resize(renderer.domElement.width, renderer.domElement.height, ratio > 1.3, ligero); sombras.cada = ligero + 1; };
+/** Una imagen suelta a otro tamaño: se cambia el lienzo, se pinta, se copia y se deja como estaba, todo antes del siguiente fotograma. */
+function retrata(w: number, h: number, s: THREE.Scene, shot: Shot): HTMLCanvasElement {
+  const im = document.createElement("canvas"), c = cam.cam.clone(), { focus, aperture, fade } = post; im.width = w; im.height = h; c.aspect = w / h; c.fov = shot.fov; c.position.copy(shot.pos); c.lookAt(shot.look); c.updateProjectionMatrix(); c.updateMatrixWorld();
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false); post.resize(w, h, false, CALIDAD[nivel][1]); post.focus = shot.pos.distanceTo(shot.focus ?? shot.look); post.aperture = shot.aperture ?? 1; post.fade = 1; renderer.shadowMap.needsUpdate = true; post.render(s, c, T); im.getContext("2d")!.drawImage(renderer.domElement, 0, 0);
+  Object.assign(post, { focus, aperture, fade }); resize(); post.render(other3D ?? scene, cam.cam, T); return im;
+}
 const calidad = (a: number) => { nivel = a; slow = 0.0167; n = 0; calma = 0; resize(); };
 window.addEventListener("resize", resize);
 document.addEventListener("graficos", () => { subidas = 0; calidad(nivelIni()); });
