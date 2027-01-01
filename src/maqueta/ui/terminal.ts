@@ -12,7 +12,7 @@ import { REVUELTOS } from "../game/revueltos";
 import { persist, save } from "../game/progress";
 import { lenta, type Lenta, type Mueble } from "./lenta";
 import { makeEditor } from "./terminal-editor";
-import { failHtml, passHtml } from "./terminal-report";
+import { failHtml, passHtml, tropiezo } from "./terminal-report";
 import { ordenar } from "./ordenar";
 import { encontrar, predecir, type Reto } from "./terminal-retos";
 import { el, esc, wait } from "./ui";
@@ -85,7 +85,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
       if (auto) { await wait(900); resolve(v); }
       return;
     }
-    snd.mal(); show(failHtml(m, v, code, ++fails) + invita()); if (v.line) ed.error(v.line);
+    const d = tropiezo(m, v, code), l = d?.linea ?? v.line; snd.mal(); show(failHtml(m, v, code, ++fails, d) + (d ? "" : invita())); if (l) ed.error(l);
     out.querySelector<HTMLButtonElement>(".recargar")?.addEventListener("click", () => location.reload());
     scr.classList.remove("falla"); void scr.offsetWidth; scr.classList.add("falla"); ed.view.focus();
   };

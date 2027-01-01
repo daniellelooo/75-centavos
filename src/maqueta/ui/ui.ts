@@ -38,9 +38,10 @@ export async function say(line: Line, auto: boolean, onChar?: (talking: boolean)
   advance = null; card.hidden = true;
 }
 
-export function goal(text: string | null, title = ""): void {
+/** Qué hay que hacer ahora. `ayuda` dice cómo: solo la primera vez. */
+export function goal(text: string | null, title = "", ayuda = ""): void {
   goalEl.hidden = !text; if (!text) return;
-  goalEl.innerHTML = `${title ? `<small>${esc(title)}</small>` : ""}${esc(text)}`;
+  goalEl.innerHTML = `${title ? `<small>${esc(title)}</small>` : ""}${esc(text)}${ayuda ? `<em>${esc(ayuda)}</em>` : ""}`;
   goalEl.classList.remove("entra"); void goalEl.offsetWidth; goalEl.classList.add("entra");
 }
 export function showTag(label: string | null, x = 0, y = 0): void {

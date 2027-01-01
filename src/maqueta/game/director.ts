@@ -241,7 +241,7 @@ async function briefing(m: Mission) {
     if (figs.ruth.root.visible) { figs.ruth.lookAt = V(SCREEN.x, 1.1, SCREEN.z); }
     await charla(`${m.id}.briefing`, m.briefing, { film: m.briefing.some((l) => l.who === "ruth") });
   } else {
-    const w = other(m); goal(w === "ruth" ? "Habla con Ruth." : "Habla con Kessler.", m.title);
+    const w = other(m); goal(w === "ruth" ? "Habla con Ruth." : "Habla con Kessler.", m.title, save.done ? "" : "Haz clic en Ruth o camina con las flechas.");
     for (;;) {
       const id = await roam(() => [optFig(w, w === "ruth" ? "Hablar con Ruth" : "Hablar con Kessler", true), optSpot("terminal"), ...extras([w])]);
       if (id === w) break;
@@ -260,7 +260,7 @@ async function pickup(m: Mission) {
   const pk = stageOf(m.id).pickup; if (!pk || save.picked) return;
   void cut(play, 1); if (pk.at === "phone") world.state.ring = 1;
   const bell = pk.at === "phone" ? setInterval(() => { world.state.ring = world.state.ring ? 0 : 1; if (world.state.ring) snd.timbre(); }, 1100) : 0;
-  goal(pk.search?.goal ?? `${pk.label}.`, m.title);
+  goal(pk.search?.goal ?? `${pk.label}.`, m.title, save.done ? "" : "Haz clic en lo que quieras mirar de cerca.");
   const label = pk.search ? "" : pk.label;
   for (;;) {
     const id = await roam(() => pk.search

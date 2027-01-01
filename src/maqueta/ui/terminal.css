@@ -50,6 +50,7 @@
 .cristal .tenue { color: #dfa257; } .salida .log { color: #ffe3ab; } .salida .log::before { content: "> "; color: #dfa257; }
 .cristal .bien { color: #c1f0a6; } .cristal .mal { color: #ffb8a4; } .cristal .consejo { padding-left: .7em; border-left: 3px solid #5f9fc8; color: #b9e2ff; }
 .salida .donde { color: #ffe3ab; white-space: pre; overflow-x: auto; } .salida details { color: #ffd98f; } .salida summary { cursor: pointer; } .salida details pre { margin: .4em 0; padding-left: 1em; }
+.salida .clave { color: #fff3da; } .salida .queda { color: #dfa257; } .salida > .queda + .asi { margin-top: .1em; padding-left: .7em; border-left: 3px solid #8fce6f; color: #c1f0a6; white-space: pre-wrap; }
 .resuelto .salida { max-height: 60%; }
 .pruebas { width: 100%; border-collapse: collapse; color: #ffd98f; } .pruebas caption, .pruebas th { text-align: left; font-weight: 500; color: #dfa257; } .pruebas th { padding-right: .8em; } .pruebas td { padding: .2em .8em .25em 0; vertical-align: top; border-top: 1px solid rgba(255, 180, 70, .22); overflow-wrap: anywhere; } .pruebas small { display: block; font-size: 16px; color: #dfa257; } .pruebas small code { color: inherit; }
 .pruebas .si td:last-child { color: #c1f0a6; } .pruebas .no td:last-child { min-width: 5.5em; color: #ffb8a4; }

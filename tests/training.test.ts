@@ -174,7 +174,9 @@ describe("errores de escritura con su línea", () => {
     expect(c.why).toMatch(/comilla|texto/);
     const d = locateSyntax("function f() {\n  return 1;\n")!;
     expect(d.line).toBe(1);
-    expect(d.why).toMatch(/nunca lo cerraste/);
+    expect(d.why).toMatch(/nunca la cerraste/);
+    // una llave de dentro cerrada a la altura de la de fuera: la que falta es la de dentro
+    expect(locateSyntax("for (let i = 0; i < 3; i++) {\n  if (i > 1) {\n    console.log(i);\n}\n")!.line).toBe(2);
     const e = locateSyntax("if x > 3 {\n}")!;
     expect(e.why).toMatch(/paréntesis/);
     expect(locateSyntax("let x = 1;\nconsole.log(x);")).toBeNull();

@@ -15,10 +15,17 @@ export interface SyntaxSpot {
 const PAIRS: Record<string, string> = { "(": ")", "{": "}", "[": "]" };
 const NAMES: Record<string, string> = { "(": "un paréntesis (", "{": "una llave {", "[": "un corchete [", ")": "un paréntesis )", "}": "una llave }", "]": "un corchete ]" };
 
+/** Espacios al principio de la línea de ese símbolo; si no es lo primero de la línea, nada (salvo que dé igual). */
+function sangria(code: string, pos: number, siempre = false): number | null {
+  const ini = code.lastIndexOf("\n", pos - 1) + 1, antes = code.slice(ini, pos);
+  return siempre || !antes.trim() ? antes.length - antes.trimStart().length : null;
+}
+
 /** Recorre el código saltando textos y comentarios, y devuelve el primer símbolo
  *  que no cuadra: uno que se cerró sin abrirse, o uno que se abrió y nunca se cerró. */
 function brackets(code: string): { kind: "extra" | "unclosed" | "mismatch" | "string"; ch: string; want?: string; pos: number; openPos?: number } | null {
   const stack: { ch: string; pos: number }[] = [];
+  let dentro: number | null = null;
   for (let i = 0; i < code.length; i++) {
     const c = code[i];
     if (c === "/" && code[i + 1] === "/") {
@@ -46,10 +53,13 @@ function brackets(code: string): { kind: "extra" | "unclosed" | "mismatch" | "st
     else if (c === ")" || c === "}" || c === "]") {
       const top = stack.pop();
       if (!top) return { kind: "extra", ch: c, pos: i };
+      // la sangría delata cuál quedó abierta: una llave de dentro cerrada a la altura de la de fuera
+      if (c === "}" && top.ch === "{" && dentro === null && sangria(code, i) !== null && sangria(code, i)! < (sangria(code, top.pos, true) ?? 0)) dentro = top.pos;
       if (PAIRS[top.ch] !== c) return { kind: "mismatch", ch: c, want: PAIRS[top.ch], pos: i, openPos: top.pos };
     }
   }
   const open = stack.pop();
+  if (open?.ch === "{" && dentro !== null) return { kind: "unclosed", ch: "{", pos: dentro };
   return open ? { kind: "unclosed", ch: open.ch, pos: open.pos } : null;
 }
 
@@ -107,7 +117,7 @@ export function locateSyntax(code: string): SyntaxSpot | null {
       why = `Aquí se cierra con ${NAMES[b.ch]}, pero lo último que abriste necesita ${NAMES[b.want!]}.`;
     } else if (b?.kind === "unclosed") {
       ({ line, column } = lineCol(code, b.pos));
-      why = `En esta línea abriste ${NAMES[b.ch]} y nunca lo cerraste. Falta cerrarlo con ${PAIRS[b.ch]}.`;
+      why = `En esta línea abriste ${NAMES[b.ch]} y nunca ${b.ch === "{" ? "la cerraste. Falta cerrarla" : "lo cerraste. Falta cerrarlo"} con ${PAIRS[b.ch]}.`;
     } else if (/Unexpected token/.test(err.message) && /^\s*(if|for|while)\b[^(]*$/.test(lines[line - 1] ?? "")) {
       why = "Después de if, for o while van paréntesis con la condición: if (x > 3) { ... }";
     } else if (/Unexpected token/.test(err.message) && /\b(let|const)\s+\w+\s*$/.test((lines[line - 1] ?? "").slice(0, column))) {

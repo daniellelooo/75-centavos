@@ -38,6 +38,8 @@ export const ACT1: Mission[] = [
         return { pass: false, feedback: "Creaste facturado, pero está vacía: la máquina imprime undefined. Dale el total de la factura: let facturado = ... (el número va después del =)." };
       if (o.values.facturado === undefined)
         return { pass: false, feedback: "No encuentro ninguna variable llamada facturado. Créala con let facturado = ..." };
+      if (typeof o.values.facturado === "string")
+        return { pass: false, feedback: "facturado guarda un texto, no un número: va entre comillas. Quítaselas: let facturado = 2387.50;" };
       if (!near(o.values.facturado, 2387.5))
         return { pass: false, feedback: `facturado vale ${String(o.values.facturado)}, pero la factura dice 2387.50.` };
       if (!logged(o, "2387.5"))
@@ -244,13 +246,13 @@ export const ACT1: Mission[] = [
         const n = o.values.noches;
         const asked = o.calls.huboConexion ?? 0;
         if (n === undefined) return { pass: false, feedback: "Falta la variable noches." };
-        if (asked < 30) return { pass: false, feedback: `Solo preguntaste ${asked} días. Hay que revisar los 30.` };
+        if (asked < 30) return { pass: false, feedback: asked ? `Solo preguntaste por ${asked} ${asked === 1 ? "día" : "días"}. Hay que revisar los 30.` : "No preguntaste por ningún día. Hay que revisar los 30." };
         if (asked > 30)
           return { pass: false, feedback: `Revisaste ${asked} días. Empieza en 1 y termina en 30 incluido (<= 30).` };
         if (n !== expected[i]) {
           if (n === expected[0] && i === 1)
             return { pass: false, feedback: "Escribiste el número a mano: con otro registro tu respuesta no cambió." };
-          return { pass: false, feedback: `Contaste ${String(n)} noches y eran ${expected[i]}. Suma uno solo cuando huboConexion(dia) sea true.` };
+          return { pass: false, feedback: `Contaste ${String(n)} noches y eran ${expected[i]}. Mira que empieces en el día 1, que llegues al 30 y que solo sumes cuando huboConexion(dia) sea true.` };
         }
         if (!logged(o, String(expected[i]))) return { pass: false, feedback: "La cuenta está bien. Falta console.log(noches)." };
       }
