@@ -33,6 +33,7 @@ To enable accounts and cloud saves, copy `.env.example` to `.env.local` and set:
 - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Clerk, exposed to the browser)
 - `CLERK_SECRET_KEY` (Clerk, server only)
 - `DATABASE_URL` (Neon Postgres, server only; create tables with `node --env-file=.env.local scripts/db-init.mjs`)
+- `CIFRAS_DE` (Clerk user ids, comma separated; who can open `/cifras/`, the anonymous count of how far players get. Needs the `pasos` table from `db-init.mjs`)
 
 The `api/` functions run on Vercel; use `vercel dev` to run them locally.
 

@@ -2,6 +2,7 @@
 import "@fontsource/bungee/latin-400.css";
 import "@fontsource-variable/gabarito/wght.css";
 import "../landing/cuenta";
+import { apagadoPorElNavegador, cuenta, ponConteo } from "../shared/conteo";
 import { inventario, nuestras } from "./guardado";
 
 const caja = document.querySelector<HTMLElement>("#guardado")!;
@@ -17,3 +18,9 @@ caja.addEventListener("click", (e) => {
   else if (b.matches(".si")) { for (const k of nuestras(localStorage)) localStorage.removeItem(k); pinta(true); } else pinta();
 });
 pinta();
+
+// el interruptor del conteo; si el navegador ya pide que no, se dice y no hay nada que apagar
+const marca = document.querySelector<HTMLInputElement>("#conteo")!;
+marca.checked = cuenta();
+if (apagadoPorElNavegador()) { marca.disabled = true; marca.nextElementSibling!.textContent = "Tu navegador pide que no te rastreen: no te contamos"; }
+marca.onchange = () => { ponConteo(marca.checked); pinta(); };

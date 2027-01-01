@@ -1,6 +1,8 @@
 // Progreso de la partida. Vive en localStorage; si no está disponible
 // (modo privado), el juego funciona igual sin guardar.
 
+import { avanza } from "../shared/conteo";
+
 export interface SaveData {
   version: 1;
   /** Cuántas misiones del acto se han superado. */
@@ -80,6 +82,7 @@ export function writeSave(data: SaveData): void {
   } catch {
     /* sin guardado disponible */
   }
+  avanza("75-centavos", data.done, data.done >= 30 && (data.cierres ?? 6) >= 6);
   for (const fn of listeners) fn(data);
 }
 

@@ -1,6 +1,7 @@
 // Partida de una historia nueva: en este navegador y, con sesión, en la cuenta
 // (una partida por historia, con su id como nombre de juego).
 import { api, getClerk } from "../shared/auth";
+import { avanza } from "../shared/conteo";
 
 export interface StorySave {
   version: 1;
@@ -68,6 +69,7 @@ export class StoryState {
     } catch {
       /* sin almacenamiento: se juega igual */
     }
+    avanza(this.id, this.data.done, this.data.finished);
     if (!this.cloud) return;
     if (this.pending) clearTimeout(this.pending);
     this.pending = setTimeout(() => void this.upload(), 2500);

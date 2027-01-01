@@ -28,5 +28,15 @@ await sql`
     primary key (user_id, juego)
   )`;
 
+// pasos: cuántas veces se llegó a cada misión cada día. Sin nada de quien llegó.
+await sql`
+  create table if not exists pasos (
+    dia    date not null,
+    juego  text not null,
+    hito   text not null,
+    n      int not null default 0,
+    primary key (dia, juego, hito)
+  )`;
+
 const tablas = await sql`select table_name from information_schema.tables where table_schema = 'public' order by 1`;
 console.log("tablas:", tablas.map((t) => t.table_name).join(", "));

@@ -1,6 +1,9 @@
 // En un teléfono el juego no se puede jugar (se mueve con teclado y se programa escribiendo):
 // en vez de dejar un escenario cortado, se dice claro y se ofrece guardar el enlace.
+import { desdeTelefono } from "./conteo";
+
 const KEY = "eternal.mobile-ok";
+const idDe = (titulo: string) => titulo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, "-");
 
 export function isPhoneLike(): boolean {
   const coarse = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
@@ -9,6 +12,7 @@ export function isPhoneLike(): boolean {
 
 export function mountMobileGate(title: string): void {
   if (!isPhoneLike() || sessionStorage.getItem(KEY)) return;
+  desdeTelefono(idDe(title));
   const box = document.createElement("div");
   box.className = "mobile-gate";
   box.innerHTML = `

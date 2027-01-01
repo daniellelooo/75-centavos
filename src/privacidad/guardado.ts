@@ -6,6 +6,7 @@ const COSAS: [RegExp, string][] = [
   [/^eternal\.codigo-cuervo\./, "Tu partida de Código Cuervo"], [/^eternal\.cuervo\./, "Ajustes de Código Cuervo"],
   [/^eternal\.medianoche\./, "Tu partida de Medianoche"], [/^eternal\.poligono\./, "Ajustes de Medianoche"],
   [/^eternal\.retos\./, "Los retos que has resuelto"], [/^eternal\.caso\./, "Tus casos del día"], [/^eternal\.tazas\./, "Algo que encontraste por ahí"],
+  [/^eternal\.conteo\./, "Qué misiones ya contamos"],
 ];
 type Baul = Pick<Storage, "length" | "key" | "getItem">;
 /** Solo las claves del sitio: las de la cuenta (Clerk) se van al cerrar sesión. */

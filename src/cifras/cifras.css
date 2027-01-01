@@ -1,0 +1,23 @@
+/* Las cifras: una hoja clavada en la pared del cuarto de máquinas. */
+body { background: #ff9f6b; }
+#cifras { pointer-events: auto; max-width: 1180px; margin: 0 auto; padding: 126px clamp(14px, 3vw, 40px) 90px; display: grid; gap: 24px; }
+#cifras h1 { font-size: clamp(32px, 4.6vw, 60px); }
+.aviso { display: grid; gap: 18px; justify-items: start; min-height: 46vh; align-content: center; max-width: 46em; } .aviso p { font-size: 20px; } .aviso .boton { border: 0; cursor: pointer; margin: 0; } .aviso code { background: var(--crema); padding: 2px 7px; border-radius: 7px; }
+.de-mentira { background: var(--tinta); color: #fff; padding: 12px 18px; border-radius: 14px; font-size: 18px; width: fit-content; }
+.filtros { display: flex; flex-wrap: wrap; gap: 12px 26px; } .grupo { display: flex; flex-wrap: wrap; gap: 8px; }
+.grupo button { font: 700 17px/1 "Gabarito Variable", sans-serif; color: var(--tinta); background: rgb(255 248 234 / .55); border: 3px solid var(--tinta); border-radius: 13px; padding: 11px 15px; cursor: pointer; } .grupo button:hover { background: var(--crema); } .grupo button[aria-pressed="true"] { background: var(--tinta); color: #fff; }
+.hoja { background: #fff3dc; border-radius: 24px; padding: clamp(20px, 3.4vw, 40px); display: grid; gap: 30px; min-width: 0; }
+.tres { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 14px clamp(26px, 5vw, 70px); } .tres dt { font-size: 17px; font-weight: 600; } .tres dd { font: 800 clamp(38px, 5vw, 58px)/1.05 "Gabarito Variable", sans-serif; }
+.veinte { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; } .veinte p { font-size: 18px; max-width: 24em; } .ventanas { display: grid; grid-template-columns: repeat(10, 22px); gap: 6px; padding: 10px; background: var(--tinta); border-radius: 12px; } .ventanas i { height: 24px; border-radius: 4px; background: #3a2b66; } .ventanas .luz { background: var(--amarillo); }
+figure { display: grid; gap: 26px; min-width: 0; } figcaption { display: grid; gap: 8px; } figcaption h2 { font-size: clamp(20px, 2.2vw, 27px); } figcaption p { font-size: 18px; max-width: 52em; }
+.grafica { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; padding-top: 22px; }
+.eje { position: relative; width: 2.2em; font-size: 15px; font-variant-numeric: tabular-nums; } .eje span { position: absolute; right: 0; transform: translateY(50%); }
+.campo { position: relative; height: clamp(220px, 32vw, 330px); border-bottom: 2px solid var(--tinta); } .campo hr { position: absolute; left: 0; right: 0; border: 0; border-top: 1px solid #dccfb2; margin: 0; }
+.campo ol { position: absolute; inset: 0; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.campo li { display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; cursor: default; outline-offset: -3px; } .campo li i { position: relative; display: block; width: 100%; max-width: 24px; background: #3f6fd8; border-radius: 4px 4px 0 0; transition: filter .15s; } .campo li:hover i, .campo li:focus i { filter: brightness(.82); } .campo .peor i { background: #d8402c; }
+.campo em { position: absolute; left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); font: 800 16px/1 "Gabarito Variable", sans-serif; white-space: nowrap; }
+.pies { grid-column: 2; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); font-size: 15px; text-align: center; padding-top: 8px; font-variant-numeric: tabular-nums; } .pies span { white-space: nowrap; display: flex; justify-content: center; } .pies span:first-child { justify-content: flex-start; }
+.globo { position: absolute; z-index: 3; width: max-content; max-width: min(260px, 80%); background: var(--tinta); color: #fff; border-radius: 12px; padding: 10px 14px; display: grid; gap: 2px; font-size: 16px; line-height: 1.3; pointer-events: none; } .globo[hidden] { display: none; } .globo b { font-size: 19px; }
+.ojo { font-size: 17px; max-width: 48em; } details summary { font-weight: 700; cursor: pointer; width: fit-content; } .rueda { overflow-x: auto; margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; } th, td { text-align: right; padding: 8px 12px; border-bottom: 1px solid #dccfb2; font-variant-numeric: tabular-nums; } th:first-child { text-align: left; font-weight: 600; } thead th { border-bottom: 2px solid var(--tinta); font-weight: 700; }
+@media (max-width: 720px) { #cifras { padding-top: 104px; } .tres { grid-template-columns: 1fr 1fr; } .tres div:last-child { grid-column: 1 / -1; } .hoja { border-radius: 18px; } table { font-size: 16px; } th, td { padding: 8px 8px; } .ventanas { grid-template-columns: repeat(10, 18px); } }
