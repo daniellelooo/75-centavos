@@ -69,8 +69,18 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
 
   let resolve!: (v: Verdict | null) => void, busy = false, fails = 0, passed: Verdict | null = null, auto = false, gone = false, ultimo: { code: string; v: Verdict } | null = null, film: Lenta | null = null;
   const done = new Promise<Verdict | null>((r) => (resolve = r));
-  // con pocas líneas escritas, el editor cede sitio y la respuesta se lee entera
-  const suelo = () => $(".editor").style.setProperty("--suelo", `min(8.6em, ${((ed.view.state.doc.lines + 0.8) * 1.65).toFixed(2)}em)`);
+  // con pocas líneas escritas, el editor cede sitio y la respuesta se lee entera; lo que no quepa se le quita a él, que se desplaza solo
+  const hueco = $(".editor"), suelo = () => {
+    const alto = Math.min(8.6, (ed.view.state.doc.lines + 0.8) * 1.65), pon = (v: string) => hueco.style.setProperty("--suelo", v), sobra = (e: HTMLElement) => Math.max(0, e.scrollHeight - e.clientHeight - 1); pon(`${alto}em`); if (taller.hidden) return;
+    const falta = sobra(taller) + sobra(out); if (falta) pon(`max(${Math.min(alto, 5)}em, calc(${alto}em - ${falta}px))`); if (sobra(taller)) pon("3.4em");
+  };
+  // la letra grande no puede echar la respuesta fuera del cristal: baja hasta que caben el enunciado, los datos, tres líneas de código, los botones y cuatro de respuesta
+  let letra = 17, menor = 17;
+  const encaja = () => {
+    let f = letra; scr.style.setProperty("--f", `${f}px`); if (taller.hidden) return;
+    hueco.style.setProperty("--suelo", "5.8em"); while (f > menor && taller.scrollHeight > taller.clientHeight + 1) scr.style.setProperty("--f", `${(f = Math.max(menor, f - 0.5))}px`);
+    suelo(); ed.view.requestMeasure();
+  };
   const show = (html: string) => { out.innerHTML = html; out.scrollTop = 0; suelo(); };
   const invita = () => (!slowBtn.hidden && sinVer() ? `<p class="consejo">Pulsa <b>Cámara lenta</b> para ver el programa línea a línea y qué guarda cada variable.</p>` : "");
 
@@ -144,7 +154,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
   let reto: Reto | null = null;
   const work = () => {
     box.hidden = true; taller.hidden = keys.hidden = false; ed.view.requestMeasure(); ed.view.focus();
-    show(ready ? `<p class="tenue">Este programa ya está escrito, pero no hace lo que debe. ${m.kind === "fix" ? "Ejecútalo para ver qué pasa y arréglalo." : "Arréglalo y pulsa Ejecutar."} Las líneas que cambies quedan marcadas.</p>` : `<p class="tenue">Escribe el código y pulsa Ejecutar, o Ctrl + Enter.</p>`);
+    show(ready ? `<p class="tenue">Este programa ya está escrito, pero no hace lo que debe. ${m.kind === "fix" ? "Ejecútalo para ver qué pasa y arréglalo." : "Arréglalo y pulsa Ejecutar."} Las líneas que cambies quedan marcadas.</p>` : `<p class="tenue">Escribe el código y pulsa Ejecutar, o Ctrl + Enter.</p>`); encaja();
   };
   // el reto previo solo se plantea la primera vez: quien vuelve con código empezado va directo al editor
   if ((m.predict || m.spot || REVUELTOS[m.id]) && !save.attempts[m.id] && (!save.drafts[m.id] || same(save.drafts[m.id]))) {
@@ -159,16 +169,16 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
     place(at) {
       const g = at.w * 0.011, r = { x: at.x - g, y: at.y - g, w: at.w + g * 2, h: at.h + g * 2 }; // hasta tapar el borde del cristal de la maqueta
       const id = [r.x, r.y, r.w, r.h, innerWidth, innerHeight].map(Math.round).join() + settings.letra; if (id === last) return; last = id;
-      const W = innerWidth, H = innerHeight, l = LETRA[settings.letra], f = Math.max(16, Math.min(28, r.h / 31)) * l;
-      Object.assign(scr.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, visibility: "visible" }); scr.style.setProperty("--f", `${f}px`);
+      const W = innerWidth, H = innerHeight, l = LETRA[settings.letra], f = Math.max(16, Math.min(28, r.h / 31)) * l; letra = f; menor = f / Math.max(1, l);
+      Object.assign(scr.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, visibility: "visible" });
       // el borde del tubo es abombado: los lados salen y las esquinas entran
       const { w, h } = r, b = w * 0.011, c = w * 0.035;
       scr.style.clipPath = `path("M ${b + c} ${b} Q ${w / 2} ${-b} ${w - b - c} ${b} Q ${w - b} ${b} ${w - b} ${b + c} Q ${w + b} ${h / 2} ${w - b} ${h - b - c} Q ${w - b} ${h - b} ${w - b - c} ${h - b} Q ${w / 2} ${h + b} ${b + c} ${h - b} Q ${b} ${h - b} ${b} ${h - b - c} Q ${-b} ${h / 2} ${b} ${b + c} Q ${b} ${b} ${b + c} ${b} Z")`;
       Object.assign(keys.style, { left: `${r.x + w / 2}px`, top: `${Math.min(H - 48, r.y + h + Math.max(8, (H - r.y - h) * 0.2))}px` });
       const x = r.x + w * 1.085, room = W - x - 24, tight = W <= 1000 || room < 250;
-      papers.classList.toggle("cajon", tight); scr.classList.toggle("estrecho", tight); scr.classList.toggle("corto", r.h / f < 32);
+      papers.classList.toggle("cajon", tight); scr.classList.toggle("estrecho", tight); scr.classList.toggle("corto", r.h / f < 32); scr.classList.toggle("letra-grande", l > 1);
       Object.assign(papers.style, tight ? { left: "", width: "" } : { left: `${x}px`, width: `${Math.min(Math.max(430, W * 0.27), room)}px` });
-      papers.style.setProperty("--f", `${Math.max(16, Math.min(25, f / l - 1)) * l}px`);
+      papers.style.setProperty("--f", `${Math.max(16, Math.min(25, f / l - 1)) * l}px`); encaja();
     },
     async solve(fast) {
       auto = true; await wait(fast ? 80 : 900); if (reto) { await reto.solve(fast); await wait(60); }

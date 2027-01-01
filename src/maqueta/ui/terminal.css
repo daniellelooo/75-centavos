@@ -42,6 +42,8 @@
 .cristal button:hover:not(:disabled) { background: rgba(255, 170, 50, .26); } .cristal button:disabled { cursor: default; }
 .cristal .mandos { flex: none; display: flex; flex-wrap: wrap; gap: .5em; } .mandos button:disabled { opacity: .6; }
 .cristal .run, .cristal .seguir { color: #241002; background: #ffb52e; } .cristal .run:hover:not(:disabled), .cristal .seguir:hover { background: #ffd07a; }
+/* con la letra más grande crecen el código y las respuestas; los botones se quedan en una fila para no quitarles sitio */
+.letra-grande.corto .mandos { gap: .3em; } .letra-grande.corto .mandos button { font-size: max(16px, calc(var(--f) * .72)); }
 .mandos .papel { display: none; } .estrecho .mandos .papel { display: block; }
 .cristal .mandos .inicial { margin-left: auto; } .cristal .mandos .inicial, .cristal .mandos .quit { padding-inline: .5em; background: none; }
 
