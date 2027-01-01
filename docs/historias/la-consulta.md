@@ -29,13 +29,28 @@ mira si la pregunta está bien hecha.»
 8. L. ASHTON es un anagrama de HALSTON (desde lc1).
 
 ## Actos
-**1. El hombre del 18C** (octubre, mostaza y teja). Giro: la última persona que habló con él es N. SALAS: Nora.
-Deducción: tres pistas de que conocía el avión por dentro. «Era uno de los nuestros.»
-**2. Billetes marcados** (noviembre, mostaza y petróleo). Giro: las ciudades dibujan el mapa de rutas de la aerolínea;
-alguien entra de noche en el archivo con llave y se lleva tarjetas. Deducción: descartar a Brandt, Ruiz y Nora.
-**3. La silla vacía** (diciembre, rojo y azul noche, las tintas de la noche de 1971). LEFT JOIN saca dos nombres sin
-turno, GRADY y HALSTON; todos miran a Grady. Ante seis directivos, la primera letra no es una G.
-**Epílogo** (enero de 1975): un cuarto con ventana. Lo que pasó de verdad. La última consulta es sobre quien juega.
+**Prólogo** (24 de noviembre de 1971, rojo y azul noche). El vuelo 214, el hombre del 18C, doscientos mil dólares, un
+salto.
+**1. El hombre del 18C** (octubre de 1974, mostaza y teja). Nora llega «seis semanas» al cuarto sin ventana. Grady
+resume el caso de memoria y se equivoca; las tarjetas no. Giro: la última persona que habló con él es N. SALAS: Nora.
+«Yo le serví el café.» Deducción: tres pistas de que conocía el avión por dentro. «Era uno de los nuestros.»
+**2. Billetes marcados** (noviembre, mostaza y petróleo). Halston pasa a saludar: «¿Billetes? Creí que se los había
+llevado el río.» Los billetes aparecen donde para la ruta de los martes de la propia aerolínea. La noche del 12 alguien
+entra en el archivo con llave y se lleva la tarjeta 0042, la del billete L-0418: huellas mojadas de un zapato, de otro
+que arrastra y un punto redondo. Deducción: descartar a Ruiz, a Brandt y a Nora. «Queda Grady.» Halston: «En esa ruta
+van cientos. Yo mismo, cada martes.»
+**3. La silla vacía** (diciembre, rojo y azul noche). Halston dice por teléfono que aquella noche estaba en la torre; el
+JOIN pone allí a LOMAX. El LEFT JOIN deja tres sillas vacías: GRADY, HALSTON y RUIZ. La 0042 vuelve con un agujero
+tapado con celo: decía RENO y ahora dice DENVER. Nora la corrige con UPDATE y WHERE. Halston gira la taza desportillada
+sin mirarla, igual que en 1971. Ante seis directivos la máquina saca el nombre letra a letra; todos miran a Grady y la
+primera letra es una H. Trece de quince. Careo con pruebas, anagrama (L. ASHTON) y se sienta por primera vez en toda la
+historia: avisó tres veces de que esa escalera se abría en vuelo y nadie lo leyó. «Si nadie lee, que miren.» Nora, a
+quien tampoco escucharon: «Preguntar otra vez. Mejor.» La coartada de Grady: concurso de chachachá en Fresno, cuarto
+puesto.
+**Epílogo** (enero de 1975, naranja y celeste). Una ventana de verdad, que da al aparcamiento. La aerolínea le escribe:
+«Nos equivocamos. Su puesto la espera.» Ella: «No. Me quedo. Aquí por fin contestan.» La máquina pregunta «¿Y tú quién
+eres?»: consola libre sobre la partida de quien juega, hecha tablas. «Lo que pasó de verdad.» Nora: «Yo soy inventada.
+Las preguntas, no.» Contraportada con las cifras de la partida.
 
 ## Misiones
 | id | concepto | la pregunta | además |
@@ -47,7 +62,7 @@ turno, GRADY y HALSTON; todos miran a Grady. Ante seis directivos, la primera le
 | lc5 | DISTINCT | ¿Dónde ha aparecido el dinero? | |
 | lc6 | COUNT, SUM, AVG, AS | ¿Cuánto ha gastado? | careo con Brandt |
 | lc7 | GROUP BY | ¿Cuántos en cada ciudad? | arreglar la consulta de Grady |
-| lc8 | HAVING | ¿Dónde tiene costumbre de ir? | mapa; linterna en el archivo; deducción 2 |
+| lc8 | HAVING | ¿Dónde tiene costumbre de ir? | predecir qué montones quedan; mapa; linterna en el archivo; deducción 2 |
 | lc9 | JOIN ON | ¿Quién trabajó aquella noche? | |
 | lc10 | LEFT JOIN, IS NULL | ¿Y quién no? | predecir quién se queda sin pareja |
 | lc11 | UPDATE WHERE | Devolver a una tarjeta lo que le quitaron | tarjeta al trasluz; sospecha final |
@@ -56,4 +71,50 @@ turno, GRADY y HALSTON; todos miran a Grady. Ante seis directivos, la primera le
 ## Mirada
 Cómic impreso de los setenta: negro con pincel, dos tintas planas en trama por acto, papel crema. Nada de la maqueta ni
 de la portada (ni figuras, ni luces, ni paneles, ni letras). Dos voces: rotulado a mano (personas) y teletipo (máquina).
-La interfaz también es cómic y teletipo: fichas, cartelas, libreta de taquigrafía, teclas.
+La interfaz también es cómic y teletipo: fichas, cartelas, libreta de taquigrafía, teclas. Nada se lee por debajo de 14 px.
+
+## Cómo está hecho
+- **Imprenta** (`src/tinta/ink.ts`, `press.ts`, `stage.ts`): se dibuja en un lienzo de 1440 x 810 con tres planchas (negro, tinta
+  cálida, tinta fría) y un programa de WebGL las imprime con su trama, su registro y su papel. Cambiar de acto es cambiar dos tintas.
+- **Páginas** (`page.ts`, `scenes/kit.ts`): `comic(tema, paso de página, filas, viñetas)`. Los globos buscan sitio solos sin tapar
+  caras. Las viñetas calladas se acercan despacio (`push`); la lluvia, el humo y los parpadeos van a once cuadros a propósito, los
+  globos y la cámara a sesenta.
+- **Consulta** (`play/consulta.ts`, `editor.ts`, `judge.ts`, `tropiezos.ts`): CodeMirror sobre papel continuo y SQLite de verdad en un
+  Worker. `tropiezos.ts` explica el fallo con las palabras de lo que se ha escrito, no con el mensaje de SQLite, que a veces engaña
+  (sin FROM dice «no such column»).
+- **Mesa de tarjetas** (`play/trace.ts`, `mesa.ts`): `trace` ejecuta la consulta por partes y guarda qué filas pasan cada una; `mesa`
+  lo representa con tarjetas que llevan los agujeros reales de su fila.
+- **Guardado**: misiones, borradores y pistas en `eternal.la-consulta.v1` (común a todas las historias); paso, página a medias,
+  tablero y sospechas en `eternal.la-consulta.tinta.v1`; opciones en `eternal.tinta.ajustes.v1`; la taza roja en `eternal.tazas.v1`.
+  Si se cierra a medias se vuelve a la misma página, a la misma mentira del careo y al mismo papel. Las búsquedas y el mapa vuelven
+  a su principio (son uno a siete toques).
+- **Sonido** (`sound.ts`, `sound/`): todo por WebAudio, sin archivos. Temas de contrabajo, vibráfono y escobillas, voces de soplido
+  para los globos y máquina, lluvia y avión de fondo. Medido con `tools/tinta/sonido.mjs`: temas entre -26,8 y -30,6 dBFS.
+- **Dura** unos doce minutos si no se juega (ocho y medio de historia leída deprisa); con las doce consultas escritas a mano y los
+  acertijos, alrededor de una hora. `tools/tinta/dura.mjs` lo mide.
+
+## Direcciones útiles
+`/la-consulta/?paso=<id>` empieza en un paso (ids en `src/tinta/story.ts`); `&hasta=<id>` para ahí; `&auto=1` se juega sola;
+`&prisa=1` sin esperas; `&fallo=1` con una consulta mal antes de la buena; `&ritmo=3` más deprisa; `&puntos=1` menos resolución.
+`?pagina=consulta&caso=lc5&tema=dos`, `?pagina=mesa&caso=lc7&tema=dos`, `?pagina=social`, `?pagina=lamina`, `?pagina=muestra`.
+
+## Herramientas (`tools/tinta/`)
+`play` la juega sola y avisa de errores; `mano` escribe las consultas tecla a tecla, con fallos; `fallos` lanza 180 consultas
+equivocadas y enseña qué contesta cada una; `teclado` resuelve los acertijos sin ratón; `recarga` cierra a medias y comprueba
+adónde se vuelve; `fps` mide cuadros y coste; `letra` busca textos por debajo de 14 px; `paginas` hace hojas de contacto;
+`piezas` y `clip` sacan la imagen social, la lámina y el clip de la portada; `dura`, `sonido`, `foto` y `tira`, lo que dicen.
+
+## De dónde sale «Lo que pasó de verdad»
+El secuestro (24 de noviembre de 1971, vuelo 305, asiento 18C, 36 pasajeros, 200.000 dólares, cuatro paracaídas, corbata de clip,
+unos 5.800 dólares hallados por un niño en 1980, el FBI deja de dedicarle recursos en julio de 2016):
+[FBI](https://www.fbi.gov/seattle/press-releases/2016/update-on-investigation-of-1971-hijacking-by-d.b.-cooper),
+[Wikipedia](https://en.wikipedia.org/wiki/D._B._Cooper),
+[Rolling Stone, sobre la azafata](https://www.rollingstone.com/culture/culture-features/db-cooper-tina-mucklow-untold-story-1111944/),
+[la corbata al microscopio](https://fstoppers.com/historical/db-cooper-left-his-clip-tie-seat-18e-and-electron-microscope-found-two-pure-905202).
+La pieza que impide abrir la escalera en vuelo: [Cooper vane](https://en.wikipedia.org/wiki/Cooper_vane),
+[The Autopian](https://www.theautopian.com/how-the-most-famous-unknown-airplane-hijacker-inspired-one-of-the-simplest-and-cleverest-airplane-parts-ever/).
+SQL (Codd en 1970, SEQUEL de Chamberlin y Boyce en 1974, el cambio de nombre al parecer por una marca registrada):
+[IBM](https://www.ibm.com/history/relational-database), [History of Information](https://www.historyofinformation.com/detail.php?id=910),
+[CACM](https://cacm.acm.org/research/50-years-of-queries), [The Register](https://www.theregister.com/2024/05/31/fifty_years_of_sql/).
+Tarjetas perforadas: Columbia, [tarjetas](https://www.columbia.edu/cu/computinghistory/cards.html) y
+[clasificadoras](https://www.columbia.edu/cu/computinghistory/sorters.html).
