@@ -8,10 +8,12 @@ import type { Mission } from "../../game/types";
 import { exampleHtml, taskHtml } from "../../ui/example";
 import { snd } from "../audio/sound";
 import { execute, type Verdict } from "../game/execute";
+import { REVUELTOS } from "../game/revueltos";
 import { persist, save } from "../game/progress";
 import { lenta, type Lenta, type Mueble } from "./lenta";
 import { makeEditor } from "./terminal-editor";
 import { failHtml, passHtml } from "./terminal-report";
+import { ordenar } from "./ordenar";
 import { encontrar, predecir, type Reto } from "./terminal-retos";
 import { el, esc, wait } from "./ui";
 
@@ -142,8 +144,8 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
     show(ready ? `<p class="tenue">Este programa ya está escrito, pero no hace lo que debe. ${m.kind === "fix" ? "Ejecútalo para ver qué pasa y arréglalo." : "Arréglalo y pulsa Ejecutar."} Las líneas que cambies quedan marcadas.</p>` : `<p class="tenue">Escribe el código y pulsa Ejecutar, o Ctrl + Enter.</p>`);
   };
   // el reto previo solo se plantea la primera vez: quien vuelve con código empezado va directo al editor
-  if ((m.predict || m.spot) && !save.attempts[m.id] && (!save.drafts[m.id] || same(save.drafts[m.id]))) {
-    taller.hidden = keys.hidden = true; box.hidden = false; reto = m.predict ? predecir(box, m) : encontrar(box, m);
+  if ((m.predict || m.spot || REVUELTOS[m.id]) && !save.attempts[m.id] && (!save.drafts[m.id] || same(save.drafts[m.id]))) {
+    taller.hidden = keys.hidden = true; box.hidden = false; reto = m.predict ? predecir(box, m) : m.spot ? encontrar(box, m) : ordenar(box, m);
     void reto.done.then(() => { if (!gone) work(); });
   } else work();
   const wake = setTimeout(() => { scr.classList.add("on"); papers.classList.add("on"); keys.classList.add("on"); if (reto) reto.focus(); else ed.view.focus(); }, 60);
