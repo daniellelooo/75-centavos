@@ -2,6 +2,7 @@
 import { AUTO, clearLayer, params, skip } from "./stage";
 import { auto, own, save, story } from "./game";
 import { A1 } from "./scenes/acto1";
+import { A2 } from "./scenes/acto2";
 import { prologo } from "./scenes/prologo";
 
 export interface Step { id: string; act: number; label: string; run: () => Promise<unknown>; /** se puede volver a leer desde la libreta */ comic?: boolean }
@@ -12,6 +13,9 @@ export const STEPS: Step[] = [
   s(1, "lc2-antes", "Dos de azúcar", A1.antes2, true), s(1, "lc2", "Consulta 2", A1.lc2), s(1, "lc2-careo", "Careo con Grady", A1.careo2),
   s(1, "lc3-antes", "Alguien más así", A1.antes3, true), s(1, "lc3-predice", "Con los dedos", A1.predice3), s(1, "lc3", "Consulta 3", A1.lc3), s(1, "lc3-despues", "Ya hay tablero", A1.despues3, true),
   s(1, "lc4-antes", "La última llamada", A1.antes4, true), s(1, "lc4", "Consulta 4", A1.lc4), s(1, "lc4-despues", "N. Salas", A1.confiesa, true), s(1, "a1-tablero", "Tres pruebas", A1.tablero), s(1, "a1-cierra", "Uno de los nuestros", A1.cierra, true),
+  s(2, "a2-abre", "Llueve", A2.abre, true), s(2, "lc5-antes", "Nada personal", A2.antes5, true), s(2, "lc5", "Consulta 5", A2.lc5), s(2, "lc5-despues", "El nudo", A2.despues5, true), s(2, "lc6-antes", "Tres preguntas en una", A2.antes6, true), s(2, "lc6", "Consulta 6", A2.lc6), s(2, "lc6-careo", "Careo con Brandt", A2.careo6),
+  s(2, "lc7-antes", "Caso resuelto", A2.antes7, true), s(2, "lc7", "Consulta 7", A2.lc7), s(2, "lc7-despues", "Una costumbre", A2.despues7, true), s(2, "lc8-predice", "Los montones", A2.predice8), s(2, "lc8", "Consulta 8", A2.lc8), s(2, "a2-mapa", "Las chinchetas", A2.mapa), s(2, "a2-cartel", "El dibujo", A2.cartel), s(2, "a2-vuela", "Sigue volando", A2.vuela, true),
+  s(2, "a2-noche", "Esa misma noche", A2.noche, true), s(2, "a2-busca", "A oscuras", A2.busca), s(2, "a2-llaves", "Cuatro llaves", A2.llaves, true), s(2, "a2-tablero", "Coartadas", A2.tablero), s(2, "a2-cierra", "Queda Grady", A2.cierra, true),
 ];
 export const indexOf = (id: string) => STEPS.findIndex((x) => x.id === id);
 /** Cuenta la historia desde un paso. */

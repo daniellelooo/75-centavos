@@ -21,7 +21,7 @@ import { seated } from "./prologo";
 
 /** El cuarto entero encuadrado para buscar: pantalla = (x - 1360) * 0.9 + 720, y * 0.9. */
 export const wholeRoom = (people?: (c: Ctx) => void) => (c: Ctx) => cam(1360, 450, 0.9, (c) => room(c, { people }))(c, 1440, 810);
-export const printed = (lines: string[], hotAt: number, size = 30) => (c: Ctx, w: number, h: number) => { c.fillStyle = cold(); c.fillRect(0, 0, w, h); at(c, w * 0.5 - 300, h * 0.5 - lines.length * size * 0.9, 1, () => sheet(c, 600, lines.length * size * 1.7 + 50, lines, size, { [hotAt]: hot() }), -0.03); };
+export const printed = (lines: string[], hotAt: number, size = 30) => (c: Ctx, w: number, h: number) => { c.fillStyle = cold(); c.fillRect(0, 0, w, h); const sw = Math.max(...lines.map((l) => l.length)) * size * 0.6 + 120, sh = lines.length * size * 1.7 + 50, k = Math.min(1.25, (w * 0.86) / sw, (h * 0.86) / sh); at(c, w * 0.5 - (sw / 2) * k, h * 0.5 - (sh / 2) * k, k, () => sheet(c, sw, sh, lines, size, { [hotAt]: hot() }), -0.03); };
 
 export const A1 = {
   async abre() {

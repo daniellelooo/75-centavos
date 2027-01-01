@@ -42,7 +42,7 @@ function glyph(ch: string) {
 }
 export interface Lettering { size: number; weight?: number; color?: string; gap?: number; seed?: number; jitter?: number; slant?: number }
 /** Una palabra: normal, con fuerza (*así*) o dicha por la máquina (`así`). */
-interface Piece { t: string; kind: "" | "*" | "`"; w: number }
+interface Piece { t: string; kind: "" | "*" | "`"; w: number; tight?: boolean }
 const mono = (s: number) => `700 ${s * 1.5}px "Courier Prime", Courier, monospace`;
 let ruler: Ctx | null = null;
 /** Los puntos suspensivos son tres puntos juntos. */
@@ -76,20 +76,22 @@ export function word(c: Ctx, t: string, x: number, y: number, o: Lettering, kind
   return x - x0 - gap * z;
 }
 function pieces(text: string, o: Lettering): Piece[] {
+  let open = true; // hay un espacio antes de lo que viene
   return text.split(/(\*[^*]+\*|`[^`]+`)/).flatMap((s): Piece[] => {
-    const k = s[0] === "*" || s[0] === "`" ? (s[0] as "*" | "`") : "";
-    return (k ? s.slice(1, -1) : s).split(" ").filter(Boolean).map((t) => ({ t, kind: k, w: wordWidth(t, o, k) }));
+    if (!s) return []; const k = s[0] === "*" || s[0] === "`" ? (s[0] as "*" | "`") : "", raw = k ? s.slice(1, -1) : s, first = !open && !/^\s/.test(raw); open = !k && /\s$/.test(raw);
+    return raw.split(" ").filter(Boolean).map((t, i) => ({ t, kind: k, w: wordWidth(t, o, k), tight: i === 0 && first }));
   });
 }
-const glue = (p: Piece, sp: number) => (/^[.,:;)!?…]+$/.test(p.t) ? sp * 0.18 : sp);
+/** Lo pegado en el original (un punto tras una palabra fuerte, un «¿» delante) sigue pegado y no salta de línea. */
+const glue = (p: Piece, sp: number) => (p.tight ? sp * 0.18 : sp);
 /** Reparte el texto en líneas de ancho máximo, equilibradas. */
 export function layout(text: string, max: number, o: Lettering) {
   const sp = o.size * 0.56, all = pieces(text, o);
   const go = (m: number) => {
     const L: Piece[][] = [[]]; let w = 0;
-    for (const p of all) {
-      const g = glue(p, sp);
-      if (w && w + g + p.w > m) { L.push([]); w = 0; }
+    for (const [i, p] of all.entries()) {
+      const g = glue(p, sp); let tail = 0; for (let j = i + 1; all[j]?.tight; j++) tail += glue(all[j], sp) + all[j].w;
+      if (w && !p.tight && w + g + p.w + tail > m) { L.push([]); w = 0; }
       L[L.length - 1].push(p); w += (w ? g : 0) + p.w;
     }
     return L;

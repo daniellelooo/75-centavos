@@ -7,5 +7,5 @@ const errs = []; p.on("pageerror", (e) => errs.push(e.message)); p.on("console",
 await p.goto("http://localhost:5190" + path); const t0 = Date.now(), shots = [];
 for (const t of T) { await p.waitForTimeout(Math.max(0, t * 1000 - (Date.now() - t0))); shots.push((await p.screenshot({ type: "jpeg", quality: 80 })).toString("base64")); }
 const g = await b.newPage({ viewport: { width: 1600, height: 900 } }), cw = Math.floor(1600 / +cols) - 6;
-await g.setContent(`<body style="margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px">${shots.map((s) => `<img style="width:${cw}px" src="data:image/jpeg;base64,${s}">`).join("")}</body>`); await g.waitForTimeout(150);
+await g.setContent(`<body style="margin:0;background:#222;display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px">${shots.map((s) => `<img style="width:${cw}px" src="data:image/jpeg;base64,${s}">`).join("")}</body>`); await g.waitForTimeout(150);
 await g.screenshot({ path: out, type: "jpeg", quality: 84, fullPage: true }); console.log("errores", [...new Set(errs)].slice(0, 6)); await b.close();
