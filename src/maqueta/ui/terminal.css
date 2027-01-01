@@ -25,7 +25,7 @@
 .cristal .tipo { margin-right: .6em; padding: 0 .5em 1px; color: #241002; background: #ffb52e; text-shadow: none; }
 .cristal code { padding: 0 .28em; color: #fff3d0; background: rgba(255, 170, 50, .17); border-radius: 3px; font: inherit; }
 .cristal .cargado { flex: none; padding-left: .7em; border-left: 3px solid #a8681f; color: #e9b264; } .cargado pre { max-height: 5.9em; overflow: auto; color: #ffd98f; }
-.cristal .editor { flex: 1 1 0; min-height: 8.6em; overflow: hidden; border-block: 1px solid rgba(255, 180, 70, .3); }
+.cristal .editor { flex: 1 1 0; min-height: var(--suelo, 8.6em); overflow: hidden; border-block: 1px solid rgba(255, 180, 70, .3); }
 .cristal .cm-editor { height: 100%; font-size: calc(var(--f) * 1.1); text-shadow: 0 0 9px rgba(255, 160, 40, .4); } .cristal .cm-editor.cm-focused { outline: none; }
 .cristal .cm-scroller { font-family: var(--mono) !important; line-height: 1.5; }
 .cristal .cm-gutters { background: transparent; border: 0; color: #cb8a42; } .cristal .cm-foldGutter { display: none !important; }
@@ -50,7 +50,7 @@
 .cristal .tenue { color: #dfa257; } .salida .log { color: #ffe3ab; } .salida .log::before { content: "> "; color: #dfa257; }
 .cristal .bien { color: #c1f0a6; } .cristal .mal { color: #ffb8a4; } .cristal .consejo { padding-left: .7em; border-left: 3px solid #5f9fc8; color: #b9e2ff; }
 .salida .donde { color: #ffe3ab; white-space: pre; overflow-x: auto; } .salida details { color: #ffd98f; } .salida summary { cursor: pointer; } .salida details pre { margin: .4em 0; padding-left: 1em; }
-.salida .clave { color: #fff3da; } .salida .queda { color: #dfa257; } .salida > .queda + .asi { margin-top: .1em; padding-left: .7em; border-left: 3px solid #8fce6f; color: #c1f0a6; white-space: pre-wrap; }
+.salida .clave { color: #fff3da; } .salida .arreglo { display: flex; flex-wrap: wrap; gap: .1em .8em; } .arreglo span { flex: none; color: #dfa257; } .arreglo pre { min-width: 0; padding-left: .7em; border-left: 3px solid #8fce6f; color: #c1f0a6; white-space: pre-wrap; }
 .resuelto .salida { max-height: 60%; }
 .pruebas { width: 100%; border-collapse: collapse; color: #ffd98f; } .pruebas caption, .pruebas th { text-align: left; font-weight: 500; color: #dfa257; } .pruebas th { padding-right: .8em; } .pruebas td { padding: .2em .8em .25em 0; vertical-align: top; border-top: 1px solid rgba(255, 180, 70, .22); overflow-wrap: anywhere; } .pruebas small { display: block; font-size: 16px; color: #dfa257; } .pruebas small code { color: inherit; }
 .pruebas .si td:last-child { color: #c1f0a6; } .pruebas .no td:last-child { min-width: 5.5em; color: #ffb8a4; }

@@ -69,7 +69,9 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
 
   let resolve!: (v: Verdict | null) => void, busy = false, fails = 0, passed: Verdict | null = null, auto = false, gone = false, ultimo: { code: string; v: Verdict } | null = null, film: Lenta | null = null;
   const done = new Promise<Verdict | null>((r) => (resolve = r));
-  const show = (html: string) => { out.innerHTML = html; out.scrollTop = 0; };
+  // con pocas líneas escritas, el editor cede sitio y la respuesta se lee entera
+  const suelo = () => $(".editor").style.setProperty("--suelo", `min(8.6em, ${((ed.view.state.doc.lines + 0.8) * 1.65).toFixed(2)}em)`);
+  const show = (html: string) => { out.innerHTML = html; out.scrollTop = 0; suelo(); };
   const invita = () => (!slowBtn.hidden && sinVer() ? `<p class="consejo">Pulsa <b>Cámara lenta</b> para ver el programa línea a línea y qué guarda cada variable.</p>` : "");
 
   const run = async () => {
@@ -93,7 +95,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
   let first = true;
   const ed = makeEditor($(".editor"), m, save.drafts[m.id] ?? (given ? given + "\n" : ""), {
     run: () => void run(),
-    change: (code) => { if (first) return; snd.tecla(); save.drafts[m.id] = code; persist(); },
+    change: (code) => { if (first) return; snd.tecla(); save.drafts[m.id] = code; persist(); suelo(); },
   });
   first = false;
 

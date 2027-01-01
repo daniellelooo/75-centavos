@@ -72,6 +72,7 @@ function mount(act: number, house?: MentorKey) {
   for (const n of names) { scene.add(figs[n].root); walkers[n] = new Walker(figs[n], nav, () => snd.paso()); }
   hits = [...world.spots.map((s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...s.box.s)); m.position.set(...s.box.p); m.name = s.id; m.updateMatrixWorld(); return m; }),
     ...others.map((n) => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.8, 0.9)); m.name = n; return m; })];
+  { const [x, z] = world.marks.puerta.p, m = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.3, 1.3)); m.position.set(x - 0.45, 1.15, z); m.name = "puerta"; m.updateMatrixWorld(); hits.push(m); }
 }
 
 // ------------------------------------------------------------------ planos
@@ -528,7 +529,7 @@ export async function run(): Promise<void> {
     phase = m.id;
     if (m.act > save.actIntro) { if (m.act > 1 && !vista(`otro${m.act - 1}`)) { await aparte((x) => otroLado(m.act - 1, x, save.decisiones)); anota(`otro${m.act - 1}`); } await openAct(m); }
     else if (world.act !== m.act || (prev && prev.phase !== m.phase)) { await curtain(true, m.clock, 0.7 * K); if (world.act !== m.act) mount(m.act); dress(m); atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); void cut(play, 0); await lapse(900); await llaves(m, "antes"); void cut(play, 0); await curtain(false, "", 0.9 * K); }
-    else { dress(m); if (!prev) atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); else put("sam", [-1.45, -0.55], 0.4); void cut(play, prev ? 0 : 2); if (DIRECT) { save.briefed = save.picked = true; } }
+    else { dress(m); if (!prev) atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); else put("sam", [-1.45, -0.55], 0.4); void cut(play, prev ? 0 : 2); if (DIRECT) save.briefed = save.picked = true; else if (await llaves(m, "antes")) { void cut(play, 0); await curtain(false, "", 0.9 * K); } } // se recargó justo esa noche
     await mission(m);
     if (MISSIONS[save.done]?.act !== m.act) await finale(m.act);
     prev = m;

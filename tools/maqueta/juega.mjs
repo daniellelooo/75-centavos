@@ -27,8 +27,10 @@ const mision = () => p.evaluate(async () => {
   const m = [...MISSIONS, ...TRAINING.flatMap((s) => s.exercises)].find((x) => x.title === t); return { id: m.id, kind: m.kind ?? "", sol: m.hints.at(-1), predict: m.predict?.answer, spot: m.spot?.answer, tiras: REVUELTOS[m.id]?.lineas.length ?? 0 };
 });
 /** Punto de la pantalla donde está lo que toca usar. */
-const donde = (id) => p.evaluate((i) => { const q = window.maqueta, s = q.world.spots.find((x) => x.id === i), V = q.cam.cam.position.clone(); if (s) V.set(...s.box.p); else if (q.figs[i]) V.copy(q.figs[i].position).setY(0.95); else return null; const [x, y] = q.cam.screen(V); return { x, y }; }, id);
+const donde = (id) => p.evaluate((i) => { const q = window.maqueta, s = q.world.spots.find((x) => x.id === i), V = q.cam.cam.position.clone(); if (s) V.set(...s.box.p); else if (q.figs[i]) V.copy(q.figs[i].position).setY(0.95); else if (i === "puerta") V.set(q.world.marks.puerta.p[0] - 0.3, 1.2, q.world.marks.puerta.p[1]); else return null; const [x, y] = q.cam.screen(V); return { x, y }; }, id);
 const pausa = (ms) => p.waitForTimeout(ms);
+/** Espera a que la cámara se quede quieta, como quien mira antes de hacer clic. */
+const quieta = () => p.evaluate(async () => { const c = window.maqueta.cam.cam.position; let a = c.clone(), n = 0; for (let i = 0; i < 60 && n < 3; i++) { await new Promise((r) => setTimeout(r, 90)); n = a.distanceTo(c) < 0.03 ? n + 1 : 0; a = c.clone(); } });
 
 /** Resuelve la terminal abierta como lo haría una persona (rápida). */
 const terminal = async () => {
@@ -48,12 +50,12 @@ const terminal = async () => {
     await p.waitForSelector(".taller:not([hidden])", { timeout: 6000 });
   }
   const escribe = async (t) => { await p.click(".cm-content"); await p.keyboard.press("Meta+A"); await p.keyboard.press("Backspace"); await p.keyboard.insertText(t); await pausa(120); };
-  if (fallar) { await escribe(m.sol.replace(/;?\s*$/, "") + "\nconsole.lg(1);"); await p.click(".run"); await p.waitForFunction(() => /No entiendo|Error|cuadra|Ruth|Sam|Kessler/.test(document.querySelector(".salida")?.innerText ?? ""), null, { timeout: 8000 }); await pausa(500); await foto(`${m.id}-fallo`); }
-  await escribe(m.sol); if (m.id.length % 2) await p.click(".run"); else await p.keyboard.press("Control+Enter");
+  if (fallar) { await escribe(m.sol.replace(/;?\s*$/, "") + "\nconsole.lg(1);"); await p.click(".taller .run"); await p.waitForFunction(() => /No entiendo|Error|cuadra|Ruth|Sam|Kessler/.test(document.querySelector(".salida")?.innerText ?? ""), null, { timeout: 8000 }); await pausa(500); await foto(`${m.id}-fallo`); }
+  await escribe(m.sol); if (m.id.length % 2) await p.click(".taller .run"); else await p.keyboard.press("Control+Enter");
   const ok = await p.waitForSelector(".cristal.resuelto", { timeout: 15000 }).then(() => true, () => false);
-  if (!ok) { await foto(`${m.id}-no`); raro.push(`${m.id}: la solución no pasa. ${(await p.innerText(".salida")).slice(0, 160)}`); await escribe(m.sol); await p.click(".run"); await p.waitForSelector(".cristal.resuelto", { timeout: 15000 }); }
+  if (!ok) { await foto(`${m.id}-no`); raro.push(`${m.id}: la solución no pasa. ${(await p.innerText(".salida")).slice(0, 160)}`); await escribe(m.sol); await p.click(".taller .run"); await p.waitForSelector(".cristal.resuelto", { timeout: 15000 }); }
   if (["m3", "m5", "m16", "m21", "m28"].includes(m.id)) { await p.click(".despacio"); await p.waitForSelector(".lenta:not([hidden])", { timeout: 9000 }); await pausa(500); for (let i = 0; i < 9; i++) { await p.keyboard.press("ArrowRight"); await pausa(70); } await foto(`${m.id}-lenta`); await p.keyboard.press("Escape"); await pausa(300); }
-  await p.click(".run"); di("  resuelta", m.id, m.kind); await pausa(500);
+  await p.click(".taller .run"); di("  resuelta", m.id, m.kind); await pausa(500);
 };
 
 let ultFase = "", ultDone = -1, firma = "", desde = Date.now(), pulsada = false, clicMal = 0, recargadas = new Set(), tInicio = Date.now(); const actos = [];
@@ -72,7 +74,10 @@ for (;;) {
   }
   if (s.rubrica) { await p.fill(".rubrica input", "Alguien"); await pausa(900); await foto("recibo"); const [d] = await Promise.all([p.waitForEvent("download", { timeout: 15000 }).catch(() => null), p.click(".rubrica button:has-text('Guardar')")]); if (d) await d.saveAs(`${dir}/recibo.jpg`); else raro.push("el recibo no se descargó"); await p.click(".rubrica button:has-text('Volver')"); await pausa(1500); continue; }
   if (s.portada && s.fase === "fin") { await pausa(1500); await foto("fin"); di("FIN"); break; }
-  if (s.cristal) { await terminal(); continue; }
+  if (s.cristal) {
+    try { await terminal(); } catch (e) { await foto("roto"); await deja(); di("  ROTO", s.fase, String(e.message ?? e).split("\n")[0]); raro.push(`${s.fase}: la terminal no respondió a «${String(e.message ?? e).split("\n")[0]}»`); break; }
+    await deja(); continue;
+  }
   if (s.elige) { await pausa(560); await foto(`${s.fase}-elige`); await p.keyboard.press(String(1 + Math.floor(Math.random() * s.elige))); await pausa(900); continue; }
   if (s.tarjeta) { await p.keyboard.press("Space"); await pausa(90); continue; }
   if (/Sella|Queda/.test(s.guia)) { await p.keyboard.press("ArrowRight"); await pausa(160); await p.keyboard.press("Space"); await pausa(900); await foto("cebo"); continue; }
@@ -85,6 +90,7 @@ for (;;) {
   if (s.main) {
     if (["m4", "m12", "m23"].includes(s.fase) && !recargadas.has(s.fase)) { recargadas.add(s.fase); di("  recarga a mitad de", s.fase); await entra(); await p.click(".portada button[data-r=seguir]"); await pausa(800); continue; }
     if (s.done !== ultDone) { ultDone = s.done; await pausa(300); await foto(s.fase); }
+    await quieta(); if (!(await p.evaluate((m) => window.maqueta.libre && window.maqueta.main === m, s.main))) continue;
     const at = await donde(s.main); if (at && at.x > 4 && at.y > 4 && at.x < ANCHO - 4 && at.y < ALTO - 4) { await p.mouse.move(at.x, at.y); await p.mouse.click(at.x, at.y); } else if (at) raro.push(`${s.fase}: ${s.main} queda fuera de la pantalla (${Math.round(at.x)}, ${Math.round(at.y)})`);
     const fue = await p.waitForFunction((m) => window.maqueta.main !== m || !window.maqueta.libre, s.main, { timeout: 7000 }).then(() => true, () => false);
     if (!fue) { clicMal++; raro.push(`${s.fase}: el clic en ${s.main} no llegó; se usa el atajo`); await p.evaluate((i) => void window.maqueta.goTo(i), s.main); } await pausa(250); continue;

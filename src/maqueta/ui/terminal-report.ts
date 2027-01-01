@@ -28,7 +28,7 @@ export const tropiezo = (m: Mission, v: Verdict, code: string): Diagnostico | nu
   if (v.reload) return null; const g = m.cases[0]?.globals() ?? {}, existen = [...Object.keys(g), ...m.borrowed.map((b) => b.split(/[\s=(]/)[0])];
   return diagnostico({ codigo: code, error: v.error ? { mensaje: v.error.raw ?? "", linea: v.line } : null, pide: m.capture, valores: v.outs[0]?.values, dado: [m.starter, ...m.borrowed].join("\n"), existen, funciones: Object.keys(g).filter((k) => typeof g[k] === "function"), dicho: v.feedback });
 };
-const queda = (d: Diagnostico) => (d.asi ? `<p class="queda">Queda así</p><pre class="asi">${esc(d.asi)}</pre>` : "");
+const queda = (d: Diagnostico) => (d.asi ? `<div class="arreglo"><span>Queda así</span><pre>${esc(d.asi)}</pre></div>` : "");
 
 export function failHtml(m: Mission, v: Verdict, code: string, n: number, d: Diagnostico | null = null): string {
   if (v.error && d) {
