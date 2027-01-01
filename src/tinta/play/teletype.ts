@@ -18,13 +18,18 @@ export function machine(c: Ctx, head: string) {
   // papel que sube y se sale de la viñeta
   const { x0, x1 } = SHEET; poly(c, K, [[x0 + 12, -20], [x1 + 14, -20], [x1 + 16, 626], [x0 + 10, 626]]); poly(c, PAPER, [[x0, -20], [x1, -20], [x1 + 2, 626], [x0 - 2, 626]]);
   const band = theme.name === "uno" ? ink(0, 0.13) : theme.name === "dos" || theme.name === "enero" ? ink(0, 0, 0.11) : ink(0, 0.02, 0.1); c.fillStyle = band; for (let y = 64; y < 610; y += 54) c.fillRect(x0 + 40, y, x1 - x0 - 80, 27);
-  for (const x of [x0 + 38, x1 - 38]) { c.fillStyle = ink(0.95); for (let y = -6; y < 620; y += 9) c.fillRect(x, y, 2.4, 4.4); } c.fillStyle = K; for (let y = 8; y < 612; y += 25) for (const x of [x0 + 19, x1 - 19]) { c.beginPath(); c.arc(x, y, 5.4, 0, 7); c.fill(); }
+  for (const x of [x0 + 30, x1 - 32]) { c.fillStyle = ink(0.95); for (let y = -6; y < 620; y += 9) c.fillRect(x, y, 2.4, 4.4); } c.fillStyle = K; for (let y = 8; y < 612; y += 25) for (const x of [x0 + 19, x1 - 19]) { c.beginPath(); c.arc(x, y, 5.4, 0, 7); c.fill(); }
   line(c, K, 5, x0, -20, x0 - 2, 626, 3); line(c, K, 6, x1, -20, x1 + 2, 626, 5); tt(c, head, SHEET.tx, 44, 16); for (let x = SHEET.tx; x < SHEET.tx + SHEET.tw; x += 15) { c.fillStyle = K; c.fillRect(x, 283, 8, 2.4); }
   // rodillo
   poly(c, K, [[500, 606], [1392, 604], [1392, 652], [500, 654]]); stroke(c, cold(), 7, [[540, 617], [900, 614], [1350, 616]], "firme"); stroke(c, PAPER, 3, [[700, 626], [900, 624], [1100, 625]], "ambos"); for (const x of [508, 1384]) { const k = blob(x, 629, 25, 30); fill(c, hot(), k); outline(c, k, 7); for (let i = -2; i < 3; i++) line(c, K, 3.4, x - 15, 629 + i * 9, x + 15, 628 + i * 9, i); }
   // cuerpo
   const b: P[] = [[486, 648, 1], [1404, 645, 1], [1440, 830, 1], [450, 830, 1]]; clip(c, p, () => { fill(c, cold(0.95), b); outline(c, b, 9); clip(c, closed(b), () => { fill(c, K, [[440, 640, 1], [512, 640, 1], [494, 810, 1], [440, 810, 1]]); dry(c, PAPER, 18, [[980, 660], [1160, 657], [1380, 664]], 4, 3); }); line(c, K, 5, 510, 719, 1412, 716); });
   const r = rng(7); for (let i = 0; i < 3; i++) { const q = blob(1322 + i * 26, 661, 7, 7); fill(c, r() > 0.4 ? hot() : PAPER, q); outline(c, q, 4); } word(c, "CONTINENTAL", 532, 653, { size: 13, weight: 0.2, color: onCold() }); void slab; void at;
+}
+/** En ventanas más altas que la página, el papel continuo sigue subiendo hasta el borde. */
+export function rise(c: Ctx) {
+  const { x0, x1 } = SHEET; c.fillStyle = K; c.fillRect(x1, -400, 14, 402); c.fillStyle = PAPER; c.fillRect(x0, -400, x1 - x0, 402); c.fillStyle = K; for (const x of [x0 - 2.6, x1 - 3]) c.fillRect(x, -400, 5.6, 404);
+  for (let y = -17; y > -400; y -= 25) for (const x of [x0 + 19, x1 - 19]) { c.beginPath(); c.arc(x, y, 5.4, 0, 7); c.fill(); } c.fillStyle = ink(0.95); for (const x of [x0 + 30, x1 - 32]) for (let y = -6; y > -400; y -= 9) c.fillRect(x, y, 2.4, 4.4);
 }
 /** Carro que imprime: va y viene sobre el rodillo mientras sale la respuesta. */
 export function carriage(c: Ctx, u: number, y: number) { const x = SHEET.tx + u * SHEET.tw; poly(c, K, [[x - 24, 592], [x + 24, 592], [x + 30, 612], [x - 30, 612]]); poly(c, hot(), [[x - 16, 596], [x + 16, 596], [x + 19, 606], [x - 19, 606]]); void y; }

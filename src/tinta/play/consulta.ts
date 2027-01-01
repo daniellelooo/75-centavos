@@ -14,7 +14,7 @@ import { makeEditor, type Editor } from "./editor";
 import { judge, type Verdict } from "./judge";
 import { Mesa } from "./mesa";
 import { ask, type Table } from "./sql";
-import { CARD, carriage, type Column, column, indexCard, machine, MEMO, memo, SHEET } from "./teletype";
+import { CARD, carriage, type Column, column, indexCard, machine, MEMO, memo, rise, SHEET } from "./teletype";
 import { trace } from "./trace";
 
 export interface QueryOpts {
@@ -48,7 +48,7 @@ export class Query implements Scene {
   step(t: number) { const a = this.bust.step(t); return a || this.printing >= 0; }
   draw(c: Ctx, _t: number) {
     if (!this.bg || this.z !== view.z) { this.z = view.z; this.bg = once(VW, VH, view.z, (b) => { b.fillStyle = PAPER; b.fillRect(0, 0, VW, VH); machine(b, this.head); memo(b, this.n, this.title, this.col.h); indexCard(b, this.col.y, this.col.ch); }); }
-    c.fillStyle = PAPER; c.fillRect(-400, -400, VW + 800, VH + 800); c.drawImage(this.bg, 0, 0, VW, VH); if (this.printing >= 0) carriage(c, this.printing, 0); this.bust.draw(c); this.keys.draw(c);
+    c.fillStyle = PAPER; c.fillRect(-400, -400, VW + 800, VH + 800); c.drawImage(this.bg, 0, 0, VW, VH); if (view.y > 1) rise(c); if (this.printing >= 0) carriage(c, this.printing, 0); this.bust.draw(c); this.keys.draw(c);
   }
   leave() { if (this.bg) this.bg.width = 1; this.bg = null; }
 }

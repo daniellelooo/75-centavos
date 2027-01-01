@@ -19,9 +19,9 @@ export async function prologo() {
     (w, h) => ({ set: (c) => { flat("calida", "der")(c, w, h); at(c, w * 0.5, h * 0.6, 0.72, () => pinch(c, "hombre", () => at(c, -330, -170, 1, () => { slab(c, PAPER, [[0, 0], [320, -6], [322, 190], [4, 194]], 6, 3); stroke(c, K, 5, [[0, 0], [160, 104], [320, -6]], "firme"); stroke(c, K, 4, [[4, 194], [120, 84]], "sale"); stroke(c, K, 4, [[322, 190], [204, 82]], "sale"); }, -0.07))); }, from: "der", lines: [L("voz", "Señorita, será mejor que *lea* la nota.", undefined, { at: [0.72, 0.2], tail: [1.02, 0.5], max: 260 })] }),
   ], { bg: K });
   await comic("noche71", "hoja", [[0.52, [0.4, 0.6]], [0.48, [0.36, 0.3, 0.34]]], [
-    bust("azafata", [], { bg: flat("fria", "rayos"), x: 0.46, y: 0.52, pose: { mood: "miedo", light: "lado" }, hold: 900, from: "golpe" }),
+    bust("azafata", [], { bg: flat("fria", "rayos"), x: 0.46, y: 0.52, pose: { mood: "miedo", light: "lado" }, hold: 900, push: 1.06, from: "golpe" }),
     (w, h) => ({ set: (c) => { c.fillStyle = cold(); c.fillRect(0, 0, w, h); fill(c, K, [[0, 0, 1], [w * 0.2, 0, 1], [w * 0.08, h, 1], [0, h, 1]]); at(c, w * 0.16, h * 0.1, 1.04, () => ransom(c), -0.03); }, from: "der", lines: [N("Cuatro líneas. Ninguna falta de ortografía.", [1, 1])] }),
-    bust("hombre", [], { bg: flat("fria", "der"), x: 0.44, y: 0.54, pose: { light: "lado", mood: "normal" }, hold: 700 }),
+    bust("hombre", [], { bg: flat("fria", "der"), x: 0.44, y: 0.54, pose: { light: "lado", mood: "normal" }, hold: 700, push: 1.07 }),
     (w, h) => ({ set: (c) => { flat("calida", "no")(c, w, h); at(c, w * 0.4, h * 0.94, 1.12, () => holdCup(c, "hombre", () => cup(c, false))); }, hold: 900 }),
     (w, h) => ({ set: (c) => { flat("fria", "izq")(c, w, h); at(c, w * 0.56, h * 0.2, 0.82, () => pinch(c, "hombre", () => at(c, -30, -24, 0.98, () => clipTie(c), 0.06))); }, lines: [N("Se quitó la corbata. Como quien acaba el turno.", [0, 1], { max: 230 })] }),
   ], { bg: K });

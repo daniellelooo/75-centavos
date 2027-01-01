@@ -43,7 +43,7 @@ export const A2 = {
       art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 116, h * 0.1, 1, () => photo(c, 232, 284, () => mugshot(c, "nora", 232, 284), "N. SALAS", cold(0.5)), 0.03); pin(c, w * 0.5, h * 0.1 + 4); }, [], { from: "golpe", hold: 500, sfx: "chincheta" }),
       duo("ibarra", "nora", [L("ibarra", "Estuvo en ese avión. Y ahora trabaja justo aquí. Al tablero. Nada personal."), L("nora", "Salgo fatal.", "duda")], { bg: flat("fria", "suelo"), k: 0.72 }),
       bust("pat", [L("pat", "A mí me sacaron peor en el carné.", "sonrie")], { bg: flat("calida", "der") }),
-      bust("nora", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "decidida", light: "lado" }, hold: 700 }),
+      bust("nora", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "decidida", light: "lado" }, hold: 700, push: 1.06 }),
       bust("nora", [L("nora", "Primero, *dónde*. Cada ciudad, una vez. Sin repetir.", "decidida")], { bg: flat("fria", "izq"), flip: true }),
     ]);
   },

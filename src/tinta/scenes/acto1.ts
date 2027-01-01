@@ -81,7 +81,7 @@ export const A1 = {
       bust("halston", [L("halston", "Ashton. Un tipo educado, dicen. Pidió café con *dos de azúcar* y dio las gracias."), L("halston", "Hay que tener sangre fría.", "sonrie")], { bg: flat("fria", "der"), x: 0.3, k: 0.72, pose: { alt: "" } }),
       duo("pat", "halston", [L("pat", "Qué señor tan encantador. ¿Y esa cojera? ¿Del golf?", "sonrie"), L("halston", "Del esquí. Cuando llueve, me acuerdo.", "risa")], { bg: flat("calida", "suelo"), k: 0.7 }),
       (w, h) => ({ set: (c) => { flat("fria", "no")(c, w, h); fill(c, PAPER, [[0, h * 0.8, 1], [w, h * 0.76, 1], [w, h, 1], [0, h, 1]]); line(c, K, 5, 0, h * 0.8, w, h * 0.76, 2); at(c, w * 0.42, h * 0.92, 1.55, () => figure(c, "halston")); }, hold: 900 }),
-      bust("nora", [], { bg: flat("negro", "no"), flip: true, x: 0.56, pose: { mood: "duda", look: [-0.7, 0.2], light: "lado" }, hold: 1200 }),
+      bust("nora", [], { bg: flat("negro", "no"), flip: true, x: 0.56, pose: { mood: "duda", look: [-0.7, 0.2], light: "lado" }, hold: 1200, push: 1.06 }),
       bust("ibarra", [L("ibarra", "Quiero la ficha *entera* de ese asiento.", "decidida")], { bg: flat("calida", "der") }),
     ]);
   },
@@ -123,7 +123,7 @@ export const A1 = {
       (w, h) => ({ set: (c) => { flat("fria", "no")(c, w, h); for (let i = 0; i < 7; i++) at(c, w * (0.02 + (i % 4) * 0.25), h * (0.1 + Math.floor(i / 4) * 0.42), 0.42, () => card(c, [["19:36", "BRANDT"], ["18:20", "N. SALAS"], ["20:05", "BRANDT"], ["19:52", "DUNN"], ["20:11", "·······"], ["18:24", "BRANDT"], ["19:41", "N. SALAS"]][i], [6, 10], {}), Math.sin(i * 7) * 0.5); }, hold: 500, from: "golpe" }),
       duo("ibarra", "pat", [L("ibarra", "Las llamadas de la cabina, aquella noche. Se le cayeron a Grady."), L("pat", "Es todo lo que ha hecho esta semana.", "sonrie")], { bg: flat("calida", "suelo"), k: 0.7 }),
       bust("ibarra", [L("ibarra", "Quiero al *último* que habló antes del salto. Ese lo vio de cerca.", "decidida")], { bg: flat("papel", "der") }),
-      (w, h) => ({ set: (c) => { flat("negro", "no")(c, w, h); at(c, w * 0.5, h * 0.98, 0.84, () => teletype(c, 60, 0)); at(c, w * 0.5, h * 0.7, 0.72, () => typing(c, "nora", 0)); }, hold: 1300, from: "corte" }),
+      (w, h) => ({ set: (c) => { flat("negro", "no")(c, w, h); at(c, w * 0.5, h * 0.98, 0.84, () => teletype(c, 60, 0)); at(c, w * 0.5, h * 0.7, 0.72, () => typing(c, "nora", 0)); }, hold: 1300, push: 1.05, from: "corte" }),
       bust("pat", [L("pat", "¿Nora? La máquina espera.", "duda")], { bg: flat("calida", "izq"), flip: true }),
     ]);
   },
@@ -133,7 +133,7 @@ export const A1 = {
       art(printed(["hora    quien", "20:11   N. SALAS"], 1, 54), [], { hold: 1100, from: "golpe" }),
       bust("ibarra", [L("ibarra", "N. Salas. Azafata. ¿Alguien sabe qué fue de ella?")], { bg: flat("calida", "der") }),
       bust("fenton", [], { bg: flat("fria", "izq"), flip: true, pose: { mood: "duda", look: [-0.8, 0.1] }, hold: 1000 }),
-      bust("nora", [], { bg: flat("negro", "no"), flip: true, x: 0.56, pose: { mood: "triste", look: [0, 0.8] }, hold: 1300 }),
+      bust("nora", [], { bg: flat("negro", "no"), flip: true, x: 0.56, pose: { mood: "triste", look: [0, 0.8] }, hold: 1300, push: 1.07 }),
     ]);
     await comic("uno", "corte", [[1, [1]]], [(w, h) => ({ set: (c) => { flat("calida", "rayos")(c, w, h); }, cast: [{ who: "nora", x: w * 0.36, y: h * 0.4, k: 1.2, pose: { mood: "decidida", alt: "credencial" } }], from: "golpe", lines: [L("nora", "Está aquí.", "decidida", { at: [0.76, 0.28] }), N("La credencial, del derecho. *NORA SALAS*.", [0, 1])] })]);
     await comic("noche71", "negro", [[0.55, [0.6, 0.4]], [0.45, [0.32, 0.32, 0.36]]], [
@@ -147,7 +147,7 @@ export const A1 = {
       bust("nora", [L("nora", "Le dije a la policía que ese hombre conocía el avión *por dentro*.", "habla")], { bg: flat("calida", "der"), k: 0.84 }),
       art((c, w, h) => { flat("negro", "no")(c, w, h); at(c, w * 0.5 - 250, h * 0.5 - 130, 1, () => sheet(c, 500, 250, ["DECLARACIÓN N.º 7", "", "AZAFATA NERVIOSA."], 36, { 2: hot() }), -0.05); }, [L("voz", "Escribieron esto.", undefined, { at: [0.26, 0.86], tail: [-0.02, 0.8] })], { from: "golpe" }),
       bust("nora", [L("nora", "Me dejaron en tierra. Y nadie volvió a preguntarme nada.", "triste")], { bg: flat("fria", "der") }),
-      bust("ibarra", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "triste", alt: "sincaramelo", light: "lado" }, hold: 1100 }),
+      bust("ibarra", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "triste", alt: "sincaramelo", light: "lado" }, hold: 1100, push: 1.06 }),
       bust("fenton", [L("fenton", "Pues aquí la que pregunta es *usted*.", "decidida")], { bg: flat("papel", "izq"), flip: true }),
     ]);
   },

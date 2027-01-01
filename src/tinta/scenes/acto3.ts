@@ -55,7 +55,7 @@ export const A3 = {
       art(cam(600, 300, 0.78, (c) => tower(c, 300)), [L("halston", "¿Yo, aquella noche? En la *torre*, al teléfono. Hasta las cuatro.", undefined, { voice: "radio", at: [0.3, 0.2], tail: [-0.02, 0.5], max: 300 })], { from: "izq" }),
       art(printed(["nombre    lugar", "SALAS     PASILLO", "BRANDT    CABINA", "LOMAX     TORRE", "VEGA      MOSTRADOR", "DUNN      CABINA"], 99, 30), [], { hold: 1000, from: "golpe" }),
       bust("pat", [L("pat", "El director siempre tan servicial.", "sonrie")], { bg: flat("calida", "der") }),
-      bust("nora", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "duda", look: [-0.6, 0.6], light: "lado" }, hold: 1000 }),
+      bust("nora", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "duda", look: [-0.6, 0.6], light: "lado" }, hold: 1000, push: 1.06 }),
       bust("nora", [L("nora", "Miramos a los que *están*. ¿Y si miramos a los que no?", "decidida")], { bg: flat("fria", "izq"), flip: true }),
     ]);
   },
@@ -67,7 +67,7 @@ export const A3 = {
       bust("ibarra", [L("ibarra", "Ruiz iba de pasajero. Quedan *dos*.", "decidida")], { bg: flat("calida", "der") }),
       bust("pat", [L("pat", "Halston es jefe. Los jefes no fichan.", "duda")], { bg: flat("papel", "izq"), flip: true }),
       bust("grady", [L("grady", "¡Yo tampoco fiché! Yo estaba en... Eso es asunto *mío*.", "miedo")], { bg: flat("calida", "rayos") }),
-      bust("halston", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "normal", light: "lado" }, hold: 900 }),
+      bust("halston", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "normal", light: "lado" }, hold: 900, push: 1.07 }),
       bust("ibarra", [L("ibarra", "Un hueco no es una prueba. Tráiganme algo que *esté*.", "decidida")], { bg: flat("fria", "der") }),
     ]);
   },
@@ -122,8 +122,8 @@ export const A3 = {
       bust("nora", [L("nora", "Ni siquiera la *miró*.", "miedo"), L("voz", "¿El qué?", undefined, { at: [0.2, 0.84], tail: [-0.02, 0.94] }), L("nora", "La taza.", "miedo")], { bg: flat("calida", "rayos"), x: 0.5, y: 0.56, k: 1.24, from: "golpe" }),
     ], { bg: K });
     await comic("noche71", "corte", [[0.72, [0.5, 0.5]], [0.28, [0.64, 0.36]]], [
-      art((c, w, h) => { flat("fria", "no")(c, w, h); at(c, w * 0.4, h * 0.9, 1.62, () => holdCup(c, "hombre", () => cup(c, false))); }, [N("*1971*")], { from: "corte", hold: 900 }),
-      art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.4, h * 0.9, 1.62, () => holdCup(c, "halston", () => cup(c, false))); }, [N("*1974*")], { from: "corte", hold: 1200 }),
+      art((c, w, h) => { flat("fria", "no")(c, w, h); at(c, w * 0.4, h * 0.9, 1.62, () => holdCup(c, "hombre", () => cup(c, false))); }, [N("*1971*")], { from: "corte", hold: 900, push: 1.06 }),
+      art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.4, h * 0.9, 1.62, () => holdCup(c, "halston", () => cup(c, false))); }, [N("*1974*")], { from: "corte", hold: 1200, push: 1.06 }),
       bust("nora", [L("nora", "Es la del *avión*. Me la llevé aquella noche. Y solo una persona sabe por qué lado se bebe.", "decidida")], { bg: flat("negro", "no"), x: 0.2, y: 0.56, k: 0.56, pose: { light: "lado" } }),
       bust("pat", [L("pat", "Ay, madre.", "miedo")], { bg: flat("fria", "izq"), flip: true, x: 0.66, k: 0.56 }),
     ], { bg: K }); note("taza");
@@ -195,7 +195,7 @@ export const A3 = {
     await comic("tres", "hoja", [[0.5, [0.5, 0.5]], [0.5, [0.3, 0.3, 0.4]]], [
       bust("nora", [L("nora", "A mí tampoco me escuchó nadie.", "triste")], { bg: flat("fria", "der"), x: 0.3 }),
       bust("halston", [L("halston", "¿Y usted qué hizo?", "triste")], { bg: flat("calida", "izq"), flip: true, pose: { alt: "sincorbata" } }),
-      bust("nora", [], { bg: flat("negro", "no"), x: 0.5, pose: { mood: "normal", light: "lado" }, hold: 1100 }),
+      bust("nora", [], { bg: flat("negro", "no"), x: 0.5, pose: { mood: "normal", light: "lado" }, hold: 1100, push: 1.07 }),
       bust("nora", [L("nora", "Preguntar otra vez.", "decidida")], { bg: flat("calida", "der"), pose: { alt: "credencial" } }),
       bust("nora", [L("nora", "*Mejor.*", "decidida", { size: 1.5 })], { bg: flat("calida", "rayos"), x: 0.42, k: 1.06, pose: { alt: "credencial" }, from: "golpe" }),
     ]);

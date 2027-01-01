@@ -44,10 +44,14 @@ export interface PanelDef {
   /** Cámara lenta dentro de la viñeta: escala final. */
   push?: number;
 }
-interface Sticker { draw: (c: Ctx, shown?: number) => void; box: [number, number, number, number]; words: number; born: number; done: boolean }
+interface Sticker { draw: (c: Ctx, shown?: number) => void; box: [number, number, number, number]; words: number; born: number; done: boolean; /** Ya está pasado a la lámina de globos. */ laid?: boolean }
 interface Panel { d: PanelDef; q: XY[]; x: number; y: number; w: number; h: number; back: HTMLCanvasElement | null; cv: HTMLCanvasElement; c: Ctx; born: number; drawn: number; stale: boolean; blink: number; blinkTo: number; moods: Partial<Record<Who, Partial<Pose>>>; stickers: Sticker[]; talk: Who | null; busts: XY[] }
 
 const M = 26, G = 17;
+/** Lo que dura el acercamiento de la cámara dentro de una viñeta, y el aire de la lámina de globos por los bordes. */
+const PUSH = 7000, PAD = 60;
+/** Arranca y frena despacio: la cámara no da tirones. */
+const glide = (u: number) => { const k = Math.min(1, Math.max(0, u)); return k * k * (3 - 2 * k); };
 /** Reparte la página en filas de viñetas con las calles inclinadas. Cada fila: [alto, [anchos...]]. */
 export function rows(...r: [number, number[]][]): XY[][] {
   const H = VH - M * 2 - G * (r.length - 1), W = VW - M * 2, sum = r.reduce((a, b) => a + b[0], 0), out: XY[][] = []; let y = M;
@@ -73,6 +77,9 @@ export class Page implements Scene {
   private over: Sticker[] = [];
   private arrow = 0;
   private cam = { x: 0, to: 0 };
+  /** Los globos ya dichos, todos en una lámina: no hay que volver a rotularlos en cada cuadro. */
+  private said: { cv: HTMLCanvasElement; c: Ctx; z: number } | null = null;
+  private last = 0;
   /** `over`: se dibuja encima de otra escena, sin tapar lo de debajo. */
   constructor(private defs: PanelDef[], private o: { bg?: string; layout?: XY[][]; wide?: number; over?: boolean } = {}) {
     this.edge = o.bg ?? PAPER;
@@ -92,16 +99,16 @@ export class Page implements Scene {
     d.fore?.(c, w, h); if (!d.behind) d.live?.(c, w, h, age); p.drawn = t; p.stale = false;
   }
   step(t: number): boolean {
-    let dirty = false;
+    let dirty = false; const dt = Math.min(60, t - this.last || 16); this.last = t;
     for (const p of this.panels) {
       if (p.born < 0) continue;
-      const age = t - p.born; if (age < 420) dirty = true;
+      const age = t - p.born; if (age < 420 || (p.d.push && !settings.calm && age < PUSH)) dirty = true;
       if (p.d.cast?.length && !settings.calm) { if (p.blinkTo && t > p.blinkTo) { p.blinkTo = 0; p.stale = true; } else if (age > p.blink) { p.blink = age + 2200 + Math.random() * 3600; p.blinkTo = t + 130; p.stale = true; } }
       const ms = 1000 / (p.d.fps ?? 11); if (p.stale || (p.d.live && !settings.calm && t - p.drawn > ms)) { this.paint(p, t); dirty = true; }
     }
     for (const s of this.over) if (!s.done) { dirty = true; if (t - s.born > 260 + s.words * wordMs()) s.done = true; }
-    if (this.arrow && Math.floor(t / 90) !== Math.floor((t - 17) / 90)) dirty = true;
-    if (Math.abs(this.cam.to - this.cam.x) > 0.5) { this.cam.x += (this.cam.to - this.cam.x) * (settings.calm ? 1 : 0.06); dirty = true; }
+    if (this.arrow && lifting(t - this.arrow)) dirty = true;
+    if (Math.abs(this.cam.to - this.cam.x) > 0.5) { this.cam.x += (this.cam.to - this.cam.x) * (settings.calm ? 1 : 1 - Math.exp(-dt / 270)); dirty = true; }
     return dirty;
   }
   draw(c: Ctx, t: number) {
@@ -112,15 +119,21 @@ export class Page implements Scene {
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2; if (from === "golpe") { const k = mix(1.22, 1, e); c.translate(cx, cy); c.rotate((1 - e) * 0.05); c.scale(k, k); c.translate(-cx, -cy); } else if (from !== "corte") c.translate((from === "izq" ? -46 : from === "der" ? 46 : 0) * (1 - e), (from === "abajo" ? 40 : from === "arriba" ? -40 : 0) * (1 - e));
       c.globalAlpha = Math.min(1, u * 2.4 + 0.1);
       const path = new Path2D(); p.q.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath(); if (this.o.over) { c.save(); c.translate(9, 11); c.fillStyle = K; c.fill(path); c.restore(); }
-      clip(c, path, () => { const k = p.d.push && !calm ? mix(1, p.d.push, ease((t - p.born) / 5200)) : 1; if (k !== 1) { c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy); } c.drawImage(p.cv, p.x, p.y, p.w, p.h); });
+      clip(c, path, () => { const k = p.d.push && !calm ? mix(1, p.d.push, glide((t - p.born) / PUSH)) : 1; if (k !== 1) { c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy); } c.drawImage(p.cv, p.x, p.y, p.w, p.h); });
       if (!p.d.bare) outline(c, p.q.map(([x, y]) => [x, y, 1] as P), 7, K, p.w, [-0.55, -0.83], 0.72);
       c.restore();
     }
-    for (const s of this.over) { const n = s.done || settings.speed === "ya" || FAST ? undefined : Math.floor((t - s.born - 60) / wordMs()), u = s.done || settings.calm || FAST ? 1 : Math.min(1, (t - s.born) / 190), k = u >= 1 ? 1 : 0.84 + 0.16 * ease(u) + Math.sin(u * Math.PI) * 0.03; c.save(); if (k !== 1) { const X = (s.box[0] + s.box[2]) / 2, Y = (s.box[1] + s.box[3]) / 2; c.translate(X, Y); c.scale(k, k); c.translate(-X, -Y); } s.draw(c, n); c.restore(); }
-    c.restore();
-    if (this.arrow) next(c, VW, VH, t);
+    let open = false; for (const s of this.over) { if (!open && s.done) { this.lay(s); continue; } if (!open) { open = true; this.sheet(c); } const n = s.done || settings.speed === "ya" || FAST ? undefined : Math.floor((t - s.born - 60) / wordMs()), u = s.done || settings.calm || FAST ? 1 : Math.min(1, (t - s.born) / 190), k = u >= 1 ? 1 : 0.84 + 0.16 * ease(u) + Math.sin(u * Math.PI) * 0.03; c.save(); if (k !== 1) { const X = (s.box[0] + s.box[2]) / 2, Y = (s.box[1] + s.box[3]) / 2; c.translate(X, Y); c.scale(k, k); c.translate(-X, -Y); } s.draw(c, n); c.restore(); }
+    if (!open) this.sheet(c); c.restore();
+    if (this.arrow) corner(c, VW, VH, t - this.arrow);
   }
-  leave() { for (const p of this.panels) { p.cv.width = 1; if (p.back) p.back.width = 1; } }
+  /** Pasa a la lámina un globo que ya no se mueve. */
+  private lay(s: Sticker) {
+    if (this.said && this.said.z !== view.z) { this.said.cv.width = 1; this.said = null; for (const o of this.over) o.laid = false; for (const o of this.over) { if (o === s) break; this.lay(o); } } if (s.laid) return;
+    if (!this.said) { const [cv, c] = canvas(((this.o.wide ?? VW) + PAD * 2) * view.z, (VH + PAD * 2) * view.z); c.setTransform(view.z, 0, 0, view.z, PAD * view.z, PAD * view.z); this.said = { cv, c, z: view.z }; } this.said.c.save(); s.draw(this.said.c); this.said.c.restore(); s.laid = true;
+  }
+  private sheet(c: Ctx) { if (this.said) c.drawImage(this.said.cv, -PAD, -PAD, (this.o.wide ?? VW) + PAD * 2, VH + PAD * 2); }
+  leave() { for (const p of this.panels) { p.cv.width = 1; if (p.back) p.back.width = 1; } if (this.said) this.said.cv.width = 1; this.said = null; }
   /** Vuelve a pintar las viñetas vivas (cambio de tamaño de ventana). */
   rebuild() { this.panels = this.panels.map((p) => { const i = this.defs.indexOf(p.d), n = this.build(i); n.born = p.born; n.moods = p.moods; return n; }); redraw(); }
 
@@ -190,8 +203,10 @@ const isWho = (w: Speaker): w is Who => w !== "narrador" && w !== "maquina" && w
 const cut = (t: string, _n?: number) => t;
 /** Globo a tamaño final con las n primeras palabras ya dichas. */
 function balloonN(c: Ctx, t: string, n: number | undefined, x: number, y: number, max: number, tail: XY | null, o: { size: number; weight: number; seed: number }, v: Voice) { balloon(c, t, x, y, max, tail, o, PAPER, v, n); }
-/** Flecha de seguir: una esquina de página doblada. */
-export function next(c: Ctx, x: number, y: number, t: number) {
-  // la esquina de la página se levanta sola: debajo asoma lo negro de la siguiente
-  const s = 62 + (settings.calm ? 0 : Math.round((1 - Math.cos(t / 420)) * 5)); c.save(); c.translate(x, y); poly(c, K, [[-s - 9, 3], [3, -s - 9], [3, 3]]); poly(c, hot(), [[-s, 1], [1, -s], [-s * 0.86, -s * 0.9]]); c.strokeStyle = K; c.lineWidth = 5; c.lineJoin = "round"; c.beginPath(); c.moveTo(-s - 3, 2); c.lineTo(-s * 0.86, -s * 0.9); c.lineTo(2, -s - 3); c.stroke(); c.restore();
+/** Lo que se levanta la esquina: sube al aparecer y, si se tarda, un gesto corto cada cuatro segundos. */
+const lift = (a: number) => { if (settings.calm) return 62; if (a < 300) return 62 * ease(a / 300); const u = ((a - 300) % 4200) - 3400; return 62 + (u > 0 ? 13 * Math.sin((Math.PI * u) / 800) ** 2 : 0); };
+const lifting = (a: number) => !settings.calm && (a < 340 || (a - 300) % 4200 > 3360);
+/** Seguir: una esquina de página doblada. Debajo asoma lo negro de la siguiente. */
+function corner(c: Ctx, x: number, y: number, age: number) {
+  const s = lift(age); c.save(); c.translate(x, y); poly(c, K, [[-s - 9, 3], [3, -s - 9], [3, 3]]); poly(c, hot(), [[-s, 1], [1, -s], [-s * 0.86, -s * 0.9]]); c.strokeStyle = K; c.lineWidth = 5; c.lineJoin = "round"; c.beginPath(); c.moveTo(-s - 3, 2); c.lineTo(-s * 0.86, -s * 0.9); c.lineTo(2, -s - 3); c.stroke(); c.restore();
 }

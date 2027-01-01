@@ -18,11 +18,10 @@ in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; uv.y = 1.-uv.y; gl_Position =
 const FRAG = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 o;
-uniform sampler2D plates, prev; uniform vec2 res, floodAt, trDir; uniform float dpr, boil, flood, mis, tr, dark;
+uniform sampler2D plates, prev, azar; uniform vec2 res, floodAt, trDir; uniform float dpr, boil, flood, mis, tr, dark;
 uniform vec3 pa0, pb0, pp0, pa1, pb1, pp1;
-float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+// ruido de una tabla de números al azar: una lectura por muestra en vez de calcular cuatro
+float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return texture(azar,(i+f+.5)/1024.).r; }
 float dots(vec2 px,float ang,float size,float t){
   if(t<.02) return 0.; if(t>.97) return 1.;
   float s=sin(ang),c=cos(ang); vec2 q=mat2(c,-s,s,c)*px/size; vec2 g=fract(q)-.5;
@@ -42,10 +41,11 @@ void main(){
     m = smoothstep(.02,-.02,length(g)-t*.76);
     k = mix(texture(prev,u).r,texture(plates,u).r,m); a = mix(texture(prev,ua).g,texture(plates,ua).g,m); b = mix(texture(prev,ub).b,texture(plates,ub).b,m);
   } else { k = texture(plates,u).r; a = texture(plates,ua).g; b = texture(plates,ub).b; }
-  float fd = distance(px, floodAt) + (n(px*.02)-.5)*120. + (n(px*.11)-.5)*26.;
-  float fl = step(.001,flood)*(1.-smoothstep(flood-1.5,flood+1.5,fd));
-  if(fl>0.){ vec4 mk = texture(plates,uv); if(mk.b>.007 && mk.b<.018 && mk.r<.03) fl=0.; }
-  a = max(a, fl);
+  if(flood>.001){
+    float fd = distance(px, floodAt) + (n(px*.02)-.5)*120. + (n(px*.11)-.5)*26., fl = 1.-smoothstep(flood-1.5,flood+1.5,fd);
+    if(fl>0.){ vec4 mk = texture(plates,uv); if(mk.b>.007 && mk.b<.018 && mk.r<.03) fl=0.; }
+    a = max(a, fl);
+  }
   float g = n(px*1.7), g3 = n(px*.35+9.), fib = n(px*vec2(.05,1.1));
   k = smoothstep(.42,.58,k+(g-.5)*.12);
   a = dots(px,.26,4.6,a); b = dots(px,.95,4.6,b);
@@ -65,6 +65,7 @@ export class Press {
   gl: WebGL2RenderingContext;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private tex: WebGLTexture[] = [];
+  private size = ["", ""];
   private cur = 0;
   private inks: [Inks, Inks] = [INKS.uno, INKS.uno];
   constructor(public canvas: HTMLCanvasElement) {
@@ -95,6 +96,10 @@ export class Press {
         gl.texParameteri(gl.TEXTURE_2D, k, v);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
     }
+    const N = 1024, rnd = new Uint8Array(N * N); for (let i = 0; i < rnd.length; i += 65536) crypto.getRandomValues(rnd.subarray(i, i + 65536));
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, N, N, 0, gl.RED, gl.UNSIGNED_BYTE, rnd);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.REPEAT);
+    gl.uniform1i(gl.getUniformLocation(pr, "azar"), 2);
     for (const n of ["plates", "prev", "res", "dpr", "boil", "flood", "floodAt", "mis", "tr", "trDir", "dark", "pa0", "pb0", "pp0", "pa1", "pb1", "pp1"]) this.u[n] = gl.getUniformLocation(pr, n);
   }
   /** Cambia las tintas. La página que se va conserva las suyas durante la transición. */
@@ -105,7 +110,7 @@ export class Press {
     const gl = this.gl;
     if (this.canvas.width !== src.width || this.canvas.height !== src.height) { this.canvas.width = src.width; this.canvas.height = src.height; }
     gl.activeTexture(gl.TEXTURE0 + this.cur);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    const s = `${src.width}x${src.height}`; if (this.size[this.cur] === s) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src); else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); this.size[this.cur] = s; }
   }
   print(scale: number, o: PrintOpts) {
     const gl = this.gl, u = this.u, [p, q] = this.inks, w = this.canvas.width, h = this.canvas.height;
