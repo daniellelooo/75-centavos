@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Este piso no existe | Eternal Games</title>
+    <meta name="description" content="La dirección que buscas no está en este edificio. Elige otro piso." />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#4fc6ff" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/src/landing/edificio.css" />
+    <style>
+      body { background: #4fc6ff; }
+      main { pointer-events: auto; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(28px, 6vw, 110px); max-width: 1180px; margin: 0 auto; padding: 120px clamp(20px, 5vw, 60px) 60px; }
+      h1 { font-size: clamp(40px, 6vw, 82px); line-height: 1; text-wrap: balance; } main p { margin: 18px 0 0; font-size: clamp(19px, 1.7vw, 23px); font-weight: 600; max-width: 27em; }
+      .caja { display: flex; align-items: flex-end; gap: 22px; }
+      .hueco { position: relative; width: clamp(210px, 25vw, 320px); aspect-ratio: 5 / 8; border: 20px solid #fff8ea; border-bottom-width: 12px; border-radius: 20px 20px 6px 6px; box-shadow: 0 0 0 6px #1b1036; overflow: hidden; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='56'%3E%3Crect width='72' height='56' fill='%237d2a20'/%3E%3Crect x='3' y='3' width='66' height='22' rx='2' fill='%23c2492f'/%3E%3Crect x='-33' y='31' width='66' height='22' rx='2' fill='%23b5412a'/%3E%3Crect x='39' y='31' width='66' height='22' rx='2' fill='%23cb5840'/%3E%3C/svg%3E") 50% 0; }
+      .hueco b { position: absolute; left: 0; right: 0; top: 33%; text-align: center; font: 400 clamp(38px, 4.6vw, 60px)/1 "Bungee", sans-serif; color: #fff8ea; transform: rotate(-6deg); }
+      .hueco::before, .hueco::after { content: ""; position: absolute; z-index: 2; top: 0; bottom: 0; width: 50%; background: linear-gradient(90deg, #6f55c9 0 72%, #5b44ad 72% 78%, #6f55c9 78%); border: 5px solid #1b1036; animation: abre 1s .5s cubic-bezier(.5, 0, .2, 1) both; }
+      .hueco::before { left: 0; --a: -82%; } .hueco::after { right: 0; --a: 82%; transform-origin: right; }
+      @keyframes abre { to { transform: translateX(var(--a)); } }
+      .botones { display: grid; gap: 11px; padding: 14px; border-radius: 22px; background: #1b1036; }
+      .botones a { display: grid; grid-template-columns: 46px auto; align-items: center; gap: 12px; color: #fff; font-weight: 700; text-decoration: none; padding-right: 8px; } .botones a b { display: grid; place-items: center; height: 46px; border-radius: 50%; background: #4a3b78; font: 400 19px/1 "Bungee", sans-serif; } .botones a:hover b, .botones a:focus-visible b { background: #ffcc1a; color: #1b1036; }
+      @media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); padding-top: 104px; gap: 30px; } .hueco { width: 42vw; border-width: 14px; } .botones a { font-size: 16px; gap: 9px; grid-template-columns: 42px auto; } .botones a b { height: 42px; } .caja { gap: 14px; } }
+      @media (prefers-reduced-motion: reduce) { .hueco::before, .hueco::after { animation-duration: .01s; } }
+    </style>
+  </head>
+  <body>
+    <header class="barra"><a class="marca" href="/">Eternal Games</a><nav><a class="jugar" href="/">Salir a la calle</a></nav></header>
+    <main>
+      <div>
+        <h1>Este piso no existe</h1>
+        <p>El ascensor se quedó entre dos pisos y detrás de la puerta solo hay ladrillo. La dirección está mal escrita o cambió de sitio. Aprieta otro botón.</p>
+      </div>
+      <div class="caja">
+        <div class="hueco" aria-hidden="true"><b>404</b></div>
+        <nav class="botones" aria-label="Pisos">
+          <a href="/retos/"><b>A</b>Retos</a>
+          <a href="/medianoche/"><b>4</b>Medianoche</a>
+          <a href="/codigo-cuervo/"><b>3</b>Código Cuervo</a>
+          <a href="/la-consulta/"><b>2</b>La consulta</a>
+          <a href="/diez-dias/"><b>1</b>Diez días</a>
+          <a href="/maqueta/"><b>S</b>75 Centavos</a>
+        </nav>
+      </div>
+    </main>
+    <script type="module">
+      import "@fontsource/bungee/latin-400.css";
+      import "@fontsource-variable/gabarito/wght.css";
+    </script>
+  </body>
+</html>
