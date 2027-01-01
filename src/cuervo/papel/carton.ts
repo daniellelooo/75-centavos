@@ -84,7 +84,7 @@ export const AMBIENTES = {
   lampara: { dir: [-4.4, 8.2, 6.8], luz: 0xfff7ee, fuerza: 1.16, cielo: 0xa6bbdc, suelo: 0xbfc5da, amb: 0.47, foco: 8 },
   noche: { dir: [4.6, 8.2, 5.6], luz: 0xd3e0f8, fuerza: 0.9, cielo: 0x7c98c6, suelo: 0x6c82b0, amb: 0.45, foco: 7.8 },
   manana: { dir: [5.2, 7.4, 6.2], luz: 0xffffff, fuerza: 1.02, cielo: 0xc3d8ee, suelo: 0xc9d3e4, amb: 0.5, foco: 8.6 },
-  alarma: { dir: [-2.2, 9.4, 3.2], luz: 0xffd9cf, fuerza: 0.5, cielo: 0x46598f, suelo: 0x5b4568, amb: 0.34, foco: 6.2 },
+  alarma: { dir: [-2.2, 9.4, 3.2], luz: 0xffdccf, fuerza: 0.6, cielo: 0x52669e, suelo: 0x68506f, amb: 0.38, foco: 6.4 },
 } satisfies Record<string, Ambiente>;
 export type NombreAmbiente = keyof typeof AMBIENTES;
 
@@ -118,7 +118,7 @@ export class Carton {
   }
   mide(w: number, h: number): void { const a = Math.max(2, Math.round(w * CAL.baja)), b = Math.max(2, Math.round(h * CAL.baja)); this.baja.setSize(a, b); (this.u.uBajaK!.value as THREE.Vector2).set(a / w, b / h); }
   /** Las dos sombras de lo que ve la cámara, a media resolución. */
-  penumbra(r: THREE.WebGLRenderer, s: THREE.Scene, cam: THREE.Camera): void { const u = this.u.uBaja!; u.value = null; s.overrideMaterial = this.somb; r.setRenderTarget(this.baja); r.clear(); r.render(s, cam); r.setRenderTarget(null); s.overrideMaterial = null; u.value = this.baja.texture; }
+  penumbra(r: THREE.WebGLRenderer, s: THREE.Scene, cam: THREE.Camera, trozo?: THREE.Vector4): void { const u = this.u.uBaja!; if (trozo) { const q = this.u.uBajaK!.value as THREE.Vector2; this.baja.scissorTest = true; this.baja.scissor.set(Math.floor(trozo.x * q.x), Math.floor(trozo.y * q.y), Math.ceil(trozo.z * q.x) + 1, Math.ceil(trozo.w * q.y) + 1); } u.value = null; s.overrideMaterial = this.somb; r.setRenderTarget(this.baja); r.clear(); r.render(s, cam); r.setRenderTarget(null); s.overrideMaterial = null; u.value = this.baja.texture; }
   sombras(r: THREE.WebGLRenderer, s: THREE.Scene): void {
     if (this.sucio <= 0) return; this.sucio--; this.foco.dir.copy(this.ahora.dir); this.foco.apunta(this.centro, this.radio, 26); this.techo.apunta(V(0, 1, 0), 6.6, 22);
     const antes = r.getRenderTarget(); s.overrideMaterial = this.hondo;

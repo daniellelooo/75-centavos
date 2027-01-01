@@ -215,13 +215,20 @@ export const TRES: Paso[] = [
       : El domingo, antes de que saliera el sol, Iris y Hale miraban el canal del sur.
       iris/preocupado: No se ve nada.
       hale/serio: Espere.`);
-    await j.haz("pasan");
+    await j.T.general(1.4); j.T.fija = true; const m = j.meta("0 barcos"), pon = (n: number) => { m.querySelector("span")!.textContent = n === 1 ? "1 barco" : `${n} barcos`; if (n % 4 === 1) j.suena("ficha"); };
+    j.L.c.ambiente("manana"); await j.haz("pasan", pon);
+    await j.dice(`
+      hale/serio: Treinta y siete.`); j.haz("otro"); pon(38); await j.L.tween(0.9, () => {}); j.haz("otro"); pon(39);
     await j.dice(`
       hale/serio: Treinta y ocho. Treinta y nueve...
+      iris/preocupado: Falta uno.
+      * espera 1.4`); j.haz("ultimo", (j.aviso || j.x("aviso")) === "rita" ? "carlota" : "rita"); pon(40); j.suena("giro"); await j.L.tween(3.2, () => {});
+    await j.dice(`
+      : El último venía despacio, con un armario clavado en la proa.
       iris/alegre: Cuarenta.
       hale/serio: Voy a contarlos otra vez.
       : En la Roca Negra los esperaron toda la noche, con mucho frío y muy buena puntería.
-      hale/alegre: Cuarenta. Los conté dos veces.`);
+      hale/alegre: Cuarenta. Los conté dos veces.`); m.remove(); j.T.fija = false;
   } },
   { id: "manana", titulo: "Uno vertical", acto: 3, hoja: "biblioteca:dia", async va(j) {
     await j.pagina("biblioteca:dia", { iris: [-1.5, 1], hale: [3.4, -1, "atras"], finch: [1.1, -1, "ofrece"] });

@@ -1,10 +1,12 @@
 // Acto 1. Diciembre: aprender a mirar un texto letra por letra, y una frase que no tenía que salir de la casa.
 import { CONTENT, descesar } from "../../stories/codigo-cuervo/content";
 import { corre } from "../corrige";
-import type { Paso } from "../juego";
+import type { Juego, Paso } from "../juego";
 import { firma } from "../ui/papeles";
 
 export const PRIMERO = CONTENT.missions[0]!.cases[0]!.globals().mensaje as string;
+/** Se acerca a una ventana y cuenta lo que se ve dentro. */
+const asoma = (j: Juego, v: Record<string, string>) => Object.fromEntries(Object.entries(v).map(([k, t]) => [k, async () => { const p = j.haz("donde", k) as [number, number, number] | undefined; if (p) { j.T.fija = true; void j.L.va({ de: [p[0] * 0.86, p[1] + 0.55, p[2] + 5.2], a: [p[0], p[1] - 0.3, p[2]], fov: 28 }, 1.3); } await j.dice(t); j.T.fija = false; }]));
 export const UNO: Paso[] = [
   { id: "llegada", titulo: "La llegada", acto: 1, hoja: "llegada:noche", async va(j) {
     await j.pagina("llegada:noche", { iris: [-1.5, 1], hale: [1.3, -1, "atras"] }); j.cartel(1); await j.L.tween(j.relee ? 0.2 : 1.6, () => {});
@@ -193,13 +195,13 @@ export const UNO: Paso[] = [
     await j.pagina("casa", {});
     await j.dice(`
       : A medianoche quedaban cinco ventanas encendidas.`);
-    await j.busca({ titulo: "Mira las cinco ventanas", cosas: {
+    await j.busca({ titulo: "Mira las cinco ventanas", cosas: asoma(j, {
       penrose: ": El profesor Penrose discute con la tetera. Va perdiendo.",
       tilly: ": Tilly baila con los audífonos puestos. No se oye nada, pero baila bien.",
       abney: ": La señora Abney amasa pan a medianoche. Amasa fuerte, como si el pan le hubiera dicho algo.",
       hale: ": El comandante se quita la gorra, la mira y se la vuelve a poner.",
       finch: ": El teniente Finch afila un lápiz. Lo guarda. Saca otro y lo afila también.",
-    } });
+    }) });
     await j.dice(`
       : Desayunaban juntos todas las mañanas. Uno de los cinco era el Cuervo.
       : Iris no podía contarlo ni escribirlo. Sacó las tijeras y recortó una casa con cinco ventanas.`);

@@ -14,7 +14,9 @@ import { AD, AW, copos, margen, moldura, pared, ranura, tablas, trama } from "./
 const AL = 101, SX = 168, PX = 34, PY = 31, N = 8, NEG = "#14203f";
 /** Alguien con gorra y un papel bajo el brazo. A propósito, no se sabe quién. */
 function gorra(c: Ctx): void {
-  plano(c, "M-30 -128C-44 -116 -50 -60 -52 -6C-50 0 -32 0 -30 -6L-26 -26L-20 0L-34 0L-2 0L0 -24L4 0L36 0L24 -6L30 -10C48 -8 50 -14 48 -30C46 -76 42 -116 30 -128C18 -138 -18 -138 -30 -128Z", NEG); disco(c, 2, -162, 37, NEG, 36); plano(c, "M-44 -182C-50 -204 -34 -216 4 -216C42 -216 58 -206 52 -186L62 -172C64 -166 56 -164 46 -168L-38 -170C-46 -172 -48 -178 -44 -182Z", NEG); plano(c, "M30 -118C46 -112 58 -92 60 -76L44 -70C40 -84 34 -94 24 -100Z", NEG); c.save(); c.translate(-6, -104); c.rotate(0.2); caja(c, -92, -13, 168, 26, NEG, 4); disco(c, -92, 0, 8, NEG, 13); c.restore();
+  plano(c, "M-20 -30L-17 -4L-30 0L-2 0L0 -30ZM6 -30L9 0L40 0L28 -6L30 -30Z", NEG); plano(c, "M-24 -134C-42 -124 -46 -76 -48 -18C-20 -12 24 -12 50 -18C48 -76 44 -124 28 -134C14 -141 -12 -141 -24 -134Z", NEG); disco(c, 3, -166, 36, NEG, 35); plano(c, "M-42 -184C-48 -206 -32 -218 6 -218C44 -218 58 -208 52 -189L70 -176C73 -169 62 -167 50 -172L-36 -172C-44 -174 -46 -180 -42 -184Z", NEG);
+  // El papel doblado bajo el brazo: asoma por delante y por detrás, y deja pasar una raya de luz.
+  c.save(); c.translate(6, -92); c.rotate(-0.3); plano(c, "M-66 -13L66 -13L74 -10L66 -7L76 -3L67 1L75 5L66 13L-66 13L-72 8L-64 4L-73 -1L-65 -5L-71 -9Z", NEG); hueco(c, () => { caja(c, -40, -16.6, 76, 3, "#000", 1.5); caja(c, -26, 14, 58, 2.6, "#000", 1.3); }); c.restore();
 }
 export async function pasillo(c: Carton, o: { n: number }): Promise<{ pl: Pliego; cosas: Record<string, Cosa>; hace: Hoja["hace"] }> {
   const pl = new Pliego(c, (x) => {

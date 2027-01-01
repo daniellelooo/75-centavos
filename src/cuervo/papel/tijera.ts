@@ -102,8 +102,10 @@ export function perfila(b: HTMLCanvasElement, x0: number, y0: number, k: number,
     .map((l) => l.map((v, i) => v / mk + (i & 1 ? y0 : x0)));
 }
 
+/** Puntos de cada dibujo respecto a los del juego: en la portada del sitio el libro se ve más chico. */
+export const DENSO = { k: 1 };
 export function recorta(caja: Caja, pinta: (c: Ctx) => void, o: Corte = {}): Recorte {
-  const k = o.k ?? 2, m = o.margen ?? 2, pad = m + 2, x0 = caja[0] - pad, y0 = caja[1] - pad, w = caja[2] + pad - x0, h = caja[3] + pad - y0;
+  const k = (o.k ?? 2) * DENSO.k, m = o.margen ?? 2, pad = m + 2, x0 = caja[0] - pad, y0 = caja[1] - pad, w = caja[2] + pad - x0, h = caja[3] + pad - y0;
   const a = hoja(w * k, h * k), c = a.getContext("2d")!; c.scale(k, k); c.translate(-x0, -y0); c.lineCap = c.lineJoin = "round";
   pinta(c);
   const b = hoja(w * k, h * k), d = b.getContext("2d")!;

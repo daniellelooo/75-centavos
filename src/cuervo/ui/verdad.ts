@@ -1,4 +1,11 @@
 // La ficha con lo que pasó de verdad. Todo comprobado en fuentes públicas antes de escribirlo.
 import { h, boton, type Ui } from "./ui";
-export const VERDAD: [string, string][] = [];
+export const VERDAD: [string, string][] = [
+  ["El crucigrama de los doce minutos", "En enero de 1942, el Daily Telegraph sentó a veinticinco lectores en su redacción de Londres a resolver un crucigrama en menos de doce minutos. A varios de los que pudieron les llegó después una carta del ejército. Así terminaron en Bletchley Park, la casa de campo donde se leían los mensajes del enemigo."],
+  ["Tres de cada cuatro eran mujeres", "En 1945 trabajaban allí casi diez mil personas, y unas tres cuartas partes eran mujeres. Casi nadie contó nada: el secreto duró hasta los años setenta, y muchas ni siquiera se lo dijeron a su familia."],
+  ["La letra que faltaba", "Adivinar un trozo del mensaje para encontrar la clave se hacía de verdad. Le decían «crib», que en inglés también es cuna. Mavis Lever entró con diecinueve años y un día vio un mensaje larguísimo sin una sola L. La máquina Enigma nunca cambiaba una letra por ella misma, así que alguien se había aburrido y había apretado la L todo el rato. Con eso les bastó."],
+  ["El avión que pasaba por ahí", "En el Mediterráneo, antes de atacar un convoy que conocían por los mensajes, mandaban un avión a que lo buscara. Así el enemigo pensaba que lo habían visto por casualidad y no cambiaba la clave."],
+  ["El otro susto de los crucigramas", "En mayo de 1944, el mismo periódico publicó en sus crucigramas Utah, Omaha, Overlord, Mulberry y Neptune: nombres secretos del desembarco de Normandía, que fue el 6 de junio. El servicio secreto interrogó al autor, el director de un colegio, y lo soltó. Cuarenta años después, un antiguo alumno dijo que él había puesto esas palabras. Se las había oído a los soldados."],
+  ["Lo que inventamos", "Hawthorn Hall, Iris, el profesor Penrose, el teniente Finch y el Cuervo no existieron. La rueda de César y la clave que se repite sí, y se rompen como las rompiste tú."],
+];
 export function verdad(ui: Ui): Promise<void> { return new Promise((ok) => { const P = ui.abre("verdad", { fijo: true, titulo: "Lo que pasó de verdad", alCerrar: ok }), l = h("div", "lis"); for (const [t, x] of VERDAD) { const d = h("div"); d.append(h("h3", "", t), h("p", "", x)); l.append(d); } const b = boton("Cerrar el libro", "rojo", () => P.cierra()), f = h("div", "fila"); f.append(b); P.el.append(l, f); b.focus({ preventScroll: true }); }); }

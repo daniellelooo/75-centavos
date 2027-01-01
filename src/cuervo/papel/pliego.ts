@@ -3,7 +3,7 @@
 // capas paralelas, mesas a caballo del lomo y solapas que tira una lengüeta.
 import * as THREE from "three";
 import type { Carton } from "./carton";
-import { hoja, recorta, textura, U, type Caja, type Corte, type Ctx, type Recorte } from "./tijera";
+import { DENSO, hoja, recorta, textura, U, type Caja, type Corte, type Ctx, type Recorte } from "./tijera";
 
 export const PAG = { w: 5.2, d: 6.6 };
 export type Lado = "izq" | "der";
@@ -24,7 +24,7 @@ export class Pliego {
   /** La pared del fondo: nada de lo que hay delante puede atravesarla al cerrarse. */ muro: { z: number; al: number } | null = null;
   private mecs: ((th: number, s: number, c: number) => void)[] = []; th = Math.PI;
   constructor(readonly c: Carton, suelo: (c: Ctx) => void, k = 2) {
-    this.g.matrixAutoUpdate = false; const mk = (l: Lado) => {
+    this.g.matrixAutoUpdate = false; k *= DENSO.k; const mk = (l: Lado) => {
       const b = hoja(PAG.w * U * k, PAG.d * U * k), x = b.getContext("2d")!; x.fillStyle = "#f4f8fb"; x.fillRect(0, 0, b.width, b.height); x.scale(k, k); x.translate(l === "izq" ? PAG.w * U : 0, (PAG.d * U) / 2); x.lineCap = x.lineJoin = "round"; suelo(x);
       const geo = new THREE.PlaneGeometry(PAG.w, PAG.d); geo.translate(l === "izq" ? -PAG.w / 2 : PAG.w / 2, 0, 0.006); const m = new THREE.Mesh(geo, c.material(textura(b), { grano: 0.3 })); m.userData.suelo = true;
       const g = fija(new THREE.Group()) as THREE.Group; g.add(m); this.g.add(g); return g;
