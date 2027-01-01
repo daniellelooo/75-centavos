@@ -881,7 +881,7 @@ export const TRAINING: TrainingSet[] = [
       { who: "ruth", text: "Dice que no tiene tiempo. Tiene todo el tiempo del mundo. Ve." },
     ],
     welcome: [
-      { who: "rochy", text: "Otra vez tú. Vale. Clases: moldes para fabricar objetos iguales. Así hago los enemigos de mis juegos." },
+      { who: "rochy", text: "Otra vez tú. Bueno. Clases: moldes para fabricar objetos iguales. Así hago los enemigos de mis juegos." },
     ],
     exercises: [
       ex({
@@ -894,14 +894,14 @@ export const TRAINING: TrainingSet[] = [
           body: "`class Nombre { constructor(a, b) { this.a = a; } }` define un molde. `new Nombre(...)` fabrica un objeto con esos datos. `this` es el objeto que se está fabricando.",
           example: 'class Gato {\n  constructor(nombre) {\n    this.nombre = nombre;\n  }\n}\nconst g = new Gato("Byte");\nconsole.log(g.nombre); // Byte',
         },
-        task: "Escribe la clase `Ordenador` con un `constructor(nombre, memoria)` que guarde los dos datos en `this`.",
-        probe: 'typeof Ordenador !== "function" ? "__nocls" : (() => { const a = new Ordenador("VAX", 8); const b = new Ordenador("C64", 64); return [a.nombre, a.memoria, b.nombre, b.memoria]; })()',
+        task: "Escribe la clase `Computadora` con un `constructor(nombre, memoria)` que guarde los dos datos en `this`.",
+        probe: 'typeof Computadora !== "function" ? "__nocls" : (() => { const a = new Computadora("VAX", 8); const b = new Computadora("C64", 64); return [a.nombre, a.memoria, b.nombre, b.memoria]; })()',
         cases: [{ label: "dos máquinas", globals: () => ({}) }],
         check: ([o]) => {
           const p = o.values.__probe;
           const err = probeErr(o);
           if (o.error) return no(`Error: ${o.error.message}`);
-          if (p === "__nocls") return no("No encuentro la clase Ordenador.");
+          if (p === "__nocls") return no("No encuentro la clase Computadora.");
           if (err) return no(`Dio un error: ${err}`);
           if (same(p, [undefined, undefined, undefined, undefined])) return no("Los objetos salen vacíos: guarda los datos con this.nombre = nombre;");
           if (!same(p, ["VAX", 8, "C64", 64])) return no(`Salió ${show(p)} y debía ser ["VAX",8,"C64",64].`);
@@ -909,8 +909,8 @@ export const TRAINING: TrainingSet[] = [
         },
         hints: [
           "La clase tiene un constructor que recibe nombre y memoria, y los guarda en el objeto nuevo con this.",
-          "class Ordenador { constructor(nombre, memoria) { ... } }  y dentro: this.nombre = nombre; this.memoria = memoria;",
-          "class Ordenador {\n  constructor(nombre, memoria) {\n    this.nombre = nombre;\n    this.memoria = memoria;\n  }\n}",
+          "class Computadora { constructor(nombre, memoria) { ... } }  y dentro: this.nombre = nombre; this.memoria = memoria;",
+          "class Computadora {\n  constructor(nombre, memoria) {\n    this.nombre = nombre;\n    this.memoria = memoria;\n  }\n}",
         ],
         debrief: "this es el objeto que se está fabricando. Cada uno tiene el suyo. Fácil. Siguiente.",
       }),
@@ -955,9 +955,9 @@ export const TRAINING: TrainingSet[] = [
           body: "`class Hija extends Madre` hereda todo lo de la madre. En su constructor hay que llamar primero a `super(...)` con los datos que necesita la madre; después ya puedes usar `this`.",
           example: 'class Animal {\n  constructor(nombre) { this.nombre = nombre; }\n}\nclass Gato extends Animal {\n  constructor(nombre) {\n    super(nombre);\n    this.patas = 4;\n  }\n}\nconsole.log(new Gato("Byte").patas); // 4',
         },
-        task: "Ya existe la clase `Ordenador(nombre, memoria)`. Escribe la clase `Portatil` que extienda `Ordenador`: su `constructor(dueno)` llama a `super(\"Osborne\", 64)` y guarda `this.dueno`, y su método `ficha()` devuelve el nombre, la palabra de y el dueño. Por ejemplo: \"Osborne de Sam\".",
-        starter: "class Ordenador {\n  constructor(nombre, memoria) {\n    this.nombre = nombre;\n    this.memoria = memoria;\n  }\n}\n\n// Escribe Portatil debajo\n",
-        probe: 'typeof Portatil !== "function" ? "__nocls" : (() => { const v = new Portatil("Sam"); if (typeof v.ficha !== "function") return "__nometh"; return [v.nombre, v.memoria, v.dueno, v.ficha(), v instanceof Ordenador]; })()',
+        task: "Ya existe la clase `Computadora(nombre, memoria)`. Escribe la clase `Portatil` que extienda `Computadora`: su `constructor(dueno)` llama a `super(\"Osborne\", 64)` y guarda `this.dueno`, y su método `ficha()` devuelve el nombre, la palabra de y el dueño. Por ejemplo: \"Osborne de Sam\".",
+        starter: "class Computadora {\n  constructor(nombre, memoria) {\n    this.nombre = nombre;\n    this.memoria = memoria;\n  }\n}\n\n// Escribe Portatil debajo\n",
+        probe: 'typeof Portatil !== "function" ? "__nocls" : (() => { const v = new Portatil("Sam"); if (typeof v.ficha !== "function") return "__nometh"; return [v.nombre, v.memoria, v.dueno, v.ficha(), v instanceof Computadora]; })()',
         cases: [{ label: "el portátil de Sam", globals: () => ({}) }],
         check: ([o]) => {
           const p = o.values.__probe;
@@ -966,13 +966,13 @@ export const TRAINING: TrainingSet[] = [
           if (p === "__nocls") return no("No encuentro la clase Portatil.");
           if (p === "__nometh") return no("Falta el método ficha() en Portatil.");
           if (err) return no(/super/.test(err) || /this/.test(err) ? "En el constructor de Portatil hay que llamar a super(\"Osborne\", 64) antes de usar this." : `Dio un error: ${err}`);
-          if (!same(p, ["Osborne", 64, "Sam", "Osborne de Sam", true])) return no(`Salió ${show(p)} y debía ser ["Osborne",64,"Sam","Osborne de Sam",true]. ¿Usaste extends Ordenador?`);
-          return ok("Un portátil es un ordenador, con lo suyo propio.");
+          if (!same(p, ["Osborne", 64, "Sam", "Osborne de Sam", true])) return no(`Salió ${show(p)} y debía ser ["Osborne",64,"Sam","Osborne de Sam",true]. ¿Usaste extends Computadora?`);
+          return ok("Una portátil es una computadora, con lo suyo propio.");
         },
         hints: [
-          "Portatil hereda de Ordenador: la cabecera es class Portatil extends Ordenador. Lo primero del constructor es super(...).",
+          "Portatil hereda de Computadora: la cabecera es class Portatil extends Computadora. Lo primero del constructor es super(...).",
           'Dentro del constructor: super("Osborne", 64); this.dueno = dueno;  y ficha() devuelve una plantilla con this.nombre y this.dueno.',
-          'class Ordenador {\n  constructor(nombre, memoria) {\n    this.nombre = nombre;\n    this.memoria = memoria;\n  }\n}\n\nclass Portatil extends Ordenador {\n  constructor(dueno) {\n    super("Osborne", 64);\n    this.dueno = dueno;\n  }\n  ficha() {\n    return `${this.nombre} de ${this.dueno}`;\n  }\n}',
+          'class Computadora {\n  constructor(nombre, memoria) {\n    this.nombre = nombre;\n    this.memoria = memoria;\n  }\n}\n\nclass Portatil extends Computadora {\n  constructor(dueno) {\n    super("Osborne", 64);\n    this.dueno = dueno;\n  }\n  ficha() {\n    return `${this.nombre} de ${this.dueno}`;\n  }\n}',
         ],
         debrief: "Ya sabes lo que yo sabía en primero de doctorado. Bueno, casi. Lo de esperar te lo enseña Ruth.",
       }),

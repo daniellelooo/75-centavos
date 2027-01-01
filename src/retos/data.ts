@@ -59,7 +59,7 @@ export const NIVELES: Nivel[] = [
     titulo: "Objetos y algoritmos",
     temas: "objetos · recursión · pilas · búsqueda binaria · clásicos de entrevista",
     personaje: "rochy",
-    intro: "Ugh. Los difíciles. Los que preguntan en las entrevistas para ver si sabes pensar. Venga, que tengo una pizza enfriándose.",
+    intro: "Ugh. Los difíciles. Los que preguntan en las entrevistas para ver si sabes pensar. Dale, que tengo una pizza enfriándose.",
   },
 ];
 

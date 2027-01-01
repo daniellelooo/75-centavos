@@ -19,7 +19,7 @@ const giro = (i: number) => (((i * 37) % 11) - 5) * 0.11;
 export function ordenar(box: HTMLElement, m: Mission): Reto {
   const p = REVUELTOS[m.id]; let orden = [...p.mezcla], cogida: HTMLElement | null = null, fallos = 0, hecho = false, ocupado = false, ok!: () => void; const done = new Promise<void>((r) => (ok = r));
   box.innerHTML = `<p class="tarea">${taskHtml(p.q)}</p><ol class="tiras" aria-label="Tiras del programa">${orden.map((i) => `<li data-i="${i}" style="--g:${giro(i)}deg"><button>${esc(p.lineas[i])}</button></li>`).join("")}</ol>
-    <div class="tras" aria-live="polite"><p class="tenue">Arrástralas con el ratón. Con el teclado: flechas para elegir, Espacio para coger y soltar.</p></div><div class="mandos"><button class="run probar">Probar el orden</button><button class="ver" hidden>Ver el orden</button></div>`;
+    <div class="tras" aria-live="polite"><p class="tenue">Arrástralas con el ratón. Con el teclado: flechas para elegir, Espacio para agarrar y soltar.</p></div><div class="mandos"><button class="run probar">Probar el orden</button><button class="ver" hidden>Ver el orden</button></div>`;
   const ol = box.querySelector<HTMLElement>(".tiras")!, tras = box.querySelector<HTMLElement>(".tras")!, probar = box.querySelector<HTMLButtonElement>(".probar")!, ver = box.querySelector<HTMLButtonElement>(".ver")!, lis = () => [...ol.children] as HTMLElement[], boton = (l: Element) => l.querySelector<HTMLButtonElement>("button")!;
   const limpia = () => lis().forEach((l) => l.classList.remove("ojo"));
   /** Cambia el orden en la página y deja que cada tira vaya desde donde estaba. */

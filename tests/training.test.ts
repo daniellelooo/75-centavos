@@ -83,7 +83,7 @@ describe("sesiones de los actos 3 a 6: errores típicos", () => {
     expect(play("t8b", 'let on = false;\nclass Terminal { constructor() {} encender() { on = true; } estado() { return on ? "encendida" : "apagada"; } }').feedback).toMatch(/this.encendida/);
   });
   it("t8c: sin super", () => {
-    expect(play("t8c", "class Ordenador { constructor(n, m) { this.nombre = n; this.memoria = m; } }\nclass Portatil extends Ordenador { constructor(d) { this.dueno = d; } ficha() { return ''; } }").feedback).toMatch(/super/);
+    expect(play("t8c", "class Computadora { constructor(n, m) { this.nombre = n; this.memoria = m; } }\nclass Portatil extends Computadora { constructor(d) { this.dueno = d; } ficha() { return ''; } }").feedback).toMatch(/super/);
   });
 });
 

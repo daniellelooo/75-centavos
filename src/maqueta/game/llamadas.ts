@@ -19,7 +19,7 @@ export const LLAMADAS: Record<string, string> = {
   t7a: 'const prompt = crearPrompt("sam");\nprompt("ls");\nprompt("who");',
   t7b: "const marca = crearMarcador(10);\nmarca();\nmarca();\nconst nueva = crearMarcador(0);\nnueva();",
   t7c: "const monedero = crearMonedero();\nmonedero.meter(5);\nmonedero.meter(2.5);\nmonedero.total();",
-  t8a: 'const vax = new Ordenador("VAX", 8);\nconst c64 = new Ordenador("C64", 64);',
+  t8a: 'const vax = new Computadora("VAX", 8);\nconst c64 = new Computadora("C64", 64);',
   t8b: "const mesa = new Terminal();\nmesa.estado();\nmesa.encender();\nmesa.estado();",
   t8c: 'const maleta = new Portatil("Sam");\nmaleta.ficha();',
 };

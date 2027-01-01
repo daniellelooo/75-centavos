@@ -63,11 +63,11 @@ export const RONDAS: Record<number, Ronda> = {
     pide: "type radares.txt",
     nota: { titulo: "Ensucia el aviso si esto da true:", codigo: ["peligroso() {", '  return this.de === "nadir";', "}"] },
     regla: (d) => d.de === "nadir",
-    datos: ([["radar", "NORTE 14"], ["nadir", "cuelga"], ["radar", "DELTA 09"], ["nadir", "coches abajo"], ["radar", "FARO 22"], ["radar", "MURO 31"], ["nadir", "por el patio"], ["radar", "ISLA 05"], ["nadir", "ya suben"], ["nadir", "sal de ahi"]] as [string, string][]).map(([de, texto]) => ({ de, texto })),
+    datos: ([["radar", "NORTE 14"], ["nadir", "cuelga"], ["radar", "DELTA 09"], ["nadir", "patrullas abajo"], ["radar", "FARO 22"], ["radar", "MURO 31"], ["nadir", "por el patio"], ["radar", "ISLA 05"], ["nadir", "ya suben"], ["nadir", "sal de ahi"]] as [string, string][]).map(([de, texto]) => ({ de, texto })),
     texto: (d) => [`${d.de}: `, `${d.texto}`], vel: 0.54,
     intro: [
       ruth("Ya está leyendo los radares. Pero alguien más le escribe."),
-      sam("nadir. Está en la calle, y ve los coches de policía.", "serio"),
+      sam("nadir. Está en la calle, y ve las patrullas.", "serio"),
       ruth("Si le llega un aviso, cuelga. Y la policía abrirá un cuarto vacío."),
       sam("Las llaves. Por última vez.", "serio"),
     ],
