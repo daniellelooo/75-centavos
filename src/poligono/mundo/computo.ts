@@ -14,10 +14,10 @@ export const COMPUTO: DefCuarto = {
   ],
   arma(o) {
     const L = LUZ, X = 4.6, Z = 3.4, H = 2.95; o.luz(L.amb, [0, 2, 0], 0.5, 99, { libre: true });
-    o.piso(-X, -Z, X, Z, { t: "baldosa", b: 0.34, c: "#c6d6cc" }); o.cielo(-X, -Z, X, Z, H, { t: "techo", e: 1.2, c: "#a9bdb4" });
+    o.piso(-X, -Z, X, Z + 2.8, { t: "baldosa", b: 0.34, c: "#c6d6cc" }); o.cielo(-X, -Z, X, Z, H, { t: "techo", e: 1.2, c: "#a9bdb4" });
     const arr = { t: "pared", c: "#d9dcc0", c2: "#c3c9ac", seg: 0.45 }, aba = { t: "bloque", c: "#3f8f8a", c2: "#235f60", seg: 0.45 }, filo = { c: "#e0b24a", seg: 1, s: false };
     const puerta: [number, number, number, number][] = [[1.9, 2.95, 0, 2.15]];
-    for (const [a, b, c, d, hue] of [[-X, -Z, X, -Z, []], [X, -Z, X, Z, puerta], [X, Z, -X, Z, []], [-X, Z, -X, -Z, []]] as [number, number, number, number, [number, number, number, number][]][]) { o.muro(a, b, c, d, 0, 1.12, aba, hue); o.muro(a, b, c, d, 1.12, 1.17, filo, hue); o.muro(a, b, c, d, 1.17, H, arr, hue); }
+    for (const [a, b, c, d, hue] of [[-X, -Z, X, -Z, []], [X, -Z, X, Z, puerta], [X, Z, -X, Z, []], [-X, Z + 2.8, -X, -Z, []]] as [number, number, number, number, [number, number, number, number][]][]) { o.muro(a, b, c, d, 0, 1.12, aba, hue); o.muro(a, b, c, d, 1.12, 1.17, filo, hue); o.muro(a, b, c, d, 1.17, H, arr, hue); }
     // columna y tubos
     o.tubo([-X + 0.22, 2.62, -Z], [-X + 0.22, 2.62, Z], 0.1, 8, { t: "metal", c: "#b5522f" }); o.tubo([-X + 0.48, 2.7, -Z], [-X + 0.48, 2.7, Z], 0.06, 7, { t: "metal", c: "#8fa39b" }); o.tubo([-X + 0.14, 0, 2.15], [-X + 0.14, 2.6, 2.15], 0.08, 7, { t: "metal", c: "#b5522f" }); for (const z of [-2.2, 0, 2.15]) o.caja(-X + 0.22, 2.5, z, 0.26, 0.24, 0.05, { c: "#7c8f88", s: false, seg: 1 }); o.caja(-0.6, 2.62, -2.72, 7.6, 0.05, 0.34, { t: "rejilla", c: "#8fa39b", e: 0.6 }); for (const x of [-3.6, -1.6, 0.4, 2.4]) o.caja(x, 2.67, -2.72, 0.03, 0.3, 0.03, { c: "#5d6b66", s: false }); for (let i = 0; i < 4; i++) o.tubo([-4.2, 2.69 + (i % 2) * 0.02, -2.84 + i * 0.07], [3.1, 2.69 + (i % 2) * 0.02, -2.84 + i * 0.07], 0.018, 4, { c: ["#1f2a30", "#c4281f", "#e0b24a", "#2f7f86"][i] });
     // computador grande

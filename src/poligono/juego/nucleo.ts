@@ -1,6 +1,6 @@
 // El corazón: un cuadro tras otro, la gente, el cuarto de ahora, la cámara, el jugador que camina y lo que puede tocar.
 import * as THREE from "three";
-import { son } from "../audio";
+import { citofono as porCitofono, son } from "../audio";
 import type { Gesto } from "../motor/caras";
 import { G, angulo, entre, suave, type V3 } from "../motor/base";
 import { Consola, type Vista, type Zona } from "../motor/consola";
@@ -23,14 +23,14 @@ export class Juego {
   readonly yo = this.gente.camilo; private salas = new Map<string, Cuarto>(); private cola: [Cuarto, Generator<void>][] = []; sala!: Cuarto; modo: "libre" | "escena" | "taller" | "fuera" = "fuera";
   toma: Toma | null = null; private ult: Toma | null = null; lugares: Record<string, Lugar> = {}; defs: Record<string, DefCuarto> = {};
   /** ventana del taller */ zona: (() => Zona) | null = null; tomaT: Toma | null = null;
-  /** citófono: quién habla desde otro cuarto */ remoto: Record<string, { sala: string; toma: Toma }> = {}; private pip: { c: Cuarto; toma: Toma; el: HTMLElement } | null = null;
+  /** citófono: quién habla desde otro cuarto */ remoto: Record<string, { sala: string; toma: Toma }> = {}; private pip: { c: Cuarto; q: Persona; el: HTMLElement } | null = null;
   /** otra escena entera, como la puerta que se abre */ otra: Vista | null = null; /** algo que se mira de cerca, en su propio recuadro */ lamina: (() => Vista | null) | null = null;
   private tiempos: { t: number; ok: () => void }[] = []; private pasos: { t: number; d: number; f: (k: number) => void; ok: () => void }[] = []; readonly cada = new Set<(dt: number, t: number) => void>(); private esperas: { f: () => boolean; ok: () => void }[] = [];
   private tec = new Set<string>(); private base = 0; private baseDe = ""; private bot = new Map<string, { b: HTMLButtonElement; p: Punto }>(); cerca: Punto | null = null; private yendo = 0;
   meta = ""; /** lo que toca hacer ahora, según vaya la cosa */ metaDe: (() => string) | null = null; minutos = 17 * 60 + 55; limiteMin = 17 * 60 + 58; private reloj = 0; banderas: Set<string>; pistas: string[]; alPista: (id: string) => void = () => {}; ant = performance.now(); cuadros = 0; temblor = 0;
   constructor(lienzo: HTMLCanvasElement, readonly st: StoryState) {
     this.c = new Consola(lienzo); const x = st.data.extra ?? {}; this.banderas = new Set(JSON.parse(x.ban ?? "[]") as string[]); this.pistas = JSON.parse(x.pis ?? "[]") as string[]; window.addEventListener("resize", () => this.c.mide());
-    this.yo.alPisar = () => son("paso", this.yo.vel > 2.2 ? 0.9 : 0.6); this.entradas(lienzo); requestAnimationFrame(this.bucle);
+    this.yo.alPisar = () => son(/oficinas|cabina/.test(this.sala?.d.id ?? "") ? "paso2" : "paso", this.yo.vel > 2.2 ? 1 : 0.7); this.entradas(lienzo); requestAnimationFrame(this.bucle);
   }
   // ---- memoria
   get ex(): Record<string, string> { return (this.st.data.extra ??= {}); }
@@ -68,11 +68,11 @@ export class Juego {
   /** Busca desde dónde se ve bien una cara: sin muebles ni gente delante y sin saltarse el eje entre los dos que hablan. */
   primerPlano(q: Persona, con?: Persona | null, o: { f?: number; d?: number } = {}): Toma {
     const c = q.cabeza(), dir = con && con !== q ? Math.atan2(con.pos.x - q.pos.x, con.pos.z - q.pos.z) : q.rumbo, giro = entre(angulo(dir - q.rumbo), -0.8, 0.8), base = q.rumbo + giro * 0.75, eje = con ? [con.pos.z - q.pos.z, -(con.pos.x - q.pos.x)] : [0, 0], sg = con && q.ficha.id > con.ficha.id ? -1 : 1, otros = this.sala.gente.filter((p) => p !== q);
-    let mejor: Toma | null = null, nota = -1e9; for (const d of [1.12, 1.32, 1.55, 1.9]) for (const a of [-0.95, -0.7, -0.48, -0.3, 0.3, 0.48, 0.7, 0.95]) for (const y of [0.03, 0.2, -0.1]) {
-      const D = d * (o.d ?? 1), p: V3 = [c.x + Math.sin(base + a) * D, Math.max(0.3, c.y + y), c.z + Math.cos(base + a) * D]; let n = -Math.abs(Math.abs(a) - 0.5) * 1.1 - Math.abs(d - 1.2) * 1.1 - Math.abs(y - 0.03) * 1.6;
+    let mejor: Toma | null = null, nota = -1e9; for (const d of [1.24, 1.42, 1.66, 2.0]) for (const a of [-0.95, -0.7, -0.5, -0.34, -0.2, 0.2, 0.34, 0.5, 0.7, 0.95]) for (const y of [0.03, 0.2, -0.1]) {
+      const D = d * (o.d ?? 1), p: V3 = [c.x + Math.sin(base + a) * D, Math.max(0.3, c.y + y), c.z + Math.cos(base + a) * D]; let n = -Math.abs(Math.abs(a) - 0.36) * 1.1 - Math.abs(d - 1.42) * 1.1 - Math.abs(y - 0.03) * 1.6;
       if (!despejado(p, [c.x, c.y, c.z], this.sala.h)) n -= 9; if (!despejado(p, [c.x, c.y - 0.3, c.z], this.sala.h)) n -= 2.5;
       for (const r of otros) { const ax = c.x - p[0], az = c.z - p[2], L = Math.hypot(ax, az), t = ((r.pos.x - p[0]) * ax + (r.pos.z - p[2]) * az) / (L * L), dx = r.pos.x - (p[0] + ax * t), dz = r.pos.z - (p[2] + az * t); if (t > -0.25 && t < 0.92) n -= Math.max(0, 0.52 - Math.hypot(dx, dz)) * 14; }
-      if (con) n += Math.sign((p[0] - c.x) * eje[0] + (p[2] - c.z) * eje[1]) * sg * this.lado * 0.5; if (n > nota) { nota = n; mejor = { p, a: [c.x, c.y - 0.085 * D, c.z], f: o.f ?? 31 }; }
+      if (con) n += Math.sign((p[0] - c.x) * eje[0] + (p[2] - c.z) * eje[1]) * sg * this.lado * 0.5; if (n > nota) { nota = n; mejor = { p, a: [c.x, c.y - 0.085 * D, c.z], f: o.f ?? 36 }; }
     } return mejor!;
   }
   lado = 1;
@@ -88,16 +88,16 @@ export class Juego {
     const aqui = (q: string) => this.gente[q as "camilo"] && this.sala.gente.includes(this.gente[q as "camilo"]) ? this.gente[q as "camilo"] : null; const hablan = [...new Set(ls.map((l) => l[0]))].map(aqui).filter((p): p is Persona => !!p);
     for (let i = 0; i < ls.length; i++) {
       const [q, t, g, x] = ls[i], P = aqui(q), rem = !P && this.remoto[q] && this.gente[q as "camilo"] ? this.gente[q as "camilo"] : null, otro = (x?.a ? aqui(x.a) : null) ?? (o.con ? aqui(o.con) : null) ?? hablan.find((p) => p !== P && p.ficha.id !== "camilo" && q === "camilo") ?? hablan.find((p) => p !== P) ?? (P === this.yo ? null : this.yo);
-      for (const p of Object.values(this.gente)) { p.hablando = false; p.claro = p === P || p === rem ? 0.74 : 0.5; }
+      let oye = false; for (const p of Object.values(this.gente)) { p.hablando = false; p.claro = p === P || p === rem ? 0.74 : 0.5; }
       if (P) { if (g !== undefined) P.gesto = g || "normal"; if (x?.pose) P.ponPose(x.pose); const op = otro && otro !== P ? otro : null; if (op) { P.mira(op.cabeza()); op.mira(P.cabeza()); if (Math.abs(angulo(Math.atan2(op.pos.x - P.pos.x, op.pos.z - P.pos.z) - P.rumbo)) > 1.1 && !/sentado|duerme|teclea/.test(P.pose)) P.rumbo = Math.atan2(op.pos.x - P.pos.x, op.pos.z - P.pos.z); } const cam = x?.cam; if (cam && typeof cam === "object") this.corta(cam); else if (cam === "amplia") this.corta(null); else if (cam === "dos" && op) this.corta(this.planoDos(P, op)); else if (cam !== "igual" && (previo !== q || !this.toma)) this.corta(this.primerPlano(P, op)); }
-      else if (rem) { if (g !== undefined) rem.gesto = g || "normal"; if (x?.pose) rem.ponPose(x.pose); if (!this.toma && x?.cam !== "amplia") this.corta(this.primerPlano(this.yo, null)); }
+      else if (rem) { if (g !== undefined) rem.gesto = g || "normal"; if (x?.pose) rem.ponPose(x.pose); const cam = x?.cam; if (cam && typeof cam === "object") this.corta(cam); else if (cam === "amplia") this.corta(null); else if (cam !== "igual" && (previo !== "oye" || !this.toma)) { this.corta(this.primerPlano(this.yo, null)); oye = true; } }
       else if (x?.cam && typeof x.cam === "object") this.corta(x.cam); else if (x?.cam === "amplia") this.corta(null);
-      this.citofono(rem ? q : null); const quien = x?.quien ?? q; await this.ui.linea(quien, t, { alHablar: (si) => { const p = P ?? rem; if (p) p.hablando = si; } }); previo = P ? q : previo;
+      this.citofono(rem ? q : null); const quien = x?.quien ?? q; await this.ui.linea(quien, t, { alHablar: (si) => { const p = P ?? rem; if (p) p.hablando = si; } }); previo = P ? q : oye ? "oye" : "";
     }
     this.citofono(null); for (const p of Object.values(this.gente)) { p.hablando = false; p.claro = 0.44; p.mira(null); } if (!o.deja) { this.toma = null; if (antes === "libre") { this.modo = "libre"; this.ui.verHud(true); } } else this.modo = antes === "libre" ? "escena" : antes;
   }
   citofono(q: string | null) {
-    if (!q) { this.pip?.el.remove(); this.pip = null; return; } const r = this.remoto[q]; if (!r || this.pip?.el.dataset.q === q) return; this.pip?.el.remove(); const c = this.trae(r.sala), P = this.gente[q as "camilo"]; if (!c.gente.includes(P)) c.entra(P); const el = h("div", "cito ven"); el.dataset.q = q; const alto = innerHeight, w = Math.round(Math.min(360, innerWidth * 0.26)), hh = Math.round(w * 0.78); el.style.cssText = `left:${Math.round((innerWidth - Math.min(1000, innerWidth - 60)) / 2)}px;top:${alto - 26 - 150 - hh - 34}px;width:${w}px;height:${hh}px`; el.append(h("div", "rotulo", "Citófono")); this.ui.capa.append(el); son("cito"); this.pip = { c, toma: r.toma, el };
+    porCitofono(!!q); if (!q) { this.pip?.el.remove(); this.pip = null; return; } const r = this.remoto[q]; if (!r || this.pip?.el.dataset.q === q) return; this.pip?.el.remove(); const c = this.trae(r.sala), P = this.gente[q as "camilo"]; if (!c.gente.includes(P)) c.entra(P); const el = h("div", "cito ven"); el.dataset.q = q; const alto = innerHeight, w = Math.round(Math.min(360, innerWidth * 0.26)), hh = Math.round(w * 0.78); el.style.cssText = `left:${Math.round((innerWidth - Math.min(1000, innerWidth - 60)) / 2)}px;top:${alto - 26 - 150 - hh - 34}px;width:${w}px;height:${hh}px`; el.append(h("div", "rotulo", "Citófono")); this.ui.capa.append(el); son("cito"); this.pip = { c, q: P, el };
   }
   /** Encierra una escena: sin letreros y sin que el jugador se mueva. */
   async escena(f: () => Promise<unknown>) { const a = this.modo; this.modo = "escena"; this.ui.verHud(false); this.para(); try { await f(); } finally { this.toma = null; for (const p of Object.values(this.gente)) p.mira(null); this.modo = a === "fuera" ? "libre" : a; if (this.modo === "libre") this.ui.verHud(true); this.puntosYa(); } }
@@ -129,8 +129,12 @@ export class Juego {
   puntosYa() { if (!this.sala || !this.lugares[this.sala.d.id]) return; const L = this.lugar.puntos(this), ids = new Set(L.map((p) => p.id)); for (const [id, o] of this.bot) if (!ids.has(id)) { o.b.remove(); this.bot.delete(id); } for (const p of L) { const v = this.bot.get(p.id); if (v) { v.p = p; continue; } const b = h("button", "pt"); b.type = "button"; b.append(h("span"), h("i")); b.addEventListener("click", () => { const q = this.bot.get(p.id); if (q) void this.usa(q.p); }); this.ui.pts.append(b); this.bot.set(p.id, { b, p }); } }
   private ponPuntos() {
     if (this.modo !== "libre") { this.cerca = null; return; } const y = this.yo.pos; let m: Punto | null = null, md = 1.45; const L = [...this.bot.values()].map(({ b, p }) => { const si = p.si?.() ?? true, [x, z] = p.pisa ?? [p.p[0], p.p[2]], d = Math.hypot(x - y.x, z - y.z), meta = p.meta?.() ?? false; if (si && d < (p.r ?? md) && d < md) { md = d; m = p; } return { b, p, si, d, meta }; }); this.cerca = m;
-    for (const { b, p, si, d, meta } of L) { const q = si && (d < 3.6 || meta) ? this.c.aPagina(V(p.p), this.cam) : null, ve = !!q && q.ve; b.classList.toggle("oculto", !ve); if (!ve) continue; b.classList.toggle("meta", meta); const c = p === m; b.classList.toggle("cerca", c); const s = b.firstElementChild as HTMLElement, tx = (c ? "<em>E</em>" : "") + p.n; if (s.innerHTML !== tx) s.innerHTML = tx; b.style.transform = `translate(${Math.round(entre(q!.x, 60, innerWidth - 60))}px,${Math.round(Math.max(96, q!.y))}px) translate(-50%,-100%)`; }
+    for (const { b, p, si, d, meta } of L) { const q = si && (d < 3.6 || meta) ? this.c.aPagina(V(p.p), this.cam) : null, ve = !!q && q.ve; b.classList.toggle("oculto", !ve); if (!ve) continue; b.classList.toggle("meta", meta); const c = p === m; b.classList.toggle("cerca", c); const s = b.firstElementChild as HTMLElement, tx = (c ? "<em>E</em>" : "") + p.n; if (s.innerHTML !== tx) s.innerHTML = tx; const mw = 30 + (c ? s.offsetWidth / 2 : 0); b.style.transform = `translate(${Math.round(entre(q!.x, mw, innerWidth - mw))}px,${Math.round(Math.max(96, q!.y))}px) translate(-50%,-100%)`; }
   }
+  /** La cámara del citófono: la cara de frente, un poco desde arriba. */
+  private deCerca(p: Persona): Toma { const c = p.cabeza(), r = p.raiz.rotation.y + 0.16; return { p: [c.x + Math.sin(r) * 1.3, c.y + 0.16, c.z + Math.cos(r) * 1.3], a: [c.x, c.y - 0.05, c.z], f: 40 }; }
+  /** Alguien parado entre la cámara y lo que se quiere mostrar. */
+  private tapa(p: Persona, T: Toma) { const ax = T.a[0] - T.p[0], az = T.a[2] - T.p[2], L = Math.hypot(ax, az) || 0.001, bx = p.pos.x - T.p[0], bz = p.pos.z - T.p[2], s = (bx * ax + bz * az) / (L * L), d = Math.hypot(bx - ax * s, bz - az * s); return Math.hypot(p.pos.x - T.a[0], p.pos.z - T.a[2]) > 0.45 && (Math.hypot(bx, bz) < 0.52 || (s > 0 && s < 0.62 && d < 0.34)); }
   // ---- el cuadro
   private bucle = () => {
     requestAnimationFrame(this.bucle); const ya = performance.now(), cr = Math.min(0.05, (ya - this.ant) / 1000), dt = cr * Math.min(4, PRISA.k), t = (G.uT.value += cr); this.ant = ya; this.cuadros++;
@@ -140,12 +144,12 @@ export class Juego {
     if (this.modo === "libre" && this.minutos < this.limiteMin) { const a = Math.floor(this.minutos); this.minutos = Math.min(this.limiteMin, this.minutos + dt / 11); if (Math.floor(this.minutos) !== a) this.relojes(); }
     const S = new Set<Cuarto>([this.sala]); if (this.pip) S.add(this.pip.c); for (const s of S) { s.toca(dt, t); this.lugares[s.d.id]?.toca?.(this, s, dt, t); for (const p of s.gente) { p.paso2(dt, t); s.alumbra(p, dt); } }
     if (this.modo === "libre") for (const x of [...this.esperas]) if (x.f()) { this.esperas.splice(this.esperas.indexOf(x), 1); x.ok(); }
-    const k = this.sala.camara(this.yo.pos.x, this.yo.pos.z), T = this.toma ?? { p: k.p, a: k.a, f: k.f }; this.ult = T; this.pon(this.cam, T);
+    const k = this.sala.camara(this.yo.pos.x, this.yo.pos.z), T = this.toma ?? { p: k.p, a: k.a, f: k.f }; this.ult = T; this.pon(this.cam, T); for (const p of this.sala.gente) p.raiz.visible = !(this.toma && this.tapa(p, T));
     const vis: Vista[] = [], vista = (c: Cuarto, cam: THREE.PerspectiveCamera, z: Zona | null = null): Vista => ({ esc: c.esc, cam, zona: z, espejo: c.d.reflejo ? c.raiz : null, antes: () => { c.activa(t); this.linterna(c === this.sala); } });
-    if (this.otra) vis.push(this.otra); else if (this.zona && this.tomaT) { this.pon(this.camT, this.tomaT); vis.push(vista(this.sala, this.camT, this.zona())); } else { vis.push(vista(this.sala, this.cam)); if (this.pip) { const b = this.pip.el.getBoundingClientRect(); this.pon(this.camP, this.pip.toma); vis.push(vista(this.pip.c, this.camP, { x: b.left + 5, y: b.top + 5, w: b.width - 10, h: b.height - 10 })); } }
+    if (this.otra) vis.push(this.otra); else if (this.zona && this.tomaT) { this.pon(this.camT, this.tomaT); vis.push(vista(this.sala, this.camT, this.zona())); } else { vis.push(vista(this.sala, this.cam)); if (this.pip) { const b = this.pip.el.getBoundingClientRect(); this.pon(this.camP, this.deCerca(this.pip.q)); vis.push(vista(this.pip.c, this.camP, { x: b.left + 5, y: b.top + 5, w: b.width - 10, h: b.height - 10 })); } }
     const la = this.lamina?.(); if (la) vis.push(la); this.c.pinta(vis); this.ponPuntos(); this.reloj += cr; if (this.reloj > 0.12) { this.reloj = 0; this.ui.pinta(this.horaTxt, this.lugar?.piso ?? "", this.metaDe?.() ?? this.meta); }
   };
   /** La linterna sale del pecho de Camilo y alumbra hacia donde camina. */
   luzMano = 0; private lin = new THREE.Vector3(); private ld = new THREE.Vector3(0, 0, 1);
-  private linterna(si: boolean) { const y = this.yo; if (!si || this.luzMano <= 0) { G.uLintC.value.set(0, 0, 0); return; } const r = y.raiz.rotation.y; this.lin.set(y.pos.x + Math.sin(r) * 0.3, y.pos.y + 1.05, y.pos.z + Math.cos(r) * 0.3); G.uLintP.value.copy(this.lin); this.ld.lerp(new THREE.Vector3(Math.sin(r), -0.2, Math.cos(r)).normalize(), 0.3).normalize(); G.uLintD.value.copy(this.ld); G.uLintC.value.set(1.5, 1.36, 1.05).multiplyScalar(this.luzMano); }
+  private linterna(si: boolean) { const y = this.yo; if (!si || this.luzMano <= 0) { G.uLintC.value.set(0, 0, 0); return; } const r = y.raiz.rotation.y; this.lin.set(y.pos.x + Math.sin(r) * 0.3, y.pos.y + 1.05, y.pos.z + Math.cos(r) * 0.3); G.uLintP.value.copy(this.lin); this.ld.lerp(new THREE.Vector3(Math.sin(r), -0.2, Math.cos(r)).normalize(), 0.3).normalize(); G.uLintD.value.copy(this.ld); G.uLintC.value.set(1.5, 1.36, 1.05).multiplyScalar(this.luzMano * (this.toma ? 0.7 : 1)); }
 }

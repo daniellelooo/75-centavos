@@ -10,7 +10,7 @@ import { basicSetup } from "codemirror";
 import { relato } from "../../maqueta/ui/relato";
 import { grabar, type Grabacion } from "../../shared/pasos";
 import type { StoryMission } from "../../stories/types";
-import { son } from "../audio";
+import { concentra, son } from "../audio";
 import { corrige, corrigeReto, type Veredicto } from "../codigo/corrige";
 import { sugerencias } from "../codigo/palabras";
 import type { Reto } from "../codigo/retos";
@@ -50,11 +50,11 @@ export class Taller {
   abre(e: Encargo): Promise<boolean> {
     const j = this.j; this.e = e; this.fallos = 0; this.ultimo = null; const d = j.st.data.drafts[this.clave], ya = e.repaso && e.m ? e.m.hints[e.m.hints.length - 1] : ""; this.hoja = e.m && !(j.st.data.attempts[this.clave] ?? 0) ? "leccion" : "encargo"; this.rot.textContent = e.rotulo; this.arch.textContent = `${e.m ? e.m.id.toUpperCase().replace("MN", "RUTINA") : e.reto!.id.toUpperCase()}.JS`;
     this.vista.dispatch({ effects: this.idioma.reconfigure([javascript(), javascriptLanguage.data.of({ autocomplete: sugerencias(e.n ?? 12) })]) }); this.pon(d || ya || this.ej.starter); this.vacio(); this.pinta(); this.el.classList.remove("oculto"); this.el.style.setProperty("--letra", String(AJUSTES.letra)); this.listo(true);
-    j.modo = "taller"; j.ui.verHud(false); j.tomaT = e.toma; j.zona = () => { const r = this.mira.getBoundingClientRect(); return { x: r.left + 4, y: r.top + 4, w: r.width - 8, h: r.height - 8 }; }; son("abre");
+    j.modo = "taller"; concentra(true); j.ui.verHud(false); j.tomaT = e.toma; j.zona = () => { const r = this.mira.getBoundingClientRect(); return { x: r.left + 4, y: r.top + 4, w: r.width - 8, h: r.height - 8 }; }; son("abre");
     this.quita = teclas((k) => { if (document.querySelector(".velo")) return false; if (k.key === "Escape") { if (document.querySelector(".cm-tooltip-autocomplete")) return false; if (!this.ocupado) this.cierra(false); return true; } if (k.key === "Enter" && (k.metaKey || k.ctrlKey) && !this.vista.hasFocus) { void this.corre(); return true; } return false; });
     setTimeout(() => { this.vista.requestMeasure(); this.vista.focus(); }, 60); return new Promise((ok) => { this.fin = ok; });
   }
-  cierra(si: boolean) { clearInterval(this.auto); this.quita?.(); this.quita = null; this.el.classList.add("oculto"); this.j.zona = null; this.j.tomaT = null; this.j.modo = "escena"; this.j.guarda(); (document.activeElement as HTMLElement | null)?.blur(); son(si ? "cierra" : "atras"); const f = this.fin; this.fin = null; f?.(si); }
+  cierra(si: boolean) { concentra(false); clearInterval(this.auto); this.quita?.(); this.quita = null; this.el.classList.add("oculto"); this.j.zona = null; this.j.tomaT = null; this.j.modo = "escena"; this.j.guarda(); (document.activeElement as HTMLElement | null)?.blur(); son(si ? "cierra" : "atras"); const f = this.fin; this.fin = null; f?.(si); }
   private reinicia() { this.pon(this.ej.starter); this.vacio(); this.vista.focus(); }
   private listo(si: boolean) { this.ocupado = !si; this.bCorre.disabled = this.bPaso.disabled = !si; this.bCorre.textContent = si ? "Ejecutar" : "Ejecutando"; }
   private mete(x: string) { const v = this.vista, { from, to } = v.state.selection.main, par = PAREJAS[x], sel = v.state.sliceDoc(from, to), ins = par ? x.slice(0, -1) + sel + x.slice(-1) : x; son("tecla"); v.dispatch({ changes: { from, to, insert: ins }, selection: { anchor: from + ins.length - (par && !sel ? 1 : 0) }, userEvent: "input" }); v.focus(); }

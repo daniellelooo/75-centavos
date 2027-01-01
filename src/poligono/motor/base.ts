@@ -26,7 +26,7 @@ uniform vec2 uRes; uniform float uSalto; uniform float uEspejo;
 vec4 salta(vec4 p) { if (p.w > .05) { vec2 g = uRes * uSalto * .5; p.xy = floor(p.xy / p.w * g + .5) / g * p.w; } return p; }`;
 export const LINTERNA = /* glsl */`
 uniform vec3 uLintP; uniform vec3 uLintD; uniform vec3 uLintC;
-vec3 linterna(vec3 p, vec3 n) { vec3 d = p - uLintP; float q = length(d); d /= max(q, .001); float c = smoothstep(.86, .975, dot(d, uLintD)); return uLintC * c * (max(0., dot(n, -d)) * .75 + .25) * smoothstep(.1, .5, q) / (1. + q * q * .07); }`;
+vec3 linterna(vec3 p, vec3 n) { vec3 d = p - uLintP; float q = length(d); d /= max(q, .001); float c = smoothstep(.86, .975, dot(d, uLintD)); return uLintC * c * (max(0., dot(n, -d)) * .75 + .25) * (.08 + .92 * smoothstep(.35, 2., q)) / (1. + q * q * .06); }`;
 export const NIEBLA = /* glsl */`
 uniform vec3 uNiebla; uniform vec3 uNieblaD;
 vec3 hombro(vec3 c) { return c / (1. + .2 * c * c); }

@@ -1,11 +1,11 @@
 // El menú de la consola: libreta, objetos, mapa, tarjeta de memoria y opciones.
-import { son, volumen } from "../audio";
+import { concentra, son, volumen } from "../audio";
 import { PISTAS } from "../historia/pistas";
 import { OBJETOS, Visor } from "../mundo/objetos";
 import { AJUSTES, boton, guardaAjustes, h, limpio, rico } from "../ui/ui";
 import { MS, type Partida } from "./partida";
 
-export const aplica = () => { const r = document.documentElement.style; r.setProperty("--texto", String(AJUSTES.texto > 1.3 ? 1 : 1)); r.setProperty("--letra", String(AJUSTES.letra)); document.body.classList.toggle("tubo", AJUSTES.lineas); volumen(AJUSTES.volumen, AJUSTES.musica); };
+export const aplica = () => { document.documentElement.style.setProperty("--letra", String(AJUSTES.letra)); document.body.classList.toggle("tubo", AJUSTES.lineas); volumen(AJUSTES.volumen, AJUSTES.musica); };
 export function opciones(E: HTMLElement) {
   const fila = (t: string, n: HTMLElement) => { const f = h("div", "fila"); f.append(h("span", "", t), n); E.append(f); }, rango = (v: number, t: string, fn: (v: number) => void) => { const i = h("input"); i.type = "range"; i.min = "0"; i.max = "1"; i.step = "0.05"; i.value = String(v); i.setAttribute("aria-label", t); i.addEventListener("input", () => { fn(+i.value); aplica(); guardaAjustes(); }); i.addEventListener("change", () => son("cursor")); return i; };
   const seg = <V,>(ops: [V, string][], v: V, fn: (v: V) => void) => { const s = h("div", "seg"); for (const [k, n] of ops) { const b = boton(n, "", () => { fn(k); for (const x of s.children) x.setAttribute("aria-pressed", String(x === b)); aplica(); guardaAjustes(); }); b.setAttribute("aria-pressed", String(k === v)); s.append(b); } return s; };
@@ -16,8 +16,8 @@ export function opciones(E: HTMLElement) {
 const PISOS: [string, string, string][] = [["azotea", "Azotea", "Antena y letrero"], ["piso4", "4", "Pensiones y guardería"], ["", "3", "Muebles viejos. Cerrado desde 1996"], ["oficinas", "2", "Oficinas y fachada"], ["hall", "1", "Hall principal"], ["pasillo", "S", "Cómputo, pasillo y archivo"], ["boveda", "S2", "Bóveda"]];
 const PISO_DE: Record<string, string> = { computo: "pasillo", archivo: "pasillo", cabina: "" };
 export function menu(j: Partida, hoja = "libreta") {
-  if (j.modo !== "libre" && hoja !== "libreta") return; if (document.querySelector(".menu")) return; son("menu"); const antes = j.modo; if (antes === "libre") j.modo = "fuera"; j.ui.libretaNueva(false);
-  const P = j.ui.panel("menu", () => { j.lamina = null; if (antes === "libre") j.libre(); }), L = h("div", "lado ven alta"), H = h("div", "hoja ven alta"); P.el.classList.remove("panel"); P.el.append(L, H); H.style.position = L.style.position = "relative";
+  if (j.modo !== "libre" && hoja !== "libreta") return; if (document.querySelector(".menu")) return; son("menu"); const antes = j.modo; if (antes === "libre") { j.modo = "fuera"; concentra(true); } j.ui.libretaNueva(false);
+  const P = j.ui.panel("menu", () => { j.lamina = null; if (antes === "libre") { concentra(false); j.libre(); } }), L = h("div", "lado ven alta"), H = h("div", "hoja ven alta"); P.el.classList.remove("panel"); P.el.append(L, H); H.style.position = L.style.position = "relative";
   const T: [string, string][] = [["libreta", "Libreta"], ["objetos", "Objetos"], ["mapa", "Mapa"], ["tarjeta", "Tarjeta de memoria"], ["opciones", "Opciones"], ["controles", "Controles"]];
   const pon = (k: string) => {
     for (const b of L.querySelectorAll("button")) b.setAttribute("aria-current", String((b as HTMLElement).dataset.k === k)); H.replaceChildren(h("h2", "", T.find((t) => t[0] === k)![1])); H.scrollTop = 0; j.lamina = null;

@@ -32,7 +32,7 @@ export class Ui {
     this.bLib = boton("<i>L</i> Libreta", "", () => this.alMenu("libreta")); const m = boton("<i>Esc</i> Menú", "", () => this.alMenu()); this.hud2.append(this.bLib, m); this.capa.append(this.pts, this.hud, this.hud2); this.verHud(false);
   }
   verHud(si: boolean) { this.hud.classList.toggle("oculto", !si); this.hud2.classList.toggle("oculto", !si); this.pts.classList.toggle("oculto", !si); }
-  pinta(hora: string, piso: string, meta: string) { if (this.hora.textContent !== hora) this.hora.textContent = hora; if (this.piso.textContent !== piso) this.piso.textContent = piso; if (this.meta.dataset.t !== meta) { this.meta.dataset.t = meta; this.meta.innerHTML = rico(meta); this.meta.classList.toggle("oculto", !meta); } }
+  pinta(hora: string, piso: string, meta: string) { if (this.hora.textContent !== hora) this.hora.textContent = hora; if (this.piso.textContent !== piso) this.piso.textContent = piso; if (this.meta.dataset.t !== meta) { this.meta.dataset.t = meta; this.meta.innerHTML = `<span>${rico(meta)}</span>`; this.meta.classList.toggle("oculto", !meta); } }
   libretaNueva(si: boolean) { this.bLib.classList.toggle("nuevo", si); }
 
   /** Una línea hablada. Se escribe letra por letra; con Espacio se completa y con otro Espacio se pasa. */

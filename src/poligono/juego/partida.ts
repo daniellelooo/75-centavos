@@ -51,7 +51,7 @@ export class Partida extends Juego {
   }
   // ---- papeles y pistas
   override apunta(id: string) { const nueva = !this.pistas.includes(id); super.apunta(id); if (nueva) { son("apunta"); this.ui.libretaNueva(true); this.ui.aviso(`Apuntado en la libreta: **${PISTAS[id]?.t ?? id}**`, 3.4); } }
-  async lee(html: string, clase = "banda", pista?: string) { await this.ui.doc(html, clase); if (pista) this.apunta(pista); }
+  async lee(html: string, clase = "banda", pista?: string, bot?: string) { await this.ui.doc(html, clase, bot); if (pista) this.apunta(pista); }
   /** Pensamiento de Camilo sin cortar la cámara. */
   piensa(t: string, g: Gesto = "normal") { return this.di([["camilo", t, g, { cam: "amplia" }]]); }
   genaro(...t: string[]) { return this.di(t.map((x): Linea => ["genaro", x, undefined, { cam: "igual" }])); }
