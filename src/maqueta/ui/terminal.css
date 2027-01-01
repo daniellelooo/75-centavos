@@ -75,10 +75,11 @@
 /* tiras de papel de la impresora, puestas encima del cristal */
 .tiras { flex: none; align-self: flex-start; min-width: min(100%, 30em); margin: 0; padding: .2em 0; list-style: none; position: relative; }
 .tiras li { position: relative; margin-bottom: .2em; rotate: var(--g); transition: rotate .2s, scale .15s; filter: drop-shadow(0 .14em .12em rgba(0, 0, 0, .6)); }
-.cristal .tiras button { display: block; width: 100%; padding: .3em 1.5em .36em 1.5em; font-size: calc(var(--f) * 1.04); line-height: 1.3; font-weight: 600; text-align: left; white-space: pre; color: #2b2230; cursor: grab; touch-action: none; border-radius: 0; background: radial-gradient(circle at .62em 50%, #1a0c03 .19em, transparent .22em), radial-gradient(circle at calc(100% - .62em) 50%, #1a0c03 .19em, transparent .22em), linear-gradient(#f6eed9, #ece0c1);
+.cristal .tiras button { display: block; width: 100%; padding: .3em 1.5em .36em 1.5em; font-size: calc(var(--f) * 1.04); line-height: 1.3; font-weight: 600; text-align: left; white-space: pre; color: #2b2230; cursor: grab; touch-action: none; border-radius: 0; 
   clip-path: polygon(0 0, 14% 4%, 31% 0, 52% 5%, 74% 1%, 90% 5%, 100% 0, 100% 100%, 88% 96%, 69% 100%, 47% 95%, 26% 100%, 11% 95%, 0 100%); }
-.cristal .tiras li:nth-child(even) button { background: radial-gradient(circle at .62em 50%, #1a0c03 .19em, transparent .22em), radial-gradient(circle at calc(100% - .62em) 50%, #1a0c03 .19em, transparent .22em), linear-gradient(#dcebd2, #cfe0c4); }
-.cristal .tiras button:hover:not(:disabled) { filter: brightness(1.06); } .cristal .tiras button:focus-visible { outline: none; } .tiras li:has(button:focus-visible)::before { content: ""; position: absolute; inset: 0 auto 0 -.75em; width: .32em; background: #ffb52e; }
+.cristal .tiras button, .cristal .tiras button:hover:not(:disabled) { background: radial-gradient(circle at .62em 50%, #1a0c03 .19em, transparent .22em), radial-gradient(circle at calc(100% - .62em) 50%, #1a0c03 .19em, transparent .22em), linear-gradient(var(--claro, #f6eed9), var(--sombra, #ece0c1)); }
+.tiras li:nth-child(even) { --claro: #dcebd2; --sombra: #cfe0c4; } .tiras:not(.grapadas) li:hover:not(.cogida) { --claro: #fffbee; --sombra: #f8efd6; }
+.cristal .tiras button:focus-visible { outline: none; } .tiras li:has(button:focus-visible)::before { content: ""; position: absolute; inset: 0 auto 0 -.75em; width: .32em; background: #ffb52e; }
 .tiras .cogida { z-index: 3; rotate: 0deg; scale: 1.035; filter: drop-shadow(0 .5em .4em rgba(0, 0, 0, .65)); } .cristal .tiras .cogida button { cursor: grabbing; }
 .cristal .tiras .ojo button { color: #a8231a; } .tiras .ojo::after { content: ""; position: absolute; left: 1.2em; right: 1.2em; bottom: .14em; height: .16em; background: #c22c1f; }
 .tiras.grapadas li { rotate: 0deg; margin-bottom: -.06em; transition: rotate .3s, margin .3s; } .cristal .tiras.grapadas button { cursor: default; }

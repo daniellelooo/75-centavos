@@ -80,7 +80,7 @@ for (;;) {
   }
   if (s.elige) { await pausa(560); await foto(`${s.fase}-elige`); await p.keyboard.press(String(1 + Math.floor(Math.random() * s.elige))); await pausa(900); continue; }
   if (s.tarjeta) { await p.keyboard.press("Space"); await pausa(90); continue; }
-  if (/Sella|Queda/.test(s.guia)) { await p.keyboard.press("ArrowRight"); await pausa(160); await p.keyboard.press("Space"); await pausa(900); await foto("cebo"); continue; }
+  if (/Sella|Queda/.test(s.guia)) { for (let k = 0; k < 3; k++) { await p.keyboard.press(["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"][Math.floor(Math.random() * 4)]); await pausa(120); } await p.keyboard.press("Space"); await pausa(900); if (Math.random() < 0.5) await foto("cebo"); continue; }
   if (s.hoja) {
     const i = await p.evaluate(async () => { const [{ DEDUCTIONS }, { TRACES }] = await Promise.all([import("/src/game/deductions.ts"), import("/src/game/trace.ts")]), t = document.querySelector(".tr-hoja h3").innerText.trim(), q = [...Object.values(DEDUCTIONS).flatMap((d) => d?.questions ?? []), ...Object.values(TRACES).flatMap((d) => d.questions)].find((x) => (x.q ?? x.ask).trim() === t); return q ? q.answer : 0; });
     const k = await p.$(`.tr-hoja:last-of-type [data-i="${i}"]:not(:disabled):not(.bien)`); if (k) { if (Math.random() < 0.15) await foto(s.fase + "-hoja"); await k.click({ timeout: 900 }).catch(() => {}); } await pausa(260); continue;
@@ -91,7 +91,9 @@ for (;;) {
     if (["m4", "m12", "m23"].includes(s.fase) && !recargadas.has(s.fase)) { recargadas.add(s.fase); di("  recarga a mitad de", s.fase); await entra(); await p.click(".portada button[data-r=seguir]"); await pausa(800); continue; }
     if (s.done !== ultDone) { ultDone = s.done; await pausa(300); await foto(s.fase); }
     await quieta(); if (!(await p.evaluate((m) => window.maqueta.libre && window.maqueta.main === m, s.main))) continue;
-    const at = await donde(s.main); if (at && at.x > 4 && at.y > 4 && at.x < ANCHO - 4 && at.y < ALTO - 4) { await p.mouse.move(at.x, at.y); await p.mouse.click(at.x, at.y); } else if (at) raro.push(`${s.fase}: ${s.main} queda fuera de la pantalla (${Math.round(at.x)}, ${Math.round(at.y)})`);
+    const at = await donde(s.main); if (at && at.x > 4 && at.y > 4 && at.x < ANCHO - 4 && at.y < ALTO - 4) { await p.mouse.move(at.x, at.y); await p.mouse.click(at.x, at.y); } else if (at) { // fuera de la pantalla: tiene que salir el papelito del borde
+      const papelito = await p.waitForSelector(".rumbo:not([hidden])", { timeout: 4000 }).catch(() => null); if (papelito) { await foto(`${s.fase}-rumbo`); await papelito.click({ timeout: 2000 }).catch(() => raro.push(`${s.fase}: el papelito de ${s.main} no se dejó pulsar`)); } else raro.push(`${s.fase}: ${s.main} queda fuera de la pantalla (${Math.round(at.x)}, ${Math.round(at.y)}) y nada lo señala`);
+    }
     const fue = await p.waitForFunction((m) => window.maqueta.main !== m || !window.maqueta.libre, s.main, { timeout: 7000 }).then(() => true, () => false);
     if (!fue) { clicMal++; raro.push(`${s.fase}: el clic en ${s.main} no llegó; se usa el atajo`); await p.evaluate((i) => void window.maqueta.goTo(i), s.main); } await pausa(250); continue;
   }

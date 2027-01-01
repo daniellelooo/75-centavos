@@ -29,7 +29,7 @@ import { Nav } from "../set/nav";
 import { elige } from "../ui/elige";
 import { confirmBox, cover, endCard, notebook, pauseMenu } from "../ui/menus";
 import { openTerminal, type Terminal } from "../ui/terminal";
-import { actCard, balloon, balloons, curtain, goal, isTalking, pressAdvance, say, showTag, toast, wait } from "../ui/ui";
+import { actCard, balloon, balloons, curtain, goal, isTalking, pressAdvance, say, showRumbo, showTag, toast, wait } from "../ui/ui";
 import { Camera, V } from "./camera";
 import { chatter, windowLine } from "./charla";
 import type { Ctx, P2, Shot, V3, Who } from "./contracts";
@@ -197,7 +197,7 @@ const optFig = (who: Who, label: string, main = false): Option => { const p = fi
 function roam(list: () => Option[]): Promise<string> {
   options = list(); busy = false;
   if (AUTO) void (async () => { await lapse(350); const m = options.find((o) => o.main) ?? options[0]; await goTo(m.id); })();
-  return new Promise((r) => { choose = (id) => { choose = null; busy = true; walkers.sam.dir = [0, 0]; walkers.sam.stop(); options = []; showTag(null); r(id); }; });
+  return new Promise((r) => { choose = (id) => { choose = null; busy = true; walkers.sam.dir = [0, 0]; walkers.sam.stop(); options = []; showTag(null); showRumbo(null); r(id); }; });
 }
 async function goTo(id: string) {
   const a = options.find((q) => q.id === id); if (!a) return;
@@ -593,7 +593,7 @@ const CALIDAD: [number, number][] = ([[1.5, 0], [1.25, 0], [1, 0], [1, 1], [0.8,
 /** Para medir: `?fijo=1` deja quieto el primer escalón de calidad (2 el segundo...) y no limita los fotogramas. */
 const FIJO = +(new URLSearchParams(location.search).get("fijo") ?? 0);
 const nivelIni = () => (settings.graficos === "ligera" ? CALIDAD.findIndex(([, l]) => l) : 0);
-let nivel = FIJO ? FIJO - 1 : nivelIni(), ratio = 1, slow = 0.0167, n = 0, held = false, antes = 0, pintado = 0, calma = 0, subidas = 0;
+let lejos = 0, nivel = FIJO ? FIJO - 1 : nivelIni(), ratio = 1, slow = 0.0167, n = 0, held = false, antes = 0, pintado = 0, calma = 0, subidas = 0;
 const resize = () => { const W = innerWidth, H = innerHeight, [r, ligero] = CALIDAD[nivel]; ratio = r; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); cam.cam.aspect = W / H; post.resize(renderer.domElement.width, renderer.domElement.height, ratio > 1.3, ligero); sombras.cada = ligero + 1; };
 /** Una imagen suelta a otro tamaño: se cambia el lienzo, se pinta, se copia y se deja como estaba, todo antes del siguiente fotograma. */
 function retrata(w: number, h: number, s: THREE.Scene, shot: Shot): HTMLCanvasElement {
@@ -632,6 +632,10 @@ function loop() {
     near = null;
     if (free()) { let bd = 9; for (const a of options) { const d = Math.hypot(a.at[0] - figs.sam.position.x, a.at[1] - figs.sam.position.z) - (a.main ? 0.6 : 0); if (d < a.reach && d < bd) { bd = d; near = a; } } }
     if (near) { const [x, y] = cam.screen(near.tip); showTag(near.label, x, Math.max(90, y)); } else showTag(null);
+    // lo que toca hacer no cabe en la pantalla (la puerta, casi siempre): un papelito en el borde dice hacia dónde queda
+    const meta = free() ? options.find((o) => o.main) : undefined, [mx, my] = meta ? cam.screen(V(meta.tip.x, meta.tip.y * 0.6, meta.tip.z)) : [0, 0];
+    lejos = meta && meta !== near && (mx < 24 || my < 60 || mx > innerWidth - 24 || my > innerHeight - 24) ? lejos + dt : 0;
+    if (meta && lejos > 1.1) showRumbo(meta.label, mx, my, () => void goTo(meta.id)); else showRumbo(null);
     for (const b of balloons) { const [x, y] = b.at(), w = b.el.offsetWidth / 2 + 14, h = b.el.offsetHeight + 14; b.el.style.transform = `translate(${Math.round(Math.min(innerWidth - w, Math.max(w, x)))}px, ${Math.round(Math.max(h, y))}px) translate(-50%, -100%)`; }
     if (term) { const a = cam.screen(V(SCREEN.x - SCREEN.w / 2, SCREEN.y - 0.035 + SCREEN.h / 2, SCREEN.z - 0.02)), b = cam.screen(V(SCREEN.x + SCREEN.w / 2, SCREEN.y - 0.035 - SCREEN.h / 2, SCREEN.z - 0.02)); term.place({ x: a[0] - 5, y: a[1] - 4, w: b[0] - a[0] + 10, h: b[1] - a[1] + 8 }); }
     sombras.toca(other3D ?? scene);

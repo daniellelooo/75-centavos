@@ -56,6 +56,15 @@ export function showTag(label: string | null, x = 0, y = 0): void {
   const w = tag.offsetWidth / 2 + 14; x = Math.min(innerWidth - w, Math.max(w, x));
   tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
 }
+/** Hacia dónde queda lo que toca hacer cuando no cabe en la pantalla: un papelito en el borde con una flecha. Se puede pulsar. */
+const rumbo = el("rumbo", `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12h17M12.5 5l7 7-7 7"/></svg><span></span>`, "button"); rumbo.hidden = true; rumbo.tabIndex = -1;
+export function showRumbo(label: string | null, x = 0, y = 0, ve?: () => void): void {
+  rumbo.hidden = !label; if (!label) return;
+  const t = rumbo.lastElementChild!; if (t.textContent !== label) t.textContent = label; rumbo.onclick = () => ve?.();
+  const W = innerWidth, H = innerHeight, w = rumbo.offsetWidth / 2 + 16, h = rumbo.offsetHeight / 2, px = Math.min(W - w, Math.max(w, x)), py = Math.min(H - h - 18, Math.max(h + 104, y));
+  rumbo.classList.toggle("der", x > W / 2); rumbo.style.setProperty("--a", `${Math.round((Math.atan2(y - py, x - px) * 180) / Math.PI)}deg`);
+  rumbo.style.transform = `translate(${Math.round(px)}px, ${Math.round(py)}px) translate(-50%, -50%)`;
+}
 
 /** Globos cortos que siguen a una figura. El director los coloca en cada fotograma. */
 export const balloons = new Set<{ el: HTMLElement; at: () => [number, number] }>();

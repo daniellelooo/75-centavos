@@ -32,6 +32,8 @@ kbd { font: 600 14px var(--serif); }
 .objetivo em { display: block; margin-top: 7px; font-size: 17px; font-style: normal; font-weight: 500; color: #dfeae4; }
 .objetivo.entra { animation: sube .5s; }
 .etiqueta { position: absolute; left: 0; top: 0; padding: .42em .83em .47em .47em; white-space: nowrap; font-size: calc(17px * var(--e, 1)); font-weight: 600; color: var(--tinta); background: var(--papel); border-radius: 3px; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+.rumbo { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: .5em; padding: .46em .8em .52em .6em; white-space: nowrap; font-size: calc(17px * var(--e, 1)); color: var(--tinta); background: var(--papel); border-radius: 3px; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); } .rumbo:hover { background: #fffaf0; }
+.rumbo svg { width: 1.3em; height: 1.3em; fill: none; stroke: var(--rojo); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; rotate: var(--a, 180deg); } .rumbo.der { flex-direction: row-reverse; padding: .46em .6em .52em .8em; } .rumbo[hidden] { display: none; }
 .etiqueta kbd { display: inline-block; min-width: 1.6em; margin-right: .55em; padding: .1em .4em .2em; font-size: .88em; text-align: center; color: var(--papel); background: var(--tinta); border-radius: 3px; }
 
 
