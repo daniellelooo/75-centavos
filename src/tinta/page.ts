@@ -1,0 +1,189 @@
+// Una página de cómic: viñetas irregulares que entran una a una, con personajes vivos, globos que buscan sitio
+// y cartelas. Se declara como datos (PanelDef) y se reproduce con play().
+import { canvas, clip, cold, ease, hot, K, mix, outline, PAPER, poly, theme, type Ctx, type P, type XY } from "./ink";
+import type { Mood, Pose } from "./cast/face";
+import { drawPerson, type Who } from "./cast/people";
+import { balloon, balloonSize, boom, caption, captionSize, layout, type Voice } from "./letters";
+import { settings, wordMs } from "./settings";
+import { AUTO, FAST, now, pause, redraw, say, skip, turn, view, VH, VW, type Scene } from "./stage";
+import { sound } from "./sound";
+import { log } from "./log";
+
+export type Speaker = Who | "narrador" | "maquina" | "voz";
+export interface Line {
+  who: Speaker; text: string; mood?: Mood; voice?: Voice;
+  /** Sitio del globo dentro de la viñeta (0..1). Sin él, lo busca solo. */
+  at?: XY;
+  /** Punta del rabillo en la viñeta (0..1), para voces de fuera. null: sin rabillo. */
+  tail?: XY | null;
+  /** Cambios de pose de quien habla o de otros mientras dura la línea. */
+  pose?: Partial<Record<Who, Partial<Pose>>>;
+  max?: number; size?: number; sfx?: string;
+}
+export interface Actor { who: Who; x: number; y: number; k: number; flip?: boolean; pose?: Pose; rot?: number }
+export interface PanelDef {
+  /** Esquinas en la página. Si falta, la reparte `rows`. */
+  q?: XY[];
+  /** Fondo fijo, en píxeles de viñeta (w x h). */
+  set?: (c: Ctx, w: number, h: number) => void;
+  cast?: Actor[];
+  /** Primer plano fijo, por delante de los personajes. */
+  fore?: (c: Ctx, w: number, h: number) => void;
+  /** Lo que se mueve (lluvia, humo, cintas). `t` en milisegundos desde que entra. */
+  live?: (c: Ctx, w: number, h: number, t: number) => void;
+  /** `live` va detrás de los personajes. */
+  behind?: boolean;
+  fps?: number;
+  lines?: Line[];
+  boom?: { t: string; x: number; y: number; size?: number; rot?: number; col?: string; arc?: number };
+  from?: "izq" | "der" | "abajo" | "arriba" | "golpe" | "corte";
+  /** Viñeta muda: milisegundos que se queda antes de seguir sola. */
+  hold?: number;
+  bare?: boolean; sfx?: string;
+  /** Cámara lenta dentro de la viñeta: escala final. */
+  push?: number;
+}
+interface Sticker { draw: (c: Ctx, shown?: number) => void; box: [number, number, number, number]; words: number; born: number; done: boolean }
+interface Panel { d: PanelDef; q: XY[]; x: number; y: number; w: number; h: number; back: HTMLCanvasElement | null; cv: HTMLCanvasElement; c: Ctx; born: number; drawn: number; stale: boolean; blink: number; blinkTo: number; moods: Partial<Record<Who, Partial<Pose>>>; stickers: Sticker[]; talk: Who | null; busts: XY[] }
+
+const M = 26, G = 17;
+/** Reparte la página en filas de viñetas con las calles inclinadas. Cada fila: [alto, [anchos...]]. */
+export function rows(...r: [number, number[]][]): XY[][] {
+  const H = VH - M * 2 - G * (r.length - 1), W = VW - M * 2, sum = r.reduce((a, b) => a + b[0], 0), out: XY[][] = []; let y = M;
+  r.forEach(([rh, ws], i) => {
+    const h = (rh / sum) * H, ws0 = ws.reduce((a, b) => a + b, 0), inner = W - G * (ws.length - 1), s = (j: number) => (((i * 5 + j * 7 + r.length) % 3) - 1) * 9 + (((i + j) % 2) * 2 - 1) * 9, tT = i ? ((i % 2) * 2 - 1) * 7 : 0, tB = i < r.length - 1 ? (((i + 1) % 2) * 2 - 1) * 7 : 0; let x = M;
+    ws.forEach((w, j) => { const pw = (w / ws0) * inner, L = j ? s(j) : 0, R = j < ws.length - 1 ? s(j + 1) : 0, yt = (X: number) => y + tT * ((X - VW / 2) / (VW / 2)), yb = (X: number) => y + h + tB * ((X - VW / 2) / (VW / 2)); out.push([[x + L, yt(x + L)], [x + pw + R, yt(x + pw + R)], [x + pw - R, yb(x + pw - R)], [x - L, yb(x - L)]]); x += pw + G; });
+    y += h + G;
+  });
+  return out;
+}
+/** Viñeta recta. */
+export const rect = (x: number, y: number, w: number, h: number): XY[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+
+const SIZE = 19;
+export const textSize = (k = 1) => SIZE * k * settings.size;
+const LISTEN: Partial<Record<Who, Mood>> = {};
+
+export class Page implements Scene {
+  panels: Panel[] = [];
+  edge: string;
+  private over: Sticker[] = [];
+  private arrow = 0;
+  private cam = { x: 0, to: 0 };
+  constructor(private defs: PanelDef[], private o: { bg?: string; layout?: XY[][]; wide?: number; numero?: string } = {}) {
+    this.edge = o.bg ?? PAPER;
+  }
+  private build(i: number): Panel {
+    const d = this.defs[i], q = d.q ?? this.o.layout![i], xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y, z = view.z;
+    const [cv, c] = canvas(w * z, h * z);
+    const p: Panel = { d, q, x, y, w, h, back: null, cv, c, born: -1, drawn: -1e9, stale: true, blink: 1200 + Math.random() * 2600, blinkTo: 0, moods: {}, stickers: [], talk: null, busts: (d.cast ?? []).map((a) => [a.x, a.y]) };
+    if (d.set) { const [b, bc] = canvas(w * z, h * z); bc.scale(z, z); d.set(bc, w, h); p.back = b; }
+    return p;
+  }
+  private paint(p: Panel, t: number) {
+    const { c, d, w, h } = p, z = view.z; c.setTransform(1, 0, 0, 1, 0, 0); if (p.back) c.drawImage(p.back, 0, 0); else { c.fillStyle = PAPER; c.fillRect(0, 0, p.cv.width, p.cv.height); }
+    c.setTransform(z, 0, 0, z, 0, 0);
+    const age = t - p.born; if (d.behind) d.live?.(c, w, h, age);
+    for (const a of d.cast ?? []) { const m = p.moods[a.who], po: Pose = { ...a.pose, ...m, blink: p.blinkTo > t }; c.save(); c.translate(a.x, a.y); if (a.rot) c.rotate(a.rot); c.scale(a.flip ? -a.k : a.k, a.k); drawPerson(c, a.who, po); c.restore(); }
+    d.fore?.(c, w, h); if (!d.behind) d.live?.(c, w, h, age); p.drawn = t; p.stale = false;
+  }
+  step(t: number): boolean {
+    let dirty = false;
+    for (const p of this.panels) {
+      if (p.born < 0) continue;
+      const age = t - p.born; if (age < 420) dirty = true;
+      if (p.d.cast?.length && !settings.calm) { if (p.blinkTo && t > p.blinkTo) { p.blinkTo = 0; p.stale = true; } else if (age > p.blink) { p.blink = age + 2200 + Math.random() * 3600; p.blinkTo = t + 130; p.stale = true; } }
+      const ms = 1000 / (p.d.fps ?? 11); if (p.stale || (p.d.live && !settings.calm && t - p.drawn > ms)) { this.paint(p, t); dirty = true; }
+    }
+    for (const s of this.over) if (!s.done) { dirty = true; if (t - s.born > 260 + s.words * wordMs()) s.done = true; }
+    if (this.arrow && Math.floor(t / 90) !== Math.floor((t - 17) / 90)) dirty = true;
+    if (Math.abs(this.cam.to - this.cam.x) > 0.5) { this.cam.x += (this.cam.to - this.cam.x) * (settings.calm ? 1 : 0.06); dirty = true; }
+    return dirty;
+  }
+  draw(c: Ctx, t: number) {
+    c.fillStyle = this.o.bg ?? PAPER; c.fillRect(-400, -400, VW + 800, VH + 800);
+    c.save(); c.translate(-this.cam.x, 0);
+    for (const p of this.panels) {
+      if (p.born < 0) continue; const calm = settings.calm || FAST, u = calm ? 1 : Math.min(1, (t - p.born) / 380), e = ease(u), from = p.d.from ?? "abajo"; c.save();
+      const cx = p.x + p.w / 2, cy = p.y + p.h / 2; if (from === "golpe") { const k = mix(1.22, 1, e); c.translate(cx, cy); c.rotate((1 - e) * 0.05); c.scale(k, k); c.translate(-cx, -cy); } else if (from !== "corte") c.translate((from === "izq" ? -46 : from === "der" ? 46 : 0) * (1 - e), (from === "abajo" ? 40 : from === "arriba" ? -40 : 0) * (1 - e));
+      c.globalAlpha = Math.min(1, u * 2.4 + 0.1);
+      const path = new Path2D(); p.q.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y))); path.closePath();
+      clip(c, path, () => { const k = p.d.push && !calm ? mix(1, p.d.push, ease((t - p.born) / 5200)) : 1; if (k !== 1) { c.translate(cx, cy); c.scale(k, k); c.translate(-cx, -cy); } c.drawImage(p.cv, p.x, p.y, p.w, p.h); });
+      if (!p.d.bare) outline(c, p.q.map(([x, y]) => [x, y, 1] as P), 7, K, p.w, [-0.55, -0.83], 0.72);
+      c.restore();
+    }
+    for (const s of this.over) { const n = s.done || settings.speed === "ya" || FAST ? undefined : Math.floor((t - s.born - 60) / wordMs()), u = s.done || settings.calm || FAST ? 1 : Math.min(1, (t - s.born) / 190), k = u >= 1 ? 1 : 0.84 + 0.16 * ease(u) + Math.sin(u * Math.PI) * 0.03; c.save(); if (k !== 1) { const X = (s.box[0] + s.box[2]) / 2, Y = (s.box[1] + s.box[3]) / 2; c.translate(X, Y); c.scale(k, k); c.translate(-X, -Y); } s.draw(c, n); c.restore(); }
+    c.restore();
+    if (this.arrow) next(c, VW - 52, VH - 40, t);
+  }
+  leave() { for (const p of this.panels) { p.cv.width = 1; if (p.back) p.back.width = 1; } }
+  /** Vuelve a pintar las viñetas vivas (cambio de tamaño de ventana). */
+  rebuild() { this.panels = this.panels.map((p) => { const i = this.defs.indexOf(p.d), n = this.build(i); n.born = p.born; n.moods = p.moods; return n; }); redraw(); }
+
+  /** Reproduce la página entera: entra cada viñeta y salen sus globos. */
+  async play() {
+    for (let i = 0; i < this.defs.length; i++) {
+      if (skip.on) return; const d = this.defs[i], p = this.build(i); this.panels.push(p); this.paint(p, now()); p.born = now();
+      if (this.o.wide) this.cam.to = Math.max(0, Math.min(this.o.wide - VW, p.x + p.w / 2 - VW / 2));
+      sound.sfx(d.sfx ?? (d.from === "golpe" ? "golpe" : "vineta")); const b = d.boom; if (b) { const w = b.size ?? 60; this.over.push({ draw: (c) => boom(c, b.t, p.x + b.x * p.w, p.y + b.y * p.h, w, b.rot ?? -0.08, b.col ?? hot(), b.arc ?? 0), box: [p.x + b.x * p.w, p.y + b.y * p.h, p.x + b.x * p.w + 200, p.y + b.y * p.h + w], words: 0, born: now(), done: false }); }
+      const L = d.lines ?? []; if (!L.length) { await pause(d.hold ?? 900); continue; }
+      await pause(i ? 170 : 120);
+      for (const l of L) { if (skip.on) return; await this.speak(p, l); }
+      p.talk = null;
+    }
+    if (!(this.defs[this.defs.length - 1].lines ?? []).length && !skip.on) { this.arrow = now(); await turn(900); this.arrow = 0; }
+  }
+  /** Una línea: globo, gesto y espera. */
+  async speak(p: Panel, l: Line) {
+    for (const k of Object.keys(p.moods) as Who[]) if (!l.pose?.[k]) p.moods[k] = { ...p.moods[k], mood: LISTEN[k] ?? p.d.cast?.find((a) => a.who === k)?.pose?.mood ?? "normal" };
+    if (isWho(l.who)) { p.moods[l.who] = { ...p.moods[l.who], mood: l.mood ?? "habla" }; p.talk = l.who; }
+    for (const [k, v] of Object.entries(l.pose ?? {})) p.moods[k as Who] = { ...p.moods[k as Who], ...v };
+    p.stale = true; const s = this.place(p, l); p.stickers.push(s); this.over.push(s); say(l.text); log(l.who, l.text); if (l.sfx) sound.sfx(l.sfx); else if (isWho(l.who)) sound.sfx("voz:" + l.who); else if (l.who === "maquina") sound.sfx("tecleo"); redraw();
+    const read = 500 + l.text.split(" ").length * 190; if (!AUTO) { await pause(260 + s.words * wordMs()); s.done = true; redraw(); }
+    this.arrow = now(); await turn(read); this.arrow = 0; redraw();
+  }
+  private place(p: Panel, l: Line): Sticker {
+    const size = textSize(l.size ?? 1), sp = l.voice ?? "habla", o = { size, weight: 0.13, seed: l.text.length }, max = l.max ?? Math.min(330, Math.max(190, p.w * 0.62)), b = layout(l.text, max, o), words = l.text.split(" ").length;
+    const actor = p.d.cast?.find((a) => a.who === l.who), born = now(), mine = p.stickers;
+    if (l.who === "narrador" || l.who === "maquina") {
+      const [w, h] = captionSize(b, size), at = l.at ?? [0, mine.length ? 1 : 0], x = Math.max(M - 6, Math.min((this.o.wide ?? VW) - M - w, p.x + at[0] * (p.w - w) + (at[0] < 0.5 ? -8 : 8))), y = Math.max(M - 8, Math.min(VH - M - h, p.y + at[1] * (p.h - h) + (at[1] < 0.5 ? -7 : 7)));
+      const col = l.who === "maquina" ? PAPER : capFill(), txt = l.who === "maquina" ? "`" + l.text + "`" : l.text;
+      return { draw: (c, n) => { caption(c, cut(txt, n), x, y, max, { ...o, color: l.who === "maquina" ? K : capInk() }, col); }, box: [x, y, x + w, y + h], words: l.who === "maquina" ? words : 0, born, done: false };
+    }
+    const heads: [number, number, number, number][] = (p.d.cast ?? []).map((a) => [p.x + a.x, p.y + a.y - 10 * a.k, 168 * a.k, 190 * a.k]);
+    let tail: XY | null = null, src: XY = [p.x + p.w / 2, p.y + p.h / 2];
+    if (actor) { src = [p.x + actor.x + (actor.flip ? -44 : 44) * actor.k, p.y + actor.y + 96 * actor.k]; } else if (l.tail) { tail = [p.x + l.tail[0] * p.w, p.y + l.tail[1] * p.h]; src = tail; }
+    const last = mine.length ? mine[mine.length - 1].box : null, W = this.o.wide ?? VW;
+    let best: XY = [p.x + p.w / 2, p.y + 60], score = 1e12, fit = max, rx = 0, ry = 0;
+    for (const m of l.max ? [l.max] : [max, max * 0.8, max * 0.64]) {
+      const [RX, RY] = balloonSize(layout(l.text, m, o), size, sp);
+      if (l.at) { if (!rx) { best = [p.x + l.at[0] * p.w, p.y + l.at[1] * p.h]; rx = RX; ry = RY; fit = m; } continue; }
+      for (let i = 0; i <= 14; i++) for (let j = 0; j <= 12; j++) {
+        const x = mix(p.x + RX - 18, p.x + p.w - RX + 18, i / 14), y = mix(p.y + RY - 16, p.y + p.h - RY + 12, j / 12); let s = (1 - m / max) * 260; if (x - RX < M - 10 || x + RX > W - M + 10 || y - RY < M - 12 || y + RY > VH - M + 10) s += 4e4;
+        heads.forEach(([hx, hy, hw, hh]) => { const dx = Math.max(0, Math.abs(x - hx) - RX), dy = Math.max(0, Math.abs(y - hy) - RY), q = Math.hypot(dx / hw, dy / hh); if (q < 1) s += (1 - q) * 9000 + 1200; });
+        for (const q of this.over) { const [a0, b0, a1, b1] = q.box, ox = Math.min(x + RX, a1) - Math.max(x - RX, a0), oy = Math.min(y + RY, b1) - Math.max(y - RY, b0); if (ox > -6 && oy > -6) s += 6000 + Math.max(0, ox) * Math.max(0, oy) * 0.6; }
+        if (last) { const ly = (last[1] + last[3]) / 2, lx = (last[0] + last[2]) / 2; if (y < ly - 12) s += 1500 + (ly - y) * 6; if (Math.abs(y - ly) < 40 && x < lx) s += 1400; }
+        s += Math.hypot(x - src[0], (y - src[1]) * 0.8) * 0.9 + (y - p.y) * (last ? 0.25 : 1.1); if (s < score) { score = s; best = [x, y]; rx = RX; ry = RY; fit = m; }
+      }
+    }
+    const [x, y] = best;
+    if (actor) {
+      // el rabillo apunta a la boca y se para en el borde de la cara
+      const fx = p.x + actor.x, fy = p.y + actor.y + 8 * actor.k, dx = src[0] - x, dy = src[1] - y, d = Math.hypot(dx, dy) || 1, edge = 1 / Math.hypot(dx / d / rx, dy / d / ry); let L = edge + 10;
+      for (; L < d; L += 3) { const qx = (x + (dx / d) * L - fx) / (132 * actor.k), qy = (y + (dy / d) * L - fy) / (158 * actor.k); if (qx * qx + qy * qy < 1) break; } L = Math.max(edge + 16, Math.min(L, edge + 150)); tail = [x + (dx / d) * L, y + (dy / d) * L];
+    }
+    if (l.tail === null) tail = null; const box: Sticker["box"] = [x - rx, y - ry, x + rx, y + ry];
+    return { draw: (c, n) => balloonN(c, l.text, n, x, y, fit, tail, o, sp), box, words, born, done: false };
+  }
+}
+/** Cartelas: mostaza con negro; en el tercer acto, rojo con papel. */
+export const capFill = () => (theme.name === "uno" ? cold() : hot());
+export const capInk = () => (theme.name === "uno" || theme.name === "dos" ? K : PAPER);
+const isWho = (w: Speaker): w is Who => w !== "narrador" && w !== "maquina" && w !== "voz";
+const cut = (t: string, _n?: number) => t;
+/** Globo a tamaño final con las n primeras palabras ya dichas. */
+function balloonN(c: Ctx, t: string, n: number | undefined, x: number, y: number, max: number, tail: XY | null, o: { size: number; weight: number; seed: number }, v: Voice) { balloon(c, t, x, y, max, tail, o, PAPER, v, n); }
+/** Flecha de seguir: una esquina de página doblada. */
+export function next(c: Ctx, x: number, y: number, t: number) {
+  const d = settings.calm ? 0 : Math.round(Math.sin(t / 190) * 3); c.save(); c.translate(x + d, y); poly(c, K, [[-25, -21], [30, 1], [-25, 25]]); poly(c, hot(), [[-18, -11], [14, 1], [-18, 14]]); c.restore();
+}

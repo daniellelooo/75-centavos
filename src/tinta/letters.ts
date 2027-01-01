@@ -102,11 +102,11 @@ export function layout(text: string, max: number, o: Lettering) {
   return { lines, w: Math.max(...lines.map((l) => l.w)), h: lines.length * lh - o.size * 0.5, lh, sp };
 }
 export type Block = ReturnType<typeof layout>;
-export function text(c: Ctx, t: string, cx: number, y: number, max: number, o: Lettering, align: "c" | "l" = "c"): Block {
-  const b = layout(t, max, o);
+export function text(c: Ctx, t: string, cx: number, y: number, max: number, o: Lettering, align: "c" | "l" = "c", shown = 1e9): Block {
+  const b = layout(t, max, o); let n = 0;
   b.lines.forEach((ln, i) => {
     let x = align === "c" ? cx - ln.w / 2 : cx;
-    ln.l.forEach((p, j) => { if (j) x += glue(p, b.sp); word(c, p.t, x, y + i * b.lh, { ...o, seed: (o.seed ?? 1) + i }, p.kind); x += p.w; });
+    ln.l.forEach((p, j) => { if (j) x += glue(p, b.sp); if (n++ < shown) word(c, p.t, x, y + i * b.lh, { ...o, seed: (o.seed ?? 1) + i }, p.kind); x += p.w; });
   });
   return b;
 }
@@ -115,7 +115,7 @@ export type Voice = "habla" | "grito" | "susurro" | "radio";
 /** Media anchura y media altura del globo de un texto. */
 export function balloonSize(b: Block, size: number, voice: Voice = "habla"): XY { const k = voice === "grito" ? 1.5 : voice === "radio" ? 1.15 : 1; return [b.w / 2 + size * 1.95 * k, b.h / 2 + size * 1.25 * k]; }
 /** Globo de diálogo con rabillo hacia (tx, ty). */
-export function balloon(c: Ctx, t: string, cx: number, cy: number, max: number, tail: XY | null, o: Lettering, fillColor = PAPER, voice: Voice = "habla") {
+export function balloon(c: Ctx, t: string, cx: number, cy: number, max: number, tail: XY | null, o: Lettering, fillColor = PAPER, voice: Voice = "habla", shown?: number) {
   const b = layout(t, max, o), [rx, ry] = balloonSize(b, o.size, voice), pts: P[] = [];
   const s = (v: number, q: number) => Math.sign(v) * Math.pow(Math.abs(v), q);
   if (voice === "grito" || voice === "radio") {
@@ -139,7 +139,7 @@ export function balloon(c: Ctx, t: string, cx: number, cy: number, max: number, 
   c.setLineDash([]);
   c.fillStyle = fillColor;
   c.fill(body); if (tp) c.fill(tp);
-  text(c, t, cx, cy - b.h / 2, max, o);
+  text(c, t, cx, cy - b.h / 2, max, o, "c", shown);
 }
 /** Cartela de narrador o rótulo de lugar: caja recta con sombra corrida. */
 export function captionSize(b: Block, size: number): XY { return [b.w + size * 1.8, b.h + size * 1.7]; }

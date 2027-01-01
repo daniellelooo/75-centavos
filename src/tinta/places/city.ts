@@ -1,0 +1,36 @@
+// Fuera: el aeropuerto de noche, el edificio bajo la lluvia, y la sala de juntas de la planta nueve.
+import { at, blob, clip, closed, cold, fill, glow, hot, ink, K, line, PAPER, poly, rng, shape, skin, slab, stroke, type Ctx, type P, type XY } from "../ink";
+import { word } from "../letters";
+import { moon, plane, rain, teletype } from "../props/things";
+
+/** Terminal, pista con luces y avión esperando. 1600 x 900. */
+export function airport(c: Ctx, t = 0, wet = true) {
+  c.fillStyle = cold(0.95); c.fillRect(0, 0, 1600, 900); poly(c, K, [[0, 0], [1600, 0], [1600, 150], [900, 230], [300, 180], [0, 260]]); moon(c, 1290, 250, 46); const r = rng(8);
+  for (let i = 0; i < 26; i++) { const x = r() * 1600, h = 30 + r() * 80; c.fillStyle = K; c.fillRect(x, 560 - h, 40 + r() * 70, h); } c.fillStyle = K; c.fillRect(0, 556, 1600, 344);
+  // terminal con rótulo
+  slab(c, K, [[40, 330], [640, 360], [640, 580], [40, 590]], 6); for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) poly(c, (i * 5 + j * 3) % 7 === 0 ? hot() : PAPER, [[64 + i * 63, 408 + i * 1.6 + j * 78], [112 + i * 63, 409 + i * 1.6 + j * 78], [112 + i * 63, 466 + i * 0.6 + j * 78], [64 + i * 63, 466 + i * 0.6 + j * 78]]); slab(c, hot(), [[80, 272], [560, 300], [560, 362], [80, 338]], 6); c.save(); c.transform(1, 0.058, 0, 1, 104, 288); word(c, "AEROLÍNEAS PACÍFICO", 0, 4, { size: 26, color: PAPER, weight: 0.18 }); c.restore();
+  slab(c, K, [[700, 250], [760, 250], [752, 570], [708, 570]], 5); slab(c, PAPER, [[672, 200], [788, 200], [772, 262], [688, 262]], 7); poly(c, K, [[684, 212], [776, 212], [768, 236], [692, 236]]); fill(c, hot(), blob(730, 188, 9, 9));
+  // pista mojada con reflejos
+  for (let i = 0; i < 12; i++) { const y = 600 + i * i * 2.4; stroke(c, i % 3 ? cold() : hot(), 3 + i * 0.7, [[100 + ((i * 373) % 1100), y], [260 + ((i * 373) % 1100), y + 3], [460 + ((i * 373) % 1100), y]], "ambos", i); } for (let i = 0; i < 9; i++) { const u = i / 8, x = 860 + u * u * 900, y = 612 + u * u * 250; for (const d of [1, -0.7]) { const X = 860 + (x - 860) * d; fill(c, PAPER, blob(X, y, 5 + u * 9, 4 + u * 7)); stroke(c, hot(), 4 + u * 6, [[X, y + 10], [X - 2, y + 34 + u * 46]], "sale", i); } }
+  at(c, 1100, 540, 0.82, () => plane(c, false)); if (wet) rain(c, 1600, 900, t, 70, PAPER, 0.3);
+}
+/** El edificio de Continental bajo la lluvia, con un paraguas en la acera si hace falta. 1200 x 900. */
+export function building(c: Ctx, t = 0, o: { night?: boolean; rain?: boolean; lit?: number } = {}) {
+  c.fillStyle = o.night ? cold(1, 0.3) : cold(0.8); c.fillRect(0, 0, 1200, 900); const r = rng(5); for (let i = 0; i < 5; i++) fill(c, o.night ? K : cold(0.35), [[-60 + i * 300, 170 + r() * 60], [60 + i * 300, 90 + r() * 50], [220 + i * 300, 120 + r() * 60], [300 + i * 300, 200], [120 + i * 300, 226]]);
+  poly(c, K, [[820, 60], [1000, 130], [1000, 760], [820, 770]]); slab(c, hot(), [[250, 50], [820, 60], [820, 770], [250, 770]], 8); for (let f = 0; f < 9; f++) for (let i = 0; i < 7; i++) { const x = 284 + i * 74, y = 92 + f * 66, on = o.night ? f * 7 + i === (o.lit ?? 4) : (f * 3 + i * 5) % 11 === 0; slab(c, on ? PAPER : K, [[x, y], [x + 52, y + 1], [x + 52, y + 44], [x, y + 44]], 4, f + i); if (!on) stroke(c, cold(), 4, [[x + 10, y + 36], [x + 30, y + 8]], "ambos", i); }
+  slab(c, K, [[240, 692], [830, 694], [830, 740], [240, 738]], 5); word(c, "CONTINENTAL DE MÁQUINAS CONTABLES", 274, 706, { size: 20, color: PAPER, weight: 0.16 }); slab(c, PAPER, [[486, 740], [588, 740], [588, 830], [486, 830]], 5); line(c, K, 6, 537, 742, 537, 830);
+  c.fillStyle = K; c.fillRect(0, 826, 1200, 80); for (let i = 0; i < 9; i++) stroke(c, i % 2 ? cold() : PAPER, 4, [[60 + ((i * 331) % 1000), 846 + (i % 4) * 14], [140 + ((i * 331) % 1000), 848 + (i % 4) * 14], [230 + ((i * 331) % 1000), 846 + (i % 4) * 14]], "ambos", i);
+  for (const x of [120, 1090]) { stroke(c, K, 14, [[x, 830], [x, 470], [x + 20, 440], [x + 62, 440]], "firme"); fill(c, PAPER, blob(x + 72, 448, 26, 15)); c.fillStyle = glow(c, x + 72, 456, 170, [0, ink(0, 0.2, 0, 0.9)], [1, ink(0, 0.2, 0, 0)]); if (o.night) { c.beginPath(); c.arc(x + 72, 456, 170, 0, 7); c.fill(); } } if (o.rain !== false) rain(c, 1200, 900, t, 90, PAPER, 0.24);
+}
+/** La sala de juntas: mesa larguísima, persianas, lluvia detrás. 2000 x 900. `men` dibuja a los seis. */
+export function boardroom(c: Ctx, t = 0, o: { men?: () => void; storm?: boolean } = {}) {
+  c.fillStyle = hot(0.96); c.fillRect(0, 0, 2000, 900); poly(c, K, [[0, 0], [2000, 0], [2000, 70], [0, 70]]);
+  for (let i = 0; i < 4; i++) { const x = 120 + i * 470; slab(c, cold(1, 0.15), [[x, 110], [x + 380, 110], [x + 380, 500], [x, 500]], 8, i); c.save(); c.beginPath(); c.rect(x + 4, 114, 372, 382); c.clip(); for (let b = 0; b < 8; b++) { const h = 60 + ((b * 67 + i * 31) % 150); c.fillStyle = K; c.fillRect(x + b * 50, 500 - h, 44, h); for (let q = 0; q < h / 22 - 1; q++) if ((q * 3 + b + i) % 3 === 0) { c.fillStyle = PAPER; c.fillRect(x + 10 + b * 50, 508 - h + q * 22, 9, 10); } } rain(c, 1, 1, 0, 0); for (let q = 0; q < 16; q++) { const X = x + ((q * 97) % 380), Y = ((t * 0.5 + q * 131) % 460) + 70; stroke(c, PAPER, 3, [[X, Y], [X - 8, Y + 40]], "ambos", q); } c.restore(); for (let q = 0; q < 12; q++) { slab(c, PAPER, [[x - 8, 116 + q * 17], [x + 388, 116 + q * 17], [x + 388, 125 + q * 17], [x - 8, 125 + q * 17]], 3, q); } }
+  for (const [x, l] of [[440, "1951"], [910, "1962"], [1380, "1974"]] as const) { slab(c, K, [[x + 64, 200], [x + 126, 200], [x + 126, 290], [x + 64, 290]], 5); fill(c, PAPER, [[x + 76, 276, 1], [x + 84, 252], [x + 95, 246], [x + 106, 252], [x + 114, 276, 1]]); fill(c, PAPER, blob(x + 95, 230, 13, 15)); word(c, l, x + 72, 302, { size: 13, color: K }); }
+  c.fillStyle = K; c.fillRect(0, 560, 2000, 340); o.men?.();
+  const tb: P[] = [[180, 640, 1], [1820, 640, 1], [2060, 900, 1], [-60, 900, 1]]; fill(c, cold(0.95), tb); clip(c, closed(tb), () => { for (let i = 0; i < 9; i++) stroke(c, i % 3 ? K : PAPER, 5, [[240 + i * 190, 652 + (i % 3) * 20], [340 + i * 190, 700 + (i % 3) * 26], [380 + i * 190, 800]], "ambos", i); poly(c, cold(0.5), [[700, 640], [1180, 640], [1260, 900], [620, 900]]); }); line(c, K, 9, 180, 640, 1820, 640); for (let i = 0; i < 6; i++) { const x = 330 + i * 262; slab(c, PAPER, [[x, 676], [x + 92, 676], [x + 98, 724], [x - 6, 724]], 4, i); for (let q = 0; q < 3; q++) line(c, K, 3, x + 10, 688 + q * 11, x + 78, 688 + q * 11, q); } void skin; void shape;
+}
+/** Carrito con el teletipo, para la demostración. */
+export const cart = (c: Ctx, paper = 120) => { slab(c, K, [[-210, 0], [210, 0], [220, 24], [-220, 24]], 5); for (const x of [-180, 180]) { line(c, K, 13, x, 20, x, 240); c.fillStyle = K; c.beginPath(); c.arc(x, 250, 17, 0, 7); c.fill(); c.fillStyle = PAPER; c.beginPath(); c.arc(x, 250, 7, 0, 7); c.fill(); } line(c, K, 9, -180, 150, 180, 150); teletype(c, paper, 4); };
+export const skyline = (c: Ctx, w: number, h: number, seed = 3) => { const r = rng(seed); let x = -20; while (x < w) { const bw = 50 + r() * 70, bh = h * (0.3 + r() * 0.5); c.fillStyle = K; c.fillRect(x, h - bh, bw, bh); for (let y = h - bh + 14; y < h - 10; y += 24) for (let q = x + 10; q < x + bw - 12; q += 18) if (r() > 0.66) { c.fillStyle = PAPER; c.fillRect(q, y, 8, 11); } x += bw + 4; } };
+export type { P, XY };

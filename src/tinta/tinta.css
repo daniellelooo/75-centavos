@@ -1,0 +1,16 @@
+/* La consulta: papel, tinta y teletipo. Todo lo que no se dibuja en el lienzo vive en dos capas a escala de página. */
+@import "@fontsource/courier-prime/latin-400.css";
+@import "@fontsource/courier-prime/latin-700.css";
+:root { --papel: #f1e6ce; --negro: #16110f; --calida: #be472d; --fria: #eba528; --voz: "Courier Prime", "Courier New", monospace; }
+:root[data-acto="dos"] { --papel: #ede7d4; --calida: #c98a12; --fria: #1f676f; }
+:root[data-acto="tres"], :root[data-acto="noche71"] { --papel: #efe6d3; --calida: #cf3d28; --fria: #344771; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--negro); color: var(--negro); font-family: var(--voz); }
+#papel { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: default; }
+#capa, #sobre { position: fixed; width: 1440px; height: 810px; transform-origin: 0 0; transform: scale(var(--s, 1)); }
+#sobre { pointer-events: none; z-index: 5; } #sobre > * { pointer-events: auto; }
+.oculto, .seo-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.punto { position: absolute; background: none; border: 0; padding: 0; outline-offset: 2px; }
+.punto:focus-visible { outline: 5px solid var(--negro); box-shadow: 0 0 0 9px var(--papel); }
+.punto[disabled] { cursor: default; }

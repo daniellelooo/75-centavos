@@ -1,0 +1,7 @@
+// La consulta, novela gráfica de tinta. Punto de entrada.
+import "./tinta.css";
+import { boot, params } from "./stage";
+
+await Promise.all(["400 20px 'Courier Prime'", "700 20px 'Courier Prime'"].map((f) => document.fonts.load(f)));
+boot();
+if (params.get("pagina") === "muestra") { const { muestra } = await import("./scenes/muestra"); await muestra(); }
