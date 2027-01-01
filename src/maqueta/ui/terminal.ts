@@ -9,6 +9,7 @@ import { exampleHtml, taskHtml } from "../../ui/example";
 import { snd } from "../audio/sound";
 import { execute, type Verdict } from "../game/execute";
 import { persist, save } from "../game/progress";
+import { lenta, type Lenta, type Mueble } from "./lenta";
 import { makeEditor } from "./terminal-editor";
 import { failHtml, passHtml } from "./terminal-report";
 import { encontrar, predecir, type Reto } from "./terminal-retos";
@@ -25,6 +26,8 @@ export interface Terminal {
   solve(fast: boolean): Promise<void>;
 }
 
+/** La primera vez se explica qué es la cámara lenta; en cuanto se abre, no se vuelve a decir. */
+const VISTA = "75centavos.lenta.v1", sinVer = () => { try { return !localStorage.getItem(VISTA); } catch { return false; } }, yaVista = () => { try { localStorage.setItem(VISTA, "1"); } catch { /* sin almacenamiento */ } };
 const KEYS = ["`", "${}", "{}", "[]", "()", "=>", ";"];
 
 /** Cada renglón del ejemplo aparte: si no cabe, sigue debajo con sangría y sin partir palabras. */
@@ -33,7 +36,7 @@ const codeLines = (html: string) => html.split("\n").map((l) => {
   return `<span class="ren" style="--s:${n}">${body || " "}</span>`;
 }).join("");
 
-export function openTerminal(m: Mission, onRun: (v: Verdict) => void): Terminal {
+export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mueble | null = null): Terminal {
   const doc = stageOf(m.id).pickup?.doc, { described, shown } = borrowedFor(m), ex = exampleHtml(m.lesson.example);
   const given = m.starter.trimEnd(), same = (code: string) => code.trimEnd() === given;
   const ready = m.kind === "fix" || m.kind === "predict"; // el programa ya viene escrito
@@ -41,13 +44,13 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void): Terminal 
 
   const scr = el("cristal", `
     <div class="imagen">
-      <div class="reto" hidden></div>
+      <div class="reto" hidden></div><div class="lenta" hidden></div>
       <div class="taller">
         <p class="tarea" tabindex="-1">${ready ? `<span class="tipo">Arreglar</span>` : ""}${taskHtml(m.task)}</p>
         ${loaded ? `<div class="cargado"><p>Ya está en la máquina${shown.length && m.cases.length > 1 ? ". Los datos cambian en cada prueba, la forma no" : ""}:</p><pre tabindex="0">${esc(loaded)}</pre></div>` : ""}
         <div class="editor"></div>
         <p class="oculto" id="ayuda-editor">Control más Enter ejecuta. Para salir del editor con el tabulador, pulsa antes Control más M, o Mayúsculas más Alt más M en Mac. Escape se levanta de la terminal.</p>
-        <div class="mandos"><button class="run">Ejecutar</button><button class="hint">Pista</button><button class="papel">Papeles</button><button class="inicial">Código inicial</button><button class="quit">Levantarse</button></div>
+        <div class="mandos"><button class="run">Ejecutar</button><button class="hint">Pista</button><button class="despacio" hidden>Cámara lenta</button><button class="papel">Papeles</button><button class="inicial">Código inicial</button><button class="quit">Levantarse</button></div>
         <div class="salida" role="log" aria-label="Respuesta de la máquina" tabindex="0"></div>
       </div>
     </div>`);
@@ -59,11 +62,12 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void): Terminal 
       <section class="manual" id="hoja-pistas" role="tabpanel" aria-labelledby="lomo-pistas" tabindex="0"></section></div>`);
   const keys = el("teclas", KEYS.map((k) => `<button data-k="${esc(k)}" aria-label="Escribir ${esc(k)}">${esc(k)}</button>`).join(""));
   const $ = <T extends HTMLElement>(s: string, box = scr) => box.querySelector<T>(s)!;
-  const out = $(".salida"), runBtn = $<HTMLButtonElement>(".run"), hintBtn = $<HTMLButtonElement>(".hint"), taller = $(".taller"), box = $(".reto");
+  const out = $(".salida"), runBtn = $<HTMLButtonElement>(".run"), hintBtn = $<HTMLButtonElement>(".hint"), taller = $(".taller"), box = $(".reto"), slowBtn = $<HTMLButtonElement>(".despacio");
 
-  let resolve!: (v: Verdict | null) => void, busy = false, fails = 0, passed: Verdict | null = null, auto = false, gone = false;
+  let resolve!: (v: Verdict | null) => void, busy = false, fails = 0, passed: Verdict | null = null, auto = false, gone = false, ultimo: { code: string; v: Verdict } | null = null, film: Lenta | null = null;
   const done = new Promise<Verdict | null>((r) => (resolve = r));
   const show = (html: string) => { out.innerHTML = html; out.scrollTop = 0; };
+  const invita = () => (!slowBtn.hidden && sinVer() ? `<p class="consejo">Pulsa <b>Cámara lenta</b> para ver el programa línea a línea y qué guarda cada variable.</p>` : "");
 
   const run = async () => {
     if (busy || passed) return; busy = true; runBtn.disabled = true; snd.tecla(); ed.error(null);
@@ -72,14 +76,14 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void): Terminal 
     if (!ready || !same(code)) { save.attempts[m.id] = (save.attempts[m.id] ?? 0) + 1; persist(); }
     show(`<p class="tenue">Ejecutando</p>`);
     const v = await execute(m, code); if (gone) return;
-    onRun(v); busy = false; runBtn.disabled = false;
+    onRun(v); busy = false; runBtn.disabled = false; ultimo = { code, v }; slowBtn.hidden = !!v.reload || v.error?.at !== undefined && v.error.at !== null;
     if (v.pass) {
-      passed = v; snd.bien(); show(passHtml(m, v, code)); scr.classList.add("resuelto");
+      passed = v; snd.bien(); show(passHtml(m, v, code) + invita()); scr.classList.add("resuelto");
       runBtn.textContent = "Continuar"; runBtn.focus();
       if (auto) { await wait(900); resolve(v); }
       return;
     }
-    snd.mal(); show(failHtml(m, v, code, ++fails)); if (v.line) ed.error(v.line);
+    snd.mal(); show(failHtml(m, v, code, ++fails) + invita()); if (v.line) ed.error(v.line);
     out.querySelector<HTMLButtonElement>(".recargar")?.addEventListener("click", () => location.reload());
     scr.classList.remove("falla"); void scr.offsetWidth; scr.classList.add("falla"); ed.view.focus();
   };
@@ -112,6 +116,10 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void): Terminal 
   $(".papel").onclick = () => { drawer(!papers.classList.contains("abierto")); snd.papel(); };
   hints(); open((save.hintsUsed[m.id] ?? 0) > 0 ? "pistas" : "leccion");
 
+  // ---------------------------------------------------------------- cámara lenta
+  const vuelve = () => { if (!film) return; film.cerrar(); film = null; taller.hidden = keys.hidden = false; papers.classList.add("on"); ed.view.requestMeasure(); if (passed) runBtn.focus(); else ed.view.focus(); };
+  slowBtn.onclick = () => { if (!ultimo || film || busy) return; snd.cajon(); yaVista(); out.querySelectorAll(".consejo").forEach((c) => c.textContent?.startsWith("Pulsa Cámara") && c.remove()); taller.hidden = keys.hidden = true; papers.classList.remove("on"); drawer(false); film = lenta($(".lenta"), { m, ...ultimo, mueble, salir: vuelve }); };
+
   // ---------------------------------------------------------------- mandos
   const leave = () => resolve(passed);
   runBtn.onclick = () => (passed ? resolve(passed) : void run());
@@ -119,6 +127,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void): Terminal 
   $(".inicial").onclick = () => { ed.set(given ? given + "\n" : ""); ed.error(null); show(`<p class="tenue">Volvió el código inicial. Ctrl + Z recupera lo que tenías.</p>`); ed.view.focus(); };
   keys.querySelectorAll<HTMLButtonElement>("button").forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => ed.insert(b.dataset.k!); });
   const key = (e: KeyboardEvent) => {
+    if (film) { if (e.key === "Escape") vuelve(); else if (!film.tecla(e)) return; e.preventDefault(); e.stopPropagation(); return; }
     if (e.key !== "Escape" || completionStatus(ed.view.state) !== null) return; // con sugerencias abiertas, Escape solo las cierra
     e.preventDefault(); e.stopPropagation();
     if (papers.classList.contains("cajon") && papers.classList.contains("abierto")) return drawer(false);
@@ -163,7 +172,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void): Terminal 
       await wait(fast ? 60 : 500); await run();
     },
     destroy() {
-      gone = true; clearTimeout(wake); window.removeEventListener("keydown", key, true);
+      gone = true; film?.cerrar(); clearTimeout(wake); window.removeEventListener("keydown", key, true);
       for (const e of [scr, papers, keys]) e.classList.remove("on"); scr.classList.add("off");
       setTimeout(() => { ed.view.destroy(); scr.remove(); papers.remove(); keys.remove(); }, 200);
     },

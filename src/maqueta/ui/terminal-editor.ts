@@ -5,7 +5,7 @@ import { javascript, javascriptLanguage } from "@codemirror/lang-javascript";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { Prec, StateEffect, StateField, type EditorState } from "@codemirror/state";
 import { Decoration, EditorView, keymap, tooltips, type DecorationSet } from "@codemirror/view";
-import { tags as t } from "@lezer/highlight";
+import { highlightCode, tags as t } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { MISSIONS } from "../../game/missions";
 import type { Mission } from "../../game/types";
@@ -16,6 +16,13 @@ const amber = HighlightStyle.define([
   { tag: t.comment, color: "#d2964f" }, { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "#ffd98f" },
   { tag: t.operator, color: "#ff9d55" }, { tag: [t.variableName, t.propertyName], color: "#ffbe3d" }, { tag: t.punctuation, color: "#e8ae66" },
 ]);
+
+/** El mismo código coloreado, renglón a renglón, para enseñarlo fuera del editor. */
+export function pinta(code: string): string[] {
+  const out = [""], e = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+  highlightCode(code, javascriptLanguage.parser.parse(code), amber, (s, cls) => { out[out.length - 1] += cls ? `<span class="${cls}">${e(s)}</span>` : e(s); }, () => void out.push(""));
+  return out;
+}
 
 const markError = StateEffect.define<number | null>();
 const errorLine = StateField.define<DecorationSet>({

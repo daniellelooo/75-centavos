@@ -275,7 +275,7 @@ async function code(m: Mission): Promise<string[] | null> {
   world.state.screen = ["LBL-VAX", "", ">"]; void cut(desk, 1.7); await lapse(1150);
   world.chair.visible = f.root.visible = false; if (figs.ruth.position.distanceTo(V(SCREEN.x, 0, -1.6)) < 1.9) hidden.add("ruth");
   await lapse(500);
-  term = openTerminal(m, (v) => { world.state.vax = v.pass ? 5 : 1; world.state.alarm = v.pass ? 0 : 1; if (!v.pass) cam.shake = 1.5; setTimeout(() => (world.state.alarm = 0), 260); });
+  term = openTerminal(m, (v) => { world.state.vax = v.pass ? 5 : 1; world.state.alarm = v.pass ? 0 : 1; if (!v.pass) cam.shake = 1.5; setTimeout(() => (world.state.alarm = 0), 260); }, world.fichero);
   if (AUTO) void term.solve(FAST);
   const v = await term.done; term.destroy(); await wait(210); term = null; // que el cristal se apague antes de cambiar de plano
   diving = false; hidden.clear();

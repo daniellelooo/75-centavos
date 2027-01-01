@@ -195,6 +195,10 @@ export const snd = {
   /** Tecla mecánica: golpe al fondo y muelle al volver. */
   tecla: () => { const k = rnd(0.85, 1.18); hiss(2500 * k, 2.2, 0.022, 0.2); tone(210 * k, 0.03, 0.07, "triangle", 0, 150 * k, null, 0.002); hiss(4100 * k, 3, 0.014, 0.08, rnd(0.045, 0.065)); },
   papel: () => { hiss(3200, 0.7, 0.2, 0.13, 0, 5200, null, 0.05); hiss(5400, 0.8, 0.14, 0.11, 0.13, 3600, null, 0.03); hiss(1500, 1, 0.05, 0.06, 0.25); },
+  /** Cajón de madera que sale, con la ficha que se pone de pie. */
+  cajon: () => { hiss(540, 1.1, 0.12, 0.1, 0, 390, null, 0.03); tone(132, 0.06, 0.06, "sine", 0.1, 86, null, 0.003); hiss(3500, 1.4, 0.03, 0.05, 0.13); },
+  ficha: () => { hiss(3000, 1.2, 0.035, 0.085); hiss(1700, 2, 0.02, 0.055, 0.035); },
+  pulso: () => hiss(2100, 5, 0.012, 0.05),
   voz: murmur,
   silla: () => { tone(380, 0.17, 0.028, "sawtooth", 0, 270, null, 0.03); tone(610, 0.1, 0.012, "sawtooth", 0.05, 500, null, 0.02); hiss(600, 1, 0.2, 0.1, 0.02); tone(90, 0.08, 0.1, "sine", 0.18, 60); },
   mal: () => { for (const [f, at] of [[220, 0], [174.6, 0.17]] as const) { tone(f, 0.3, 0.12, "triangle", at, f * 0.96); tone(f * 0.5, 0.34, 0.09, "sine", at, f * 0.47); tone(f * 1.06, 0.2, 0.028, "square", at, f * 1.01); } },

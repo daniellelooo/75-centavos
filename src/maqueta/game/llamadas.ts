@@ -1,0 +1,25 @@
+// Hay misiones en las que solo se escribe una función o una clase: nadie la llama y no habría nada que ver.
+// Para la cámara lenta se añaden debajo estas líneas, a la vista, como las escribiría quien la prueba.
+export const LLAMADAS: Record<string, string> = {
+  m8: 'esSospechosa("nadir");\nesSospechosa("ruth");',
+  m9: "duracion(2, 51, 3, 40);",
+  m17: "const canal = crearContador();\ncanal();\ncanal();\nconst otro = crearContador();\notro();",
+  m18: 'const esPago = crearFiltro("pago");\nesPago("primer pago recibido");\nesPago("hola");',
+  m20: 'const boveda = crearBoveda("halley");\nboveda.abrir("orion");\nboveda.abrir("halley");',
+  m21: 'const nodo = new Nodo("Tymnet", "Oakland");',
+  m22: 'const nodo = new Nodo("Datex-P", "Bremen");\nnodo.describir();',
+  m23: 'const ruta = new Ruta();\nruta.agregar("Hannover");\nruta.agregar("Bremen");\nruta.total();\nruta.ultimo();',
+  m24: 'const intruso = new Intruso("E. Vogel", "hunter");\nintruso.ficha();',
+  m25: 'const cola = new Senuelos(["misiles.txt", "radares.txt"]);\ncola.siguiente();\ncola.siguiente();\ncola.siguiente();',
+  m28: 'const abiertos = await revisar(["LBL", "Tymnet", "CostaEste"]);',
+  m29: 'await estado("Bremen");\nawait estado("Satelite");',
+  t4a: "doble(4);\ndoble(2.5);",
+  t4b: 'etiqueta("higo", 1986);',
+  t4c: "gastoTotal([2, 3.5, 4]);",
+  t7a: 'const prompt = crearPrompt("sam");\nprompt("ls");\nprompt("who");',
+  t7b: "const marca = crearMarcador(10);\nmarca();\nmarca();\nconst nueva = crearMarcador(0);\nnueva();",
+  t7c: "const monedero = crearMonedero();\nmonedero.meter(5);\nmonedero.meter(2.5);\nmonedero.total();",
+  t8a: 'const vax = new Ordenador("VAX", 8);\nconst c64 = new Ordenador("C64", 64);',
+  t8b: "const mesa = new Terminal();\nmesa.estado();\nmesa.encender();\nmesa.estado();",
+  t8c: 'const maleta = new Portatil("Sam");\nmaleta.ficha();',
+};

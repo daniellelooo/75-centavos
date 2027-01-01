@@ -6,6 +6,7 @@ import { MISSIONS } from "../../game/missions";
 import type { Mark, Mission, Spot } from "../game/contracts";
 import { acumulado } from "./acumulado";
 import { corcho } from "./corcho";
+import { fichero, SITIO_FICHERO } from "./fichero";
 import { gato, type SitioGato } from "./gato";
 import { jardin } from "./jardin";
 import { LOOKS, luzDe, type Luz } from "./looks";
@@ -139,6 +140,7 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
     for (let i = 0; i < 5; i++) k.add(rcyl(0.007, 0.007, 0.2, 0.002, 7), mat.pintura, ["#e2b23a", "#b5332c", "#e2b23a", "#2c2a33", "#4e7a3f"][i], { p: [-0.62 + rnd(-0.02, 0.02), 0.74, -0.02 + rnd(-0.02, 0.02)], r: [rnd(-0.2, 0.2), 0, rnd(-0.2, 0.2)] });
   });
   block(-3.0, -3.1, 2.7, 1.45);
+  const fich = fichero(tt, SITIO_FICHERO);
   // lámpara de brazo
   const lampHead: V3 = [-3.78, 1.42, -2.72];
   k.at({ p: [-4.08, 0.715, -3.22] }, () => { k.add(rcyl(0.13, 0.11, 0.045), mat.pintura, "#b23a24"); });
@@ -497,7 +499,7 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
 
   return {
     spots, solid, marks, act, chair, cat, michi, sheet, clue, bill, crtLight, rainMat: fuera.rainMat, dustMat, state, warm,
-    screenMesh: scr,
+    screenMesh: scr, fichero: fich,
     setPrint(lines: string[]) { T.redraw(sheetTex, (c, w, h) => T.paintGreenbar(c, w, h, lines, true)); },
     /** Pone el cuarto como toca en esa misión: hora, luz, papeles que ya hay. `done` son las misiones resueltas. */
     setMission(m: Mission, _done: number) {
@@ -527,7 +529,8 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
       if (id !== lastScreen) { lastScreen = id; T.redraw(scrTex, (c, w, h) => T.paintScreen(c, w, h, state.screen, cur)); }
       state.flicker = Math.max(0, state.flicker - dt);
       warm.forEach((l, i) => (l.intensity = warmBase[i] * (state.flicker > 0 ? 0.35 + 0.65 * Math.round(Math.random()) : 1)));
-      crtLight.intensity = (1.5 + Math.sin(t * 31) * 0.06) * (1 - state.dive) + state.alarm * 1.2;
+      crtLight.intensity = (1.5 + Math.sin(t * 31) * 0.06) * (1 - state.dive) + state.alarm * 1.2 + fich.activo * 0.3;
+      fich.update(dt); crtLight.position.set(SCREEN.x + fich.activo * 0.5, 1.16 + fich.activo * 0.06, -2.6 + fich.activo * 0.45);
       flexo.intensity = flexo.intensity * (1 - state.dive * 0.62);
       const g = scr.material; g.specularIntensity = 0.35 * (1 - state.dive);
       secs.rotation.z = -Math.floor(t) * (Math.PI / 30);

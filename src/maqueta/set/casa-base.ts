@@ -6,11 +6,12 @@ import { Kit, loft, rbox, rcyl, rnd, tube, turned, type V3 } from "../engine/bui
 import * as T from "../engine/textures";
 import type { Mark, Spot } from "../game/contracts";
 import { SCREEN, type Box2, type World } from "./basement";
+import { fichero, SITIO_FICHERO } from "./fichero";
 import { jardin } from "./jardin";
 import { LOOKS, luzDe } from "./looks";
 import { taller } from "./taller";
 
-export type Place = Pick<World, "spots" | "solid" | "marks" | "act" | "chair" | "cat" | "state" | "dustMat" | "update" | "dispose">;
+export type Place = Pick<World, "spots" | "solid" | "marks" | "act" | "chair" | "cat" | "state" | "dustMat" | "fichero" | "update" | "dispose">;
 export interface Ventana { x: number; w: number; y0: number; y1: number; persiana?: boolean }
 export interface Obra {
   placa: string;
@@ -110,7 +111,7 @@ export function casa(scene: THREE.Scene, act: number, o: Obra) {
     k.add(rbox(mw, 0.07, 1.02, 0.025, 3), mat.madera, o.mesa.color, { p: [0, 0.68, 0] }); k.add(rbox(mw - 0.1, 0.09, 0.9, 0.01), mat.madera, o.mesa.pata, { p: [0, 0.6, 0] });
   });
   k.at({ p: [SCREEN.x, 0.715, -2.95] }, monitor); k.at({ p: [SCREEN.x, 0.715, -2.63] }, teclado);
-  block(cx, -3.1, mw + 0.1, 1.45);
+  block(cx, -3.1, mw + 0.1, 1.45); const fich = fichero(tt, SITIO_FICHERO);
   const scrTex = T.canvasTex(720, 533, (c) => T.paintScreen(c, 720, 533, [">"], true)), scr = crt(scrTex, [SCREEN.x, SCREEN.y - 0.035, SCREEN.z - 0.022]);
   const chair = new THREE.Group(), ck = new Kit();
   if (o.silla === "madera") { // silla de cocina con cojín
@@ -211,14 +212,15 @@ export function casa(scene: THREE.Scene, act: number, o: Obra) {
       let scrT = 0, cur = false, last = "", flash = 0, prox = 5;
       const dirI = sol.intensity, hemiI = hemi.intensity;
       return {
-        spots, solid, marks: { samInicio: { p: [-0.7, 2.55], heading: 0.2 }, ...marks }, act, chair, cat: cat as unknown as World["cat"], state, dustMat,
+        spots, solid, marks: { samInicio: { p: [-0.7, 2.55], heading: 0.2 }, ...marks }, act, chair, cat: cat as unknown as World["cat"], state, dustMat, fichero: fich,
         dispose() { scene.traverse((q) => { if ((q as THREE.Light).isLight || (q as THREE.InstancedMesh).isInstancedMesh) (q as THREE.Light).dispose(); const m = q as THREE.Mesh; m.geometry?.dispose(); for (const x of [m.material].flat()) if (x) { for (const v of Object.values(x)) if (v instanceof THREE.Texture) v.dispose(); x.dispose(); } }); scene.clear(); },
         update(dt, t) {
           gotas.uniforms.t.value = beamMat.uniforms.t.value = dustMat.uniforms.t.value = t;
           if (L.clima === "tormenta") { prox -= dt; if (prox < 0) { prox = 7 + Math.random() * 9; flash = 0.6; } } flash *= Math.exp(-dt * 9); state.flash = flash; sol.intensity = dirI + flash * 14; hemi.intensity = hemiI + flash;
           fuera.update(t, flash); for (const f of ticks) f(dt, t);
           scrT += dt; if (scrT > 0.5) { scrT = 0; cur = !cur; } const id = state.screen.join("\n") + cur; if (id !== last) { last = id; T.redraw(scrTex, (c, w, h) => T.paintScreen(c, w, h, state.screen, cur)); }
-          crtLight.intensity = (2.0 + Math.sin(t * 31) * 0.05) * (1 - state.dive) + state.alarm * 1.2; flexo.intensity = 21 * (1 - state.dive * 0.62); scr.material.specularIntensity = 0.35 * (1 - state.dive);
+          fich.update(dt); crtLight.position.set(SCREEN.x + fich.activo * 0.5, 1.14 + fich.activo * 0.06, -2.35 + fich.activo * 0.2);
+          crtLight.intensity = (2.0 + Math.sin(t * 31) * 0.05) * (1 - state.dive) + state.alarm * 1.2 + fich.activo * 0.3; flexo.intensity = 21 * (1 - state.dive * 0.62); scr.material.specularIntensity = 0.35 * (1 - state.dive);
         },
       };
     },

@@ -6,8 +6,8 @@ export interface Cajon { nombre: string; valor: string; ambito: string; nuevo?: 
 /** Lo que se decide en esa línea: una condición que se cumple o no, una función que entra o devuelve, una espera. */
 export interface Nota { tipo: "si" | "no" | "entra" | "devuelve" | "vuelta" | "espera" | "lanza" | "cae"; texto: string; de?: string }
 /** Cómo queda todo justo después de correr una línea. */
-export interface Momento { linea: number; cajones: Cajon[]; /** líneas de salida que ya se imprimieron */ salida: number; nota?: Nota }
-export interface Grabacion { momentos: Momento[]; salida: string[]; error?: string; lineaError?: number; cortada?: boolean }
+export interface Momento { linea: number; cajones: Cajon[]; /** líneas de salida que ya se imprimieron */ salida: number; nota?: Nota; /** la cuenta o la condición de esa línea con los valores puestos: `23 < 6` */ vale?: string }
+export interface Grabacion { momentos: Momento[]; salida: string[]; /** los datos de la máquina antes de la primera línea */ inicio?: Cajon[]; error?: string; lineaError?: number; cortada?: boolean }
 
 export interface OpcionesPasos {
   /** Código que corre antes y no se enseña, pero cuyas variables sí se ven. */
