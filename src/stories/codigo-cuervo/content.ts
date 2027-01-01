@@ -817,7 +817,7 @@ const MISSIONS: StoryMission[] = [
 
 export const CONTENT: StoryContent = {
   intro: [
-    { who: "narrador", text: "Diciembre de 1941. Un coche negro deja a Iris delante de una casa enorme. Trae una maleta, demasiada bufanda y ninguna explicación." },
+    { who: "narrador", text: "Diciembre de 1941. Un auto negro deja a Iris delante de una casa enorme. Trae una maleta, demasiada bufanda y ninguna explicación." },
     { who: "iris", text: "Me dijeron que era por un crucigrama.", mood: "sorpresa" },
     { who: "hale", text: "Comandante Hale. Firme aquí. No contará lo que vea en esta casa. Tampoco lo escribirá. Ni a su madre.", mood: "serio" },
     { who: "iris", text: "¿Y si lo recorto?" },

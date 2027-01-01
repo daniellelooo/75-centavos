@@ -11,7 +11,7 @@ export const UNO: Paso[] = [
   { id: "llegada", titulo: "La llegada", acto: 1, hoja: "llegada:noche", async va(j) {
     await j.pagina("llegada:noche", { iris: [-1.5, 1], hale: [1.3, -1, "atras"] }); j.cartel(1); await j.L.tween(j.relee ? 0.2 : 1.6, () => {});
     await j.dice(`
-      : Diciembre de 1941. Un coche negro deja a Iris delante de una casa enorme. Trae una maleta, demasiada bufanda y ninguna explicación.
+      : Diciembre de 1941. Un auto negro deja a Iris delante de una casa enorme. Trae una maleta, demasiada bufanda y ninguna explicación.
       iris/sorpresa>encoge: Me dijeron que era por un crucigrama.
       hale/serio: Comandante Hale. Firme aquí.
       iris: ¿Qué es?
@@ -28,7 +28,7 @@ export const UNO: Paso[] = [
       finch/risa>explica: El país entero tardó una hora con aquel crucigrama. Usted, once minutos. Tenga el de hoy. Mañana me dice si lo resolvió.
       iris/alegre: ¿Usted también los hace?
       finch/alegre: Yo solo los reparto.
-      hale/serio>senala: Adentro. Aquí fuera escuchan hasta los pinos.`);
+      hale/serio>senala: Adentro. Aquí afuera escuchan hasta los pinos.`);
     await j.busca({ titulo: "Entra en la casa", basta: ["puerta"], cosas: {
       puerta: async () => { await j.haz("abre"); },
       buzon: `iris: Un buzón con candado. El correo sale una vez al día.
