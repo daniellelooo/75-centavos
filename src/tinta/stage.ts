@@ -80,7 +80,7 @@ export async function show(make: () => Scene, o: { kind?: Turn; theme?: ThemeNam
   if (kind === "negro") { layer.classList.add("fuera"); darkTo = 1; darkMs = 260; await sleep(300); }
   let snap: HTMLCanvasElement | null = null; if (kind === "hoja") { const [cv, c] = canvas(plate.width, plate.height); c.drawImage(plate, 0, 0); snap = cv; }
   scene.leave?.(); layer.replaceChildren(); layer.classList.remove("fuera"); if (kind === "trama") press.keep();
-  if (o.theme) { press.setTheme(o.theme); if (kind !== "trama") press.setTheme(o.theme); document.documentElement.dataset.acto = o.theme; }
+  if (o.theme) { press.setTheme(o.theme); if (kind !== "trama") press.setTheme(o.theme); document.documentElement.dataset.acto = o.theme; sound.theme(o.theme); }
   scene = make(); scene.step?.(T); compose(); press.upload(plate); dirty = true;
   if (snap) sheet = { cv: snap, t: T };
   if (kind === "trama") { trDir = o.dir ?? [0.9, 0.3]; trMs = o.ms ?? 620; trT = T; tr = 0; sound.sfx("papel"); await sleep(trMs * 0.72); } else if (kind === "hoja") { sound.sfx("pagina"); await sleep(380); } else if (kind === "negro") { darkTo = 0; darkMs = 420; await sleep(300); }
@@ -96,7 +96,7 @@ let wake: (() => void) | null = null, blocked = 0;
 /** Otros (pausa, libreta) bloquean el avance mientras están abiertos. */
 export const block = (v: boolean) => { blocked += v ? 1 : -1; };
 export const isBlocked = () => blocked > 0;
-export function go() { if (blocked) return; sound.start(); const w = wake; if (w) { wake = null; w(); } }
+export function go() { if (blocked) return; const w = wake; if (w) { wake = null; w(); } }
 /** Espera a que el jugador siga. En automático, sigue solo. */
 export const turn = (auto = 700) => new Promise<void>((r) => { if (skip.on) return r(); wake = r; if (AUTO) setTimeout(() => { if (wake === r) { wake = null; r(); } }, FAST ? 12 : auto); });
 /** Espera que se puede saltar con un clic. */
@@ -106,7 +106,7 @@ export function skipScene() { skip.on = true; go(); }
 
 export const mouse = { x: VW / 2, y: VH / 2 };
 window.addEventListener("pointermove", (e) => { mouse.x = (e.clientX - view.x) / view.s; mouse.y = (e.clientY - view.y) / view.s; });
-window.addEventListener("pointerdown", () => sound.start());
+for (const e of ["pointerdown", "keydown"]) window.addEventListener(e, () => sound.start(), { capture: true });
 el("papel").addEventListener("click", go); layer.addEventListener("click", (e) => { if (e.target === layer) go(); });
 window.addEventListener("keydown", (e) => { const a = document.activeElement as HTMLElement | null, busy = a && (a.closest(".cm-editor") || (a !== document.body && /^(BUTTON|INPUT|A|SELECT|TEXTAREA)$/.test(a.tagName))); if (busy && e.key !== "ArrowRight") return; if (a?.closest(".cm-editor")) return; if (over) return; if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight") { if (wake && !blocked) { e.preventDefault(); go(); } } });
 

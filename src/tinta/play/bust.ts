@@ -20,7 +20,7 @@ export class Bust {
   /** Cambia de persona (plano y contraplano). */
   turn(who: Who, mood: Mood = "normal", alt: Partial<Pose> = {}) { this.who = who; this.mood = mood; this.alt = alt; this.text = ""; this.last = ""; }
   look(mood: Mood, alt: Partial<Pose> = {}) { this.mood = mood; this.alt = alt; }
-  say(text: string, mood: Mood = "habla", voice: Voice = "habla") { this.text = text; this.mood = mood; this.voice = voice; this.born = now(); this.words = text.split(" ").length; this.last = ""; say(text); log(this.who, text); sound.sfx("voz:" + this.who); }
+  say(text: string, mood: Mood = "habla", voice: Voice = "habla") { this.text = text; this.mood = mood; this.voice = voice; this.born = now(); this.words = text.split(" ").length; this.last = ""; say(text); log(this.who, text); sound.sfx(`voz:${this.who}:${this.words}`); }
   hush() { this.text = ""; this.last = ""; }
   get talking() { return this.text !== "" && now() - this.born < 120 + this.words * wordMs(); }
   /** Devuelve si ha cambiado algo desde la última vez. */

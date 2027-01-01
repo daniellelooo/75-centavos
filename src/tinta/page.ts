@@ -126,7 +126,7 @@ export class Page implements Scene {
     for (let i = 0; i < this.defs.length; i++) {
       if (skip.on) return; const d = this.defs[i], p = this.build(i); this.panels.push(p); this.paint(p, now()); p.born = now();
       if (this.o.wide) this.cam.to = Math.max(0, Math.min(this.o.wide - VW, p.x + p.w / 2 - VW / 2));
-      sound.sfx(d.sfx ?? (d.from === "golpe" ? "golpe" : "vineta")); const b = d.boom; if (b) { const w = b.size ?? 60; this.over.push({ draw: (c) => boom(c, b.t, p.x + b.x * p.w, p.y + b.y * p.h, w, b.rot ?? -0.08, b.col ?? hot(), b.arc ?? 0), box: [p.x + b.x * p.w, p.y + b.y * p.h, p.x + b.x * p.w + 200, p.y + b.y * p.h + w], words: 0, born: now(), done: false }); }
+      sound.sfx(d.sfx ?? (d.boom ? "boom:" + d.boom.t : d.from === "golpe" ? "golpe" : "vineta")); const b = d.boom; if (b) { const w = b.size ?? 60; this.over.push({ draw: (c) => boom(c, b.t, p.x + b.x * p.w, p.y + b.y * p.h, w, b.rot ?? -0.08, b.col ?? hot(), b.arc ?? 0), box: [p.x + b.x * p.w, p.y + b.y * p.h, p.x + b.x * p.w + 200, p.y + b.y * p.h + w], words: 0, born: now(), done: false }); }
       const L = d.lines ?? []; if (!L.length) { await pause(d.hold ?? 900); continue; }
       await pause(i ? 170 : 120);
       for (const l of L) { if (skip.on) return; await this.speak(p, l); }
@@ -139,7 +139,7 @@ export class Page implements Scene {
     for (const k of Object.keys(p.moods) as Who[]) if (!l.pose?.[k]) p.moods[k] = { ...p.moods[k], mood: LISTEN[k] ?? p.d.cast?.find((a) => a.who === k)?.pose?.mood ?? "normal" };
     if (isWho(l.who)) { p.moods[l.who] = { ...p.moods[l.who], mood: l.mood ?? "habla" }; p.talk = l.who; }
     for (const [k, v] of Object.entries(l.pose ?? {})) p.moods[k as Who] = { ...p.moods[k as Who], ...v };
-    p.stale = true; const s = this.place(p, l); p.stickers.push(s); this.over.push(s); say(l.text); log(l.who, l.text); if (l.sfx) sound.sfx(l.sfx); else if (isWho(l.who)) sound.sfx("voz:" + l.who); else if (l.who === "maquina") sound.sfx("tecleo"); redraw();
+    p.stale = true; const s = this.place(p, l); p.stickers.push(s); this.over.push(s); say(l.text); log(l.who, l.text); if (l.sfx) sound.sfx(l.sfx); else if (isWho(l.who)) sound.sfx(`voz:${l.who}:${l.text.split(" ").length}`); else if (l.who === "maquina") sound.sfx("tecleo"); redraw();
     const read = 500 + l.text.split(" ").length * 190; if (!AUTO) { await pause(260 + s.words * wordMs()); s.done = true; redraw(); }
     this.arrow = now(); await turn(read); this.arrow = 0; redraw();
   }

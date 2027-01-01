@@ -21,8 +21,8 @@ const print = (c: Ctx, t: string, x: number, y: number, size: number, col = K) =
 let opened = false, back: Element | null = null;
 export const menuOpen = () => opened;
 /** Abre una hoja encima de todo y deja lo de abajo quieto. */
-export function open(make: () => void) { if (!opened) { opened = true; back = document.activeElement; block(true); } sound.sfx("papel"); make(); }
-export function close() { if (!opened) return; opened = false; overlay(null); block(false); sound.sfx("papel"); (back as HTMLElement | null)?.focus?.({ preventScroll: true }); }
+export function open(make: () => void) { if (!opened) { opened = true; back = document.activeElement; block(true); sound.muffle(true); } sound.sfx("papel"); make(); }
+export function close() { if (!opened) return; opened = false; overlay(null); block(false); sound.muffle(false); sound.sfx("papel"); (back as HTMLElement | null)?.focus?.({ preventScroll: true }); }
 
 const actNow = () => { const n = Math.min(story.data.done, MISSIONS.length - 1); return CONTENT.acts[MISSIONS[n].act - 1]; };
 function progress(c: Ctx, x: number, y: number) { MISSIONS.forEach((m, i) => { const X = x + i * 53 + (m.act - 1) * 12, on = i < story.data.done; poly(c, on ? PAPER : K, [[X + 7, y], [X + 46, y], [X + 46, y + 25], [X, y + 25], [X, y + 7]]); c.strokeStyle = on ? K : PAPER; c.lineWidth = 2.5; c.stroke(new Path2D(`M${X + 7} ${y}H${X + 46}V${y + 25}H${X}V${y + 7}Z`)); if (on) { c.fillStyle = K; for (let j = 0; j < 7; j++) c.fillRect(X + 7 + j * 5, y + 7 + ((i * 7 + j * 5) % 4) * 4, 2.6, 3.6); } }); }

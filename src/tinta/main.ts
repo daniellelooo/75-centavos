@@ -1,12 +1,15 @@
 // La consulta, novela gráfica de tinta. Punto de entrada.
 import "./tinta.css";
 import { mountMobileGate } from "../shared/mobile-gate";
-import { auto, story } from "./game";
+import { auto, onPhase, story } from "./game";
+import { sound } from "./sound";
 import { AUTO, boot, params } from "./stage";
 import { applySettings, mountTabs } from "./ui/menu";
 
 await Promise.all(["400 20px 'Courier Prime'", "700 20px 'Courier Prime'"].map((f) => document.fonts.load(f)));
 boot(); applySettings(); mountMobileGate("La consulta");
+// los careos y las deducciones llevan contrabajo y chasquidos; donde hay que pensar, el tema baja
+onPhase.add((p) => { if (["careo", "pruebas", "sospecha", "tablero"].includes(p)) sound.music("careo"); else if (["buscar", "predecir", "mapa", "anagrama"].includes(p)) sound.music("trabajo"); });
 const page = params.get("pagina");
 if (page) { const { prueba } = await import("./scenes/prueba"); await prueba(page); }
 else {
