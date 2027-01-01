@@ -33,6 +33,12 @@ let saltar: (() => void) | null = null;
 export const enEscena = () => saltar !== null;
 export const saltaEscena = () => saltar?.();
 export const alSaltar = (fn: (() => void) | null) => void (saltar = fn);
+/** Esc, o el botón que sale a los pocos segundos: la escena se acaba ya y lo que falte por decir se pasa solo. */
+function salida(auto: boolean) {
+  const nota = el("saltar", "<kbd>Esc</kbd>Saltar", "button"), sale = setTimeout(() => (nota.hidden = auto), 3500); nota.hidden = true; let fuera = false, prisas = 0;
+  saltar = nota.onclick = () => { if (fuera) return; fuera = true; clearTimeout(sale); nota.hidden = true; prisas = window.setInterval(pressAdvance, 30); };
+  return { get fuera() { return fuera; }, cierra() { clearInterval(prisas); clearTimeout(sale); nota.remove(); saltar = null; } };
+}
 
 let dobles: [Figure, Figure] | null = null, jefa: Figure | null = null;
 
@@ -42,29 +48,28 @@ async function rueda(c: OtroCtx, visita: Visita, titulo: string, guion: (r: Roda
   await cargarFiguras(visita === 5 ? ["vogel", "comisaria"] : ["vogel"]); dobles ??= [new Figure("vogel"), new Figure("vogel")];
   const env = c.env ?? null; for (const f of dobles) { f.root.visible = true; Object.assign(f, { gesture: "", mood: "normal", lookAt: null, speaking: false }); }
   const F = fachada(NOCHES[visita], env, dobles[0]), Q = cuarto(visita, env, dobles[1], impreso), anims = new Set<(dt: number) => void>();
-  let donde: "calle" | "cuarto" = "cuarto", fuera = false, reloj = 0;
+  let donde: "calle" | "cuarto" = "cuarto", reloj = 0;
   const up = (dt: number, t: number) => { const d = dt * Math.min(3, c.prisa()); reloj += d; for (const f of [...anims]) f(dt); if (donde === "calle") F.update(d, t); else { Q.update(d, t); if (jefa?.root.parent) jefa.update(d); } };
   const ver = (d: typeof donde) => { donde = d; c.view(d === "calle" ? F.scene : Q.scene, up); };
-  const tween = (secs: number, fn: (k: number) => void) => new Promise<void>((ok) => { let k = 0; const f = (dt: number) => { k = fuera ? 1 : Math.min(1, k + (dt * c.prisa()) / secs); fn(k * k * (3 - 2 * k)); if (k >= 1) { anims.delete(f); ok(); } }; anims.add(f); });
+  const tween = (secs: number, fn: (k: number) => void) => new Promise<void>((ok) => { let k = 0; const f = (dt: number) => { k = X.fuera ? 1 : Math.min(1, k + (dt * c.prisa()) / secs); fn(k * k * (3 - 2 * k)); if (k >= 1) { anims.delete(f); ok(); } }; anims.add(f); });
   const R: Rodaje = {
-    F, Q, c, tween, get fuera() { return fuera; },
+    F, Q, c, tween, get fuera() { return X.fuera; },
     espera: (s) => tween(s, () => {}),
     // entre decorados, la cortina dura un suspiro: es un corte a negro
     toma(d, a, b, secs = 7) { let k = 0; ver(d); void c.cut(() => mezcla(a, b ?? cerca(a), c.calm ? 0.5 : k), 0); void tween(secs, (q) => (k = q)); },
-    async di(who, text) { if (fuera) return; const f = who === "el" || who === "emil" ? Q.el : who === "comisaria" ? jefa : null; await say({ who, text } as unknown as Line, c.auto, (on) => { if (f) f.speaking = on; }); if (f) f.speaking = false; c.calma(); if (!fuera) await R.espera(0.12); },
-    async teclea(previas, texto, lento = 1) { for (let i = 1; i <= texto.length && !fuera; i++) { Q.pantalla([...previas, texto.slice(0, i)]); if (c.prisa() < 3) c.snd.tecla(); await R.espera(rnd(0.05, 0.13) * lento); } Q.pantalla([...previas, texto]); },
-    async borra(previas, texto) { const fijo = texto.startsWith("> ") ? 2 : 0; for (let i = texto.length; i >= fijo && !fuera; i -= 1) { Q.pantalla([...previas, texto.slice(0, i)]); if (i % 2 && c.prisa() < 3) c.snd.tecla(); await R.espera(0.045); } Q.pantalla([...previas, texto.slice(0, fijo)]); },
-    async timbra(veces) { for (let i = 0; i < veces && !fuera; i++) { Q.suena = true; c.snd.timbre(); await R.espera(0.95); Q.suena = false; if (i < veces - 1) await R.espera(0.75); } },
+    async di(who, text) { if (X.fuera) return; const f = who === "el" || who === "emil" ? Q.el : who === "comisaria" ? jefa : null; await say({ who, text } as unknown as Line, c.auto, (on) => { if (f) f.speaking = on; }); if (f) f.speaking = false; c.calma(); if (!X.fuera) await R.espera(0.12); },
+    async teclea(previas, texto, lento = 1) { for (let i = 1; i <= texto.length && !X.fuera; i++) { Q.pantalla([...previas, texto.slice(0, i)]); if (c.prisa() < 3) c.snd.tecla(); await R.espera(rnd(0.05, 0.13) * lento); } Q.pantalla([...previas, texto]); },
+    async borra(previas, texto) { const fijo = texto.startsWith("> ") ? 2 : 0; for (let i = texto.length; i >= fijo && !X.fuera; i -= 1) { Q.pantalla([...previas, texto.slice(0, i)]); if (i % 2 && c.prisa() < 3) c.snd.tecla(); await R.espera(0.045); } Q.pantalla([...previas, texto.slice(0, fijo)]); },
+    async timbra(veces) { for (let i = 0; i < veces && !X.fuera; i++) { Q.suena = true; c.snd.timbre(); await R.espera(0.95); Q.suena = false; if (i < veces - 1) await R.espera(0.75); } },
     async descuelga() { Q.suena = false; Q.el.typing = false; Q.auricular("mano"); Q.el.gesture = "telefono"; c.snd.chincheta(); await R.espera(0.7); },
     async cuelga(d) { Q.el.gesture = ""; Q.auricular(d); c.snd.chincheta(); await R.espera(0.35); },
   };
   // los dos decorados se compilan con la cortina echada, para que los cortes no den tirones
   ver("cuarto"); await c.cut(Q.planos.nuca, 0); await c.wait(280); ver("calle"); await c.cut(CALLE, 0); await c.wait(420);
   ambiente(visita, "otro");
-  const nota = el("saltar", "<kbd>Esc</kbd>Saltar", "button"); nota.hidden = true; const sale = setTimeout(() => (nota.hidden = c.auto), 3500); let prisas = 0;
-  saltar = () => { if (fuera) return; fuera = true; nota.hidden = true; prisas = window.setInterval(pressAdvance, 30); }; nota.onclick = saltar;
+  const X = salida(c.auto);
   try { await guion(R); } catch (e) { console.error("el otro lado", e); }
-  await c.curtain(true, "", fuera ? 0.35 : 1.1); clearInterval(prisas); clearTimeout(sale); nota.remove(); saltar = null;
+  await c.curtain(true, "", X.fuera ? 0.35 : 1.1); X.cierra();
   c.view(null); F.dispose(); Q.dispose(); jefa?.root.removeFromParent();
 }
 interface Rodaje {
@@ -208,15 +213,15 @@ export async function redada(c: OtroCtx, d: Decisiones = {}): Promise<void> {
 // ------------------------------------------------------------------ junio: el sobre
 /** Lo último que llega de Hannover, sobre la mesa de Sam. */
 export async function elSobre(c: OtroCtx): Promise<void> {
-  await c.curtain(true, "", 0.7); const S = sobre(c.env ?? null), anims = new Set<(dt: number) => void>();
-  const tween = (secs: number, fn: (k: number) => void) => new Promise<void>((ok) => { let k = 0; const f = (dt: number) => { k = Math.min(1, k + (dt * c.prisa()) / secs); fn(k); if (k >= 1) { anims.delete(f); ok(); } }; anims.add(f); });
-  const di = (who: string, text: string) => say({ who, text } as unknown as Line, c.auto);
+  await c.curtain(true, "", 0.7); const S = sobre(c.env ?? null), anims = new Set<(dt: number) => void>(), X = salida(c.auto);
+  const tween = (secs: number, fn: (k: number) => void) => new Promise<void>((ok) => { let k = 0; const f = (dt: number) => { k = X.fuera ? 1 : Math.min(1, k + (dt * c.prisa()) / secs); fn(k); if (k >= 1) { anims.delete(f); ok(); } }; anims.add(f); });
+  const di = async (who: string, text: string) => { if (!X.fuera) await say({ who, text } as unknown as Line, c.auto); };
   ambiente(6, "otro"); let q = 0; c.view(S.scene, (dt, t) => { for (const f of [...anims]) f(dt); S.update(dt, t); }); await c.cut(() => mezcla(S.planos[0], S.planos[1], c.calm ? 1 : q * q * (3 - 2 * q)), 0); await c.wait(500);
   void tween(16, (k) => (q = k)); await c.curtain(false, "", 1.2); await tween(1, () => {});
   await di("narrador", "En junio llegó un sobre de Hannover. Sin remite y sin carta.");
-  c.snd.papel(); for (let i = 1; i <= 3; i++) { void tween(0.55, (k) => S.moneda(i - 1, k)); await tween(0.42, () => {}); c.snd.ficha(); }
+  if (!X.fuera) c.snd.papel(); for (let i = 1; i <= 3; i++) { void tween(0.55, (k) => S.moneda(i - 1, k)); await tween(0.42, () => {}); if (!X.fuera) c.snd.ficha(); }
   await tween(0.9, () => {}); await di("narrador", "Dentro había tres monedas de veinticinco."); await di("kessler", "Ahora sí cuadra.");
-  await c.curtain(true, "", 1); c.view(null); S.dispose();
+  await c.curtain(true, "", X.fuera ? 0.35 : 1); X.cierra(); c.view(null); S.dispose();
 }
 
 /** El recibo de la partida, con la foto del último día. Se firma, se guarda como imagen y se sigue. */
