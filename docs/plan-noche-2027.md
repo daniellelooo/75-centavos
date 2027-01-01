@@ -4,8 +4,10 @@ Encargo de Daniel: libertad creativa total. Mejorar a fondo 75 Centavos, dejar l
 tercero (La consulta) con historia, jugabilidad y estilo nuevos; después mejorar la portada, un documento de modelo de
 negocio, 5 guiones de video y más ideas; si sobra crédito, los otros dos juegos. Todo en `diseno/remake`, sin publicar.
 
-Regla de estilo decidida: **cada historia se ve como su época** (1941 impreso de guerra, 1974 cómic de tinta, 1986
-maqueta de juguete, 1995 primera persona ante un PC beige, 1999 consola de polígonos). Un hilo escondido las une:
+Regla de estilo de Daniel (1 de enero de 2027): "no quiero que todos los juegos sean con el mismo estilo de 75
+centavos, cada juego debe tener su propia estetica". Nada de la maqueta (figuras, luces, paneles, letra) se reutiliza en
+otro juego. 1986 maqueta de juguete; 1995 caricatura de sábado por la mañana en primera persona; 1974 cómic de tinta;
+1941 libro de papel desplegable; 1999 consola de pocos polígonos. Un hilo escondido las une:
 **la taza roja desportillada**, que aparece en las cinco y se puede encontrar.
 
 ## Pistas de trabajo (cada una en su carpeta, para no pisarse)
