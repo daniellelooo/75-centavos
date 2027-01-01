@@ -99,7 +99,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #080d1a; col
 .verdad { width: min(820px, 100%); font-weight: 500; } .verdad .lis { max-height: 60vh; overflow: auto; display: grid; gap: 14px; padding-right: 10px; } .verdad h3 { color: var(--rojo); } #ui .verdad .lis:focus-visible { outline: none; } .verdad .fila { border-top: 2px dashed var(--hielo); padding-top: 16px; }
 
 @media (max-height: 800px) { .cu-c { max-height: 27vh; font-size: 17px; } .cuad { padding: 18px 26px 16px; top: 12px; bottom: 12px; } .cu-o { max-height: 22vh; min-height: 92px; } .cr-g > * { width: 54px; height: 54px; } .tira p { font-size: 21px; } .mesa-s { height: 280px; } .mesa-s canvas { height: 216px; } }
-@media (max-width: 1000px) { .meta { top: 54px; } }
+@media (max-width: 1000px) { .meta { top: 54px; } .mesa-s { height: 236px; } .mesa-s button { min-width: 0; font-size: 16px; } .mesa-s canvas { width: auto; height: auto; max-width: 100%; max-height: 190px; } }
 @media (max-width: 1180px) { .cuad { width: clamp(560px, 55vw, 640px); } }
 @media (prefers-reduced-motion: reduce) { #ui *, #ui { transition-duration: .01s !important; animation-duration: .01s !important; } }
 .quieto #ui *, .quieto #ui { transition-duration: .01s !important; animation-duration: .01s !important; }
