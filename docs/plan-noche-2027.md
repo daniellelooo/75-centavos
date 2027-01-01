@@ -109,3 +109,66 @@ de verdad los agujeros de su fila. **Fuera de la pantalla**: la última consulta
 convertida en tablas (misiones, intentos, pistas, minutos), y queda una consola libre para seguir preguntando.
 
 ## D. Entregables en PDF o artifact (no md): modelo de negocio con cifras y fuentes, 5 guiones, ideas extra.
+
+## F. Código Cuervo (1941): un libro de papel que se despliega (`src/cuervo/`)
+**Mirada**: un libro abierto sobre una mesa a oscuras. Cada escena es una doble página que se levanta al pasar la hoja.
+El pliegue es de verdad: cada pieza gira sobre su bisagra según cuánto esté abierta la hoja (pliegues en V, cajas,
+tiras), así que pasar de escena es ver cerrarse un decorado y levantarse otro. Ese es el momento que se recuerda. Todo es
+papel: capas recortadas con canto blanco, fibra, tinta plana con un pelo de desajuste, pestañas, solapas, ruedas y
+remaches de latón; sombra suave entre capas; al mover el ratón se mueve un poco la cabeza. Paleta de invierno: azul tinta,
+azul hielo, blanco nieve, rojo buzón, verde pino y un toque de mostaza. Nada de crema con ámbar. Letra: Besley recortada
+en papel para títulos y una inglesa de la época para el texto (p. ej. Cabin).
+**Gente**: muñecos de papel articulados con remaches, cara redonda; la expresión cambia girando o cambiando la pieza de
+ojos y boca. Iris (boina, bufanda enorme, lápiz en el pelo), Penrose (alto, calva con dos mechones, chaleco de punto, la
+tetera siempre), Hale (ancho, abrigo de marina, gorra), Tilly (radio, auriculares, mastica chicle), la señora Abney
+(cocinera, cuida las palomas), el teniente Finch (impecable, sonriente, trae el periódico cada mañana).
+**Las dos preguntas**: ¿qué dicen los mensajes? ¿Quién los escribe? Al final del acto 1, un mensaje descifrado repite una
+frase que se dijo anoche en la biblioteca: el Cuervo vive en la casa. Al final del 2, el dilema: ya saben leerlo, pero si
+esquivan todo, el enemigo cambiará la clave; el jugador elige a cuál convoy avisar y con qué excusa (un avión que «pasaba
+por ahí»); el otro vuelve a puerto averiado y su carta llega después. En el 3, el giro: **el crucigrama del periódico era
+el canal**. La palabra de la primera columna es la clave del día. Iris ganó el concurso en once minutos porque sin saberlo
+rompió la clave, y por eso la trajeron: para tenerla cerca. El autor firma «Mirlo» y es **Finch**. La última clave no está
+en la lista de pájaros: es PINZON (finch, en inglés). Pistas justas desde el principio: siempre pregunta «¿ya lo
+resolvió?», sus definiciones repiten la misma trampa, el lápiz azul.
+**Remate**: no lo detienen esa noche. Iris usa sus funciones al revés y **escribe** un mensaje falso con la clave de él:
+los esperan en la Roca Negra mientras cuarenta barcos pasan por el sur. Se pasa de leer a escribir.
+**Jugar con papel**: rueda de César que se gira a mano antes de programarla; tiras de frecuencia que salen del papel con
+lo que contó tu código; tira de clave que se desliza bajo el texto; un crucigrama corto por acto; mapa del Atlántico con
+barquitos en ranuras que se mueven con cada mensaje; pestañas, solapas y cajones para registrar cada cuarto; teatro de
+sombras para saber quién habla de noche; tablero final con los hechos. Además predecir, arreglar y paso a paso.
+**La taza**: la de Penrose, roja y nueva. En la alarma aérea se cae y se desportilla: «Ahora se bebe por el otro lado».
+Aquí nace el golpe. Al final se la da a Iris.
+**Ficha real** (comprobar en internet antes de escribirla): concurso de crucigramas del Daily Telegraph de enero de 1942,
+Bletchley Park y las mujeres que trabajaron allí, las «cunas», el susto de los crucigramas de 1944.
+
+## G. Medianoche (1999): una consola de los noventa (`src/poligono/`)
+**Mirada**: un juego de 1999 de pocos polígonos: imagen a 320x240 ampliada sin suavizar, vértices que saltan, texturas
+pequeñas que se tuercen, color de 15 bits con tramado, oscuridad y niebla, **cámaras fijas que cortan de un plano a otro**
+y la **puerta que se abre sobre negro** entre cuarto y cuarto. Arranque de consola inventada, menús azules con degradado,
+tarjeta de memoria para guardar. Líneas de tubo suaves y opcionales. La interfaz y el código van a resolución normal y se
+leen bien. Color: verde petróleo de fluorescente, naranja de la calle, rojo de emergencia y luces de Navidad. Personas de
+cara redonda y cabeza grande, con la cara pintada en textura y cambio de expresión.
+**Historia**: 31 de diciembre, seis de la tarde, Banco Cafetero del Sur (ficticio), centro de Bogotá, todo el mundo en
+tierra caliente. Hacen el simulacro: adelantan el reloj de pruebas a las 00:00. Pero la rutina que Wilson escribió en 1984
+también maneja el edificio, y el edificio entero cree que es **1900**: puertas bloqueadas, ascensor sin revisión desde
+hace cien años, bóveda cerrada, luces fuera. Beatriz queda en el ascensor con el citófono, Wilson en el archivo con las
+tarjetas perforadas y Camilo (tú, el practicante que vino a contar monitores) solo en el sótano. A medianoche de verdad
+pasará lo mismo en cuarenta sucursales. Se sube piso por piso arreglando cada sistema; las voces acompañan por citófono.
+Suspenso con humor, sin monstruos: recibos fechados en 1900, villancicos a otra velocidad, un ascensor que se mueve solo,
+y el sistema que insiste: **«Menor de edad sin acompañante en el piso 4. Edad: 0 años»**. Un bebé perdido en el edificio.
+**Giro (final del acto 2)**: no es un bebé. Es **doña Rosalba**, que vino a sacar sus ahorros «antes del fin del mundo» y
+se quedó dormida en la sala de espera. Nació el 1 de enero de **1900**: con dos cifras, la ventana que tú mismo
+programaste en mn2 la vuelve del 2000. Toda regla es una apuesta. Su fecha es el caso de prueba que faltaba en mn9. A
+medianoche cumple cien años, y el cierre de las 23:59 tiene que decir 100 y no 0. Final en la azotea: voladores sobre
+Bogotá, un buñuelo con una vela y el sistema que imprime «Feliz cumpleaños».
+**Misiones** (mismos ids mn1 a mn12 y mismos conceptos, cada una abre algo): puerta del sótano; cerradura; letrero de
+columnas del archivo (sale Wilson); pases vencidos; calendario del ascensor; persianas; días desde la última revisión
+(sale Beatriz); cajero que paga intereses; pruebas con el caso de doña Rosalba; lote sucio de las sucursales; cola en
+orden; cierre a contrarreloj.
+**Jugar**: caminar con flechas o clic, linterna, objetos que se examinan girándolos, acertijos sin código (fusibles, panel
+de cables, sintonizar el radio, la combinación de la bóveda con una fecha), la greca como punto de guardado, terminales
+donde se programa; predecir, arreglar y paso a paso.
+**La taza**: llegó en una caja de computadores usados de una empresa de California que quebró, Nébula. «Viene con un
+golpe; se bebe por el otro lado.» Wilson se la da a Camilo.
+**Ficha real** (comprobar en internet): lo que costó el efecto 2000, por qué no pasó nada, y la señora de más de cien años
+a la que un sistema invitó al jardín infantil.
