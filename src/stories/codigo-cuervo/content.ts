@@ -12,7 +12,7 @@ import { printed, probeErr, same, show } from "../../game/acts/util";
 
 export const ALFABETO = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-/** César hacia delante: cada letra avanza `s` puestos; lo demás se copia. */
+/** César hacia adelante: cada letra avanza `s` puestos; lo demás se copia. */
 export const cesar = (t: string, s: number) =>
   [...t].map((c) => {
     const p = ALFABETO.indexOf(c);
@@ -75,7 +75,7 @@ const sinFuncion = (o: RunOutput, nombre: string, firma: string): string | null 
   const err = probeErr(o);
   if (err) return `Al llamar a ${nombre} hubo un error: ${err}`;
   if (Array.isArray(p) && p.every((x) => x === undefined))
-    return `${nombre} no devuelve nada. Usa return para entregar el resultado; console.log solo lo enseña en pantalla.`;
+    return `${nombre} no devuelve nada. Usa return para entregar el resultado; console.log solo lo muestra en pantalla.`;
   return null;
 };
 
@@ -154,7 +154,7 @@ const MISSIONS: StoryMission[] = [
     title: "Contar letras",
     concept: "length y texto[i]",
     briefing: [
-      { who: "hale", text: "Este ha llegado esta noche, a las once y siete. Antes de nada, necesito saber cuántas letras tiene. Los espacios no cuentan.", mood: "serio" },
+      { who: "hale", text: "Este llegó esta noche, a las once y siete. Antes que nada, necesito saber cuántas letras tiene. Los espacios no cuentan.", mood: "serio" },
       { who: "iris", text: "¿Y la máquina sabe contar letras?", mood: "sorpresa" },
       { who: "penrose", text: "Sabe hacer lo que usted le diga, en el orden en que se lo diga. Es peor que un sobrino.", mood: "alegre" },
     ],
@@ -183,7 +183,7 @@ const MISSIONS: StoryMission[] = [
         if (v !== want) return `Con ${cases[i].label} contaste ${show(v)} y son ${want} letras.`;
         if (!printed(o, String(want))) return "La cuenta está bien. Falta mostrarla con console.log(letras).";
         return null;
-      }, "Treinta y cuatro letras. Hale lo apunta en su libreta como si fuera una orden."),
+      }, "Treinta y cuatro letras. Hale lo anota en su libreta como si fuera una orden."),
     hints: [
       "Recorre mensaje con un for, de 0 hasta mensaje.length. En cada vuelta, mensaje[i] es un carácter.",
       'Suma solo si no es un espacio: if (mensaje[i] !== " ") { letras++; }',
@@ -205,7 +205,7 @@ const MISSIONS: StoryMission[] = [
     briefing: [
       { who: "penrose", text: "Este llegó sin cifrar: alguien se saltó un paso. Tilly lo copió en minúsculas porque iba comiendo." },
       { who: "penrose", text: "Para la máquina, la a y la A son letras distintas, y no hay manera de convencerla de lo contrario." },
-      { who: "penrose", text: "Páselo a mayúsculas y dígame si dice CONVOY y en qué sitio.", mood: "alegre" },
+      { who: "penrose", text: "Páselo a mayúsculas y dígame si dice CONVOY y en qué lugar.", mood: "alegre" },
     ],
     lesson: {
       title: "Mayúsculas y buscar dentro de un texto",
@@ -217,8 +217,8 @@ const MISSIONS: StoryMission[] = [
     starter: START,
     borrowed: ["mensaje"],
     cases: [
-      { label: "el parte de la mañana", globals: () => ({ mensaje: C2[0] }) },
-      { label: "el parte de la tarde", globals: () => ({ mensaje: C2[1] }) },
+      { label: "el mensaje de la mañana", globals: () => ({ mensaje: C2[0] }) },
+      { label: "el mensaje de la tarde", globals: () => ({ mensaje: C2[1] }) },
     ],
     capture: ["limpio", "hayConvoy", "posicion"],
     check: (outs, cases) =>
@@ -259,7 +259,7 @@ const MISSIONS: StoryMission[] = [
     briefing: [
       { who: "penrose", text: "Con la rueda, bien. Ahora imagine cuatrocientos mensajes por noche." },
       { who: "iris", text: "Se me caería la mano." },
-      { who: "penrose", text: "Enséñele a la máquina a mover una letra. Una sola. Lo demás es repetir, y repetir se le da mejor que a nosotros.", mood: "alegre" },
+      { who: "penrose", text: "Enséñele a la máquina a mover una letra. Una sola. Lo demás es repetir, y repetir le sale mejor que a nosotros.", mood: "alegre" },
       { who: "iris", text: "¿Y la Z? Si la corro tres puestos, se cae del alfabeto.", mood: "sorpresa" },
       { who: "penrose", text: "Vuelve a la A, como las horas del reloj. De eso se encarga el %." },
     ],
@@ -348,7 +348,7 @@ const MISSIONS: StoryMission[] = [
           const llamada = `descifrar(${k === 2 ? "mensaje, salto" : `"${t}", ${sal}`})`;
           if (typeof v !== "string") return `${llamada} devolvió ${show(v)}. Debe devolver un texto.`;
           if (v.includes("undefined")) return `${llamada} devolvió "${v}": aparece undefined porque al restar te saliste del alfabeto. Usa (posicion - salto + 26) % 26.`;
-          if (v === cesar(t, sal)) return `${llamada} movió las letras hacia delante. Para descifrar hay que restar el salto.`;
+          if (v === cesar(t, sal)) return `${llamada} movió las letras hacia adelante. Para descifrar hay que restar el salto.`;
           if ((v.length === want.length || v.replaceAll(" ", "").length === want.replaceAll(" ", "").length) && [...want].some((c, x) => (c === " ") !== (v[x] === " ")))
             return `${llamada} devolvió "${v}": los espacios se perdieron o cambiaron. Si indexOf da -1, pega el carácter tal cual.`;
           return `${llamada} devolvió "${v}" y debería devolver "${want}".`;
@@ -364,7 +364,7 @@ const MISSIONS: StoryMission[] = [
     debrief: [
       { who: "penrose", text: "Eso lo dije yo.", mood: "sorpresa" },
       { who: "hale", text: "¿Qué dijo?", mood: "serio" },
-      { who: "penrose", text: "«Después del pudin». Esta noche. En la biblioteca, con todos delante.", mood: "preocupado" },
+      { who: "penrose", text: "«Después del pudín». Esta noche. En la biblioteca, con todos delante.", mood: "preocupado" },
     ],
   },
 
@@ -376,7 +376,7 @@ const MISSIONS: StoryMission[] = [
     title: "Contar con un objeto",
     concept: "Objetos como contadores",
     briefing: [
-      { who: "hale", text: "La escucha se ha quedado sin trucos. El Cuervo cambia de salto cada día y nadie sabe a cuál.", mood: "serio" },
+      { who: "hale", text: "La escucha se quedó sin trucos. El Cuervo cambia de salto cada día y nadie sabe a cuál.", mood: "serio" },
       { who: "penrose", text: "Pero escribe en español, y el español tiene manías. La letra que más repite es la E." },
       { who: "iris", text: "Si en un mensaje se repite mucho una letra rara...", mood: "sorpresa" },
       { who: "penrose", text: "Será una E disfrazada. Primero cuéntelas todas. Mi tetera dice que es tedioso, y por una vez le doy la razón.", mood: "alegre" },
@@ -385,7 +385,7 @@ const MISSIONS: StoryMission[] = [
       title: "Un objeto que lleva la cuenta",
       body: "Un objeto guarda datos con nombre entre llaves: `{ A: 2, B: 5 }`. El nombre puede venir de una variable: `cuenta[letra]` lee o crea la propiedad que se llame como lo que valga `letra`. Si aún no existe, vale `undefined`; por eso se escribe `(cuenta[letra] || 0) + 1`: si no había nada, se empieza desde 0.",
       example:
-        'let votos = {};\nlet papeletas = ["TE", "CAFE", "TE"];\nfor (let i = 0; i < papeletas.length; i++) {\n  let p = papeletas[i];\n  votos[p] = (votos[p] || 0) + 1;\n}\nconsole.log(votos.TE); // 2\nconsole.log(votos["CAFE"]); // 1',
+        'let votos = {};\nlet tarjetas = ["TE", "CAFE", "TE"];\nfor (let i = 0; i < tarjetas.length; i++) {\n  let p = tarjetas[i];\n  votos[p] = (votos[p] || 0) + 1;\n}\nconsole.log(votos.TE); // 2\nconsole.log(votos["CAFE"]); // 1',
     },
     task: "`mensaje` ya está cargado. Crea el objeto `cuenta`, vacío al principio (`{}`), y recorre `mensaje`: por cada letra, suma 1 en `cuenta[letra]`. Los espacios no se cuentan. Muestra `cuenta`.",
     starter: "let cuenta = {};\n// recorre mensaje aquí\n\nconsole.log(cuenta);\n",
@@ -523,7 +523,7 @@ const MISSIONS: StoryMission[] = [
         if (salto !== wantSalto) return `Con ${cases[i].label}, salto vale ${show(salto)} y de la E a la ${want[0]} hay ${wantSalto} puestos.`;
         if (!printed(o, String(wantSalto))) return "Todo bien. Falta mostrar salto con console.log.";
         return null;
-      }, "Salto 12. La E siempre acaba asomando por arriba."),
+      }, "Salto 12. La E siempre termina asomándose arriba."),
     hints: [
       "let ranking = Object.keys(cuenta); y después ranking.sort(...) con una flecha que compare cuenta[a] y cuenta[b].",
       "De mayor a menor: ranking.sort((a, b) => cuenta[b] - cuenta[a]); Luego el salto, con la fórmula del encargo.",
@@ -531,7 +531,7 @@ const MISSIONS: StoryMission[] = [
     ],
     debrief: [
       { who: "penrose", text: "Y si con la primera no sale nada con sentido, se prueba con la segunda. Paciencia de pescador." },
-      { who: "hale", text: "Lo he probado con el mensaje de esta mañana. Funciona. No pienso decir nada más.", mood: "alegre" },
+      { who: "hale", text: "Lo probé con el mensaje de esta mañana. Funciona. No pienso decir nada más.", mood: "alegre" },
     ],
   },
   {
@@ -542,21 +542,21 @@ const MISSIONS: StoryMission[] = [
     concept: "split, reverse y join",
     briefing: [
       { who: "hale", text: "Con el salto doce sale esto: JUEVES EL CRUZA CARLOTA REINA EL. Mis oficiales creen que es poesía.", mood: "sorpresa", giro: "El Cuervo cambió de truco" },
-      { who: "iris", text: "Está del revés. Hay que empezar por la última palabra." },
-      { who: "penrose", text: "Una función que lo enderece. Como quien da la vuelta a un calcetín.", mood: "alegre" },
+      { who: "iris", text: "Está al revés. Hay que empezar por la última palabra." },
+      { who: "penrose", text: "Una función que lo enderece. Como quien le da la vuelta a un calcetín.", mood: "alegre" },
     ],
     lesson: {
       title: "Partir, dar la vuelta y pegar",
-      body: "`texto.split(\" \")` parte un texto por los espacios y devuelve un array de palabras. `lista.reverse()` da la vuelta al array. `lista.join(\" \")` vuelve a pegar los elementos en un texto, con un espacio entre cada uno. Si partes con `split(\"\")`, en vez de palabras obtienes letras sueltas.",
+      body: "`texto.split(\" \")` parte un texto por los espacios y devuelve un array de palabras. `lista.reverse()` le da la vuelta al array. `lista.join(\" \")` vuelve a pegar los elementos en un texto, con un espacio entre cada uno. Si partes con `split(\"\")`, en vez de palabras obtienes letras sueltas.",
       example:
-        'let menu = "TE,BOLLOS,MERMELADA";\nlet platos = menu.split(",");\nconsole.log(platos.length); // 3\nconsole.log(platos.reverse().join(" y ")); // MERMELADA y BOLLOS y TE',
+        'let menu = "TE,PAN,MERMELADA";\nlet platos = menu.split(",");\nconsole.log(platos.length); // 3\nconsole.log(platos.reverse().join(" y ")); // MERMELADA y PAN y TE',
     },
     task: "`mensaje` ya está cargado. Escribe `enderezar(texto)`, que devuelva con `return` el texto con las palabras en orden inverso; las letras de cada palabra no cambian: `enderezar(\"ALBA AL SALE\")` es \"SALE AL ALBA\". Muestra `enderezar(mensaje)`.",
     starter: START,
     borrowed: ["mensaje"],
     cases: [
-      { label: "el parte del puerto", globals: () => ({ mensaje: C8[0] }) },
-      { label: "el parte del norte", globals: () => ({ mensaje: C8[1] }) },
+      { label: "el mensaje del puerto", globals: () => ({ mensaje: C8[0] }) },
+      { label: "el mensaje del norte", globals: () => ({ mensaje: C8[1] }) },
     ],
     capture: [],
     probe: "typeof enderezar !== 'function' ? '__nofn' : [enderezar('ALBA AL SALE'), enderezar(mensaje)]",
@@ -572,7 +572,7 @@ const MISSIONS: StoryMission[] = [
           const v = p[k];
           const llamada = k === 0 ? 'enderezar("ALBA AL SALE")' : "enderezar(mensaje)";
           if (v === want) continue;
-          if (v === [...t].reverse().join("")) return `${llamada} dio la vuelta a todas las letras. Parte por palabras con split(" "), no con split("").`;
+          if (v === [...t].reverse().join("")) return `${llamada} les dio la vuelta a todas las letras. Parte por palabras con split(" "), no con split("").`;
           if (Array.isArray(v)) return `${llamada} devolvió un array. Pega las palabras en un texto con join(" ").`;
           if (v === t.split(" ").reverse().join("")) return `${llamada} devolvió las palabras pegadas. Usa join(" ") para dejar un espacio entre ellas.`;
           if (v === t.split(" ").reverse().join(",")) return `${llamada} devolvió las palabras separadas por comas. Usa join(" "), con un espacio dentro.`;
@@ -601,13 +601,13 @@ const MISSIONS: StoryMission[] = [
     title: "Una clave de letras",
     concept: "De letras a números con push",
     briefing: [
-      { who: "penrose", text: "He probado los veintiséis saltos y me he tomado veintiséis tés. No es ninguno. Cada letra de este mensaje se mueve distinto.", mood: "sorpresa", giro: "La clave es una palabra" },
-      { who: "penrose", text: "Ahora usa una palabra. Si la clave es LUZ, la primera letra se mueve 11, la segunda 20, la tercera 25, y vuelta a empezar." },
+      { who: "penrose", text: "Probé los veintiséis saltos y me tomé veintiséis tés. No es ninguno. Cada letra de este mensaje se mueve distinto.", mood: "sorpresa", giro: "La clave es una palabra" },
+      { who: "penrose", text: "Ahora usa una palabra. Si la clave es LUZ, la primera letra se mueve 11, la segunda 20, la tercera 25, y vuelve a empezar." },
       { who: "iris", text: "Entonces lo primero es convertir la palabra en números." },
     ],
     lesson: {
       title: "Un array a partir de un texto",
-      body: "Para convertir un texto en un array de números se empieza con un array vacío, `[]`, se recorre el texto y en cada vuelta se añade un número al final con `lista.push(numero)`. En la clave, el salto de cada letra es su posición en `ALFABETO`: la A es 0, la B es 1 y la Z es 25.",
+      body: "Para convertir un texto en un array de números se empieza con un array vacío, `[]`, se recorre el texto y en cada vuelta se agrega un número al final con `lista.push(numero)`. En la clave, el salto de cada letra es su posición en `ALFABETO`: la A es 0, la B es 1 y la Z es 25.",
       example:
         'let palabras = "TE CON LIMON".split(" ");\nlet largos = [];\nfor (let i = 0; i < palabras.length; i++) {\n  largos.push(palabras[i].length);\n}\nconsole.log(largos); // [2,3,5]',
     },
@@ -630,7 +630,7 @@ const MISSIONS: StoryMission[] = [
           const v = p[k];
           if (same(v, want)) continue;
           if (!Array.isArray(v)) return `saltos("${clave}") devolvió ${show(v)}. Debe devolver un array de números.`;
-          if (same(v, [...clave])) return `saltos("${clave}") devolvió las letras. Añade su posición: ALFABETO.indexOf(clave[i]).`;
+          if (same(v, [...clave])) return `saltos("${clave}") devolvió las letras. Agrega su posición: ALFABETO.indexOf(clave[i]).`;
           if (same(v, want.map((n) => n + 1))) return `saltos("${clave}") da un puesto de más en cada letra: la A es 0, no 1.`;
           return `saltos("${clave}") devolvió ${show(v)} y debería devolver ${show(want)}.`;
         }
@@ -638,7 +638,7 @@ const MISSIONS: StoryMission[] = [
       }, "La clave convertida en saltos. El Cuervo acaba de perder una pluma."),
     hints: [
       "Empieza con let lista = []; recorre clave y en cada vuelta haz lista.push(...).",
-      "Lo que añades es ALFABETO.indexOf(clave[i]). Al final, return lista.",
+      "Lo que agregas es ALFABETO.indexOf(clave[i]). Al final, return lista.",
       "function saltos(clave) {\n  let lista = [];\n  for (let i = 0; i < clave.length; i++) {\n    lista.push(ALFABETO.indexOf(clave[i]));\n  }\n  return lista;\n}",
     ],
     debrief: [
@@ -655,16 +655,16 @@ const MISSIONS: StoryMission[] = [
     concept: "Funciones que usan funciones",
     briefing: [
       { who: "hale", text: "Un mensaje con su clave: GARZA. No va a volver a pasar. Quiero leerlo antes de que se den cuenta.", mood: "serio" },
-      { who: "penrose", text: "Le dejo dos piezas hechas: saltos(clave) y moverLetra(letra, salto). Solo hay que montarlas, como un reloj." },
+      { who: "penrose", text: "Le dejo dos piezas hechas: saltos(clave) y moverLetra(letra, salto). Solo hay que armarlas, como un reloj." },
       { who: "penrose", text: "Un detalle: los espacios no gastan clave. La clave solo avanza cuando hay una letra." },
     ],
     lesson: {
-      title: "Montar funciones con otras",
+      title: "Armar funciones con otras",
       body: "Una función puede llamar a otras: así cada pieza hace una sola cosa. `moverLetra` solo avanza, pero avanzar `26 - salto` puestos es lo mismo que retroceder `salto`: das casi la vuelta entera. Para repetir la clave, el salto que toca a la letra número `j` es `lista[j % lista.length]`: al llegar al final, vuelve al principio.",
       example:
         'let turnos = ["IRIS", "PENROSE", "HALE"];\nconsole.log(turnos[3 % turnos.length]); // IRIS\nconsole.log(turnos[4 % turnos.length]); // PENROSE\nconsole.log((26 - 3) % 26); // 23',
     },
-    task: "Ya tienes `saltos(clave)` y `moverLetra(letra, salto)`, que avanza una letra volviendo a la A tras la Z. Escribe `descifrarClave(texto, clave)`: cada letra de `texto` retrocede lo que diga la letra de la clave que le toca. La clave se repite y solo avanza con las letras; los espacios se copian tal cual. Devuelve el texto con `return` y muestra `descifrarClave(mensaje, clave)`.",
+    task: "Ya tienes `saltos(clave)` y `moverLetra(letra, salto)`, que avanza una letra volviendo a la A después de la Z. Escribe `descifrarClave(texto, clave)`: cada letra de `texto` retrocede lo que diga la letra de la clave que le toca. La clave se repite y solo avanza con las letras; los espacios se copian tal cual. Devuelve el texto con `return` y muestra `descifrarClave(mensaje, clave)`.",
     starter: START,
     borrowed: ["saltos(clave)", "moverLetra(letra, salto)", "mensaje", "clave"],
     cases: C10.map((c, i) => ({
@@ -705,7 +705,7 @@ const MISSIONS: StoryMission[] = [
     ],
     debrief: [
       { who: "hale", text: "Cuarenta barcos. El domingo. Esa cuenta la sabíamos seis personas.", mood: "preocupado" },
-      { who: "iris", text: "Garza. ¿Dónde he escrito yo «garza»?", mood: "serio" },
+      { who: "iris", text: "Garza. ¿Dónde escribí yo «garza»?", mood: "serio" },
     ],
   },
   {
@@ -715,12 +715,12 @@ const MISSIONS: StoryMission[] = [
     title: "Probar los veintiséis",
     concept: "Fuerza bruta con una cuna",
     briefing: [
-      { who: "penrose", text: "Los partes del tiempo siguen con el César de siempre, pero cambian de salto cada hora. Solo hay veintiséis: la máquina los prueba todos antes de que se enfríe el té." },
+      { who: "penrose", text: "Los reportes del tiempo siguen con el César de siempre, pero cambian de salto cada hora. Solo hay veintiséis: la máquina los prueba todos antes de que se enfríe el té." },
       { who: "penrose", text: "Y todos dicen TIEMPO. Esa es la cuna: si al descifrar aparece, ese es el salto.", mood: "alegre" },
     ],
     lesson: {
       title: "Probar todas las opciones",
-      body: "Cuando las posibilidades son pocas, se prueban todas con un bucle. Dentro se pregunta si la opción funciona y, si funciona, se devuelve con `return`: la función termina ahí mismo, sin acabar el bucle. Si el bucle termina sin encontrar nada, se devuelve un valor que signifique \"no hay\", como `-1`.",
+      body: "Cuando las posibilidades son pocas, se prueban todas con un bucle. Dentro se pregunta si la opción funciona y, si funciona, se devuelve con `return`: la función termina ahí mismo, aunque falten vueltas. Si el bucle termina sin encontrar nada, se devuelve un valor que signifique \"no hay\", como `-1`.",
       example:
         "function primerPar(numeros) {\n  for (let i = 0; i < numeros.length; i++) {\n    if (numeros[i] % 2 === 0) {\n      return numeros[i];\n    }\n  }\n  return -1;\n}\nconsole.log(primerPar([3, 7, 8, 10])); // 8\nconsole.log(primerPar([1, 5])); // -1",
     },
@@ -728,7 +728,7 @@ const MISSIONS: StoryMission[] = [
     starter: START,
     borrowed: ["descifrar(texto, salto)"],
     cases: C11.map((c, i) => ({
-      label: i === 0 ? "el parte de las nueve" : "el parte de las diez",
+      label: i === 0 ? "el reporte de las nueve" : "el reporte de las diez",
       globals: () => ({ descifrar: descifrarHecha, __texto: cesar(c.plano, c.salto), __cuna: c.cuna }),
     })),
     capture: [],
@@ -755,7 +755,7 @@ const MISSIONS: StoryMission[] = [
     ],
     debrief: [
       { who: "iris", text: "Salto nueve. «El tiempo empeora. Niebla. Vuelvan a casa.»", mood: "alegre" },
-      { who: "hale", text: "Los aviones se vuelven. Por esta noche, se acabó." },
+      { who: "hale", text: "Los aviones dan la vuelta. Por esta noche, se acabó." },
     ],
   },
   {
@@ -839,7 +839,7 @@ export const CONTENT: StoryContent = {
       title: "Frecuencias",
       date: "Enero de 1942",
       opening: [
-        { who: "narrador", text: "Enero. El lago se ha helado y nadie le dice a nadie lo que piensa." },
+        { who: "narrador", text: "Enero. El lago se congeló y nadie le dice a nadie lo que piensa." },
         { who: "narrador", text: "El Cuervo cambia de salto cada día. Pero un idioma siempre deja huellas: hay letras que se repiten más que otras." },
       ],
     },
@@ -849,14 +849,14 @@ export const CONTENT: StoryContent = {
       date: "Febrero de 1942",
       opening: [
         { who: "narrador", text: "Febrero. Ningún salto abre ya los mensajes: cada letra se mueve distinto." },
-        { who: "narrador", text: "En el puerto, cuarenta barcos esperan una orden. El comandante Hale ha dejado de dormir, y toda la casa lo nota." },
+        { who: "narrador", text: "En el puerto, cuarenta barcos esperan una orden. El comandante Hale dejó de dormir, y toda la casa lo nota." },
       ],
     },
   ],
   missions: MISSIONS,
   ending: [
     { who: "narrador", text: "Cuarenta barcos pasaron por el sur. En la Roca Negra los esperaron toda la noche, con mucho frío y muy buena puntería." },
-    { who: "hale", text: "Cuarenta. Los he contado dos veces.", mood: "alegre" },
+    { who: "hale", text: "Cuarenta. Los conté dos veces.", mood: "alegre" },
     { who: "iris", text: "Vine por un crucigrama. Me voy sabiendo escribirlos." },
     { who: "penrose", text: "Y leerlos, que es más difícil. ¿Té?", mood: "alegre" },
     { who: "iris", text: "Ya sé. Aquí ni se acepta ni se rechaza.", mood: "alegre" },

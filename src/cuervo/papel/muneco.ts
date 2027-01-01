@@ -7,7 +7,7 @@ import { caja as rect, disco, hueco, plano, raya, sombra, T } from "./tinta";
 import { recorta, U, type Caja, type Ctx, type Recorte } from "./tijera";
 
 export type Animo = "normal" | "alegre" | "risa" | "serio" | "preocupado" | "sorpresa";
-export interface Parte { de?: string; en?: [number, number]; z: number; caja: Caja; pinta: (c: Ctx) => void; k?: number; m?: number; rem?: [number, number][]; oculta?: boolean; /** Se mantiene derecha aunque el brazo gire. */ nivel?: boolean }
+export interface Parte { de?: string; en?: [number, number]; z: number; caja: Caja; pinta: (c: Ctx) => void; k?: number; m?: number; rem?: [number, number][]; oculta?: boolean; /** Se mantiene derecha aunque el brazo gire. */ nivel?: boolean; /** Lleva letras: no se refleja cuando el muñeco mira al otro lado. */ lee?: boolean }
 export interface Cara { en: string; x: number; y: number; sep: number; rx: number; ry: number; pup: number; parpado: string; reposo?: number; boca: [x: number, y: number, esc: number]; ceja: { y: number; w: number; h: number; color: string; z?: number; pobladas?: boolean }; z: number }
 export type Pose = Record<string, number>;
 export interface Ficha { id: string; nombre: string; alto: number; partes: Record<string, Parte>; cara: Cara; poses: Record<string, Pose>; giro?: 1 | -1 }
@@ -48,9 +48,9 @@ export class Muneco {
   readonly g = new THREE.Group(); readonly nudos: Record<string, THREE.Group> = {}; readonly mallas: Record<string, THREE.Mesh> = {}; pie: Pie | null = null; pl: Pliego | null = null;
   private giro: THREE.Group; private tira!: THREE.Mesh; private sup: THREE.Mesh[] = []; private inf: THREE.Mesh[] = []; private cejas: THREE.Mesh[] = []; private bocas = new Map<string, THREE.Mesh>();
   private ang: Pose = {}; private meta: Pose = {}; private vel = 9; private gesto: Gesto = { ...ANIMOS.normal }; animo: Animo = "normal"; private mx = 0; private my = 0; private mira = { x: 0, y: 0 }; private cierre = 0; private prox = 1 + Math.random() * 4; private tp = 0; private hablaT = 0; private cab = 0; private cabM = 0; dir: 1 | -1; private dirA: number; private fase = Math.random() * 9; private bal = 0;
-  private clavo = ""; quieto = false;
+  private clavo = ""; quieto = false; private letreros: string[];
   constructor(readonly c: Carton, readonly f: Ficha) {
-    this.giro = new THREE.Group(); this.g.add(this.giro); this.nudos.raiz = this.giro; this.dir = 1; this.dirA = 1; const { remache } = comunes(c), clavo = c.material(remache.tex, { grano: 0 });
+    this.letreros = Object.keys(f.partes).filter((n) => f.partes[n]!.lee); this.giro = new THREE.Group(); this.g.add(this.giro); this.nudos.raiz = this.giro; this.dir = 1; this.dirA = 1; const { remache } = comunes(c), clavo = c.material(remache.tex, { grano: 0 });
     // Primero los padres, aunque en la ficha estén escritos después.
     const orden: [string, Parte][] = [], quedan = Object.entries(f.partes); while (quedan.length) { const i = quedan.findIndex(([, p]) => !p.de || orden.some(([n]) => n === p.de)); if (i < 0) throw new Error(`${f.id}: parte sin padre`); orden.push(...quedan.splice(i, 1)); }
     for (const [n, p] of orden) {
@@ -96,7 +96,7 @@ export class Muneco {
     const k = this.f.cara, e = 1 - Math.exp(-dt * this.vel), a = ANIMOS[this.animo], g = this.gesto, q = dt === 0 ? 1 : 1 - Math.exp(-dt * 16);
     for (const n in this.meta) this.ang[n] = mez(this.ang[n] ?? 0, this.meta[n]!, dt === 0 ? 1 : e); for (const n in this.ang) { const s = this.nudos[n]; if (!s || n === "raiz") continue; let r = this.ang[n]!; if (this.f.partes[n]!.nivel) for (let p = this.f.partes[n]!.de; p; p = this.f.partes[p]?.de) r -= this.ang[p] ?? 0; s.rotation.z = r * deg; }
     this.cab = mez(this.cab, this.cabM, 1 - Math.exp(-dt * 7)); const resp = Math.sin(t * 1.15 + this.fase); const h = this.nudos[k.en]!; h.rotation.z += (this.cab + resp * 0.5) * deg; this.bal = mez(this.bal, 0, 1 - Math.exp(-dt * 6)); this.giro.rotation.z = this.bal * deg;
-    this.dirA = mez(this.dirA, this.dir, 1 - Math.exp(-dt * 13)); if (Math.abs(this.dirA - this.dir) < 0.01) this.dirA = this.dir; const s = Math.abs(this.dirA) < 0.05 ? 0.05 * (Math.sign(this.dirA) || 1) : this.dirA; this.giro.scale.x = s * (this.f.giro ?? 1);
+    this.dirA = mez(this.dirA, this.dir, 1 - Math.exp(-dt * 13)); if (Math.abs(this.dirA - this.dir) < 0.01) this.dirA = this.dir; const s = Math.abs(this.dirA) < 0.05 ? 0.05 * (Math.sign(this.dirA) || 1) : this.dirA; this.giro.scale.x = s * (this.f.giro ?? 1); for (const n of this.letreros) this.mallas[n]!.scale.x = Math.sign(this.giro.scale.x);
     for (const c of ["sup", "inf", "ang", "cy", "ca"] as const) g[c] = mez(g[c], a[c], q);
     this.prox -= dt; if (this.prox < 0) { this.tp = 0.17; this.prox = 2.6 + Math.random() * 4.4; } this.tp = Math.max(0, this.tp - dt); this.cierre = this.tp > 0 ? Math.sin((this.tp / 0.17) * Math.PI) : 0;
     this.mira.x = mez(this.mira.x, this.mx, q); this.mira.y = mez(this.mira.y, this.my, q); this.tira.position.x = (k.x + this.mira.x * (k.rx - k.pup * 0.62)) / U; this.tira.position.y = -(k.y + this.mira.y * (k.ry - k.pup) * 0.9) / U; this.tira.scale.y = a.pup ?? 1;

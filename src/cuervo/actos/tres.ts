@@ -1,11 +1,14 @@
 // Acto 3. Febrero: la clave es una palabra, y la palabra la llevaba a la mesa todas las mañanas quien la escribía.
 import { CONTENT, vig } from "../../stories/codigo-cuervo/content";
 import { corre } from "../corrige";
+import type { Hecho } from "../hechos";
 import type { Juego, Paso } from "../juego";
 import { carta, guia, sospechosos } from "../ui/papeles";
 import { guardaTaza } from "../tazas";
 import { FALSOS } from "../retos";
 
+/** Todo esto se dice o se ve sí o sí antes del tablero, toque lo que toque quien juega. */
+const HASTA_TABLERO: Hecho[] = ["reloj", "palomas", "hale", "tilly", "abney", "penrose", "gorra", "diario", "lapiz", "tiro"];
 export const SUR = "EL CONVOY CAMBIA DE RUTA PASARA POR EL SUR", ROLLO = vig(SUR, "PINZON", 1);
 const sol = (j: Juego, id: string) => j.S.data.drafts[id] || CONTENT.missions.find((m) => m.id === id)!.hints.at(-1)!;
 export const TRES: Paso[] = [
@@ -14,7 +17,7 @@ export const TRES: Paso[] = [
     const c = (j.aviso || j.x("aviso")) !== "rita"; if (j.S.data.done <= 8 || j.relee) {
       await j.dice(`
         : Febrero. Llegó una carta del barco que volvió con el agujero. Todavía olía a sal.`);
-      await j.papel("carta", () => carta(j.ui, `Vapor ${c ? "Santa Rita" : "Reina Carlota"}`, `Comandante: salimos cuarenta y uno y llegamos cuarenta y uno. El agujero lo tapamos con un armario.\n\nLos muchachos dicen que fue mala suerte. Yo digo que fue buena: había niebla y tiraron mal. No sé a quién hay que darle las gracias por la niebla.${c ? "" : "\n\nEl telegrafista Joe manda decir que no ha dejado de cantar en todo el viaje. Hemos pedido ayuda."}`, "Capitán O. Lund"));
+      await j.papel("carta", () => carta(j.ui, `Vapor ${c ? "Santa Rita" : "Reina Carlota"}`, `Comandante: salimos cuarenta y uno y llegamos cuarenta y uno. El agujero lo tapamos con un armario.\n\nLos muchachos dicen que fue mala suerte. Yo digo que fue buena: había niebla y dispararon mal. No sé a quién hay que darle las gracias por la niebla.${c ? "" : "\n\nEl telegrafista Joe manda decir que no dejó de cantar en todo el viaje. Pedimos ayuda."}`, "Capitán O. Lund"));
       await j.dice(`
         hale/preocupado: Creen que fue la suerte.
         iris/serio: Mejor.
@@ -24,7 +27,7 @@ export const TRES: Paso[] = [
       await j.crucigrama("tres");
       await j.dice(`
         iris: Garza. «Se queda quieta y nadie la ve.»
-        finch/alegre>explica: Un bicho paciente. Me cae bien.
+        finch/alegre>explica: Un animal paciente. Me cae bien.
         * finch sale`);
     }
     await j.mision("cc9");
@@ -38,8 +41,8 @@ export const TRES: Paso[] = [
         penrose/alegre: Con el resto. Adivínelo antes que ella.`);
       await j.predice("vuelta");
       await j.dice(`
-        tilly/sorpresa>alza: ¡Comandante! Un agente nuevo. Ha pedido la clave del día, en abierto.
-        hale/serio: ¿Y se la han dado?
+        tilly/sorpresa>alza: ¡Comandante! Un agente nuevo. Pidió la clave del día, sin cifrar.
+        hale/serio: ¿Y se la dieron?
         tilly/risa: G, A, R, Z, A. Dos veces, por si no la había copiado bien.
         penrose/alegre: Siempre hay un sobrino.`);
     }
@@ -47,7 +50,7 @@ export const TRES: Paso[] = [
     await j.dice(`
       * suena sirena
       * luz alarma
-      tilly/sorpresa: ¡Aviones! Abajo todos.
+      tilly/sorpresa: ¡Aviones! Todos abajo.
       penrose/preocupado: Mi máquina.
       hale/serio>senala: Abajo, profesor.`);
   } },
@@ -56,7 +59,7 @@ export const TRES: Paso[] = [
     if (j.S.data.done <= 10 || j.relee) {
       await j.dice(`
         : El refugio era la bodega. Olía a carbón, a manzanas y a gente haciendo como que no tenía miedo.
-        hale/sorpresa: ¿Ha bajado la máquina usted solo?
+        hale/sorpresa: ¿Bajó la máquina usted solo?
         penrose/alegre: La máquina, la tetera y la taza. Los oficiales tienen piernas.
         * penrose saca taza
         * suena golpe
@@ -64,12 +67,12 @@ export const TRES: Paso[] = [
         * suena taza
         * espera 0.7
         penrose/preocupado: Mi taza.
-        abney/preocupado: Se le ha saltado un trozo.
-        : Todos miraron el golpe del borde. Era del tamaño de un guisante.
+        abney/preocupado: Se le saltó un pedazo.
+        : Todos miraron el golpe del borde. Era del tamaño de una lenteja.
         * penrose saca rota
         penrose/alegre>bebe: Bueno. Ahora se bebe por el otro lado.
         * suena golpe
-        hale/serio: Si supiéramos cuándo se vuelven.
+        hale/serio: Si supiéramos cuándo se van.
         tilly>escucha: Lo están diciendo. Ahora mismo, por radio. Cifrado.`);
     }
     await j.mision("cc11");
@@ -77,7 +80,7 @@ export const TRES: Paso[] = [
       * luz lampara
       hale/alegre>explica: Entonces les doy otra buena noticia. El convoy del domingo irá por el sur. Los cuarenta.
       finch/alegre: Qué alivio, comandante.
-      abney: Pues a la cama. Mañana hay que dar de comer a los mismos.
+      abney: Entonces a la cama. Mañana hay que darles de comer a los mismos.
       * abney sale
       * tilly sale
       * finch sale
@@ -112,8 +115,8 @@ export const TRES: Paso[] = [
         nidos: async () => {
           await j.dice(`
             iris>senala: Los crucigramas de todo el invierno. Cada uno con su fecha y su pájaro.
-            iris>piensa: En diciembre, la clave era un salto. El mensaje del pudin tenía salto cinco.`);
-          for (;;) { const r = await j.elige("iris>piensa: La A es la letra 0. ¿Qué pájaro salió el día del pudin?", ["Grajo", "Halcón", "Faisán"], 2); if (r === 2) break; await j.dice(r ? "iris: Halcón empieza por H, que es la 7. Ese fue el del despacho." : "iris: Grajo empieza por G, que es la 6. Ese fue el de la primera noche."); }
+            iris>piensa: En diciembre, la clave era un salto. El mensaje del pudín tenía salto cinco.`);
+          for (;;) { const r = await j.elige("iris>piensa: La A es la letra 0. ¿Qué pájaro salió el día del pudín?", ["Grajo", "Halcón", "Faisán"], 2); if (r === 2) break; await j.dice(r ? "iris: Halcón empieza por H, que es la 7. Ese fue el del despacho." : "iris: Grajo empieza por G, que es la 6. Ese fue el de la primera noche."); }
           await j.dice(`
             iris/sorpresa: Faisán. La F es la 5. En diciembre bastaba la primera letra. Ahora usa la palabra entera.`);
         },
@@ -136,12 +139,12 @@ export const TRES: Paso[] = [
     await j.pagina("biblioteca:dia", { iris: [-1.8, 1], hale: [1.2, -1, "atras"], penrose: [3.1, -1] });
     await j.dice(`
       * finch entra -4.1 1
-      finch/alegre: Buenos días. Hoy no hay periódico. La nieve ha cortado el camino.
+      finch/alegre: Buenos días. Hoy no hay periódico. La nieve cortó el camino.
       iris: Qué pena.
-      finch/alegre: Un día sin deberes. Disfrútelo.
+      finch/alegre: Un día sin tarea. Disfrútelo.
       * finch sale
       hale/serio: Un nombre sin pruebas no me sirve. Descártelos uno por uno, señorita Vale. Empiece por mí.`);
-    if (!j.tuvo("retos", "tablero") || j.relee) { const hs = j.hechos; await j.papel("tablero", () => sospechosos(j.ui, j.relee ? ["reloj", "palomas", "hale", "tilly", "abney", "penrose", "gorra", "diario", "lapiz", "tiro"] : hs, (p) => { j.pista = p; })); j.suma("retos", "tablero"); }
+    if (!j.tuvo("retos", "tablero") || j.relee) { await j.papel("tablero", () => sospechosos(j.ui, HASTA_TABLERO, (p) => { j.pista = p; })); j.suma("retos", "tablero"); }
     await j.dice(`
       iris/serio: Finch.
       penrose/sorpresa: ¿El muchacho del periódico?
@@ -188,20 +191,20 @@ export const TRES: Paso[] = [
   { id: "cambio", titulo: "Nadie se levanta", acto: 3, hoja: "cocina", async va(j) {
     await j.pagina("cocina", { finch: [0.9, -1, "encoge"], abney: [-1, 1, "jarras"], penrose: [3, -1] });
     await j.dice(`
-      abney/serio: De aquí no se levanta nadie sin probar el pudin.
+      abney/serio: De aquí no se levanta nadie sin probar el pudín.
       finch/preocupado: Señora Abney, tengo correo que ordenar.
       abney/serio>jarras: Se repite.
-      penrose/alegre>alza: Está muy conseguido. Sabe casi a algo.
+      penrose/alegre>alza: Le quedó muy bien. Casi sabe a algo.
       : En ese momento, dos pisos más arriba, Iris y Tilly cambiaban un papel enrollado por otro. Las palomas no dijeron nada.
       * iris entra -3 1
-      iris/alegre: ¿Queda pudin?
+      iris/alegre: ¿Queda pudín?
       abney/alegre: Lleva usted una pluma en la boina, hija.
       * suena reloj
       * espera 1.3
       finch/alegre: Las once. Ahora sí me perdonan.
       * finch sale
       : Finch subió al tejado, desenrolló el mensaje de Iris y lo transmitió letra por letra, con muy buena mano.
-      penrose: ¿Y si se ha dado cuenta?
+      penrose: ¿Y si se dio cuenta?
       iris/serio: Entonces lo sabremos el domingo.`);
   } },
   { id: "mar", titulo: "Cuarenta", acto: 3, hoja: "mar", async va(j) {
@@ -216,23 +219,23 @@ export const TRES: Paso[] = [
       iris/alegre: Cuarenta.
       hale/serio: Voy a contarlos otra vez.
       : En la Roca Negra los esperaron toda la noche, con mucho frío y muy buena puntería.
-      hale/alegre: Cuarenta. Los he contado dos veces.`);
+      hale/alegre: Cuarenta. Los conté dos veces.`);
   } },
   { id: "manana", titulo: "Uno vertical", acto: 3, hoja: "biblioteca:dia", async va(j) {
     await j.pagina("biblioteca:dia", { iris: [-1.5, 1], hale: [3.4, -1, "atras"], finch: [1.1, -1, "ofrece"] });
     await j.dice(`
-      finch/alegre: Buenos días. Ya han abierto el camino. ¿Lo resuelve?
+      finch/alegre: Buenos días. Ya abrieron el camino. ¿Lo resuelve?
       iris: Me falta una palabra. Uno vertical.`);
     await j.crucigrama("cuatro");
     await j.dice(`
       iris/serio: Pinzón.
       finch/sorpresa: ...
       finch/alegre>encoge: ¿Once minutos?
-      iris/serio: Esta vez he tardado tres meses.
+      iris/serio: Esta vez tardé tres meses.
       hale/serio: Teniente. Deje el periódico en la mesa.
-      finch: Los hacía pensando en usted, ¿sabe? Era la única que los acababa.
+      finch: Los hacía pensando en usted, ¿sabe? Era la única que los terminaba.
       iris/preocupado: Eran muy buenos.
-      finch>senala: ¿Puedo quedarme el lápiz?
+      finch>senala: ¿Puedo quedarme con el lápiz?
       hale/serio: No.
       * finch sale
       : Afuera seguía nevando. La casa entera desayunó sin periódico.`);
@@ -240,11 +243,11 @@ export const TRES: Paso[] = [
   { id: "despedida", titulo: "Otro papel", acto: 3, hoja: "llegada:alba", async va(j) {
     await j.pagina("llegada:alba", { tilly: [-4.2, 1], abney: [-2.6, 1], iris: [-0.9, 1, "lleva"], penrose: [1.3, -1], hale: [3.3, -1, "atras"] });
     await j.dice(`
-      : En marzo se fundió el lago.
+      : En marzo se descongeló el lago.
       abney/risa>alza: ¡Once huevos! Esta mañana. Once.
-      tilly/alegre: Joe ha contestado a mi canción. La ha cantado por radio, entera.
+      tilly/alegre: Joe contestó mi canción. La cantó por radio, entera.
       iris/alegre: ¿Y qué tal?
-      tilly/risa: Medio Atlántico ha pedido silencio.
+      tilly/risa: Medio Atlántico pidió silencio.
       * penrose saca rota
       penrose>alza: Tenga. Para el viaje.
       iris/sorpresa: Pero es su taza.
@@ -252,17 +255,17 @@ export const TRES: Paso[] = [
       * penrose guarda rota
       * suena taza
       iris/alegre: Ya no sé beber de otra forma.
-      hale/serio>explica: Falta un papel. Dice que nada de esto ha pasado. Firme aquí.
+      hale/serio>explica: Falta un papel. Dice que nada de esto pasó. Firme aquí.
       iris>piensa: Comandante. ¿De recortar sigue sin decir nada?
       hale/alegre: ...Sigue sin decir nada.`);
   } },
   { id: "epilogo", titulo: "La última página", acto: 3, hoja: "epilogo", async va(j) {
     await j.pagina("epilogo", {});
     await j.dice(`
-      : Iris cumplió. No lo contó, no lo escribió y a su madre le dijo que había trabajado en una oficina.
+      : Iris cumplió. No lo contó, no lo escribió y a su madre le dijo que trabajó en una oficina.
       : Más de treinta años después, aquella gente pudo hablar por fin de la casa. Ella ya lo tenía todo recortado.
-      : Le falta la última página. Y a la mesa, a su lado, la misma taza.`);
-    await j.papel("taza", () => new Promise<void>((ok) => { j.T.fija = true; j.L.manos = true; void j.L.va({ de: [6.9, 4.4, 6.2], a: [6.3, 0.1, -0.9], fov: 28 }, 1.8); const m = j.meta("Toma la taza de Iris"), b = j.etiqueta("La taza roja", j.mesa.taza, 0.75, () => fin()), fin = () => { j.mesa.alTomarTaza = null; m.remove(); b.remove(); ok(); }; j.mesa.alTomarTaza = fin; }));
+      : Le falta la última página. En tu mesa, a su lado, está la misma taza.`);
+    await j.papel("taza", () => new Promise<void>((ok) => { j.T.fija = true; j.L.manos = true; void j.L.va({ de: [6.9, 4.4, 6.2], a: [6.3, 0.1, -0.9], fov: 28 }, 1.8); const m = j.meta("Toma la taza roja"), b = j.etiqueta("La taza roja", j.mesa.taza, 0.75, () => fin()), fin = () => { j.mesa.alTomarTaza = null; m.remove(); b.remove(); ok(); }; j.mesa.alTomarTaza = fin; }));
     guardaTaza("codigo-cuervo"); j.suena("taza"); j.ui.aviso("Taza roja guardada. Tiene un golpe: se bebe por el otro lado."); await j.L.tween(1.6, () => {}); j.T.fija = false; await j.T.general(1.3);
   } },
 ];

@@ -9,30 +9,30 @@ export const DOS: Paso[] = [
   { id: "cocina", titulo: "Las palomas no duermen", acto: 2, hoja: "cocina", async va(j) {
     await j.pagina("cocina", { iris: [-2.2, 1], abney: [1.2, -1, "jarras"] }); j.cartel(2); await j.L.tween(j.relee ? 0.2 : 1.6, () => {});
     await j.dice(`
-      : Enero. El lago se ha helado y nadie le dice a nadie lo que piensa.
+      : Enero. El lago se congeló y nadie le dice a nadie lo que piensa.
       abney/serio: Ni un huevo. Desde diciembre, mis palomas no ponen.
       iris/preocupado: ¿Están enfermas?
       abney>explica: Están sin dormir. Cuando el reloj da las once se despiertan todas a la vez. Todas las noches, como si las llamaran a misa.
       iris>piensa: ¿Y de día?
       abney/alegre: De día duermen encima de los periódicos viejos. Se los pongo en los nidos. Es lo único que respetan.`);
-    j.hecho("palomas");
-    await j.busca({ titulo: "Mira la cocina", basta: ["campanas", "llave"], cosas: {
+    await j.busca({ titulo: "Mira la cocina", basta: ["llave", "campanas"], cosas: {
       campanas: `iris: ¿Una campanilla para cada cuarto?
-        abney: La del despacho del este suena más que ninguna. El comandante pide galletas de madrugada. Yo no he dicho nada.`,
-      llave: `iris: Hay un gancho vacío. Pone «Palomar».
-        abney/serio: La llave de repuesto. Falta desde diciembre. Se la habrá comido una paloma.`,
+        abney: La del despacho del este suena más que ninguna. El comandante pide galletas de madrugada. Yo no dije nada.`,
+      llave: `iris: Hay un gancho vacío. Dice «Palomar».
+        abney/serio: La llave de repuesto. Falta desde diciembre. Para mí que se la comió una paloma.`,
       horno: `iris/alegre: Huele a pan.
-        abney/alegre: Harina, patata y paciencia. De lo tercero queda poco.`,
+        abney/alegre: Harina, papa y paciencia. De lo tercero queda poco.`,
       te: `iris: ¿Todo esto es té?
         abney: Es la ración del profesor. Para una semana.`,
     } });
+    j.hecho("palomas");
     await j.dice(`
       * finch entra 3.9 -1
       finch/alegre>ofrece: Buenos días. ¿Ya lo resolvió?`);
     await j.crucigrama("dos");
     await j.dice(`
       iris>piensa: Halcón. Otra vez un pájaro en el uno vertical.
-      finch/alegre: Mirlo barre para casa.
+      finch/alegre: Mirlo siempre barre para adentro.
       finch>senala: Permítame. A «halcón» le falta la tilde.
       * suena lapiz
       : Finch saca un lápiz azul del bolsillo y corrige el periódico con mucho cuidado.
@@ -49,10 +49,10 @@ export const DOS: Paso[] = [
     await j.dice(`
       hale/sorpresa: Duermo ahí desde el lunes. No se lo he dicho a nadie.
       penrose: Lo sabemos, comandante. Lo oímos.
-      hale/preocupado: ¿Lo oyen?
+      hale/preocupado: ¿Me oyen?
       penrose/alegre>explica: Ronca usted en morse.
       iris>piensa: El Cuervo cuenta dónde duerme Hale. Si fuera Hale, no gastaría luz en eso.
-      iris/serio: Y la noche del pudin, cuando dio las once, estaba conmigo mirando el pudin.`);
+      iris/serio: Y la noche del pudín, cuando dio las once, estaba conmigo mirando el pudín.`);
     j.hecho("hale");
     await j.dice(`
       hale/serio: ¿Me acaba de descartar?
@@ -64,19 +64,19 @@ export const DOS: Paso[] = [
       * tema radio
       tilly/alegre: A las diez y media pongo música para los barcos. Está prohibidísimo, así que tú no la oyes.
       iris/alegre: No la oigo. Me gusta mucho.
-      tilly>explica: Mi hermano Joe va en el Reina Carlota. Si suena esta canción, sabe que estoy bien. Si no suena, sabe que me han pillado.`);
+      tilly>explica: Mi hermano Joe va en el Reina Carlota. Si suena esta canción, sabe que estoy bien. Si no suena, sabe que me descubrieron.`);
     await j.busca({ titulo: "Espera con Tilly a las once y siete", basta: ["cajon"], cosas: {
-      cajon: `tilly/alegre: Esta es su carta. Dice: «He cantado la tuya a toda la cubierta. Han pedido que pare».
+      cajon: `tilly/alegre: Esta es su carta. Dice: «Le canté la tuya a toda la cubierta. Pidieron que parara».
         iris/alegre: ¿Canta mal?
         tilly/risa: Canta fatal. Es lo mejor que tiene.`,
       mapa: `iris: Hay un alfiler con una cinta azul.
-        tilly: Ese es Joe. Lo muevo yo, que así va más despacio.`,
+        tilly: Ese es Joe. Lo muevo yo: así va más despacio.`,
       disco: `tilly: La aguja la cambio cada noche. Es lo más parecido que tengo a un vicio.`,
     } });
     await j.dice(`
       * tema nada
       * suena morse
-      tilly/serio>teclea: Las once y siete. Ahí está. Chist.
+      tilly/serio>teclea: Las once y siete. Ahí está. Shh.
       : Tilly copia letra a letra, con las dos manos. Iris la mira. Nadie puede transmitir y copiar a la vez.`);
     j.hecho("tilly");
     await j.dice(`
@@ -89,12 +89,12 @@ export const DOS: Paso[] = [
       : La noche siguiente, Iris se quedó a oscuras en el pasillo. Desde allí se veía la escalera.
       iris: Diez minutos antes de las once.`);
     const mira = async (k: string, g: string, ops: string[], bien: number, mal: string, si: string): Promise<void> => { j.T.calla(); await j.haz("sombra", k); if (g) await j.T.dice(g); for (;;) { const r = await j.elige("iris/serio: ¿Quién es?", ops, bien); if (r === bien) break; await j.dice(mal); } await j.dice(si); };
-    await mira("abney", "", ["La señora Abney", "Tilly", "El profesor Penrose"], 0, "iris>piensa: No. Lleva cofia y un cubo, y baja despacio. Mira otra vez.", `
-      iris: La señora Abney, con el cubo vacío. Baja del palomar y cierra la puerta.`); j.hecho("abney");
+    await mira("abney", "", ["La señora Abney", "Tilly", "El profesor Penrose"], 0, "iris>piensa: No. Lleva cofia y un balde, y baja despacio. Mira otra vez.", `
+      iris: La señora Abney, con el balde vacío. Baja del palomar y cierra la puerta.`); j.hecho("abney");
     await mira("penrose", `
       * suena reloj
       * espera 1.2
-      : Las once. En el piso de abajo, alguien susurra: «No te pongas así. Te he calentado yo».`, ["Finch", "El profesor Penrose", "Hale"], 1, "iris>piensa: Alto, con dos mechones y hablándole a una tetera. Solo hay uno.", `
+      : Las once. En el piso de abajo, alguien susurra: «No te pongas así. Es solo agua».`, ["Finch", "El profesor Penrose", "Hale"], 1, "iris>piensa: Alto, con dos mechones y hablándole a una tetera. Solo hay uno.", `
       iris/alegre: El profesor. Sigue perdiendo la discusión.`); j.hecho("penrose");
     await mira("gorra", `
       * suena hoja
@@ -107,9 +107,9 @@ export const DOS: Paso[] = [
     await j.pagina("biblioteca:dia", { iris: [-1.8, 1], penrose: [3.1, -1], hale: [1, -1, "lleva"] });
     if (j.S.data.done <= 6 || j.relee) {
       await j.dice(`
-        hale/alegre: He adelantado trabajo. He ordenado las tiras yo mismo.
+        hale/alegre: Adelanté trabajo. Ordené las tiras yo mismo.
         penrose/preocupado: ¿Con la máquina?
-        hale/serio: Con la máquina. Y ha quedado al revés. Será cosa suya.
+        hale/serio: Con la máquina. Y quedó al revés. Debe ser culpa de ella.
         penrose>encoge: La máquina hace lo que le dicen, comandante. Es su único defecto.`);
       await j.reto("orden");
       await j.dice(`
@@ -123,7 +123,7 @@ export const DOS: Paso[] = [
     await j.mision("cc8");
     if (!j.x("aviso") || j.relee) {
       await j.dice(`
-        iris>piensa: Hay que avisar a los dos.
+        iris>piensa: Hay que avisarles a los dos.
         hale/serio: No.
         penrose/serio>explica: Si los dos esquivan la misma noche, el Cuervo sabrá que lo leemos. Cambiará la clave y volveremos a estar sordos.
         hale/serio: Puedo mover uno. Solo uno, y con una excusa.
@@ -134,7 +134,7 @@ export const DOS: Paso[] = [
         hale/preocupado: Yo llevo un año decidiéndolo. Hoy se lo pido a usted.`);
       const r = await j.arrastra({ ruta: ["carlota", "rita"], aviso: "Elige a cuál avisar: sácalo de la ruta de los alfileres" }), a = r === 1 ? "rita" : "carlota"; j.pone("aviso", a); j.aviso = a;
       for (;;) {
-        const e = await j.elige("hale/serio: Ahora, la excusa. ¿Cómo se ha enterado ese barco?", ["Un avión lo vio todo de casualidad", "Un pesquero avisó por radio", "No hace falta dar explicaciones"]); if (e < 2) { j.pone("excusa", e ? "pesquero" : "avion"); break; }
+        const e = await j.elige("hale/serio: Ahora, la excusa. ¿Cómo se enteró ese barco?", ["Un avión lo vio todo de casualidad", "Un pesquero avisó por radio", "No hace falta dar explicaciones"]); if (e < 2) { j.pone("excusa", e ? "pesquero" : "avion"); break; }
         await j.dice("penrose>explica: Un barco que acierta sin motivo es un telegrama para el Cuervo. Necesita una casualidad. Las casualidades hay que fabricarlas.");
       }
       await j.dice(j.x("excusa") === "pesquero" && !j.relee ? "hale: Un pesquero. Le pondremos nombre y hasta gato." : "hale: Un avión que pasaba por ahí. Pasará esta tarde, para que alguien lo vea.");

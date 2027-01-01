@@ -9,7 +9,7 @@ import { hoja, textura } from "./tijera";
 
 export interface Toma { de: [number, number, number]; a: [number, number, number]; fov?: number; /** Desplaza la imagen: fracción del ancho que ocupa el panel a la derecha. */ panel?: number }
 export const TOMAS = {
-  general: { de: [0, 7.9, 14.7], a: [0, 1.12, -0.35], fov: 30 }, cerrado: { de: [2.6, 9.6, 9.2], a: [2.6, -0.1, 0.1], fov: 30 }, charla: { de: [0, 4.9, 11.4], a: [0, 0.98, -0.2], fov: 28 },
+  general: { de: [0, 8.15, 15.45], a: [0, 1.06, -0.3], fov: 30 }, cerrado: { de: [2.6, 9.6, 9.2], a: [2.6, -0.1, 0.1], fov: 30 }, charla: { de: [0, 4.9, 11.4], a: [0, 0.98, -0.2], fov: 28 },
 } satisfies Record<string, Toma>;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), ALTO = 0.4, TAPA = 0.09;
 export const io = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -44,7 +44,7 @@ export class Libro {
   /** Canto blanco de la hoja que se está pasando. */
   private borde(): THREE.Mesh { const g = new THREE.BoxGeometry(PAG.w, 0.01, PAG.d); g.translate(PAG.w / 2, 0, 0); const m = new THREE.Mesh(g, this.c.material(undefined, { grano: 0 })); m.layers.enable(1); this.s.add(m); return m; }
   /** La cubierta exterior, que dibuja la portada. */
-  cubierta(b: HTMLCanvasElement): void { const g = new THREE.PlaneGeometry(PAG.w + 0.2, PAG.d + 0.36), m = new THREE.Mesh(g, this.c.material(textura(b), { grano: 0.3 })); g.rotateY(Math.PI); g.rotateZ(Math.PI); m.rotation.x = -Math.PI / 2; m.position.set(-PAG.w / 2 - 0.1, -ALTO - TAPA - 0.004, 0); this.tomos.izq.add(m); }
+  cubierta(b: HTMLCanvasElement): void { const g = new THREE.PlaneGeometry(PAG.w + 0.2, PAG.d + 0.36), m = new THREE.Mesh(g, this.c.material(textura(b), { grano: 0.3 })); g.rotateZ(Math.PI); m.rotation.x = Math.PI / 2; m.position.set(-PAG.w / 2 - 0.1, -ALTO - TAPA - 0.004, 0); this.tomos.izq.add(m); }
   /** f: 0 libro cerrado, 1 abierto. El tomo izquierdo gira con la tapa. */
   private tapas(f: number): void { this.abierto = f; this.tomos.izq.rotation.z = -(1 - f) * Math.PI; const a = ((1 - f) * Math.PI) / 2, L = ALTO + TAPA; this.lomo.position.set(-Math.cos(a) * L * 0.02 - 0.05 * Math.sin(a), -L + Math.sin(a) * L + TAPA * 0.4, 0); this.lomo.rotation.z = a; this.c.sucio = 2; }
   tarea(f: (dt: number) => boolean): void { this.tareas.add(f); }

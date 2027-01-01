@@ -51,7 +51,7 @@ describe("Código Cuervo: errores típicos", () => {
     falla(
       "cc4",
       'function descifrar(texto, salto) {\n  let r = "";\n  for (let i = 0; i < texto.length; i++) {\n    let p = ALFABETO.indexOf(texto[i]);\n    r += p === -1 ? texto[i] : ALFABETO[(p + salto) % 26];\n  }\n  return r;\n}\nconsole.log(descifrar(mensaje, salto));',
-      /hacia delante/,
+      /hacia adelante/,
     ));
 
   it("cc4: un resultado escrito a mano no sirve", () =>

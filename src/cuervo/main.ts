@@ -1,7 +1,8 @@
 // Arranque de Código Cuervo: fuentes, partida, la tapa del libro, las pestañas de arriba, el índice y las opciones.
 import "@fontsource/cabin/latin-400.css"; import "@fontsource/cabin/latin-500.css"; import "@fontsource/cabin/latin-600.css"; import "@fontsource/cabin/latin-700.css"; import "@fontsource/bowlby-one/latin-400.css"; import "@fontsource/inconsolata/latin-500.css"; import "@fontsource/inconsolata/latin-700.css";
 import "./ui/ui.css";
-import { isPhoneLike, mountMobileGate } from "../shared/mobile-gate";
+import { empieza } from "../shared/conteo";
+import { mountMobileGate } from "../shared/mobile-gate";
 import { CONTENT } from "../stories/codigo-cuervo/content";
 import { PASOS } from "./actos";
 import { despierta, suena, tema } from "./audio";
@@ -16,11 +17,12 @@ function fibra(): void { const b = hoja(180, 180) as unknown as HTMLCanvasElemen
 async function arranca(): Promise<void> {
   fibra(); await Promise.all(["700 20px Cabin", "600 20px Cabin", "500 20px Cabin", "400 20px Cabin", "400 20px 'Bowlby One'", "700 20px Inconsolata"].map((f) => document.fonts.load(f, "áñÑ¿A"))).catch(() => {});
   const j = new Juego(document.getElementById("mundo") as HTMLCanvasElement), { L, ui, S } = j, D = S.data; j.pasos = PASOS; const nube = S.connect().catch(() => false);
-  if (import.meta.env.DEV) { const q = new URLSearchParams(location.search), k = Number(q.get("prisa") ?? 1); L.prisa = ui.prisa = k; Object.assign(window, { J: j }); }
+  if (import.meta.env.DEV) { const q = new URLSearchParams(location.search), k = Number(q.get("prisa") ?? 1); L.prisa = ui.prisa = k; const TODOS = { tilly: [-4.2, 1], penrose: [-2.75, 1], iris: [-1.2, 1], hale: [0.75, -1], abney: [2.5, -1], finch: [4.2, -1] } as Parameters<Juego["pagina"]>[1];
+    Object.assign(window, { J: Object.assign(j, { escenasFps: [...new Set(PASOS.map((p) => p.hoja))], ponFps: async (id: string) => { j.sola = j.relee = true; document.querySelector(".portada")?.remove(); j.i = Math.max(0, PASOS.findIndex((p) => p.hoja === id)); await j.pagina(id, TODOS); } }) }); }
   L.cubierta(tapa()); void L.va(CERRADO, 0); j.mesa.capitulo(1); L.arranca(); addEventListener("pagehide", () => S.write()); setInterval(() => { if (!document.hidden) S.write(); }, 60000);
   const arriba = [boton("Hechos", "", () => j.verHechos()), boton("Opciones", "", () => opciones()), boton("Índice", "", () => indice())]; ui.tapas.append(...arriba); ui.tapas.classList.add("fuera");
   window.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && !ui.abierto && !document.querySelector(".cm-tooltip-autocomplete")) { e.preventDefault(); opciones(); } });
-  const arrancada = { ya: false }; const entra = (i: number, relee = false) => { despierta(); arrancada.ya = true; j.relee = relee; port.classList.add("va"); setTimeout(() => port.remove(), 400); ui.tapas.classList.remove("fuera"); void j.corre(i).then(fin); };
+  const arrancada = { ya: false }; const entra = (i: number, relee = false) => { if (arrancada.ya) return; despierta(); (document.activeElement as HTMLElement | null)?.blur(); if (!relee) empieza("codigo-cuervo", D.done); arrancada.ya = true; j.relee = relee; port.classList.add("va"); setTimeout(() => port.remove(), 400); ui.tapas.classList.remove("fuera"); void j.corre(i).then(fin); };
   /** Por dónde iba: el paso guardado o, en partidas viejas, el que sigue a la última misión hecha. */
   const donde = (): number => { const k = PASOS.findIndex((p) => p.id === j.x("paso")); if (k >= 0) return k; if (!D.done) return 0; const u = CONTENT.missions[Math.min(11, D.done - 1)]!.id, n = Number(u.slice(2)); let r = 0; PASOS.forEach((p, i) => { if (p.mision && Number(p.mision.slice(2)) <= n) r = i + 1; }); return Math.min(PASOS.length - 1, r); };
   const hay = D.introSeen || D.done > 0 || !!j.x("paso"), acabada = D.finished && j.x("paso") === "fin";
@@ -39,4 +41,6 @@ async function arranca(): Promise<void> {
   void nube; const pide = new URLSearchParams(location.search).get("pagina"), k = PASOS.findIndex((p) => p.id === pide); if (k >= 0) { history.replaceState(null, "", location.pathname + (import.meta.env.DEV ? location.search.replace(/[?&]pagina=[^&]*/, "") : "")); entra(k, true); } else await j.T.ensaya();
 }
 const CERRADO = { de: [1.45, 10.6, 8.1] as [number, number, number], a: [1.05, -0.2, 0.25] as [number, number, number], fov: 30 };
-if (isPhoneLike() && !sessionStorage.getItem("eternal.mobile-ok")) mountMobileGate("Código Cuervo"); else void arranca();
+// En el teléfono se avisa primero; si alguien tiene teclado y quiere seguir, el juego arranca al quitar el aviso.
+mountMobileGate("Código Cuervo"); const aviso = document.querySelector(".mobile-gate");
+if (!aviso) void arranca(); else new MutationObserver((_, o) => { if (aviso.isConnected) return; o.disconnect(); void arranca(); }).observe(document.body, { childList: true });

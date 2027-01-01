@@ -31,7 +31,7 @@ export const ARMA: Record<string, (M: Maquina) => Mec> = {
     return { async corre(o) { const p = pr(o); for (const q of f) q.pon(" ", "hueco"); for (let i = 0; i < 3; i++) { const [l, s] = P[i]!, v = p[i]; await R.va(s, 0.7); await esp(M, 0.12); f[i]!.pon(tx(v) && v.length === 1 ? v : "?", v === cesar(l, s) ? "claro" : "mal"); M.c.sucio = 2; suena("ficha"); await esp(M, 0.3); } } };
   },
   cc4: (M) => {
-    const g = caso("cc4"), t = g.mensaje as string, F = M.filas(t, 0, 3.5), R = M.rueda(-1.3, 1.45, 0.66), N = M.numero(2, "salto", 1.35, 1.6, 1.6); N.pon(0);
+    const g = caso("cc4"), t = g.mensaje as string, F = M.filas(t, 0, 3.56), R = M.rueda(-1.45, 1.3, 0.62), N = M.numero(2, "salto", 1.35, 1.5, 1.6); N.pon(0);
     return { async corre(o) { const v = pr(o)[2]; await F.escribe(t, "cifra", 0); await R.va(g.salto as number, 0.8); N.pon(g.salto); await voltea(F, v, v === descesar(t, g.salto as number), 0.045); } };
   },
   cc5: (M) => {
@@ -56,16 +56,16 @@ export const ARMA: Record<string, (M: Maquina) => Mec> = {
   },
   cc10: (M) => tripe(M, caso("cc10").mensaje as string, caso("cc10").clave as string, -1, (o) => pr(o)[1]),
   cc11: (M) => {
-    const t = caso("cc11").__texto as string, F = M.filas(t, 0, 3.5), R = M.rueda(-1.3, 1.45, 0.66), N = M.numero(2, "salto", 1.35, 1.6, 1.6); N.pon(0);
+    const t = caso("cc11").__texto as string, F = M.filas(t, 0, 3.56), R = M.rueda(-1.45, 1.3, 0.62), N = M.numero(2, "salto", 1.35, 1.5, 1.6); N.pon(0);
     return { async corre(o) { const v = num(pr(o)[0]), fin = v !== null && v >= 0 && v < 26 ? Math.round(v) : 25; R.ang = 0; N.pon(0); for (let s = 0; s <= fin; s++) { const d = descesar(t, s), b = s === fin && v !== null && v >= 0 && d.includes("TIEMPO"); if (s) void R.da(1, 0.1); suena("rueda"); N.pon(s); F.f.forEach((f, i) => { if (t[i] !== " ") f.pon(d[i]!, b ? "claro" : "cifra"); }); M.c.sucio = 2; await esp(M, 0.17); } N.pon(pr(o)[0]); } };
   },
   cc12: (M) => {
-    const g = caso("cc12"), t = g.mensaje as string, ks = g.claves as string[], F = M.filas(t, 0, 3.5), { g: c, s } = reparte(M, ks, 1.72, 27, 5.3, { fondo: T.mostaza, tinta: T.noche });
+    const g = caso("cc12"), t = g.mensaje as string, ks = g.claves as string[], F = M.filas(t, 0, 3.62), { g: c, s } = reparte(M, ks, 1.5, 25, 5.3, { fondo: T.mostaza, tinta: T.noche });
     return { async corre(o) { const v = pr(o)[0]; for (const [i, x] of c.entries()) x.position.set(s[i]![0], s[i]![1], 0.05); const cual = ks.findIndex((k) => vig(t, k, -1) === v); for (let i = 0; i <= (cual < 0 ? ks.length - 1 : cual); i++) { void muevea(M, c[i]!, s[i]![0], s[i]![1] + 0.16, 0.3, 0.3).then(() => (i === cual ? undefined : muevea(M, c[i]!, s[i]![0], s[i]![1], 0.2, 0.05))); suena("solapa"); const d = vig(t, ks[i]!, -1); F.f.forEach((f, q) => { if (t[q] !== " ") f.pon(d[q]!, "cifra"); }); M.c.sucio = 2; await esp(M, 0.55); } await voltea(F, tx(v) && v ? v : t, cual >= 0 && (v as string).includes("CONVOY"), 0.012); } };
   },
   falso: (M) => tripe(M, "EL CONVOY PASARA POR LA ROCA NEGRA AL AMANECER", "PINZON", 1, (o) => pr(o)[1]),
   orden: (M) => { const v: Record<string, number> = { A: 4, B: 10, C: 2, D: 7 }, ls = Object.keys(v), B = M.tiras(ls, 11, 0, 1.15, 0.9); for (const l of ls) B.pon(l, v[l]!); return { async corre(o) { const r = o[0]?.values.tiras; if (Array.isArray(r)) { const q = r.map((n) => ls.find((l) => v[l] === n)).filter((l): l is string => !!l); if (q.length === 4) { suena("tira"); await B.ordena(q, 0.9); suena("solapa"); } } } }; },
-  maiz: (M) => { const ps = ["CLAVOS", "TRAPOS", "MAIZ"], { g, s } = reparte(M, ps, 2.5, 38, 5.4), N = M.numero(2, "caja", 0, 1.15, 1.4); N.pon("?"); return { async corre(o) { const v = pr(o)[0], n = num(v) ?? 0, fin = n < 0 ? 0 : Math.min(2, n); for (let i = 0; i <= fin; i++) { await muevea(M, g[i]!, s[i]![0], s[i]![1] + 0.28, 0.3, 0.3); suena("solapa"); if (i < fin || n < 0) await muevea(M, g[i]!, s[i]![0], s[i]![1], 0.24, 0.1); } N.pon(v); } }; },
+  maiz: (M) => { const ps = ["CLAVOS", "TRAPOS", "MAIZ"], { g, s } = reparte(M, ps, 2.75, 30, 5.6), N = M.numero(2, "caja", 0, 1.3, 1.5); N.pon("?"); return { async corre(o) { const v = pr(o)[0], n = num(v) ?? 0, fin = n < 0 ? 0 : Math.min(2, n); for (let i = 0; i <= fin; i++) { await muevea(M, g[i]!, s[i]![0], s[i]![1] + 0.28, 0.3, 0.3); suena("solapa"); if (i < fin || n < 0) await muevea(M, g[i]!, s[i]![0], s[i]![1], 0.24, 0.1); } N.pon(v); } }; },
 };
 /** Tres renglones: lo que llega, la clave repetida y lo que sale. */
 export function tripe(M: Maquina, t: string, k: string, dir: 1 | -1, sale: (o: RunOutput[]) => unknown): Mec {

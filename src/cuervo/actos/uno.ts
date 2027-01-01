@@ -33,8 +33,8 @@ export const UNO: Paso[] = [
         finch/alegre: Conmigo. Cartas de amor, facturas y crucigramas. De todo un poco.`,
       bici: `iris: Una bicicleta con cesta. Huele a tinta de periódico.
         finch>explica: Diez kilómetros de ida y diez de vuelta. Por eso duermo tan bien.`,
-      ventana: `iris: Todas las cortinas están echadas, menos una. Arriba, en el ala este, se escapa una raya de luz.
-        hale/serio: Alguien no cierra bien. Ya lo hablaremos.`,
+      ventana: `iris: Todas las cortinas están cerradas, menos una. Arriba, en el ala este, se escapa una raya de luz.
+        hale/serio: Alguien no cierra bien. Ya hablaremos de eso.`,
     } });
   } },
   { id: "carta", titulo: "La primera carta", acto: 1, hoja: "biblioteca:noche", mision: "cc1", async va(j) {
@@ -96,7 +96,7 @@ export const UNO: Paso[] = [
         * suena reloj
         * espera 1.8
         iris/sorpresa: ¿Son campanadas?
-        tilly: Once. Las he contado. Y eran las once y siete, que mi reloj va con el de la radio.
+        tilly: Once. Las conté. Y eran las once y siete: mi reloj va con el de la radio.
         iris>piensa: Entonces hay un reloj que va mal.
         tilly>encoge: O alguien que vive siete minutos tarde.`,
       cajon: `tilly/serio: Ese cajón es privado.
@@ -126,23 +126,23 @@ export const UNO: Paso[] = [
     if (!j.tuvo("retos", "krod") || j.relee) { await j.rueda({ texto: "KROD", salto: 3, aviso: "Gira el disco rojo con el ratón, o con las flechas, hasta que se entienda" }); j.suma("retos", "krod"); }
     await j.dice(`
       iris/alegre>salta: ¡HOLA! Salto tres.
-      penrose/alegre: Ha leído usted su primer mensaje secreto. No decía gran cosa, pero estaba muy bien guardado.`);
+      penrose/alegre: Acaba de leer su primer mensaje secreto. No decía gran cosa, pero estaba muy bien guardado.`);
     await j.mision("cc3");
   } },
-  { id: "pudin", titulo: "El pudin", acto: 1, hoja: "biblioteca:pudin", async va(j) {
+  { id: "pudin", titulo: "El pudín", acto: 1, hoja: "biblioteca:pudin", async va(j) {
     await j.pagina("biblioteca:pudin", { tilly: [-4.2, 1], penrose: [-2.75, 1], iris: [-1.2, 1], hale: [0.75, -1], abney: [2.5, -1, "jarras"], finch: [4.2, -1, "atras"] });
     await j.dice(`
       : Esa noche cenaron todos en la biblioteca, porque en el comedor se helaba la sopa.
-      abney/alegre>alza: Pudin de ciruelas. Sin ciruelas. Hay guerra.
-      tilly/serio: ¿Esto se come o va para los sacos terreros?
+      abney/alegre>alza: Pudín de ciruelas. Sin ciruelas. Hay guerra.
+      tilly/serio: ¿Esto se come o va para los sacos de arena?
       abney/serio>jarras: Se come. Y se repite.
       finch/alegre: Tiene personalidad.
       hale/serio: Profesor. El convoy de mañana sale a las nueve de la noche.
-      penrose/alegre: O sea, después del pudin.
+      penrose/alegre: O sea, después del pudín.
       hale/serio: ...
-      hale/alegre: Después del pudin.
-      finch/risa>senala: Comandante, creo que ha sonreído. ¿Llamo al médico?
-      : Fue la primera vez que lo vieron reír. Duró lo que dura un pudin.
+      hale/alegre: Después del pudín.
+      finch/risa>senala: Comandante, creo que sonrió. ¿Llamo al médico?
+      : Fue la primera vez que lo vieron reír. Duró lo que dura un pudín.
       tilly>encoge: Me voy a la escucha. Si me duermo, la culpa es de la cocinera.
       * tilly sale
       abney>explica: Las sobras, para mis palomas. Ellas sí saben comer.
@@ -151,17 +151,17 @@ export const UNO: Paso[] = [
       * finch sale
       penrose>encoge: Se me enfría la tetera.
       * penrose sale
-      hale: Se ha dejado el pudin, señorita Vale.
+      hale: Dejó el pudín, señorita Vale.
       iris/alegre: Usted también, comandante.
       * suena reloj
       * espera 1.4
-      : El reloj de la repisa dio las once. Iris y Hale seguían mirando el pudin.`);
+      : El reloj de la repisa dio las once. Iris y Hale seguían mirando el pudín.`);
   } },
-  { id: "mapas", titulo: "Después del pudin", acto: 1, hoja: "mapas", mision: "cc4", async va(j) {
+  { id: "mapas", titulo: "Después del pudín", acto: 1, hoja: "mapas", mision: "cc4", async va(j) {
     await j.pagina("mapas", { penrose: [-3.1, 1], iris: [-1.4, 1], hale: [1.4, -1, "atras"] });
     await j.dice(`
       * tilly entra 3.4 -1
-      tilly/sorpresa>alza: Recién salido. Once y siete, clavado.`);
+      tilly/sorpresa>alza: Recién salido. Once y siete, exacto.`);
     await j.mision("cc4");
     await j.dice(`
       iris/serio: Tilly. ¿A qué hora lo copiaste?
@@ -172,7 +172,7 @@ export const UNO: Paso[] = [
     j.hecho("reloj");
     await j.dice(`
       hale/preocupado: El Cuervo oye ese reloj.
-      penrose/preocupado: Y oyó lo del pudin.
+      penrose/preocupado: Y oyó lo del pudín.
       iris>explica: Mi función lee cualquier salto. Queda un mensaje sin leer: el de la primera noche.`);
     if (!j.tuvo("retos", "releer") || j.relee) {
       const o = await corre("releer", j.S.data.drafts.cc4 || CONTENT.missions[3]!.hints.at(-1)!, { __otro: PRIMERO }), p = o?.values.__probe, lista = Array.isArray(p) && p.length === 26 && p.every((x) => typeof x === "string" && x.length === PRIMERO.length) ? (p as string[]) : undefined;
@@ -187,7 +187,7 @@ export const UNO: Paso[] = [
     if (!j.tuvo("retos", "ruta1") || j.relee) { await j.dice("hale/serio>senala: Ese convoy no sale a las nueve. Muévalo usted: por el norte, y ahora mismo."); await j.arrastra({ ruta: ["norte"], aviso: "Lleva el convoy por la ranura del norte" }); j.suma("retos", "ruta1"); }
     await j.dice(`
       penrose: ¿Y qué le decimos a la gente?
-      hale: Que salió antes del pudin.`);
+      hale: Que salió antes del pudín.`);
   } },
   { id: "ventanas", titulo: "Cinco ventanas", acto: 1, hoja: "casa", async va(j) {
     await j.pagina("casa", {});
@@ -195,7 +195,7 @@ export const UNO: Paso[] = [
       : A medianoche quedaban cinco ventanas encendidas.`);
     await j.busca({ titulo: "Mira las cinco ventanas", cosas: {
       penrose: ": El profesor Penrose discute con la tetera. Va perdiendo.",
-      tilly: ": Tilly baila con los auriculares puestos. No se oye nada, pero baila bien.",
+      tilly: ": Tilly baila con los audífonos puestos. No se oye nada, pero baila bien.",
       abney: ": La señora Abney amasa pan a medianoche. Amasa fuerte, como si el pan le hubiera dicho algo.",
       hale: ": El comandante se quita la gorra, la mira y se la vuelve a poner.",
       finch: ": El teniente Finch afila un lápiz. Lo guarda. Saca otro y lo afila también.",
