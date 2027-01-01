@@ -71,7 +71,7 @@ export class Mesa implements Scene {
   private stage(k: Kind, msg: string, w = NAME[k]) {
     const s = view.z, size = 56; let W = 30; [...w].forEach((ch) => { W += wordWidth(ch, { size }) + size * 0.4; }); this.word = [once(W + 20, 96, s, (c) => boom(c, w, 12, 22, size, 0, theme.name === "dos" ? hot() : strong())), now()];
     const b = layout(msg, 560, { size: 18 }), [cw, ch] = captionSize(b, 18); this.note = [once(cw + 14, ch + 14, s, (c) => caption(c, msg, 4, 4, 560, { size: 18, color: capInk() }, capFill())), cw + 14, ch + 14, 0];
-    this.paper(k); say(`${w}. ${msg}`); if (!this.quick) { jolt(0.35); sound.sfx("sello"); }
+    this.paper(k); if (!this.quick) { say(`${w}. ${msg}`); jolt(0.35); sound.sfx("sello"); }
   }
   /** La consulta en su tira, con el trozo que toca en tinta fuerte. */
   private paper(k: Kind) {

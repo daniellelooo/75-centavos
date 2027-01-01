@@ -11,7 +11,7 @@ import { AUTO, block, clearLayer, FAST, hot as button, jolt, layer, now, onResiz
 import { Keys, type Key } from "../ui/keys";
 import { Bust } from "./bust";
 import { makeEditor, type Editor } from "./editor";
-import { judge, type Verdict } from "./judge";
+import { full, judge, type Verdict } from "./judge";
 import { Mesa } from "./mesa";
 import { ask, type Table } from "./sql";
 import { CARD, carriage, type Column, column, indexCard, machine, MEMO, memo, rise, SHEET } from "./teletype";
@@ -97,14 +97,14 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
   async function print(v: Verdict, _again: boolean) {
     const out = $(".respuesta"), put = (h: string, cls = "") => { const p = document.createElement("div"); p.className = cls; p.innerHTML = h; out.append(p); out.scrollTop = out.scrollHeight; return p; }, tick = async (ms = 42) => { sound.sfx("imprime"); for (let i = 0; i < 2; i++) { scene.printing = i ? 0.96 : 0.1; await sleep(ms / 2); } };
     out.innerHTML = ""; scene.keys.set(scene.cards, { off: !!v.error || !!o.noCards }); scene.keys.set(scene.run, { off: true, label: "..." });
-    if (v.error) { ed.error(v.error.line ?? null); await tick(); put(`<b>${esc(v.error.title)}.</b>`, "rojo"); await tick(); put(rich(v.error.hint)); if (v.error.raw) { await tick(); put(`La máquina dice: ${esc(v.error.raw)}`, "menor"); } if (v.reload) put(`<button type="button" class="pedir" onclick="location.reload()">Recargar</button>`); scene.bust.turn(giver, "duda"); scene.bust.hush(); jolt(0.5); sound.sfx("mal"); }
+    if (v.error) { ed.error(v.error.line ?? null); await tick(); put(`<b>${esc(full(v.error.title))}</b>`, "rojo"); await tick(); put(rich(v.error.hint)); if (v.error.raw) { await tick(); put(`La máquina dice: ${esc(v.error.raw)}`, "menor"); } if (v.reload) put(`<button type="button" class="pedir" onclick="location.reload()">Recargar</button>`); scene.bust.turn(giver, "duda"); scene.bust.hush(); jolt(0.5); sound.sfx("mal"); }
     else {
       const t = v.table, hide = o.mask ? (t?.columns.findIndex((c) => c.toLowerCase() === o.mask) ?? -1) : -1, sealed = !!o.mask && v.pass;
       if (t) { const el = document.createElement("table"); el.className = "salida"; el.innerHTML = `<thead><tr>${t.columns.map((c, i) => `<th${typeof t.rows[0]?.[i] === "number" ? ' class="n"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody></tbody>`; out.append(el); await tick(); const body = el.tBodies[0]; for (const r of t.rows.slice(0, 60)) { const tr = body.insertRow(); tr.innerHTML = r.map((x, i) => `<td${typeof x === "number" ? ' class="n"' : ""}>${i === hide || sealed ? `<i class="tapado" aria-label="tapado">${typeof x === "number" ? "00" : "0000000"}</i>` : esc(num(x))}</td>`).join(""); out.scrollTop = out.scrollHeight; await tick(t.rows.length > 8 ? 34 : 60); } put(`${t.rows.length} ${t.rows.length === 1 ? "FILA" : "FILAS"}.${sealed ? " Fenton tapa el papel con la mano." : hide >= 0 ? " Fenton tapa los nombres con la mano: primero, que la pregunta esté bien." : ""}`, "menor"); }
-      await tick(); const p = put(v.pass ? `<b>${esc(v.note)}</b>` : rich(esc(v.note)).replace(/&amp;/g, "&"), v.pass ? "bien" : "rojo"); p.scrollIntoView({ block: "nearest" });
+      await tick(); const p = put(v.pass ? `<b>${esc(v.note)}</b>` : rich(esc(v.note)).replace(/&amp;/g, "&"), v.pass ? "bien" : "rojo"); p.scrollIntoView({ block: "nearest" }); if (v.tip) { await tick(); put(rich(v.tip), "menor").scrollIntoView({ block: "nearest" }); }
       if (v.pass) { splash(1250, 750, 820); sound.sfx("bien"); const q = m.debrief[0]; scene.bust.turn(q.who as Who, MOOD[q.mood ?? "normal"]); scene.bust.say(q.text, MOOD[q.mood ?? "normal"]); } else { scene.bust.turn(giver, "duda"); if (v.say) scene.bust.say(v.say, "duda"); else scene.bust.hush(); sound.sfx("mal"); }
     }
-    scene.printing = -1; say(v.error ? `${v.error.title}. ${v.error.hint}` : `${v.note} ${v.say ?? ""}`); scene.keys.set(scene.run, { off: false, label: v.pass ? "SEGUIR" : "EJECUTAR" }); if (v.pass) { scene.run.el.focus({ preventScroll: true }); ed.view.contentDOM.contentEditable = "false"; } redraw();
+    scene.printing = -1; say(v.error ? `${full(v.error.title)} ${v.error.hint}` : `${v.note} ${v.say ?? v.tip ?? ""}`); scene.keys.set(scene.run, { off: false, label: v.pass ? "SEGUIR" : "EJECUTAR" }); if (v.pass) { scene.run.el.focus({ preventScroll: true }); ed.view.contentDOM.contentEditable = "false"; } redraw();
   }
 
   auto.step = id; await show(() => (scene = new Query(`TERMINAL 1 · CONSULTA ${n} DE ${MISSIONS.length} · ${o.head}`, `Nº ${n}`, giver, undefined, col)), { kind: "hoja", theme: o.theme });

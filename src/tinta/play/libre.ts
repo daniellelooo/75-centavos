@@ -10,9 +10,10 @@ import { AUTO, block, clearLayer, jolt, layer, redraw, say, show, sleep, splash 
 import { clueText } from "../ui/pistas";
 import { esc, num, Query, rich } from "./consulta";
 import { makeEditor, type Editor } from "./editor";
-import { closer, where } from "./judge";
+import { full, line, where } from "./judge";
 import { ask } from "./sql";
 import { CARD, MEMO, SHEET } from "./teletype";
+import { slip } from "./tropiezos";
 
 /** La nota lleva cuatro ideas: necesita algo más de alto que un encargo. */
 const COL = { h: MEMO.h + 20, y: CARD.y + 20, ch: CARD.h - 20 };
@@ -53,7 +54,7 @@ export async function freeDesk(o: { theme: ThemeName; leave: string }): Promise<
     if (busy) return; const code = ed.code(); if (!code.trim()) { scene.bust.say("Está en blanco. Escribe algo.", "duda"); return; } busy = true; n++; ed.error(null); scene.keys.set(run, { off: true, label: "..." }); sound.sfx("motor"); const out = root.querySelector<HTMLDivElement>(".respuesta")!; out.innerHTML = "";
     const put = (h: string, cls = "") => { const p = document.createElement("div"); p.className = cls; p.innerHTML = h; out.append(p); out.scrollTop = out.scrollHeight; }, tick = async () => { sound.sfx("imprime"); scene.printing = 0.1; await sleep(22); scene.printing = 0.9; await sleep(22); }; const r = (await ask(setup, [code]))?.[0];
     if (!r) { put("<b>La máquina se ha quedado pensando.</b> Haz la consulta más corta.", "rojo"); scene.bust.hush(); }
-    else if (r.error) { const e = translateSqlError(r.error), bad = /unrecognized token/.test(r.error); ed.error(where(code, r.error) ?? null); await tick(); put(`<b>${esc(bad ? "Hay un trozo que la máquina no sabe leer" : e.title)}.</b>`, "rojo"); await tick(); put(rich(closer(code, r.error) ?? e.hint)); put(`La máquina dice: ${esc(r.error)}`, "menor"); scene.bust.say("Casi. Mira lo que te ha dicho.", "duda"); sound.sfx("mal"); jolt(0.4); say(e.hint); }
+    else if (r.error) { const e = translateSqlError(r.error), s = slip(code, r.error, Object.fromEntries(names.map((t) => [t.name, t.cols]))), title = s?.title ?? e.title; ed.error((s?.at !== undefined ? line(code, s.at) : where(code, r.error)) ?? null); await tick(); put(`<b>${esc(full(title))}</b>`, "rojo"); await tick(); put(rich(s?.hint ?? e.hint)); put(`La máquina dice: ${esc(r.error)}`, "menor"); scene.bust.say("Casi. Mira lo que te ha dicho.", "duda"); sound.sfx("mal"); jolt(0.4); say(`${full(title)} ${s?.hint ?? e.hint}`); }
     else if (!r.columns.length) { await tick(); put("<b>HECHO.</b> Aquí los cambios no se guardan: cada consulta empieza con las tarjetas en su sitio."); scene.bust.say("Ni Grady podría romperla.", "risa"); }
     else { const el = document.createElement("table"); el.className = "salida"; const isN = (i: number) => typeof r.rows[0]?.[i] === "number"; el.innerHTML = `<thead><tr>${r.columns.map((c, i) => `<th${isN(i) ? ' class="n"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody></tbody>`; out.append(el); await tick(); for (const row of r.rows.slice(0, 60)) { el.tBodies[0].insertRow().innerHTML = row.map((v, i) => `<td${isN(i) ? ' class="n"' : ""}>${esc(num(v))}</td>`).join(""); out.scrollTop = out.scrollHeight; await tick(); } put(`${r.rows.length} ${r.rows.length === 1 ? "FILA" : "FILAS"}.`, "menor"); const [t, m] = comment(code); scene.bust.say(t, m); sound.sfx("bien"); splash(1250, 750, 620); }
     scene.printing = -1; scene.keys.set(run, { off: false, label: "EJECUTAR" }); redraw(); busy = false; ed.view.focus();

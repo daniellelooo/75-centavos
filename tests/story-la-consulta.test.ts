@@ -1,8 +1,9 @@
 // Errores típicos en las misiones de La consulta: el corrector tiene que explicar qué falla.
 import { describe, expect, it } from "vitest";
 import { grade } from "../src/game/run-local";
-import { runSql } from "../src/game/sandbox-sql";
+import { runSql, type SqlTable } from "../src/game/sandbox-sql";
 import { CONTENT } from "../src/stories/la-consulta/content";
+import { boxes, habit, slip, typical } from "../src/tinta/play/tropiezos";
 import { BILLETES, BILLETES_4, PASAJEROS, TODO } from "../src/stories/la-consulta/data";
 
 const m = (id: string) => CONTENT.missions.find((x) => x.id === id)!;
@@ -80,4 +81,38 @@ describe("La consulta: errores típicos", () => {
   bad("= NULL nunca se cumple", "lc10", "SELECT empleados.nombre FROM empleados LEFT JOIN turnos ON empleados.ficha = turnos.ficha WHERE turnos.ficha = NULL;", /No sale ninguna fila/);
   bad("UPDATE sin WHERE las cambia todas", "lc11", "UPDATE billetes SET parada = 'RENO-27';", /no cuadra/);
   bad("sin GROUP BY solo sale una fila", "lc12", "SELECT viajes.empleado, COUNT(*) AS veces FROM billetes JOIN viajes ON billetes.parada = viajes.parada ORDER BY veces DESC;", /devuelve 1 fila/);
+});
+
+describe("La consulta: cada tropiezo recibe una respuesta que ayuda", () => {
+  /** Lo que lee quien juega: el porqué si no ha llegado a correr, lo que dice quien mira si ha corrido, y la manía si ha valido. */
+  const help = async (id: string, code: string) => {
+    const x = m(id), B = boxes(x.borrowed), sol = x.sql!.solution, o = await runSql({ code, setup: String(x.cases[0].globals().__setup), solution: sol, verify: x.sql!.verify });
+    if (!o.ok) { const s = slip(code, o.error!.message, B, sol); return s ? `${s.title}. ${s.hint}` : ""; }
+    return typical(id, code, o.values.__result as SqlTable, B, sol) ?? habit(code, B) ?? "";
+  };
+  const says = (name: string, id: string, code: string, re: RegExp) => it(`${id}: ${name}`, async () => { expect(await help(id, code)).toMatch(re); });
+  says("falta el FROM", "lc1", "SELECT asiento, nombre", /Falta el FROM.*FROM pasajeros/);
+  says("falta el FROM y detrás viene el WHERE", "lc2", "SELECT *\nWHERE asiento = '18C'", /Falta el FROM/);
+  says("punto y coma en medio", "lc2", "SELECT * FROM pasajeros;\nWHERE asiento = '18C'", /punto y coma.*solo al final/);
+  says("comillas dobles: vale, y se avisa", "lc2", 'SELECT * FROM pasajeros WHERE asiento = "18C"', /comilla simple: `'18C'`/);
+  says("comillas de un procesador de textos", "lc2", "SELECT * FROM pasajeros WHERE asiento = ‘18C’", /comilla de imprenta/);
+  says("comilla sin cerrar", "lc2", "SELECT * FROM pasajeros WHERE asiento = '18C", /comilla sin cerrar/);
+  says("minúscula donde va mayúscula", "lc2", "SELECT * FROM pasajeros WHERE asiento = '18c'", /pone \*18C\*/);
+  says("palabra clave mal escrita", "lc1", "SELECT asiento, nombre FORM pasajeros", /Se escribe `FROM`/);
+  says("tabla mal escrita", "lc1", "SELECT asiento, nombre FROM pasajero", /¿Querías decir `pasajeros`\?/);
+  says("«y» en lugar de AND", "lc3", "SELECT asiento, nombre FROM pasajeros WHERE pago = 'EFECTIVO' y maletas = 0", /«y» se escribe `AND`/);
+  says("LIMIT delante de ORDER BY", "lc4", "SELECT hora, quien FROM llamadas LIMIT 1 ORDER BY hora DESC", /`ORDER BY` va antes que `LIMIT`/);
+  says("DESC delante de la columna", "lc4", "SELECT hora, quien FROM llamadas ORDER BY DESC hora LIMIT 1", /`ORDER BY hora DESC`/);
+  says("la media, en español", "lc6", "SELECT COUNT(*) AS cuantos, SUM(valor) AS total, MEDIA(valor) AS media FROM billetes", /Se escribe `AVG`/);
+  says("falta una coma entre cuentas", "lc6", "SELECT COUNT(*) AS cuantos SUM(valor) AS total, AVG(valor) AS media FROM billetes", /justo antes de `SUM`/);
+  says("GROUP sin BY", "lc7", "SELECT ciudad, COUNT(*) AS cuantos FROM billetes GROUP ciudad", /`GROUP BY` y la columna/);
+  says("WHERE para mirar montones", "lc8", "SELECT ciudad, COUNT(*) AS cuantos FROM billetes GROUP BY ciudad WHERE COUNT(*) >= 3", /se usa `HAVING`/);
+  says("la columna está en la otra tabla", "lc9", "SELECT nombre, lugar FROM turnos", /Está en `empleados`.*`JOIN`/);
+  says("JOIN sin ON", "lc9", "SELECT empleados.nombre, turnos.lugar FROM turnos JOIN empleados", /Sin ON/);
+  says("= NULL", "lc10", "SELECT empleados.nombre FROM empleados LEFT JOIN turnos ON empleados.ficha = turnos.ficha WHERE turnos.ficha = NULL", /IS NULL/);
+  says("UPDATE sin WHERE", "lc11", "UPDATE billetes SET parada = 'RENO-27'", /cambiado \*las quince\*/);
+  says("UPDATE con FROM", "lc11", "UPDATE FROM billetes SET parada = 'RENO-27' WHERE serie = 'L-0418'", /`UPDATE billetes`/);
+  says("texto con guion sin comillas", "lc11", "UPDATE billetes SET parada = RENO-27 WHERE serie = 'L-0418'", /`'RENO-27'`/);
+  says("contar viajes en lugar de billetes", "lc12", "SELECT empleado, COUNT(*) AS veces FROM viajes GROUP BY empleado ORDER BY veces DESC", /engancharlos con los billetes/);
+  it("las buenas no reciben ningún reproche", async () => { for (const x of CONTENT.missions) expect(await help(x.id, x.sql!.solution), x.id).toBe(""); });
 });
