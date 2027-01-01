@@ -84,10 +84,13 @@ export function sample(pts: P[], step = 5): XY[] {
 
 export const fill = (c: Ctx, color: string | CanvasGradient, pts: P[]) => { c.fillStyle = color; c.fill(closed(pts)); };
 
+/** Cuánto engorda la línea fina. Una cabeza de busto dibujada en pequeño (las figuras de pie) pide trazo más gordo para leerse igual. */
+export const pen = { k: 1 };
+const nib = (w: number) => (w > 13 ? w : w * pen.k);
 export type Press = "ambos" | "entra" | "sale" | "firme";
 /** Pincelada: línea que engorda y adelgaza como un pincel de verdad. */
 export function stroke(c: Ctx, color: string, w: number, pts: P[], press: Press = "ambos", seed = 1) {
-  const s = sample(pts, 4), n = s.length;
+  const s = sample(pts, 4), n = s.length; w = nib(w);
   if (n < 2) return;
   const R: XY[] = [];
   c.fillStyle = color;
@@ -111,7 +114,7 @@ export function stroke(c: Ctx, color: string, w: number, pts: P[], press: Press 
 
 /** Contorno entintado de una forma: engorda del lado de la sombra (abajo a la derecha) y adelgaza en la luz. */
 export function outline(c: Ctx, pts: P[], w: number, color = K, seed = 1, light: XY = [-0.55, -0.83], thin = 0.42) {
-  const s = walk(segs(pts, true), 4), n = s.length, O: XY[] = [], I: XY[] = [];
+  const s = walk(segs(pts, true), 4), n = s.length, O: XY[] = [], I: XY[] = []; w = nib(w);
   let area = 0;
   for (let i = 0; i < n; i++) { const p = s[i], q = s[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; }
   const sg = area > 0 ? 1 : -1;

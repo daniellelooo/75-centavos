@@ -20,6 +20,8 @@ import { art, bust, cam, chapter, comic, duo, flat, L, N } from "./kit";
 import { seated } from "./prologo";
 
 /** El cuarto entero encuadrado para buscar: pantalla = (x - 1360) * 0.9 + 720, y * 0.9. */
+/** Las dos de pie junto a los armarios, recortadas con un filo de papel: detrás todo es negro. */
+export const both = (c: Ctx) => { at(c, 682, 790, 0.94, () => figure(c, "pat", { rim: true })); at(c, 920, 806, 0.96, () => figure(c, "nora", { rim: true })); };
 export const wholeRoom = (people?: (c: Ctx) => void) => (c: Ctx) => cam(1360, 450, 0.9, (c) => room(c, { people }))(c, 1440, 810);
 export const printed = (lines: string[], hotAt: number, size = 30) => (c: Ctx, w: number, h: number) => { c.fillStyle = cold(); c.fillRect(0, 0, w, h); const sw = Math.max(...lines.map((l) => l.length)) * size * 0.6 + 120, sh = lines.length * size * 1.7 + 50, k = Math.min(1.25, (w * 0.86) / sw, (h * 0.86) / sh); at(c, w * 0.5 - (sw / 2) * k, h * 0.5 - (sh / 2) * k, k, () => sheet(c, sw, sh, lines, size, { [hotAt]: strong() }), -0.03); };
 
@@ -41,7 +43,7 @@ export const A1 = {
     ]);
   },
   busca: () => search({
-    theme: "uno", goal: "Busca la caja de *PASAJEROS*.", back: wholeRoom((c) => { at(c, 690, 820, 1, () => figure(c, "pat")); at(c, 930, 836, 1, () => figure(c, "nora")); }),
+    theme: "uno", goal: "Busca la caja de *PASAJEROS*.", back: wholeRoom(both),
     spots: [
       { id: "caja", box: [1216, 398, 120, 82], label: "Caja de la cuarta balda", need: true, who: "pat", text: "Esa. Diez pasajeros, diez tarjetas. Un avión casi vacío.", mood: "sonrie", art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.12, h * 0.26, 1, () => cardBox(c, w * 0.76, h * 0.56, "PASAJEROS", 2, true)); } },
       { id: "ventana", box: [443, 130, 200, 186], label: "Ventana de papel", who: "pat", text: "Sol todo el año. Y no se limpia.", mood: "risa", art: (c, w, h) => { flat("fria", "no")(c, w, h); at(c, w * 0.5 - 122, h * 0.5 - 100, 1.02, () => paperWindow(c, false)); } },
@@ -80,7 +82,7 @@ export const A1 = {
     await comic("uno", "hoja", [[0.5, [0.42, 0.58]], [0.5, [0.3, 0.32, 0.38]]], [
       bust("halston", [L("halston", "Ashton. Un tipo educado, dicen. Pidió café con *dos de azúcar* y dio las gracias."), L("halston", "Hay que tener sangre fría.", "sonrie")], { bg: flat("fria", "der"), x: 0.3, k: 0.72, pose: { alt: "" } }),
       duo("pat", "halston", [L("pat", "Qué señor tan encantador. ¿Y esa cojera? ¿Del golf?", "sonrie"), L("halston", "Del esquí. Cuando llueve, me acuerdo.", "risa")], { bg: flat("calida", "suelo"), k: 0.7 }),
-      (w, h) => ({ set: (c) => { flat("fria", "no")(c, w, h); fill(c, PAPER, [[0, h * 0.8, 1], [w, h * 0.76, 1], [w, h, 1], [0, h, 1]]); line(c, K, 5, 0, h * 0.8, w, h * 0.76, 2); at(c, w * 0.42, h * 0.92, 1.55, () => figure(c, "halston")); }, hold: 900 }),
+      (w, h) => ({ set: (c) => { flat("calida", "no")(c, w, h); fill(c, PAPER, [[0, h * 0.8, 1], [w, h * 0.76, 1], [w, h, 1], [0, h, 1]]); line(c, K, 5, 0, h * 0.8, w, h * 0.76, 2); at(c, w * 0.42, h * 0.92, 1.55, () => figure(c, "halston")); }, hold: 900 }),
       bust("nora", [], { bg: flat("negro", "no"), flip: true, x: 0.56, pose: { mood: "duda", look: [-0.7, 0.2], light: "lado" }, hold: 1200, push: 1.06 }),
       bust("ibarra", [L("ibarra", "Quiero la ficha *entera* de ese asiento.", "decidida")], { bg: flat("calida", "der") }),
     ]);

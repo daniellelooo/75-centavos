@@ -87,10 +87,7 @@ export function tinta(r: THREE.WebGLRenderer, L: Lienzo, y: number): Piso {
 
   // ---- la gente: recortada, de pie
   // con un filo de papel alrededor para que no se pierda contra las máquinas
-  const gente = (q: Figure, x: number, z: number, e = 0.68, flip = false) => pieza(350 * e, 680 * e, 1.5, [x, 0.01, z], (c) => {
-    const z0 = 1.5, cuerpo = once(350 * e, 680 * e, z0, (k) => at(k, 160 * e, 668 * e, e, () => figure(k, q, { rim: true }), 0, flip)), filo = once(350 * e, 680 * e, z0, (k) => { for (let i = 0; i < 14; i++) k.drawImage(cuerpo, Math.cos(i * 0.449) * 6, Math.sin(i * 0.449) * 6, 350 * e, 680 * e); k.globalCompositeOperation = "source-in"; k.fillStyle = PAPER; k.fillRect(0, 0, 999, 999); });
-    c.drawImage(filo, 0, 0, 350 * e, 680 * e); c.drawImage(cuerpo, 0, 0, 350 * e, 680 * e);
-  }, 4 + Math.round(z * 2));
+  const gente = (q: Figure, x: number, z: number, e = 0.68, flip = false) => pieza(440 * e, 720 * e, 1.5, [x, 0.01, z], (c) => at(c, (flip ? 230 : 210) * e, 690 * e, e, () => figure(c, q, { rim: true }), 0, flip), 4 + Math.round(z * 2));
   gente("fenton", -1.5, 0.35, 0.76); gente("nora", -0.5, 0.75, 0.72); gente("pat", 1.72, 0.6, 0.72);
   const nube = pieza(470, 200, 1.7, [-0.05, 2.0, 0.9], (c) => balloon(c, "¿Quién iba en el asiento 18C?", 235, 78, 380, [150, 196], { size: 31, weight: 0.2 }), 9); nube.scale.setScalar(0.001);
   void grade; void ink; void line;

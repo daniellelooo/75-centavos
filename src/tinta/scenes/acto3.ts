@@ -1,7 +1,8 @@
 // Acto 3: la silla vacía.
 import { at, blob, fill, glow, hot, ink, K, line, PAPER, poly, rays, slab, spatter, stroke, type Ctx } from "../ink";
 import { drawPerson } from "../cast/people";
-import { exec, figure } from "../cast/figures";
+import { figure } from "../cast/figures";
+import { exec } from "../cast/mesa";
 import { note, solved } from "../game";
 import { word } from "../letters";
 import { boardroom, building, cart } from "../places/city";
@@ -26,9 +27,9 @@ import { seated } from "./prologo";
 /** Hoja de calendario arrancable. */
 const leaf = (day: string, month = "DICIEMBRE") => (c: Ctx, w: number, h: number) => { flat("calida", "no")(c, w, h); const s = Math.min(w / 300, h / 330); at(c, w / 2, h / 2, s, () => { poly(c, K, [[-96, -122], [110, -124], [112, 140], [-94, 140]]); slab(c, PAPER, [[-104, -132], [100, -134], [102, 126], [-102, 128]], 6); c.fillStyle = K; c.fillRect(-103, -133, 204, 48); word(c, month, -84, -122, { size: 24, color: PAPER, weight: 0.17 }); word(c, day, day.length > 1 ? -72 : -34, -56, { size: 122, weight: 0.2, color: hot() }); for (const x of [-60, 60]) stroke(c, K, 9, [[x, -148], [x, -122]], "firme"); }, -0.04); };
 const taped = (c: Ctx) => card(c, ["L-0418", "20", "DENVER", "0042"], [8, 4, 12, 6], { taped: 13 });
-const six = (c: Ctx, look = 0) => { for (let i = 0; i < 6; i++) at(c, 330 + i * 262, 648, 1.16, () => exec(c, i, { look })); };
+const six = (c: Ctx, look = 0) => { for (let i = 0; i < 6; i++) at(c, 424 + i * 236, 648, 1.16, () => exec(c, i, { look })); };
 /** La sala de la planta nueve, con los seis, Nora y su máquina a un lado y Halston de pie al otro. */
-const nine = (c: Ctx, o: { halston?: boolean; nora?: boolean } = {}) => { boardroom(c, 500, { storm: true, men: () => six(c) }); if (o.nora !== false) { at(c, 150, 890, 1.02, () => figure(c, "nora")); at(c, 372, 650, 0.72, () => cart(c, 150)); } if (o.halston !== false) at(c, 1800, 892, 1.04, () => figure(c, "halston")); };
+const nine = (c: Ctx, o: { halston?: boolean; nora?: boolean } = {}) => { boardroom(c, 500, { storm: true, men: () => six(c) }); if (o.nora !== false) { at(c, 150, 890, 1.02, () => figure(c, "nora")); at(c, 372, 782, 0.72, () => cart(c, 110)); } if (o.halston !== false) at(c, 1800, 892, 1.04, () => figure(c, "halston")); };
 const halfFace = (c: Ctx, w: number, h: number) => { c.fillStyle = hot(); c.fillRect(0, 0, w, h); rays(c, K, w * 0.5, h * 0.4, w * 0.5, h, 26, 4, 0.05); };
 
 export const A3 = {

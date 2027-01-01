@@ -16,7 +16,7 @@ import { board, mugshot, string } from "../play/tablero";
 import { card } from "../props/card";
 import { pinch } from "../props/hands";
 import { bill, clipTie, lock, phone, photo, pin, rain, teletype } from "../props/things";
-import { printed, wholeRoom } from "./acto1";
+import { both, printed, wholeRoom } from "./acto1";
 import { art, bust, cam, chapter, comic, duo, flat, L, N } from "./kit";
 
 /** La ventana de papel, puesta al día: Pat le ha dibujado lluvia. */
@@ -25,7 +25,8 @@ const wetRoom = (people?: (c: Ctx) => void) => wholeRoom((c) => { c.save(); c.tr
 /** Mapa con las cuatro chinchetas y el cordel: el dibujo que hay que reconocer. */
 const drawn = (c: Ctx, w: number, h: number) => { c.fillStyle = K; c.fillRect(0, 0, w, h); bigMap(c, w, h); const p = ROUTE.map((n) => cityAt(n, 0, 0, w, h)); for (let i = 0; i + 1 < p.length; i++) string(c, p[i], p[i + 1], i + 2); for (const q of p) pin(c, q[0], q[1]); };
 let gastado: SqlTable | null = null;
-const umbrellaMan = (c: Ctx, w: number, h: number) => { flat("fria", "no")(c, w, h); fill(c, PAPER, [[0, h * 0.82, 1], [w, h * 0.78, 1], [w, h, 1], [0, h, 1]]); line(c, K, 5, 0, h * 0.82, w, h * 0.78, 2); at(c, w * 0.42, h * 0.95, h / 700, () => figure(c, "halston")); for (let i = 0; i < 7; i++) stroke(c, K, 4, [[w * (0.24 + i * 0.07), h * (0.2 + (i % 3) * 0.2)], [w * (0.235 + i * 0.07), h * (0.26 + (i % 3) * 0.2)]], "entra", i); };
+/** De noche, bajo la lluvia, con el paraguas cerrado. */
+const umbrellaMan = (c: Ctx, w: number, h: number) => { flat("negro", "no")(c, w, h); for (let i = 0; i < 16; i++) { const x = w * (0.03 + ((i * 0.377) % 0.97)), y = h * (((i * 0.283) % 0.74) - 0.02); stroke(c, i % 3 ? cold() : PAPER, 3.6, [[x, y], [x - 9, y + h * 0.1]], "entra", i); } fill(c, cold(0.5), [[0, h * 0.84, 1], [w, h * 0.8, 1], [w, h, 1], [0, h, 1]]); line(c, PAPER, 4, 0, h * 0.84, w, h * 0.8, 2); at(c, w * 0.46, h * 0.95, h / 700, () => figure(c, "halston", { rim: true })); };
 
 export const A2 = {
   async abre() {
@@ -99,7 +100,7 @@ export const A2 = {
   async lc8() { await query("lc8", { theme: "dos", head: "12 NOV 1974" }); solved("lc8"); },
   mapa: () => pins({ theme: "dos", who: "ibarra", intro: "Clávelas en el mapa. Solo las que son costumbre.", ask: "Clava las ciudades con *tres billetes o más*.", piles: [["RENO", 4], ["BOISE", 3], ["PORTLAND", 3], ["SACRAMENTO", 3], ["FRESNO", 1], ["DENVER", 1]], min: 3, no: "Ahí solo apareció uno. Pudo llegar en cualquier bolsillo.", good: "Espera. Ese dibujo yo lo he visto *antes*.", goodWho: "pat" }),
   cartel: () => search({
-    theme: "dos", goal: "¿Dónde has visto *ese dibujo*?", kind: "trama", back: (c) => { wetRoom((c) => { at(c, 690, 820, 1, () => figure(c, "pat")); at(c, 930, 836, 1, () => figure(c, "nora")); })(c); at(c, 1160, 560, 1, () => { slab(c, PAPER, [[-8, -8], [244, -10], [246, 196], [-8, 198]], 6, 2); drawn(c, 236, 188); }, 0.03); },
+    theme: "dos", goal: "¿Dónde has visto *ese dibujo*?", kind: "trama", back: (c) => { wetRoom(both)(c); at(c, 1160, 560, 1, () => { slab(c, PAPER, [[-8, -8], [244, -10], [246, 196], [-8, 198]], 6, 2); drawn(c, 236, 188); }, 0.03); },
     spots: [
       { id: "cartel", box: [876, 160, 162, 232], label: "Cartel de la aerolínea", need: true, who: "pat", text: "Portland, Boise, Reno, Sacramento y vuelta. Es la ruta de los *martes*.", mood: "sorpresa", clue: "ruta", artW: 300, art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 92, h * 0.5 - 130, 0.97, () => poster(c, 190, 270)); } },
       { id: "ventana", box: [443, 130, 200, 186], label: "Ventana de papel", who: "pat", text: "Ahí solo llueve. Y me quedó bien.", mood: "sonrie", art: (c, w, h) => { flat("fria", "no")(c, w, h); at(c, w * 0.5 - 122, h * 0.5 - 100, 1.02, () => wet(c)); } },
