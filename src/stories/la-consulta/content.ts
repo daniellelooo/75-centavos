@@ -143,7 +143,7 @@ const MISSIONS: StoryMission[] = [
     ],
   }),
   sqlMission({
-    id: "lc6", act: 2, giver: "fenton", title: "Cuánto ha gastado", concept: "COUNT, SUM, AVG y AS",
+    id: "lc6", act: 2, giver: "fenton", title: "Cuánto gastó", concept: "COUNT, SUM, AVG y AS",
     briefing: [
       { who: "fenton", text: "Ya no quiere ver tarjetas: quiere una cuenta. Cuántas hay, cuánto suman, cuánto vale una de media.", mood: "normal" },
       { who: "nora", text: "Tres números. Y cada uno con su nombre, para no confundirlos." },
@@ -198,7 +198,7 @@ const MISSIONS: StoryMission[] = [
       { who: "nora", text: "Las ciudades con tres o más." },
     ],
     debrief: [
-      { who: "pat", text: "Cuatro. Espera. Yo he visto ese dibujo.", mood: "sorpresa" },
+      { who: "pat", text: "Cuatro. Espera. Yo vi ese dibujo antes.", mood: "sorpresa" },
     ],
     lesson: {
       title: "Filtrar montones",
@@ -267,7 +267,7 @@ const MISSIONS: StoryMission[] = [
   sqlMission({
     id: "lc11", act: 3, giver: "pat", title: "El agujero tapado", concept: "UPDATE ... SET ... WHERE",
     briefing: [
-      { who: "pat", text: "El agujero de debajo del celo dice RENO. El de encima, DENVER. Devuélvele lo que le quitaron.", mood: "serio" },
+      { who: "pat", text: "El agujero de debajo de la cinta dice RENO. El de encima, DENVER. Devuélvele lo que le quitaron.", mood: "serio" },
       { who: "nora", text: "Solo a esa. A la L-0418." },
     ],
     debrief: [
@@ -295,7 +295,7 @@ const MISSIONS: StoryMission[] = [
       { who: "nora", text: "Enganchar. Amontonar. Ordenar. Y que lo diga ella." },
     ],
     debrief: [
-      { who: "pat", text: "Ahí viene. Callaos todos.", mood: "serio" },
+      { who: "pat", text: "Ahí viene. Cállense todos.", mood: "serio" },
     ],
     lesson: {
       title: "Todo junto",
@@ -348,7 +348,7 @@ export const CONTENT: StoryContent = {
   missions: MISSIONS,
   ending: [
     { who: "narrador", text: "Enero de 1975. La empresa les da un cuarto con ventana. De las de verdad." },
-    { who: "pat", text: "Da al aparcamiento. Es preciosa.", mood: "alegre" },
+    { who: "pat", text: "Da al estacionamiento. Es preciosa.", mood: "alegre" },
     { who: "fenton", text: "Falta ponerle nombre al lenguaje. Algo corto. Lo van a escribir muchas veces.", mood: "alegre" },
     { who: "nora", text: "La aerolínea me ofrece volver. Con disculpas. Pero me quedo: aquí, por fin, contestan.", mood: "alegre" },
     { who: "narrador", text: "Medio siglo después, aquel lenguaje sigue respondiendo en casi todas partes. Le da igual quién pregunte. Solo mira si la pregunta está bien hecha." },

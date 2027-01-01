@@ -36,7 +36,7 @@ export const A1 = {
       bust("nora", [L("nora", "Tiene sol.", "duda"), L("nora", "Qué detalle.", "sonrie")], { flip: true, bg: flat("calida", "izq") }),
     ]);
     await comic("uno", "hoja", [[0.5, [0.62, 0.38]], [0.5, [0.3, 0.7]]], [
-      duo("pat", "nora", [L("pat", "Cuarenta mil tarjetas. Pasajeros, billetes, turnos. El caso *entero* está aquí dentro."), L("nora", "¿Y por qué no lo ha resuelto nadie?", "duda"), L("pat", "Porque está aquí dentro.", "cansada")], { bg: cam(2060, 320, 0.8, (c) => room(c)), k: 0.66 }),
+      duo("pat", "nora", [L("pat", "Cuarenta mil tarjetas. Pasajeros, billetes, turnos. El caso *entero* está aquí dentro."), L("nora", "¿Y por qué nadie lo resolvió?", "duda"), L("pat", "Porque está aquí dentro.", "cansada")], { bg: cam(2060, 320, 0.8, (c) => room(c)), k: 0.66 }),
       bust("nora", [L("voz", "Oye. Llevas la credencial al revés.", undefined, { at: [0.4, 0.14], tail: [-0.03, 0.3], max: 220 }), L("nora", "Ya.", "normal")], { flip: true, y: 0.56, x: 0.62, bg: flat("calida", "izq") }),
       art((c, w, h) => { flat("negro", "no")(c, w, h); at(c, w * 0.08, h * 0.2, 1, () => cardBox(c, w * 0.84, h * 0.62, "PASAJEROS", 2, true)); }, [], { hold: 500 }),
       bust("pat", [L("pat", "Empieza por lo fácil. Tráeme la caja de *PASAJEROS*."), L("pat", "Está donde debe. O sea, búscala.", "sonrie")], { bg: flat("fria", "der"), x: 0.24, k: 0.78 }),
@@ -63,7 +63,7 @@ export const A1 = {
       bust("grady", [L("grady", "A las máquinas no se les pregunta. Se las programa.", "enfado")], { bg: flat("negro", "rayos"), flip: true }),
     ]);
     await comic("uno", "corte", [[0.5, [0.58, 0.42]], [0.5, [0.36, 0.64]]], [
-      duo("fenton", "nora", [L("fenton", "¿Sabe escribir a máquina?"), L("nora", "Es lo único que me han dejado hacer.", "cansada")], { bg: flat("fria", "suelo"), k: 0.72 }),
+      duo("fenton", "nora", [L("fenton", "¿Sabe escribir a máquina?"), L("nora", "Es lo único que me dejan hacer.", "cansada")], { bg: flat("fria", "suelo"), k: 0.72 }),
       bust("fenton", [L("fenton", "Entonces siéntese.", "sonrie")], { bg: flat("calida", "rayos") }),
       art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.98, 0.94, () => teletype(c, 60, 2)); at(c, w * 0.5, h * 0.72, 0.8, () => typing(c, "nora", 200)); }, [], { hold: 600, boom: { t: "TAC", x: 0.06, y: 0.08, size: 48, rot: -0.14, col: PAPER } }),
       bust("fenton", [L("fenton", "A ella le da igual quién pregunte. Solo mira si la pregunta está *bien hecha*.")], { bg: flat("papel", "der"), x: 0.24, k: 0.8 }),
@@ -123,7 +123,7 @@ export const A1 = {
   async antes4() {
     await comic("uno", "hoja", [[0.5, [0.44, 0.56]], [0.5, [0.32, 0.36, 0.32]]], [
       (w, h) => ({ set: (c) => { flat("fria", "no")(c, w, h); for (let i = 0; i < 7; i++) at(c, w * (0.02 + (i % 4) * 0.25), h * (0.1 + Math.floor(i / 4) * 0.42), 0.42, () => card(c, [["19:36", "BRANDT"], ["18:20", "N. SALAS"], ["20:05", "BRANDT"], ["19:52", "DUNN"], ["20:11", "·······"], ["18:24", "BRANDT"], ["19:41", "N. SALAS"]][i], [6, 10], {}), Math.sin(i * 7) * 0.5); }, hold: 500, from: "golpe" }),
-      duo("ibarra", "pat", [L("ibarra", "Las llamadas de la cabina, aquella noche. Se le cayeron a Grady."), L("pat", "Es todo lo que ha hecho esta semana.", "sonrie")], { bg: flat("calida", "suelo"), k: 0.7 }),
+      duo("ibarra", "pat", [L("ibarra", "Las llamadas de la cabina, aquella noche. Se le cayeron a Grady."), L("pat", "Es todo lo que hizo esta semana.", "sonrie")], { bg: flat("calida", "suelo"), k: 0.7 }),
       bust("ibarra", [L("ibarra", "Quiero al *último* que habló antes del salto. Ese lo vio de cerca.", "decidida")], { bg: flat("papel", "der") }),
       (w, h) => ({ set: (c) => { flat("negro", "no")(c, w, h); at(c, w * 0.5, h * 0.98, 0.84, () => teletype(c, 60, 0)); at(c, w * 0.5, h * 0.7, 0.72, () => typing(c, "nora", 0)); }, hold: 1300, push: 1.05, from: "corte" }),
       bust("pat", [L("pat", "¿Nora? La máquina espera.", "duda")], { bg: flat("calida", "izq"), flip: true }),
@@ -143,7 +143,7 @@ export const A1 = {
       (w, h) => ({ set: (c) => { flat("calida", "no")(c, w, h); at(c, w * 0.42, h * 0.92, 1.3, () => holdCup(c, "hombre", () => cup(c, false))); }, lines: [N("«La taza estaba desportillada. Le dio la vuelta y bebió por el otro lado.»", [1, 0], { max: 300 })] }),
       (w, h) => ({ set: (c) => { flat("fria", "no")(c, w, h); at(c, w * 0.52, h * 0.56, 0.72, () => pinch(c, "nora", () => at(c, -300, -160, 0.66, () => sheet(c, 440, 280, ["TENGO UNA BOMBA.", "", "200.000 $ EN USADOS."], 27), -0.06))); }, lines: [N("«Yo llevé la nota.»", [0, 1])] }),
       (w, h) => ({ set: (c) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.3, 0.72, () => pinch(c, "hombre", () => at(c, -40, -30, 0.9, () => clipTie(c), 0.1))); }, lines: [N("«Yo le vi quitarse la corbata.»", [0, 1])] }),
-      bust("azafata", [N("«Y nadie ha vuelto a verle la cara. Solo yo.»", [1, 1])], { bg: flat("negro", "no"), x: 0.44, pose: { mood: "miedo", light: "lado" } }),
+      bust("azafata", [N("«Y nadie ha vuelto a verle la cara. Solo yo.»", [1, 1])], { bg: flat("negro", "no"), x: 0.44, y: 0.4, k: 0.62, pose: { mood: "miedo", light: "lado" } }),
     ], { bg: K });
     await comic("uno", "negro", [[0.52, [0.5, 0.5]], [0.48, [0.36, 0.28, 0.36]]], [
       bust("nora", [L("nora", "Le dije a la policía que ese hombre conocía el avión *por dentro*.", "habla")], { bg: flat("calida", "der"), k: 0.84 }),

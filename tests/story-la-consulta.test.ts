@@ -110,7 +110,7 @@ describe("La consulta: cada tropiezo recibe una respuesta que ayuda", () => {
   says("la columna está en la otra tabla", "lc9", "SELECT nombre, lugar FROM turnos", /Está en `empleados`.*`JOIN`/);
   says("JOIN sin ON", "lc9", "SELECT empleados.nombre, turnos.lugar FROM turnos JOIN empleados", /Sin ON/);
   says("= NULL", "lc10", "SELECT empleados.nombre FROM empleados LEFT JOIN turnos ON empleados.ficha = turnos.ficha WHERE turnos.ficha = NULL", /IS NULL/);
-  says("UPDATE sin WHERE", "lc11", "UPDATE billetes SET parada = 'RENO-27'", /cambiado \*las quince\*/);
+  says("UPDATE sin WHERE", "lc11", "UPDATE billetes SET parada = 'RENO-27'", /Cambiaste \*las quince\*/);
   says("UPDATE con FROM", "lc11", "UPDATE FROM billetes SET parada = 'RENO-27' WHERE serie = 'L-0418'", /`UPDATE billetes`/);
   says("texto con guion sin comillas", "lc11", "UPDATE billetes SET parada = RENO-27 WHERE serie = 'L-0418'", /`'RENO-27'`/);
   says("contar viajes en lugar de billetes", "lc12", "SELECT empleado, COUNT(*) AS veces FROM viajes GROUP BY empleado ORDER BY veces DESC", /engancharlos con los billetes/);

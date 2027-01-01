@@ -14,16 +14,16 @@ const letter = (c: Ctx) => sheet(c, 620, 360, ["AEROLÍNEAS PACÍFICO", "", "Est
 export const EP = {
   async ventana() {
     await comic("enero", "negro", [[0.58, [1]], [0.42, [0.34, 0.3, 0.36]]], [
-      art(cam(1240, 420, 0.74, (c) => room(c, { window: true, chair: false, people: (c) => { at(c, 900, 742, 0.96, () => figure(c, "pat")); at(c, 1560, 750, 0.96, () => figure(c, "nora")); } })), [N("San José. Enero de 1975."), L("pat", "Nos han dado una *ventana*. De las de verdad.", "sonrie", { at: [0.17, 0.44], tail: [0.296, 0.262], max: 250 })], { from: "izq" }),
+      art(cam(1240, 420, 0.74, (c) => room(c, { window: true, chair: false, people: (c) => { at(c, 900, 742, 0.96, () => figure(c, "pat")); at(c, 1560, 750, 0.96, () => figure(c, "nora")); } })), [N("San José. Enero de 1975."), L("pat", "Nos dieron una *ventana*. De las de verdad.", "sonrie", { at: [0.17, 0.44], tail: [0.296, 0.262], max: 250 })], { from: "izq" }),
       art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 168, h * 0.5 - 150, 1.4, () => paperWindow(c, true)); }, [], { hold: 900, from: "golpe", live: camT(0, 0, 1, () => undefined) }),
-      bust("pat", [L("pat", "Da al aparcamiento.", "sonrie")], { bg: flat("fria", "der") }),
+      bust("pat", [L("pat", "Da al estacionamiento.", "sonrie")], { bg: flat("fria", "der") }),
       bust("nora", [L("nora", "Es *preciosa*.", "risa")], { bg: flat("calida", "izq"), flip: true }),
     ]);
     await comic("enero", "hoja", [[0.5, [0.54, 0.46]], [0.5, [0.32, 0.32, 0.36]]], [
       duo("grady", "nora", [L("grady", "Oiga, Salas. ¿Cuánto se tarda en aprender esto?", "duda"), L("nora", "*Doce* preguntas.", "sonrie")], { bg: flat("fria", "suelo"), k: 0.74 }),
       duo("grady", "pat", [L("grady", "¿Y si uno es un poco burro?", "duda"), L("pat", "*Trece*.", "risa")], { bg: flat("calida", "suelo"), k: 0.66 }),
       bust("ibarra", [L("ibarra", "Caso cerrado. El de *verdad*.", "sonrie")], { bg: flat("calida", "der"), pose: { alt: "sincaramelo" } }),
-      art((c, w, h) => { flat("fria", "izq")(c, w, h); at(c, w * 0.56, h * 0.5, 0.84, () => lolly(c), 0.22); }, [L("voz", "Tenga. Se lo ha ganado.", undefined, { at: [0.42, 0.14], tail: [-0.02, 0.36], max: 190 })], { from: "corte" }),
+      art((c, w, h) => { flat("fria", "izq")(c, w, h); at(c, w * 0.56, h * 0.5, 0.84, () => lolly(c), 0.22); }, [L("voz", "Tenga. Se lo ganó.", undefined, { at: [0.42, 0.14], tail: [-0.02, 0.36], max: 190 })], { from: "corte" }),
       bust("nora", [], { bg: flat("papel", "izq"), flip: true, pose: { mood: "sonrie" }, hold: 900, fore: (c, w, h) => at(c, w * 0.35, h * 0.74, 0.5, () => lolly(c), -0.5) }),
     ]);
   },

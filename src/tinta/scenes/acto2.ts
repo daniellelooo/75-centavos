@@ -33,7 +33,7 @@ export const A2 = {
     await chapter("dos", "ACTO 2", "BILLETES MARCADOS", "San José, California · noviembre de 1974", (c, w, h) => { flat("fria", "no")(c, w, h); at(c, 210, -330, 1.3, () => building(c, 900, { night: true, lit: 24 })); });
     await comic("dos", "hoja", [[0.52, [0.62, 0.38]], [0.48, [0.3, 0.4, 0.3]]], [
       art(cam(600, 470, 0.94, (c) => building(c, 0, { night: true, lit: 24, rain: false })), [N("Noviembre. Llueve en San José por primera vez en ocho meses.")], { live: (c, w, h, t) => rain(c, w, h, t, 44), fps: 12, from: "izq" }),
-      art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 158, h * 0.5 - 132, 1.3, () => wet(c)); }, [N("Pat ha puesto al día la ventana.", [1, 1])], { from: "der" }),
+      art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 158, h * 0.5 - 132, 1.3, () => wet(c)); }, [N("Pat puso al día la ventana.", [1, 1])], { from: "der" }),
       bust("ibarra", [L("ibarra", "El banco apuntó la serie de *cada* billete del rescate.")], { bg: flat("calida", "der") }),
       art((c, w, h) => { flat("fria", "no")(c, w, h); for (let i = 0; i < 4; i++) at(c, w * 0.12 + i * 34, h * 0.1 + i * 46, 1, () => bill(c, "20", ["L-0402", "L-0405", "L-0411", "L-0418"][i]), -0.08 + i * 0.05); }, [], { hold: 600, from: "golpe" }),
       bust("ibarra", [L("ibarra", "En tres años han vuelto quince. De uno en uno. Como quien no quiere la cosa.", "duda")], { bg: flat("negro", "no"), flip: true, pose: { light: "lado" } }),
@@ -80,7 +80,7 @@ export const A2 = {
   },
   async antes7() {
     await comic("dos", "hoja", [[0.54, [0.5, 0.5]], [0.46, [0.34, 0.3, 0.36]]], [
-      bust("grady", [L("grady", "He escrito una consulta. Yo solo. Una ciudad: Reno. Quince billetes. *Caso resuelto*.", "sonrie")], { bg: flat("calida", "rayos"), x: 0.32 }),
+      bust("grady", [L("grady", "Escribí una consulta. Yo solo. Una ciudad: Reno. Quince billetes. *Caso resuelto*.", "sonrie")], { bg: flat("calida", "rayos"), x: 0.32 }),
       art(printed(["ciudad    billetes", "RENO            15"], 1, 44), [], { from: "golpe", hold: 800 }),
       bust("nora", [L("nora", "Quince en Reno. ¿Y Boise?", "duda")], { bg: flat("fria", "izq"), flip: true }),
       bust("grady", [L("grady", "Boise es ruido.", "normal")], { bg: flat("papel", "der") }),
@@ -98,14 +98,14 @@ export const A2 = {
   },
   predice8: () => predict({ theme: "dos", who: "fenton", intro: "Antes de escribir: ¿qué montones se quedan?", ask: "Toca los montones que pasan el *HAVING*.", strip: "HAVING COUNT(*) >= 3", columns: ["ciudad", "billetes"], rows: [["RENO", 4], ["BOISE", 3], ["PORTLAND", 3], ["SACRAMENTO", 3], ["FRESNO", 1], ["DENVER", 1]], keep: (r) => Number(r[1]) >= 3, tab: [0, 1], good: "Cuatro montones. El tres también entra: lleva el signo igual.", bad: (m, e) => (e ? "Sobra alguno. Ese montón tiene menos de tres." : m > 1 ? `Faltan ${m}. Ojo: >= quiere decir tres o más.` : "Falta uno. Ojo: >= quiere decir tres o más.") }),
   async lc8() { await query("lc8", { theme: "dos", head: "12 NOV 1974" }); solved("lc8"); },
-  mapa: () => pins({ theme: "dos", who: "ibarra", intro: "Clávelas en el mapa. Solo las que son costumbre.", ask: "Clava las ciudades con *tres billetes o más*.", piles: [["RENO", 4], ["BOISE", 3], ["PORTLAND", 3], ["SACRAMENTO", 3], ["FRESNO", 1], ["DENVER", 1]], min: 3, no: "Ahí solo apareció uno. Pudo llegar en cualquier bolsillo.", good: "Espera. Ese dibujo yo lo he visto *antes*.", goodWho: "pat" }),
+  mapa: () => pins({ theme: "dos", who: "ibarra", intro: "Clávelas en el mapa. Solo las que son costumbre.", ask: "Clava las ciudades con *tres billetes o más*.", piles: [["RENO", 4], ["BOISE", 3], ["PORTLAND", 3], ["SACRAMENTO", 3], ["FRESNO", 1], ["DENVER", 1]], min: 3, no: "Ahí solo apareció uno. Pudo llegar en cualquier bolsillo.", good: "Espera. Ese dibujo yo lo vi *antes*.", goodWho: "pat" }),
   cartel: () => search({
-    theme: "dos", goal: "¿Dónde has visto *ese dibujo*?", kind: "trama", back: (c) => { wetRoom(both)(c); at(c, 1160, 560, 1, () => { slab(c, PAPER, [[-8, -8], [244, -10], [246, 196], [-8, 198]], 6, 2); drawn(c, 236, 188); }, 0.03); },
+    theme: "dos", goal: "¿Dónde viste *ese dibujo*?", kind: "trama", back: (c) => { wetRoom(both)(c); at(c, 1160, 560, 1, () => { slab(c, PAPER, [[-8, -8], [244, -10], [246, 196], [-8, 198]], 6, 2); drawn(c, 236, 188); }, 0.03); },
     spots: [
       { id: "cartel", box: [876, 160, 162, 232], label: "Cartel de la aerolínea", need: true, who: "pat", text: "Portland, Boise, Reno, Sacramento y vuelta. Es la ruta de los *martes*.", mood: "sorpresa", clue: "ruta", artW: 300, art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 92, h * 0.5 - 130, 0.97, () => poster(c, 190, 270)); } },
       { id: "ventana", box: [443, 130, 200, 186], label: "Ventana de papel", who: "pat", text: "Ahí solo llueve. Y me quedó bien.", mood: "sonrie", art: (c, w, h) => { flat("fria", "no")(c, w, h); at(c, w * 0.5 - 122, h * 0.5 - 100, 1.02, () => wet(c)); } },
-      { id: "maquina", box: [580, 290, 286, 168], label: "Teletipo", who: "fenton", text: "Ella ya ha contestado. Ahora le toca a usted.", mood: "sonrie", art: (c, w, h) => { flat("negro", "no")(c, w, h); at(c, w * 0.5, h * 0.96, 0.74, () => teletype(c, 120, 4)); } },
-      { id: "telefono", box: [463, 445, 117, 76], label: "Teléfono", who: "pat", text: "Brandt ha llamado otras dos veces. Está muy solo, ese hombre.", mood: "cansada", art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.78, 1.1, () => phone(c)); } },
+      { id: "maquina", box: [580, 290, 286, 168], label: "Teletipo", who: "fenton", text: "Ella ya contestó. Ahora le toca a usted.", mood: "sonrie", art: (c, w, h) => { flat("negro", "no")(c, w, h); at(c, w * 0.5, h * 0.96, 0.74, () => teletype(c, 120, 4)); } },
+      { id: "telefono", box: [463, 445, 117, 76], label: "Teléfono", who: "pat", text: "Brandt llamó otras dos veces. Está muy solo, ese hombre.", mood: "cansada", art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.78, 1.1, () => phone(c)); } },
     ],
   }),
   async vuela() {
@@ -127,7 +127,7 @@ export const A2 = {
     ], { bg: K });
   },
   busca: () => search({
-    theme: "dos", goal: "Alguien ha entrado. Busca *qué ha cambiado*.", dark: true, kind: "corte", back: (c) => {
+    theme: "dos", goal: "Alguien entró. Busca *qué cambió*.", dark: true, kind: "corte", back: (c) => {
       c.fillStyle = K; c.fillRect(0, 0, 1440, 810); at(c, 20, 20, 0.95, () => drawers(c)); poly(c, PAPER, [[0, 612], [1440, 612], [1440, 810], [0, 810]]); for (let i = -3; i < 16; i++) line(c, K, 3, i * 130 + 180, 612, i * 170 - 60, 810, i); line(c, K, 3, 0, 690, 1440, 690); line(c, K, 7, 0, 612, 1440, 612);
       slab(c, hot(), [[1196, 60], [1420, 50], [1420, 640], [1196, 620]], 8); slab(c, K, [[1220, 96], [1396, 90], [1396, 250], [1220, 252]], 5); at(c, 1246, 400, 0.52, () => lock(c)); at(c, 330, 704, 0.66, () => footprints(c, 5, cold(0.95)), 0.03);
       at(c, 312, 226, 1, () => { slab(c, K, [[0, 0], [268, -4], [290, 196], [-20, 200]], 6); gapDrawer(c, 262, 190); });
@@ -135,7 +135,7 @@ export const A2 = {
     spots: [
       { id: "cajon", box: [300, 222, 290, 198], label: "Un cajón mal cerrado", need: true, who: "pat", text: "Cuarenta y uno. Cuarenta y tres. Falta la *cuarenta y dos*.", mood: "sorpresa", clue: "hueco", artW: 420, art: (c, w, h) => gapDrawer(c, w, h) },
       { id: "huellas", box: [300, 680, 640, 104], label: "Marcas en el suelo", need: true, who: "nora", text: "Un zapato. Otro que arrastra. Y un *punto redondo*. Está mojado.", mood: "duda", clue: "huellas", artW: 420, art: (c, w, h) => { flat("papel", "no")(c, w, h); at(c, 70, 86, 1, () => footprints(c, 2, cold(0.95)), 0.05); } },
-      { id: "candado", box: [1200, 336, 96, 120], label: "La cerradura", need: true, who: "pat", text: "Ni un arañazo. Esto lo han abierto con *llave*.", mood: "duda", clue: "llave", art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.5, 1.16, () => lock(c)); } },
+      { id: "candado", box: [1200, 336, 96, 120], label: "La cerradura", need: true, who: "pat", text: "Ni un arañazo. Esto lo abrieron con *llave*.", mood: "duda", clue: "llave", art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.5, 1.16, () => lock(c)); } },
       { id: "etiqueta", box: [1216, 90, 184, 164], label: "El cartel de la puerta", who: "pat", text: "Ahí ponía «solo personal». Con la lluvia ya solo pone «solo».", mood: "sonrie" },
     ],
   }),

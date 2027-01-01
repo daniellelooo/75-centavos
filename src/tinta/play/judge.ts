@@ -20,7 +20,7 @@ export async function judge(mission: StoryMission, code: string): Promise<Verdic
   const at = { id: "la-consulta", mission }; let r = await runMission(mission.id, code, at);
   // las tablas son diminutas: si se agota el tiempo fue el arranque del hilo, no la consulta
   for (let i = 0; i < 3 && r.kind === "timeout" && !/\brecursive\b/i.test(code); i++) r = await runMission(mission.id, code, at);
-  if (r.kind === "timeout") return { pass: false, table: null, note: "", error: { title: "La máquina se ha quedado pensando", hint: "La consulta no termina. Hazla más corta y vuelve a probar." } };
+  if (r.kind === "timeout") return { pass: false, table: null, note: "", error: { title: "La máquina se quedó pensando", hint: "La consulta no termina. Hazla más corta y vuelve a probar." } };
   const bad = r.outs.find((o) => !o.ok)?.error, table = (r.outs[0]?.values.__result as SqlTable | null) ?? null;
   if (bad?.name === "WorkerError") return { pass: false, table: null, note: "", reload: true, error: { title: "El teletipo no arranca", hint: "No es culpa de tu consulta: hay una versión nueva del juego. Recarga la página; lo que has escrito se guarda." } };
   const B = boxes(mission.borrowed), sol = mission.sql?.solution ?? "";

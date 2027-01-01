@@ -52,7 +52,7 @@ export class Query implements Scene {
   }
   leave() { if (this.bg) this.bg.width = 1; this.bg = null; }
   /** Coloca el texto en sus papeles. Se repite si se cambia el tamaño de la letra a mitad. */
-  lay(root: HTMLElement) { const { h, y, ch } = this.col; for (const [s, [a, b, c, d]] of Object.entries({ ".encargo": [MEMO.x + 16, MEMO.y + 36, MEMO.w - 30, h - 40], ".ficha": [CARD.x, y - 32, CARD.w, ch + 32], ".escribe": [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH], ".respuesta": [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH] })) root.querySelector<HTMLElement>(s)!.style.cssText = `left:${a}px;top:${b}px;width:${c}px;height:${d}px`; }
+  lay(root: HTMLElement) { const { h, y, ch } = this.col; for (const [s, [a, b, c, d]] of Object.entries({ ".encargo": [MEMO.x + 16, MEMO.y + 36, MEMO.w - 30, h - 40], ".ficha": [CARD.x, y - 32, CARD.w, ch + 32], ".escribe": [SHEET.tx - 24, SHEET.edit, SHEET.tw + 34, SHEET.editH], ".respuesta": [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH] })) root.querySelector<HTMLElement>(s)!.style.cssText = `left:${a}px;top:${b}px;width:${c}px;height:${d}px`; }
   /** Vuelve a repartir la columna cuando cambia la letra; devuelve cómo dejar de atenderlo. */
   reflow(root: () => HTMLElement, col: () => Column) { const go = () => { this.col = col(); this.leave(); if (root().isConnected) this.lay(root()); redraw(); }; window.addEventListener("tinta:letra", go); return () => window.removeEventListener("tinta:letra", go); }
 }
@@ -85,7 +85,7 @@ export async function query(id: string, o: QueryOpts): Promise<SqlTable> {
     ed = makeEditor($(".escribe"), first ? d.drafts[id] ?? m.starter : lastCode, Object.fromEntries(tables.map((t) => [t.name, t.cols])), { run: () => void go(), change: (t) => { d.drafts[id] = t; story.write(); }, key: () => sound.sfx("tecla") });
     let x = 524; const W = words(id), free = 1392 - x - (W.length - 1) * 10, len = W.reduce((a, w) => a + w.length + 2.4, 0); for (const w of W) { const wd = Math.min(150, (free * (w.length + 2.4)) / len); scene.keys.add(w, x, 675, wd, 31, () => ed.insert(w), { mono: true, size: 17, hint: `Escribir ${w === "' '" ? "comillas" : w === "," ? "una coma" : w}` }); x += wd + 10; }
     scene.cards = scene.keys.add("TARJETAS", 700, 731, 170, 42, () => void again(), { off: true, hint: "Ver otra vez las tarjetas de la última consulta" }); scene.keys.add("BORRAR", 528, 731, 150, 42, () => { ed.set(m.starter); ed.view.focus(); }, { hint: "Dejar el papel como al principio" }); scene.run = scene.keys.add("EJECUTAR", 1110, 731, 282, 42, () => void (last?.pass ? finish() : go()), { col: () => hot(), size: 23, hint: "Ejecutar la consulta (Control o Comando y Entrar)" });
-    const b = button(26, 24, 424, 244, "Repetir lo que han dicho", () => speak((line + 1) % lines.length)); b.tabIndex = 0; paint(); if (!first && last) await print(last, true);
+    const b = button(26, 24, 424, 244, "Repetir lo que dijeron", () => speak((line + 1) % lines.length)); b.tabIndex = 0; paint(); if (!first && last) await print(last, true);
   }
   const finish = () => { if (done && last?.table) { const f = done; done = null; closed = true; f(last.table); } };
   async function deal(code: string, speed: number) { const t = await trace(code, setup); if (!t) return; const keep = ed.code(); lastCode = keep; root.remove(); let mesa!: Mesa; await show(() => (mesa = new Mesa(t, speed)), { kind: "corte" }); phase("mesa"); await mesa.play(); await show(() => scene, { kind: "corte" }); }

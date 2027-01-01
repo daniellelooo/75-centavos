@@ -11,6 +11,6 @@ export const CLUES: Record<string, string> = {
   huellas: "Huellas mojadas. Un pie se *arrastra*. Al lado, un punto redondo.",
   llave: "Ni un arañazo en la cerradura. Entraron con *llave*. Hay cuatro.",
   silla: "Tres sillas vacías aquella noche: Grady, Halston y Ruiz.",
-  celo: "La 0042 ha vuelto con un agujero *tapado*. Ahora dice Denver.",
+  celo: "La 0042 volvió con un agujero *tapado*. Ahora dice Denver.",
 };
 export const clueText = (id: string) => CLUES[id] ?? id;

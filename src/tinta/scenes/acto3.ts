@@ -66,7 +66,7 @@ export const A3 = {
     await comic("tres", "corte", [[0.5, [0.4, 0.3, 0.3]], [0.5, [0.34, 0.3, 0.36]]], [
       art(printed(["nombre", "GRADY", "HALSTON", "RUIZ"], 99, 46), [], { hold: 900, from: "golpe" }),
       bust("ibarra", [L("ibarra", "Ruiz iba de pasajero. Quedan *dos*.", "decidida")], { bg: flat("calida", "der") }),
-      bust("pat", [L("pat", "Halston es jefe. Los jefes no fichan.", "duda")], { bg: flat("papel", "izq"), flip: true }),
+      bust("pat", [L("pat", "Halston es jefe. Los jefes no marcan tarjeta.", "duda")], { bg: flat("papel", "izq"), flip: true }),
       bust("grady", [L("grady", "¡Yo tampoco fiché! Yo estaba en... Eso es asunto *mío*.", "miedo")], { bg: flat("calida", "rayos") }),
       bust("halston", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "normal", light: "lado" }, hold: 900, push: 1.07 }),
       bust("ibarra", [L("ibarra", "Un hueco no es una prueba. Tráiganme algo que *esté*.", "decidida")], { bg: flat("fria", "der") }),
@@ -86,14 +86,14 @@ export const A3 = {
       c.fillStyle = K; c.fillRect(0, 0, 1440, 810); c.fillStyle = glow(c, 720, 330, 760, [0, PAPER], [0.5, ink(0, 0.12, 0, 1)], [1, ink(1)]); c.fillRect(0, 0, 1440, 810); at(c, 720, 84, 1.5, () => lamp(c, 90)); at(c, 210, 214, 1.96, () => taped(c), -0.02);
     },
     spots: [
-      { id: "celo", box: [588, 266, 80, 268], label: "Un trozo de celo", need: true, who: "pat", text: "Un agujero *tapado* con celo. Y otro hecho encima. Esto lo ha hecho una persona.", mood: "sorpresa", clue: "celo", art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 13 * 42, h * 0.5 - 320, 2.9, () => taped(c)); } },
+      { id: "celo", box: [588, 266, 80, 268], label: "Un trozo de cinta", need: true, who: "pat", text: "Un agujero *tapado* con cinta. Y otro hecho encima. Esto lo hizo una persona.", mood: "sorpresa", clue: "celo", art: (c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5 - 13 * 42, h * 0.5 - 320, 2.9, () => taped(c)); } },
       { id: "serie", box: [226, 226, 250, 66], label: "El número de serie", who: "nora", text: "La L-0418. La que faltaba.", mood: "duda" },
       { id: "numero", box: [920, 226, 280, 66], label: "El número de orden", who: "pat", text: "Cada tarjeta lleva su número de orden. Por si se te caen. O por si las tira Grady.", mood: "sonrie" },
     ],
   }),
   async repara() {
     await comic("tres", "corte", [[0.5, [0.5, 0.5]], [0.5, [0.34, 0.3, 0.36]]], [
-      bust("nora", [L("nora", "Solo ha tocado *una*. Sabía cuál lo delataba.", "decidida")], { bg: flat("fria", "der"), x: 0.28 }),
+      bust("nora", [L("nora", "Solo tocó *una*. Sabía cuál lo delataba.", "decidida")], { bg: flat("fria", "der"), x: 0.28 }),
       bust("fenton", [L("fenton", "Se arregla con `UPDATE`. Y con `WHERE`, por lo que más quiera.", "duda")], { bg: flat("papel", "izq"), flip: true }),
       bust("pat", [L("pat", "Sin `WHERE` las cambia *todas*. Grady lo hizo una vez.")], { bg: flat("calida", "der") }),
       bust("grady", [], { bg: flat("negro", "no"), flip: true, pose: { mood: "cansada" }, hold: 700 }),
@@ -103,15 +103,15 @@ export const A3 = {
   async lc11() { await query("lc11", { theme: "tres", head: "19 DIC 1974", who: "pat" }); solved("lc11"); },
   async antesTaza() {
     await comic("tres", "hoja", [[1, [0.34, 0.33, 0.33]]], [
-      bust("ibarra", [L("ibarra", "Mañana, planta nueve. Seis directivos.", "normal"), L("ibarra", "Si la máquina no dice un nombre, *cierro*.", "decidida")], { bg: flat("fria", "der"), x: 0.42, y: 0.6, k: 1.04 }),
+      bust("ibarra", [L("ibarra", "Mañana, piso nueve. Seis directivos.", "normal"), L("ibarra", "Si la máquina no dice un nombre, *cierro*.", "decidida")], { bg: flat("fria", "der"), x: 0.42, y: 0.6, k: 1.04 }),
       bust("grady", [L("grady", "Mañana me viene fatal.", "miedo")], { bg: flat("calida", "rayos"), x: 0.46, y: 0.6, k: 1.06 }),
       bust("halston", [L("halston", "Allí estaré. En primera fila.", "sonrie")], { bg: flat("papel", "izq"), flip: true, x: 0.58, y: 0.6, k: 1.06 }),
     ]);
   },
-  sospecha: () => suspect({ theme: "tres", who: "nora", intro: "Quedan dos sillas vacías. Antes de preguntar, dilo tú.", ask: "¿Quién crees *tú* que fue?", options: [{ who: "grady", id: "GRADY", label: "GRADY", why: "Tiene llave. No fichó. Y no quiere decir dónde estaba.", reply: "Ojalá no. Con lo mal que miente..." }, { who: "halston", id: "HALSTON", label: "HALSTON", why: "Tiene llave. No fichó. Y siempre llega en el peor momento.", reply: "Eso habrá que decirlo delante de él." }] }),
+  sospecha: () => suspect({ theme: "tres", who: "nora", intro: "Quedan dos sillas vacías. Antes de preguntar, dilo tú.", ask: "¿Quién crees *tú* que fue?", options: [{ who: "grady", id: "GRADY", label: "GRADY", why: "Tiene llave. No marcó tarjeta. Y no quiere decir dónde estaba.", reply: "Ojalá no. Con lo mal que miente..." }, { who: "halston", id: "HALSTON", label: "HALSTON", why: "Tiene llave. No marcó tarjeta. Y siempre llega en el peor momento.", reply: "Eso habrá que decirlo delante de él." }] }),
   async taza() {
     await comic("tres", "negro", [[0.5, [0.4, 0.26, 0.34]], [0.5, [0.3, 0.3, 0.4]]], [
-      art(cam(350, 452, 0.72, (c) => room(c, { people: (c) => at(c, 300, 742, 0.9, () => figure(c, "halston")) })), [N("Aquella noche llovía como *nunca*.", [0, 1])], { from: "izq" }),
+      art(cam(372, 472, 0.62, (c) => room(c, { people: (c) => at(c, 268, 744, 0.86, () => figure(c, "halston")) })), [N("Aquella noche llovía como *nunca*.", [1, 1])], { from: "izq" }),
       art((c, w, h) => { flat("fria", "no")(c, w, h); fill(c, PAPER, blob(w * 0.5, h * 0.94, w * 0.44, h * 0.13, 14, 0.08)); at(c, w * 0.5, h * 0.95, h / 700, () => umbrella(c, true), 0.05); }, [], { hold: 800 }),
       bust("halston", [L("halston", "Solo venía a desearles suerte.", "sonrie")], { bg: flat("calida", "izq"), flip: true }),
       art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.4, h * 0.95, 1.16, () => holdCup(c, "halston", () => cup(c, true))); }, [], { hold: 1000, from: "golpe" }),
@@ -133,13 +133,13 @@ export const A3 = {
     id: "acto3", theme: "tres", who: "pat", intro: "No basta con que te caiga mal. ¿Qué lo ata a *él*, y solo a él?", kind: "negro",
     notes: [
       { id: "clip", text: "Usa corbata *de clip*. Como la que dejó el 18C.", why: "" }, { id: "llave", text: "Tiene *llave* del archivo.", why: "Grady también la tiene. Con eso solo no vale." }, { id: "pie", text: "Arrastra un pie y lleva *paraguas*. Como las huellas.", why: "" },
-      { id: "turno", text: "Aquella noche *no fichó*.", why: "Ni Grady. Ni Ruiz. Un hueco no es una prueba." }, { id: "taza", text: "Giró la *taza* sin mirarla.", why: "" }, { id: "sonrisa", text: "*Sonríe* a todo el mundo.", why: "Eso da grima. Pero no es delito." },
+      { id: "turno", text: "Esa noche *no marcó tarjeta*.", why: "Ni Grady. Ni Ruiz. Un hueco no es una prueba." }, { id: "taza", text: "Giró la *taza* sin mirarla.", why: "" }, { id: "sonrisa", text: "*Sonríe* a todo el mundo.", why: "Eso da grima. Pero no es delito." },
     ],
     rounds: [{ photo: "halston", label: "HALSTON", ask: "¿Qué *tres* cosas lo unen al hombre del 18C?", need: 3, ok: ["clip", "pie", "taza"], good: "Madre mía. Y mañana hay que decirlo en voz alta.", mood: "sorpresa", culprit: true }],
   }),
   async antes12() {
     await comic("tres", "negro", [[0.56, [1]], [0.44, [0.34, 0.3, 0.36]]], [
-      art(cam(1010, 520, 0.72, (c) => nine(c)), [N("Planta nueve. 20 de diciembre de 1974.", [0, 1])], { from: "izq", live: (c, w, _h, t) => { c.save(); c.beginPath(); c.rect(0, 0, w, 150); c.clip(); rain(c, w, 150, t, 12); c.restore(); }, fps: 10 }),
+      art(cam(1010, 520, 0.72, (c) => nine(c)), [N("Piso nueve. 20 de diciembre de 1974.", [0, 1])], { from: "izq", live: (c, w, _h, t) => { c.save(); c.beginPath(); c.rect(0, 0, w, 150); c.clip(); rain(c, w, 150, t, 12); c.restore(); }, fps: 10 }),
       bust("directivo", [L("directivo", "¿La *mecanógrafa* va a hacer la demostración?", "duda", { at: [0.74, 0.3], max: 200 })], { bg: flat("calida", "der") }),
       bust("fenton", [L("fenton", "La máquina no distingue.", "sonrie")], { bg: flat("papel", "izq"), flip: true }),
       bust("halston", [L("halston", "Siéntense, señores. Yo prefiero de *pie*.", "sonrie")], { bg: flat("fria", "izq"), flip: true }),
@@ -178,7 +178,7 @@ export const A3 = {
     ],
     lies: [
       { says: "Además, aquella noche yo estaba en la torre. Al teléfono.", mood: "sonrie", ok: "turnos", other: "Eso no dice quién estaba en la torre.", no: { taza: "La taza, luego. Primero, la torre.", ficha: "Eso es del avión. Él habla de la torre." }, proof: "En la torre solo consta *Lomax*." },
-      { says: "¡Pues fue Grady! Él tiene llave. Él tocó esa tarjeta.", mood: "enfado", ok: "huellas", other: "Eso no dice quién entró en el archivo.", no: { celo: "Eso prueba que alguien la tocó. No quién.", turnos: "Grady tampoco fichó. Por ahí, no." }, proof: "Grady no arrastra un pie. Ni usa *paraguas*.", who: "pat" },
+      { says: "¡Pues fue Grady! Él tiene llave. Él tocó esa tarjeta.", mood: "enfado", ok: "huellas", other: "Eso no dice quién entró en el archivo.", no: { celo: "Eso prueba que alguien la tocó. No quién.", turnos: "Grady tampoco marcó. Por ahí, no." }, proof: "Grady no arrastra un pie. Ni usa *paraguas*.", who: "pat" },
       { says: "Yo de ese hombre solo sé lo que dicen los informes.", mood: "duda", ok: "taza", other: "Eso sí sale en los informes.", no: { corbata: "La corbata salió en todos los periódicos.", ficha: "La ficha está en el informe. Busca algo que no esté." }, proof: "«Café con *dos de azúcar*». Lo dijo usted. No está en ningún informe: el café se lo serví *yo*.", afterAlt: { alt: "sincorbata" } },
       { says: "¡Se llamaba Ashton! ¡Lo pone en su lista! ¡Ashton!", mood: "miedo", alt: { alt: "sincorbata" }, ok: "ficha", other: "Busca el nombre. El que dio para subir.", no: {}, proof: "Sí. Vamos a leerla *despacio*." },
     ],
