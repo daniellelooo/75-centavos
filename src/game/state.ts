@@ -30,6 +30,10 @@ export interface SaveData {
   concepts?: string[];
   /** Mejor rastreo de cada acto: saltos ganados, de cuántos, segundos que sobraron y errores. */
   trace?: Record<number, { hops: number; total: number; left: number; errors: number }>;
+  /** Último acto cuyo cierre (deducción, rastreo y conversación) ya se vio. Sin campo: partida vieja. */
+  cierres?: number;
+  /** Escenas sueltas que ya pasaron: al recargar a mitad no se repiten. */
+  vistas?: string[];
   /** Lo que el jugador eligió o hizo y luego se nota en lo que dicen los demás. */
   decisiones?: {
     /** Títulos de los documentos falsos que dejó a la vista. */
@@ -91,7 +95,7 @@ export function clearSave(): void {
 export const save: SaveData = loadSave() ?? freshSave();
 
 export function resetSave(): void {
-  delete save.trace; delete save.decisiones;
+  delete save.trace; delete save.decisiones; delete save.cierres; delete save.vistas;
   Object.assign(save, freshSave(), { concepts: [] });
   writeSave(save);
 }

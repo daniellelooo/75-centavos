@@ -155,7 +155,7 @@ export const ACT3: Mission[] = [
     ],
     lesson: {
       title: "filter: quedarse con algunos",
-      body: "`filter` recorre la lista por ti, elemento a elemento, y a cada uno le hace una pregunta. Se queda solo con los que responden `true` y los devuelve en una lista nueva; la original no cambia. La pregunta se escribe con una función flecha: `(n) => n > 5` se lee \"para cada n, ¿es n mayor que 5?\". La `n` es el nombre que tú le pones a cada elemento mientras se revisa, como la `i` de un for. Verás también `const` en lugar de `let`: crea una variable igual, pero que no vas a volver a cambiar. Si dudas, `let` siempre funciona.",
+      body: "`filter` recorre la lista por ti y a cada elemento le hace una pregunta. Se queda con los que responden `true`, en una lista nueva; la original no cambia.\nLa pregunta es una función flecha: `(n) => n > 5` se lee \"para cada n, ¿es n mayor que 5?\". El nombre `n` lo eliges tú, como la `i` de un for.\nVerás también `const`: crea una variable como `let`, pero que no va a cambiar. Si dudas, `let` siempre funciona.",
       example: 'let numeros = [4, 9, 2, 7];\n// para cada n: ¿es n mayor que 5?\nlet grandes = numeros.filter((n) => n > 5);\nconsole.log(grandes); // [9,7]',
     },
     kind: "fix",

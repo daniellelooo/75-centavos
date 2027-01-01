@@ -228,7 +228,7 @@ export const ACT1: Mission[] = [
     ],
     lesson: {
       title: "Bucles: repetir sin copiar",
-      body: "`for` repite un bloque. Tiene tres partes separadas por punto y coma: dónde empieza (`let dia = 1`), hasta cuándo sigue (`dia <= 30`) y cómo avanza (`dia++`, que suma uno). La variable del bucle puedes llamarla como quieras: `i`, `dia`... En cada vuelta vale un número distinto. Algunas herramientas ya vienen hechas y responden sí o no: `huboConexion(5)` pregunta por el día 5 y devuelve `true` o `false`. Esa respuesta va directa en un if: `if (huboConexion(dia)) { ... }` solo se ejecuta los días que responde `true`.",
+      body: "`for` repite un bloque. Tiene tres partes, separadas por punto y coma: dónde empieza (`let dia = 1`), hasta cuándo sigue (`dia <= 30`) y cómo avanza (`dia++`, que suma uno). En cada vuelta, `dia` vale un número distinto.\n`huboConexion(5)` pregunta por el día 5 y responde `true` o `false`. Esa respuesta va directa en un `if`: lo que hay dentro de `if (huboConexion(dia)) { ... }` solo se ejecuta los días que responde `true`.",
       example: "let total = 0;\nfor (let i = 1; i <= 3; i++) {\n  total++;\n}\nconsole.log(total); // 3",
     },
     task: "Recorre los días del 1 al 30. Cuenta en la variable `noches` en cuántos días `huboConexion(dia)` es `true`. Muestra `noches`.",

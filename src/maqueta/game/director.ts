@@ -36,7 +36,7 @@ import type { Ctx, P2, Shot, V3, Who } from "./contracts";
 import { FINALES } from "./finales";
 import { MENTOR_TALK } from "./mentor-lines";
 import { cuenta } from "./cuenta";
-import { AUTO, CEBO, DIRECT, LLAVES, OTRO, persist, RECIBO, save, TEST } from "./progress";
+import { anota, AUTO, CEBO, DIRECT, guardaTaza, hayTaza, LLAVES, OTRO, persist, porCerrar, RECIBO, save, TEST, vista } from "./progress";
 import { ecos, PREGUNTAS } from "./respuestas";
 import { VIGNETTES } from "./vignettes";
 
@@ -59,15 +59,15 @@ const figs: Record<Who, Figure> = { sam: new Figure("sam"), ruth: new Figure("ru
 const walkers = {} as Record<Who, Walker>;
 const names: Who[] = ["sam", "ruth", "kessler", "margarita", "gus", "rochy"];
 const others = names.slice(1);
-let hits: THREE.Mesh[] = [];
+let hits: THREE.Mesh[] = [], casa = false;
 
 /** Monta el sótano de un acto o la casa de un mentor. El director trata a los dos igual; lo propio
  *  del sótano (pistas, impresora) solo se usa en misiones. */
 function mount(act: number, house?: MentorKey) {
   for (const n of names) figs[n].root.removeFromParent(); // las figuras no se tiran con el decorado
-  world?.dispose(); sombras.olvida();
+  world?.dispose(); sombras.olvida(); casa = !!house;
   scene.background = new THREE.Color("#07060a"); scene.environment = env; scene.environmentIntensity = 0.16;
-  world = house ? (buildHouse(scene, house, act) as World) : buildWorld(scene, act); nav = new Nav(world.solid);
+  world = house ? (buildHouse(scene, house, act) as World) : buildWorld(scene, act); if (!house) world.taza.pon(hayTaza()); nav = new Nav(world.solid);
   nav.others = () => names.filter((n) => n !== "sam" && figs[n].root.visible).map((n) => [figs[n].position.x, figs[n].position.z]);
   for (const n of names) { scene.add(figs[n].root); walkers[n] = new Walker(figs[n], nav, () => snd.paso()); }
   hits = [...world.spots.map((s) => { const m = new THREE.Mesh(new THREE.BoxGeometry(...s.box.s)); m.position.set(...s.box.p); m.name = s.id; m.updateMatrixWorld(); return m; }),
@@ -419,7 +419,7 @@ async function mission(m: Mission) {
   await scene_(m.debrief, `${m.id}.debrief`);
   if (await llaves(m, "despues")) { void cut(wide, 0); await curtain(false, "", 0.8 * K); }
   await clue(m);
-  save.done += 1; save.briefed = save.picked = false;
+  save.done += 1; save.cierres = m.act - 1; save.briefed = save.picked = false;
   const g = groupOf(m.id); save.concepts ??= [];
   if (g && !save.concepts.includes(g.key)) { save.concepts.push(g.key); void toast("Concepto nuevo", g.title); }
   else if ((save.attempts[m.id] ?? 1) <= 1 && !save.hintsUsed[m.id]) void toast("A la primera", m.title);
@@ -467,24 +467,29 @@ async function aparteDeJugar(r: string): Promise<boolean> {
 }
 let other3D: THREE.Scene | null = null, upd3D: ((dt: number, t: number) => void) | null = null;
 async function finale(act: number) {
-  const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0, vista = false, foto: HTMLCanvasElement | null = null;
-  if (d) { await scene_(d.intro); penalty = await runDeduction(act, world, mapCtx); await talk(d.outro, { film: false }); }
+  const d = DEDUCTIONS[act], f = FINALES[act]; let penalty = 0, otra = false, foto: HTMLCanvasElement | null = null;
+  if (d && !vista(`deduccion${act}`)) { await scene_(d.intro); penalty = await runDeduction(act, world, mapCtx); await talk(d.outro, { film: false }); anota(`deduccion${act}`); }
   // lo que pasó con las llaves y con el cebo cambia el tiempo que aguanta en línea; de las dos cosas, se dice una
   const ll = save.decisiones?.llaves?.[act], cebo = act === 2 ? save.decisiones?.cebo ?? [] : [], sosa = floja(cebo), limpia = !!ll && !ll.fugas.length && !ll.saltada && !ll.corte;
   const aviso = act === 5 ? "" : ll?.corte ? "Con tanto ruido anda nervioso. Hoy colgará antes." : sosa ? `${sosa.pega} Hoy colgará antes.` : cebo.length ? "Lleva una hora con tus carpetas. Hoy tardará más en colgar." : limpia ? "Sigue peleando con la línea. Hoy tardará más en colgar." : "";
   if (act !== 5) penalty += (ll?.corte ? 15000 : limpia ? -8000 : 0) + (sosa ? 8000 * cebo.filter((t) => floja([t])).length : cebo.length ? -6000 : 0);
-  if (aviso) await talk([{ who: "ruth", text: aviso }], { film: false });
+  if (aviso && !vista(`rastreo${act}`)) await talk([{ who: "ruth", text: aviso }], { film: false });
   for (;;) {
     await curtain(true, "", 0.7 * K); ambiente(act, "mapa");
-    const r = await runTrace(act, penalty, mapCtx), old = save.trace?.[act];
-    other3D = upd3D = null; void cut(wide, 0);
-    if (act === 5 && !vista) { vista = true; await aparte((x) => redada(x, save.decisiones)); }
+    // si se recargó con el rastreo ya hecho, vale el que se hizo
+    const old = save.trace?.[act], r = old && !otra && vista(`rastreo${act}`) ? { ...old, cut: old.hops < old.total } : await runTrace(act, penalty, mapCtx);
+    other3D = upd3D = null; void cut(wide, 0); otra = true;
     if (!old || r.hops > old.hops || (r.hops === old.hops && r.left > old.left)) (save.trace ??= {})[act] = { hops: r.hops, total: r.total, left: r.left, errors: r.errors };
+    anota(`rastreo${act}`);
+    if (act === 5 && !vista("redada")) { await aparte((x) => redada(x, save.decisiones)); anota("redada"); }
     // la conversación, ya de vuelta en el sótano
     await curtain(false, "", 0.7 * K); await scene_(f.dialog, `final${act}.dialogo`);
-    if (act === 6) { foto = await retrato(true); await aparte(elSobre); await curtain(false, "", 1.2 * K); }
+    if (act === 6) {
+      const ya = vista("sobre"); if (ya) await curtain(true, "", 0.6 * K);
+      foto = await retrato(!ya); if (!ya) { await aparte(elSobre); anota("sobre"); } await curtain(false, "", 1.2 * K);
+    }
     if (f.epilogue) { void cut(wide, 4); await lapse(1500); await talk(ecos(`final${act}.epilogo`, f.epilogue, save.decisiones?.respuestas), { film: false }); }
-    save.actComplete = true; persist(); void cut(wide, 2.5); goal(null);
+    save.actComplete = true; save.cierres = act; persist(); void cut(wide, 2.5); goal(null);
     if ((await endCard(act, f, r, AUTO)) !== "repetir") break;
     penalty = 0;
   }
@@ -495,10 +500,10 @@ async function openAct(m: Mission) {
   if (world.act !== m.act) mount(m.act);
   dress(m); void cut(wide, 0); put("sam", ...([world.marks.samInicio.p, world.marks.samInicio.heading] as const));
   await actCard(a.n, a.title, a.date, AUTO); await curtain(false, "", 1.2 * K);
-  await talk(a.opening, { film: false }); save.actIntro = m.act; save.introSeen = true; persist(); void cut(play, 2.4);
+  await talk(a.opening, { film: false }); save.actIntro = m.act; save.introSeen = true; save.cierres = m.act - 1; persist(); void cut(play, 2.4);
 }
 export async function run(): Promise<void> {
-  const first = MISSIONS[Math.min(save.done, MISSIONS.length - 1)];
+  const first = MISSIONS[Math.min(porCerrar() ? save.done - 1 : save.done, MISSIONS.length - 1)];
   mount(first.act); dress(first); atMark("sam", "samInicio"); loop(); await curtain(false, "", 0.9);
   for (;;) {
     if (!TEST) {
@@ -514,9 +519,14 @@ export async function run(): Promise<void> {
     break;
   }
   let prev: Mission | null = null;
+  // se recargó con el acto resuelto y sin haber visto cómo acaba: se retoma ahí
+  const medio = porCerrar(); if (medio) {
+    const u = MISSIONS[save.done - 1]; phase = `cierre${medio}`; await curtain(true, "", 0.6 * K); if (world.act !== medio) mount(medio); dress(u); void cut(play, 0); atMark("sam", u.phase === "noche" ? "samNoche" : "samInicio");
+    await curtain(false, "", 0.9 * K); await finale(medio);
+  }
   for (let m = MISSIONS[save.done]; m; m = MISSIONS[save.done]) {
     phase = m.id;
-    if (m.act > save.actIntro) { if (m.act > 1) await aparte((x) => otroLado(m.act - 1, x, save.decisiones)); await openAct(m); }
+    if (m.act > save.actIntro) { if (m.act > 1 && !vista(`otro${m.act - 1}`)) { await aparte((x) => otroLado(m.act - 1, x, save.decisiones)); anota(`otro${m.act - 1}`); } await openAct(m); }
     else if (world.act !== m.act || (prev && prev.phase !== m.phase)) { await curtain(true, m.clock, 0.7 * K); if (world.act !== m.act) mount(m.act); dress(m); atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); void cut(play, 0); await lapse(900); await llaves(m, "antes"); void cut(play, 0); await curtain(false, "", 0.9 * K); }
     else { dress(m); if (!prev) atMark("sam", m.phase === "noche" ? "samNoche" : "samInicio"); else put("sam", [-1.45, -0.55], 0.4); void cut(play, prev ? 0 : 2); if (DIRECT) { save.briefed = save.picked = true; } }
     await mission(m);
@@ -555,13 +565,22 @@ window.addEventListener("pointermove", (e) => mouse.set((e.clientX / innerWidth)
 const pick = (e: PointerEvent) => {
   for (const h of hits) if (isWho(h.name)) { const p = figs[h.name].position; h.position.set(p.x, 0.9, p.z); h.updateMatrixWorld(); }
   ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2), cam.cam);
-  const ids = new Set(options.map((a) => a.id)); return ray.intersectObjects(hits.filter((h) => ids.has(h.name)))[0]?.object.name ?? null;
+  const ids = new Set(options.map((a) => a.id)), id = ray.intersectObjects(hits.filter((h) => ids.has(h.name)))[0]?.object.name ?? null;
+  return !hayTaza() && !other3D && !casa && ray.ray.intersectsBox(world.taza.caja()) ? "taza" : id;
 };
+/** La taza roja: no está en ninguna lista, hay que verla. Sam se la queda en su mesa. */
+async function hallazgo() {
+  busy = true; keys.clear(); walkers.sam.dir = [0, 0]; const { sam, ruth } = figs, hayRuth = ruth.root.visible;
+  await walkers.sam.walk([-5.75, -2.35], 3); face(sam, -6.5, -2.87); snd.chincheta(); await cut({ pos: V(-5.42, 2.3, -2.02), look: V(-6.47, 2.0, -2.87), fov: 20, focus: V(-6.47, 2.0, -2.87), aperture: 0.8 }, 0.9);
+  await talk([{ who: "sam", text: "Una taza roja. Le falta un trozo justo donde se bebe." }, { who: "sam", text: "Debajo pone: «Iris. Se bebe por el otro lado»." }], { film: false });
+  await talk(hayRuth ? [{ who: "ruth", mood: "risa", text: "No irás a usarla." }, { who: "sam", mood: "alegre", text: "Por el otro lado." }] : [{ who: "sam", mood: "alegre", text: "Me la quedo." }], { film: false });
+  guardaTaza(); world.taza.pon(true); void toast("Hay una en cada historia", "La taza desportillada"); void cut(play, 0.9); busy = false;
+}
 canvas.addEventListener("pointermove", (e) => (canvas.style.cursor = free() && pick(e) ? "pointer" : "default"));
 canvas.addEventListener("pointerdown", (e) => {
   if (!isTalking()) hurry();
   startAudio(); if (isTalking()) return pressAdvance(); if (!free()) return;
-  const id = pick(e); if (id) return void goTo(id);
+  const id = pick(e); if (id === "taza") return void hallazgo(); if (id) return void goTo(id);
   if (ray.ray.intersectsBox(world.michi.caja(new THREE.Box3()))) { snd.gato(); world.michi.saluda(); return; }
   const p = ray.ray.intersectPlane(new THREE.Plane(V(0, 1, 0), 0), V(0, 0, 0)); if (!p) return;
   void walkers.sam.walk([p.x, p.z], 3);

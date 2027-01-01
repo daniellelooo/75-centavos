@@ -10,10 +10,14 @@ export interface Settings {
   crt: boolean;
   /** Calidad de imagen de la maqueta. En automático se ajusta sola al equipo. */
   graficos: "auto" | "alta" | "ligera";
+  /** Cómo aparece el diálogo de la maqueta. */
+  texto: "letra" | "rapido" | "entero";
+  /** Tamaño de letra de la maqueta, sobre el que toca a la pantalla. */
+  letra: "normal" | "grande" | "enorme";
 }
 
 const KEY = "75centavos.settings.v1";
-const DEFAULTS: Settings = { music: false, musicVol: 0.6, sfxVol: 0.8, track: 0, crt: false, graficos: "auto" };
+const DEFAULTS: Settings = { music: false, musicVol: 0.6, sfxVol: 0.8, track: 0, crt: false, graficos: "auto", texto: "letra", letra: "normal" };
 
 function load(): Settings {
   try {

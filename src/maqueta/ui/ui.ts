@@ -1,9 +1,14 @@
 // Lo que se dibuja encima de la maqueta: diálogo, objetivo, etiqueta, globos, cortinas y tarjetas.
+import { settings } from "../../game/settings";
 import type { Line } from "../../game/types";
 import { snd } from "../audio/sound";
 
 const root = document.querySelector<HTMLDivElement>("#ui")!;
 export const el = (cls: string, html = "", tag = "div"): HTMLElement => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; root.append(e); return e; };
+/** Escala de lo que va encima de la maqueta: crece con la pantalla y con el tamaño de letra elegido. */
+export const LETRA = { normal: 1, grande: 1.14, enorme: 1.28 } as const;
+const escala = () => document.documentElement.style.setProperty("--e", (Math.min(1.7, Math.max(1, Math.min(innerWidth / 1440, innerHeight / 810))) * LETRA[settings.letra]).toFixed(3));
+escala(); window.addEventListener("resize", escala); document.addEventListener("letra", escala);
 export const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** Texto con `código` marcado. */
@@ -28,10 +33,11 @@ export async function say(line: Line, auto: boolean, onChar?: (talking: boolean)
   let done = false, skip = false;
   const next = new Promise<void>((res) => { advance = () => (done ? res() : void (skip = true)); });
   onChar?.(true);
-  for (let i = 0; i <= text.length && !skip; i += auto ? 4 : 1) {
+  const pasoTexto = auto ? 4 : settings.texto === "entero" ? 1e4 : settings.texto === "rapido" ? 3 : 1;
+  for (let i = 0; i <= text.length && !skip; i += pasoTexto) {
     v.textContent = text.slice(0, i); r.textContent = text.slice(i);
     if (i % 3 === 0 && line.who !== "narrador") snd.voz(line.who);
-    await wait(/[.?!:]/.test(text[i - 1] ?? "") && !auto ? 130 : 17);
+    await wait(/[.?!:]/.test(text[i - 1] ?? "") && !auto && pasoTexto === 1 ? 130 : 17);
   }
   v.textContent = text; r.textContent = ""; done = true; card.classList.add("lista"); onChar?.(false);
   await (auto ? wait(120 + text.length * 2) : next);

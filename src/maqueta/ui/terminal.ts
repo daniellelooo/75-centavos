@@ -15,7 +15,8 @@ import { makeEditor } from "./terminal-editor";
 import { failHtml, passHtml, tropiezo } from "./terminal-report";
 import { ordenar } from "./ordenar";
 import { encontrar, predecir, type Reto } from "./terminal-retos";
-import { el, esc, wait } from "./ui";
+import { settings } from "../../game/settings";
+import { el, esc, LETRA, wait } from "./ui";
 
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Terminal {
@@ -60,7 +61,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
   const papers = el("papeles", `
     ${doc ? `<section class="factura" tabindex="0"><h2>${esc(doc.title)}</h2><p>${esc(doc.body)}</p></section>` : ""}
     <div class="carpeta"><div class="lomos" role="tablist"><button role="tab" id="lomo-leccion" aria-controls="hoja-leccion">Lección</button><button role="tab" id="lomo-pistas" aria-controls="hoja-pistas">Pistas</button><button class="cerrar">Cerrar</button></div>
-      <section class="manual" id="hoja-leccion" role="tabpanel" aria-labelledby="lomo-leccion" tabindex="0"><h2>${esc(m.lesson.title)}</h2><p>${taskHtml(m.lesson.body)}</p><pre>${codeLines(ex.html)}</pre>${ex.peeks ? `<p class="piensa">Piensa qué imprimirá y pulsa <b>¿?</b> para comprobarlo.</p>` : ""}</section>
+      <section class="manual" id="hoja-leccion" role="tabpanel" aria-labelledby="lomo-leccion" tabindex="0"><h2>${esc(m.lesson.title)}</h2>${m.lesson.body.split("\n").map((t) => `<p>${taskHtml(t)}</p>`).join("")}<pre>${codeLines(ex.html)}</pre>${ex.peeks ? `<p class="piensa">Piensa qué imprimirá y pulsa <b>¿?</b> para comprobarlo.</p>` : ""}</section>
       <section class="manual" id="hoja-pistas" role="tabpanel" aria-labelledby="lomo-pistas" tabindex="0"></section></div>`);
   const keys = el("teclas", KEYS.map((k) => `<button data-k="${esc(k)}" aria-label="Escribir ${esc(k)}">${esc(k)}</button>`).join(""));
   const $ = <T extends HTMLElement>(s: string, box = scr) => box.querySelector<T>(s)!;
@@ -155,8 +156,8 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
     done,
     place(at) {
       const g = at.w * 0.011, r = { x: at.x - g, y: at.y - g, w: at.w + g * 2, h: at.h + g * 2 }; // hasta tapar el borde del cristal de la maqueta
-      const id = [r.x, r.y, r.w, r.h, innerWidth, innerHeight].map(Math.round).join(); if (id === last) return; last = id;
-      const W = innerWidth, H = innerHeight, f = Math.max(16, Math.min(21, r.h / 31));
+      const id = [r.x, r.y, r.w, r.h, innerWidth, innerHeight].map(Math.round).join() + settings.letra; if (id === last) return; last = id;
+      const W = innerWidth, H = innerHeight, l = LETRA[settings.letra], f = Math.max(16, Math.min(28, r.h / 31)) * l;
       Object.assign(scr.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, visibility: "visible" }); scr.style.setProperty("--f", `${f}px`);
       // el borde del tubo es abombado: los lados salen y las esquinas entran
       const { w, h } = r, b = w * 0.011, c = w * 0.035;
@@ -165,7 +166,7 @@ export function openTerminal(m: Mission, onRun: (v: Verdict) => void, mueble: Mu
       const x = r.x + w * 1.085, room = W - x - 24, tight = W <= 1000 || room < 250;
       papers.classList.toggle("cajon", tight); scr.classList.toggle("estrecho", tight); scr.classList.toggle("corto", r.h / f < 32);
       Object.assign(papers.style, tight ? { left: "", width: "" } : { left: `${x}px`, width: `${Math.min(Math.max(430, W * 0.27), room)}px` });
-      papers.style.setProperty("--f", `${Math.max(16, Math.min(20, f - 1))}px`);
+      papers.style.setProperty("--f", `${Math.max(16, Math.min(25, f / l - 1)) * l}px`);
     },
     async solve(fast) {
       auto = true; await wait(fast ? 80 : 900); if (reto) { await reto.solve(fast); await wait(60); }

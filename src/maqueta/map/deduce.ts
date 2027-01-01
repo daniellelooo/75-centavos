@@ -20,7 +20,7 @@ export async function runDeduction(act: number, w: World, c: MapCtx): Promise<nu
     const a = innerWidth / innerHeight, side = innerWidth > 1000, dist = (side ? wide : wide * 0.62) / (2 * Math.tan((FOV * Math.PI) / 360) * a), x = p.x + (side ? wide * 0.2 : 0), y = p.y - (side ? 0 : 0.42 * wide * 0.62 / a), s = c.calm ? 0 : Math.sin((performance.now() - t0) * 0.0004) * 0.03;
     return { pos: V(x + s, y + 0.05, p.z + dist), look: V(x, y, p.z), fov: FOV, focus: V(p.x, p.y, p.z), aperture: 0.35 };
   }; };
-  const all = frame(CORK, 3.8), marks: THREE.Mesh[] = [], hilo = new THREE.MeshStandardMaterial({ color: "#c0261f", roughness: 0.65, emissive: "#c0261f", emissiveIntensity: 0.25 });
+  const all = frame(CORK, 4.12), marks: THREE.Mesh[] = [], hilo = new THREE.MeshStandardMaterial({ color: "#c0261f", roughness: 0.65, emissive: "#c0261f", emissiveIntensity: 0.25 });
   /** Rodea la nota con hilo rojo: queda como prueba usada. */
   const loop = async (p: THREE.Vector3) => {
     const pts: V3[] = []; for (let i = 0; i <= 44; i++) { const a = (i / 40) * Math.PI * 2 + 1.9, r = 1 + (i / 44) * 0.05; pts.push([p.x + Math.cos(a) * 0.375 * r, p.y + Math.sin(a) * 0.285 * r, p.z + 0.075 + Math.sin(i) * 0.002]); }

@@ -236,7 +236,7 @@ export const ACT6: Mission[] = [
     ],
     lesson: {
       title: "Promise.all: esperar varias cosas en paralelo",
-      body: "`Promise.all(listaDePromesas)` espera a todas a la vez y devuelve una lista con todos los resultados. Si cada una tarda lo mismo, el total tarda como una sola, no como la suma. `nodos.map(preguntarNodo)` llama a preguntarNodo con cada nombre y te da una lista de promesas: justo lo que Promise.all espera. En esta terminal puedes usar `await` directamente, fuera de una función async: la terminal ya lo prepara por ti.",
+      body: "`Promise.all(listaDePromesas)` espera a todas a la vez y devuelve una lista con los resultados. Si cada una tarda lo mismo, en total tardan como una sola, no como la suma.\n`nodos.map(preguntarNodo)` llama a preguntarNodo con cada nombre y te da una lista de promesas: justo lo que Promise.all espera.\nEn esta terminal puedes usar `await` directamente, sin una función async alrededor.",
       example: "const respuestas = await Promise.all([pedirCafe(), pedirTe()]);\nconsole.log(respuestas.length); // 2\n// tarda lo que la más lenta, no la suma",
     },
     task: "Pregunta a todos los elementos de la lista `nodos` en paralelo con `Promise.all`. Guarda en `abiertos` cuántos tienen `activo` en `true` y muéstralo. Tienes menos de medio segundo.",

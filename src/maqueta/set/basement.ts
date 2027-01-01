@@ -10,6 +10,7 @@ import { fichero, SITIO_FICHERO } from "./fichero";
 import { gato, type SitioGato } from "./gato";
 import { jardin } from "./jardin";
 import { LOOKS, luzDe, type Luz } from "./looks";
+import { tazaRota } from "./objetos";
 import { relleno } from "./relleno";
 import { taller } from "./taller";
 
@@ -336,7 +337,7 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
     for (const s of [-1, 1]) { k.add(rbox(0.68, 0.62, 0.03, 0.02), mat.pintura, "#67887c", { p: [s * 0.37, 0.43, 0.335] }); k.add(new THREE.SphereGeometry(0.02, 12, 10), mat.metal, "#d9a63a", { p: [s * 0.08, 0.5, 0.37] }); }
     k.add(rbox(0.3, 0.05, 0.28, 0.015), mat.plastico, "#26221f", { p: [-0.4, 0.89, 0] }); k.add(rbox(0.28, 0.42, 0.1, 0.02), mat.plastico, "#26221f", { p: [-0.4, 1.08, -0.1] }); k.add(rbox(0.29, 0.13, 0.28, 0.02), mat.plastico, "#26221f", { p: [-0.4, 1.27, 0] });
     k.add(turned([[0, 0], [0.085, 0], [0.1, 0.05], [0.09, 0.13], [0.06, 0.17], [0.065, 0.185], [0, 0.185]]), mat.loza, "#4a2614", { p: [-0.4, 0.915, 0.02] });
-    mug([0.05, 0.865, 0.1], "#b5332c"); mug([0.2, 0.865, -0.05], "#24506b"); mug([0.36, 0.865, 0.12], "#f1e8d2");
+    mug([0.05, 0.865, 0.1], "#d98e2b"); mug([0.2, 0.865, -0.05], "#24506b"); mug([0.36, 0.865, 0.12], "#f1e8d2");
     k.add(rcyl(0.07, 0.07, 0.2), mat.pintura, "#d9a63a", { p: [0.58, 0.865, -0.1] });
   });
   block(6.3, 0.55, 0.85, 1.7);
@@ -451,6 +452,15 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
   // vigas cortadas del techo
   for (let x = -6.6; x < 7; x += 1.1) { k.add(rbox(0.13, 0.22, 0.62, 0.012), mat.madera, "#8a5f3c", { p: [x, 3.76, -4.58] }); k.add(rbox(0.115, 0.205, 0.012, 0.003, 1), mat.madera, "#dcb27c", { p: [x, 3.76, -4.268] }); }
 
+  // la taza roja: arriba del estante de las cintas, entre los libros y la caja, hasta que Sam se la queda
+  const rota = tazaRota(mat), cajaTaza = new THREE.Box3(); dyn.add(rota);
+  const taza = {
+    /** Por dónde anda, para poder señalarla con el ratón. */
+    caja: () => cajaTaza.setFromObject(rota).expandByScalar(0.05),
+    pon(enLaMesa: boolean) { rota.position.set(...((enLaMesa ? [-3.93, 0.715, -2.74] : [-6.47, 1.925, -2.87]) as V3)); rota.rotation.y = enLaMesa ? 0.5 : 0.75; },
+  };
+  taza.pon(false);
+
   // ================================================================ lo que se puede tocar
   const spot = (id: string, label: string, stand: [number, number], look: V3, p: V3, sz: V3, cpos: V3, clook: V3, fov = 24) =>
     spots.push({ id, label, stand, look, box: { p, s: sz }, close: { pos: cpos, look: clook, fov } });
@@ -498,7 +508,7 @@ export function buildWorld(scene: THREE.Scene, act = 1) {
   let ledT = 0, scrT = 0, cur = false, lastScreen = "";
 
   return {
-    spots, solid, marks, act, chair, cat, michi, sheet, clue, bill, crtLight, rainMat: fuera.rainMat, dustMat, state, warm,
+    spots, solid, marks, act, chair, cat, michi, taza, sheet, clue, bill, crtLight, rainMat: fuera.rainMat, dustMat, state, warm,
     screenMesh: scr, fichero: fich,
     setPrint(lines: string[]) { T.redraw(sheetTex, (c, w, h) => T.paintGreenbar(c, w, h, lines, true)); },
     /** Pone el cuarto como toca en esa misión: hora, luz, papeles que ya hay. `done` son las misiones resueltas. */

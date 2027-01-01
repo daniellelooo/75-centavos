@@ -9,15 +9,15 @@ import { ACTS, MISSIONS } from "../../game/missions";
 import { rankOf } from "../../game/rank";
 import type { Finale } from "../game/finales";
 import type { TraceResult } from "../map/trace";
-import { save } from "../game/progress";
+import { porCerrar, save } from "../game/progress";
 import { el, esc, pickButton, rich, wait } from "./ui";
 
 const close = async (e: HTMLElement) => { e.classList.add("fuera"); await wait(450); e.remove(); };
 
 export async function cover(auto: boolean): Promise<string> {
-  const m = MISSIONS[save.done], started = save.done > 0 || save.briefed;
+  const medio = porCerrar(), m = medio ? MISSIONS[save.done - 1] : MISSIONS[save.done], started = save.done > 0 || save.briefed;
   const c = el("portada title", `<h1>75 Centavos</h1><p>Aprende JavaScript resolviendo un caso inspirado en hechos reales.</p>
-    ${m && started ? `<p class="donde">Acto ${m.act}, ${esc(ACTS[m.act - 1].title)}. Misión ${save.done + 1} de ${MISSIONS.length}: ${esc(m.title)}</p>` : ""}
+    ${m && started ? `<p class="donde">Acto ${m.act}, ${esc(ACTS[m.act - 1].title)}. ${medio ? "Queda el rastreo." : `Misión ${save.done + 1} de ${MISSIONS.length}: ${esc(m.title)}`}</p>` : ""}
     <div class="fila">${m ? `<button data-r="seguir">${started ? "Continuar" : "Empezar"}</button>` : `<button data-r="recibo">Ver el recibo</button><button data-r="cuaderno">Abrir el cuaderno</button>`}${started ? `<button class="claro" data-r="nueva">Empezar de nuevo</button>` : ""}</div>`);
   const r = auto ? (await wait(600), "seguir") : await pickButton(c);
   void close(c); return r;
@@ -28,20 +28,23 @@ export async function confirmBox(title: string, text: string, yes: string): Prom
   const r = await pickButton(c); void close(c); return r === "si";
 }
 
+const opciones = (l: string[][], hoy: string) => l.map(([v, t]) => `<option value="${v}"${hoy === v ? " selected" : ""}>${t}</option>`).join("");
+
 /** Pausa: volumen, cuenta, tiempo jugado y controles. El volumen es el mismo ajuste del juego actual. */
 export async function pauseMenu(): Promise<string> {
   const m = MISSIONS[save.done], cuenta = () => (isConnected() ? `Cuenta: ${esc(accountName() ?? "conectada")}, guardando en la nube` : "Entrar para guardar en la nube");
-  const c = el("velo", `<div class="hoja pausa"><h2>Pausa</h2>
-    <p>${m ? `Misión ${save.done + 1} de ${MISSIONS.length}: <b>${esc(m.title)}</b>` : "Historia completada"}<br>Has jugado ${formatTime(totalTime())}.</p>
-    <button data-r="seguir">Seguir</button><button data-r="cuaderno">Cuaderno</button>
-    ${hasAccounts() ? `<button class="cuenta">${cuenta()}</button>` : ""}<button class="entera">Pantalla completa</button>
-    <label>Volumen<input type="range" min="0" max="10" value="${Math.round(settings.sfxVol * 10)}"></label>
-    <label>Gráficos<select>${[["auto", "Automáticos"], ["alta", "Altos"], ["ligera", "Ligeros"]].map(([v, t]) => `<option value="${v}"${settings.graficos === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
-    <dl><dt>Flechas o clic</dt><dd>caminar</dd><dt>E o espacio</dt><dd>usar y pasar el diálogo</dd><dt>C</dt><dd>cuaderno</dd></dl>
-    <button data-r="portada">Volver a la portada</button></div>`);
+  const c = el("velo", `<div class="hoja pausa"><header><h2>Pausa</h2>
+    <p>${m ? `Misión ${save.done + 1} de ${MISSIONS.length}: <b>${esc(m.title)}</b>` : "Historia completada"}<br>Has jugado ${formatTime(totalTime())}.</p></header>
+    <div><button data-r="seguir">Seguir</button><button data-r="cuaderno">Cuaderno</button>
+      ${hasAccounts() ? `<button class="cuenta">${cuenta()}</button>` : ""}<button class="entera">Pantalla completa</button><button data-r="portada">Volver a la portada</button></div>
+    <div><label><span>Volumen</span><input type="range" min="0" max="10" value="${Math.round(settings.sfxVol * 10)}"></label>
+      <label><span>Gráficos</span><select data-s="graficos">${opciones([["auto", "Automáticos"], ["alta", "Altos"], ["ligera", "Ligeros"]], settings.graficos)}</select></label>
+      <label><span>Diálogo</span><select data-s="texto">${opciones([["letra", "Letra a letra"], ["rapido", "Rápido"], ["entero", "De una vez"]], settings.texto)}</select></label>
+      <label><span>Letra</span><select data-s="letra">${opciones([["normal", "Normal"], ["grande", "Grande"], ["enorme", "Muy grande"]], settings.letra)}</select></label>
+      <dl><dt>Flechas o clic</dt><dd>caminar</dd><dt>E o espacio</dt><dd>usar y pasar el diálogo</dd><dt>C</dt><dd>cuaderno</dd></dl></div></div>`);
   const range = c.querySelector("input")!, acc = c.querySelector<HTMLButtonElement>(".cuenta");
   range.oninput = () => { settings.sfxVol = +range.value / 10; setVolume(settings.sfxVol); }; range.onchange = () => { saveSettings(); snd.chincheta(); };
-  const gra = c.querySelector("select")!; gra.onchange = () => { settings.graficos = gra.value as typeof settings.graficos; saveSettings(); document.dispatchEvent(new Event("graficos")); };
+  c.querySelectorAll<HTMLSelectElement>("select").forEach((s) => (s.onchange = () => { Object.assign(settings, { [s.dataset.s!]: s.value }); saveSettings(); document.dispatchEvent(new Event(s.dataset.s!)); }));
   c.querySelector<HTMLButtonElement>(".entera")!.onclick = () => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
   const paint = () => { if (acc) acc.textContent = cuenta(); }; if (acc) acc.onclick = () => void accountAction(); document.addEventListener("cuenta", paint);
   const key = (e: KeyboardEvent) => { if (e.key === "Escape") c.querySelector<HTMLButtonElement>("[data-r=seguir]")!.click(); };
@@ -57,7 +60,7 @@ export async function notebook(): Promise<void> {
     const paint = () => {
       const m = done[i];
       c.innerHTML = `<div class="cuaderno"><nav>${ACTS.map((a) => { const ms = done.filter((x) => x.act === a.n); return ms.length ? `<h3>${esc(a.title)}</h3>${ms.map((x) => `<button class="${x === m ? "on" : ""}" data-i="${done.indexOf(x)}">${esc(x.title)}</button>`).join("")}` : ""; }).join("") || "<p>Aún no hay nada escrito. La primera página se llena al resolver la primera misión.</p>"}</nav>
-        <article>${m ? `<h2>${esc(m.lesson.title)}</h2><p>${rich(m.lesson.body)}</p><pre>${esc(m.lesson.example)}</pre><h3>Para recordar</h3><pre>${esc(CHEAT[m.id] ?? "")}</pre><div class="recorte"><b>${esc(m.clue.title)}</b><p>${esc(m.clue.text)}</p></div>` : ""}</article><button class="cerrar" data-r="x">Cerrar</button></div>`;
+        <article>${m ? `<h2>${esc(m.lesson.title)}</h2>${m.lesson.body.split("\n").map((t) => `<p>${rich(t)}</p>`).join("")}<pre>${esc(m.lesson.example)}</pre><h3>Para recordar</h3><pre>${esc(CHEAT[m.id] ?? "")}</pre><div class="recorte"><b>${esc(m.clue.title)}</b><p>${esc(m.clue.text)}</p></div>` : ""}</article><button class="cerrar" data-r="x">Cerrar</button></div>`;
       c.querySelectorAll<HTMLButtonElement>("[data-i]").forEach((b) => (b.onclick = () => { i = +b.dataset.i!; paint(); }));
       c.querySelector<HTMLButtonElement>(".cerrar")!.onclick = () => finish();
       c.querySelector<HTMLButtonElement>("nav .on")?.focus();

@@ -19,3 +19,14 @@ if (from) {
 // para probar lo que cambia con lo que se decide: &dec={"llaves":{"2":{"fugas":["ruth: byte"],"salvos":3,"sospecha":0,"corte":false}}}
 if (TEST && Q.get("dec")) try { save.decisiones = JSON.parse(Q.get("dec")!) as SaveData["decisiones"]; } catch { /* mal escrito: sin decisiones */ }
 export const persist = () => { if (!TEST) writeSave(save); };
+/** ¿Ya pasó esta escena? (interludios, deducción, rastreo, redada, sobre). */
+export const vista = (id: string) => !!save.vistas?.includes(id);
+export const anota = (id: string) => { if (!vista(id)) (save.vistas ??= []).push(id); persist(); };
+/** Acto terminado cuyo cierre se quedó a medias al recargar; 0 si no hay ninguno. */
+export const porCerrar = () => { const a = save.done ? MISSIONS[save.done - 1].act : 0; return a && MISSIONS[save.done]?.act !== a && save.cierres !== undefined && save.cierres < a ? a : 0; };
+
+/** La taza roja desportillada: una lista de historias común a todos los juegos. */
+const TAZAS = "eternal.tazas.v1", ESTA = "75-centavos"; let enPrueba = false;
+const tazas = (): string[] => { try { const l = JSON.parse(localStorage.getItem(TAZAS) ?? "[]"); return Array.isArray(l) ? l : []; } catch { return []; } };
+export const hayTaza = () => (TEST ? enPrueba : tazas().includes(ESTA));
+export const guardaTaza = () => { if (TEST) { enPrueba = true; return; } try { if (!hayTaza()) localStorage.setItem(TAZAS, JSON.stringify([...tazas(), ESTA])); } catch { /* sin almacenamiento */ } };
