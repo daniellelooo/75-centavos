@@ -25,7 +25,7 @@ export function solved(id: string) { const i = MISSIONS.findIndex((m) => m.id ==
 story.meta = () => { if (story.data.finished) return { rango: "Historia completada" }; const m = MISSIONS[Math.min(story.data.done, MISSIONS.length - 1)], a = CONTENT.acts[m.act - 1]; return { rango: `Acto ${a.n}: ${a.title}` }; };
 
 /** Estado para el recorrido automático y las pruebas. */
-export const auto = { phase: "inicio", step: "", done: false, at: 0 };
+export const auto = { phase: "inicio", step: "", done: false, at: 0, /** Páginas terminadas de contar. */ pages: 0 };
 (window as unknown as { tinta: typeof auto }).tinta = auto;
 export const onPhase = new Set<(p: string) => void>();
 export const phase = (p: string) => { auto.phase = p; auto.at = performance.now(); for (const f of onPhase) f(p); };

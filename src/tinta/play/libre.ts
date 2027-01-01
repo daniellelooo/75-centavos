@@ -14,6 +14,9 @@ import { closer, where } from "./judge";
 import { ask } from "./sql";
 import { CARD, MEMO, SHEET } from "./teletype";
 
+/** La nota lleva cuatro ideas: necesita algo más de alto que un encargo. */
+const COL = { h: MEMO.h + 20, y: CARD.y + 20, ch: CARD.h - 20 };
+
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 /** La partida como base de datos. Se monta de nuevo en cada consulta: nadie puede estropearla. */
 function mine(): string {
@@ -30,10 +33,10 @@ const WORDS = ["SELECT", "FROM", "*", "WHERE", "ORDER BY", "COUNT(*)", "SUM( )",
 export async function freeDesk(o: { theme: ThemeName; leave: string }): Promise<void> {
   let scene!: Query, ed!: Editor, busy = false, n = 0, end!: () => void; const gone = new Promise<void>((r) => { end = r; }), setup = mine(), real = (await ask(setup, Object.keys(TABLES).map((t) => `SELECT * FROM ${t} LIMIT 1`)))?.map((t) => t.columns) ?? [];
   const names = Object.keys(TABLES).map((t, i) => ({ name: t, cols: real[i]?.length ? real[i] : TABLES[t] }));
-  await show(() => (scene = new Query("TERMINAL 1 · CONSULTA LIBRE · ENERO 1975", "", "nora", "TU PARTIDA")), { kind: "hoja", theme: o.theme }); block(true); phase("libre"); sound.music("trabajo");
+  await show(() => (scene = new Query("TERMINAL 1 · CONSULTA LIBRE · ENERO 1975", "", "nora", "TU PARTIDA", COL)), { kind: "hoja", theme: o.theme }); block(true); phase("libre"); sound.music("trabajo");
   const root = document.createElement("div"); root.className = "consulta"; root.innerHTML = `<section class="encargo" aria-label="Ideas para preguntar"><p>Toca una idea o escribe la tuya:</p><div class="ideas">${ASKS.map(([t], i) => `<button type="button" class="idea" data-i="${i}">${t}</button>`).join("")}</div></section>
-    <section class="ficha" aria-label="Tablas"><div class="pestanas"><span class="pestana activa">TABLAS</span></div><div class="ficha-cuerpo" tabindex="0">${names.map((t) => `<h3>${t.name}</h3><p>${t.cols.map((x) => `<code>${esc(x)}</code>`).join(", ")}</p>`).join("")}</div></section><div class="escribe"></div><div class="respuesta" role="log" aria-live="polite" tabindex="0" aria-label="Respuesta de la máquina"></div>`;
-  for (const [s, r] of [[".encargo", [MEMO.x + 16, MEMO.y + 34, MEMO.w - 30, MEMO.h - 38]], [".ficha", [CARD.x, CARD.y - 32, CARD.w, CARD.h + 32]], [".escribe", [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH]], [".respuesta", [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH]]] as [string, number[]][]) root.querySelector<HTMLElement>(s)!.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
+    <section class="ficha" aria-label="Tablas"><div class="pestanas"><span class="pestana activa sola">TABLAS</span></div><div class="ficha-cuerpo" tabindex="0">${names.map((t) => `<h3>${t.name}</h3><p>${t.cols.map((x) => `<code>${esc(x)}</code>`).join(", ")}</p>`).join("")}</div></section><div class="escribe"></div><div class="respuesta" role="log" aria-live="polite" tabindex="0" aria-label="Respuesta de la máquina"></div>`;
+  for (const [s, r] of [[".encargo", [MEMO.x + 16, MEMO.y + 34, MEMO.w - 30, COL.h - 38]], [".ficha", [CARD.x, COL.y - 32, CARD.w, COL.ch + 32]], [".escribe", [SHEET.tx - 34, SHEET.edit, SHEET.tw + 44, SHEET.editH]], [".respuesta", [SHEET.tx - 6, SHEET.out, SHEET.tw + 20, SHEET.outH]]] as [string, number[]][]) root.querySelector<HTMLElement>(s)!.style.cssText = `left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px`;
   layer.append(root); ed = makeEditor(root.querySelector(".escribe")!, "", Object.fromEntries(names.map((t) => [t.name, t.cols])), { run: () => void go(), change: () => undefined, key: () => sound.sfx("tecla") });
   for (const b of root.querySelectorAll<HTMLButtonElement>(".idea")) b.addEventListener("click", () => { sound.sfx("papel"); ed.set(ASKS[Number(b.dataset.i)][1]); ed.view.focus(); });
   let x = 524; const free = 868 - (WORDS.length - 1) * 10, len = WORDS.reduce((a, w) => a + w.length + 2.4, 0); for (const w of WORDS) { const wd = (free * (w.length + 2.4)) / len; scene.keys.add(w, x, 675, wd, 31, () => ed.insert(w), { mono: true, size: 17, hint: `Escribir ${w === "' '" ? "comillas" : w === "," ? "una coma" : w}` }); x += wd + 10; }

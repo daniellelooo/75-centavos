@@ -18,7 +18,7 @@ export const params = new URLSearchParams(location.search);
 export const AUTO = params.get("auto") === "1";
 export const FAST = params.get("prisa") === "1";
 /** En automático, cuántas veces más rápido se lee (?ritmo=4): para revisar páginas. */
-const PACE = Number(params.get("ritmo")) || 1;
+export const PACE = Number(params.get("ritmo")) || 1;
 
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 export const layer = el<HTMLDivElement>("capa");

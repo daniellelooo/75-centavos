@@ -1,5 +1,5 @@
 // Acto 1: el hombre del 18C.
-import { at, cold, fill, hot, K, line, PAPER, poly, type Ctx } from "../ink";
+import { at, cold, fill, hot, K, line, PAPER, poly, strong, type Ctx } from "../ink";
 import { figure, type Figure } from "../cast/figures";
 import { PASAJEROS } from "../../stories/la-consulta/data";
 import { findCup, note, solved } from "../game";
@@ -21,7 +21,7 @@ import { seated } from "./prologo";
 
 /** El cuarto entero encuadrado para buscar: pantalla = (x - 1360) * 0.9 + 720, y * 0.9. */
 export const wholeRoom = (people?: (c: Ctx) => void) => (c: Ctx) => cam(1360, 450, 0.9, (c) => room(c, { people }))(c, 1440, 810);
-export const printed = (lines: string[], hotAt: number, size = 30) => (c: Ctx, w: number, h: number) => { c.fillStyle = cold(); c.fillRect(0, 0, w, h); const sw = Math.max(...lines.map((l) => l.length)) * size * 0.6 + 120, sh = lines.length * size * 1.7 + 50, k = Math.min(1.25, (w * 0.86) / sw, (h * 0.86) / sh); at(c, w * 0.5 - (sw / 2) * k, h * 0.5 - (sh / 2) * k, k, () => sheet(c, sw, sh, lines, size, { [hotAt]: hot() }), -0.03); };
+export const printed = (lines: string[], hotAt: number, size = 30) => (c: Ctx, w: number, h: number) => { c.fillStyle = cold(); c.fillRect(0, 0, w, h); const sw = Math.max(...lines.map((l) => l.length)) * size * 0.6 + 120, sh = lines.length * size * 1.7 + 50, k = Math.min(1.25, (w * 0.86) / sw, (h * 0.86) / sh); at(c, w * 0.5 - (sw / 2) * k, h * 0.5 - (sh / 2) * k, k, () => sheet(c, sw, sh, lines, size, { [hotAt]: strong() }), -0.03); };
 
 export const A1 = {
   async abre() {
@@ -63,7 +63,7 @@ export const A1 = {
     await comic("uno", "corte", [[0.5, [0.58, 0.42]], [0.5, [0.36, 0.64]]], [
       duo("fenton", "nora", [L("fenton", "¿Sabe escribir a máquina?"), L("nora", "Es lo único que me han dejado hacer.", "cansada")], { bg: flat("fria", "suelo"), k: 0.72 }),
       bust("fenton", [L("fenton", "Entonces siéntese.", "sonrie")], { bg: flat("calida", "rayos") }),
-      art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.98, 0.94, () => teletype(c, 60, 2)); at(c, w * 0.5, h * 0.72, 0.8, () => typing(c, "nora", 200)); }, [], { hold: 600, boom: { t: "TAC", x: 0.06, y: 0.08, size: 42, rot: -0.14 } }),
+      art((c, w, h) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.98, 0.94, () => teletype(c, 60, 2)); at(c, w * 0.5, h * 0.72, 0.8, () => typing(c, "nora", 200)); }, [], { hold: 600, boom: { t: "TAC", x: 0.06, y: 0.08, size: 48, rot: -0.14, col: PAPER } }),
       bust("fenton", [L("fenton", "A ella le da igual quién pregunte. Solo mira si la pregunta está *bien hecha*.")], { bg: flat("papel", "der"), x: 0.24, k: 0.8 }),
     ]);
   },
@@ -94,8 +94,8 @@ export const A1 = {
     ]);
     const t: SqlTable = { columns: ["asiento", "nombre", "pago", "trayecto", "maletas"], rows: [["18C", "L. ASHTON", "EFECTIVO", "IDA", 0]] };
     await faceOff({ theme: "uno", who: "grady", head: "FICHA DEL 18C", table: t, rounds: [
-      { says: "Ida y vuelta, como todo el mundo.", ok: (_r, c) => c === 3, no: "Eso no habla de si pensaba volver.", proof: "IDA. Y ya está. No pensaba volver.", after: "Bueno. Pero facturó su maleta. Nadie viaja sin maleta.", afterMood: "duda" },
-      { says: "Facturó su maleta. Nadie viaja sin maleta.", ok: (_r, c) => c === 4, no: "Busca la casilla del equipaje.", proof: "Cero maletas.", after: "Será un error de perforación.", afterMood: "enfado" },
+      { says: "Ida y vuelta, como todo el mundo.", ok: (_r, c) => c === 3, no: "Eso no habla de si pensaba volver.", proof: "IDA. Y ya está. No pensaba volver." },
+      { says: "Bueno. Pero facturó su maleta. Nadie viaja sin maleta.", mood: "duda", ok: (_r, c) => c === 4, no: "Busca la casilla del equipaje.", proof: "Cero maletas.", after: "Será un error de perforación.", afterMood: "enfado" },
     ] });
     await comic("uno", "corte", [[1, [0.56, 0.44]]], [bust("pat", [L("pat", "Yo no cometo *errores* de perforación.", "enfado")], { bg: flat("calida", "rayos"), x: 0.38, k: 1.24 }), bust("grady", [], { bg: flat("negro", "no"), flip: true, k: 1.0, pose: { mood: "miedo", light: "lado" }, hold: 1200 })]);
   },
@@ -140,7 +140,7 @@ export const A1 = {
       art(cam(960, 520, 0.84, (c) => cabin(c, { man: () => { seated(c); at(c, 800, 1060, 1.06, () => figure(c, "azafata")); } })), [N("«Yo le serví el café.»")], { from: "corte" }),
       (w, h) => ({ set: (c) => { flat("calida", "no")(c, w, h); at(c, w * 0.42, h * 0.92, 1.3, () => holdCup(c, "hombre", () => cup(c, false))); }, lines: [N("«La taza estaba desportillada. Le dio la vuelta y bebió por el otro lado.»", [1, 0], { max: 300 })] }),
       (w, h) => ({ set: (c) => { flat("fria", "no")(c, w, h); at(c, w * 0.52, h * 0.56, 0.72, () => pinch(c, "nora", () => at(c, -300, -160, 0.66, () => sheet(c, 440, 280, ["TENGO UNA BOMBA.", "", "200.000 $ EN USADOS."], 27), -0.06))); }, lines: [N("«Yo llevé la nota.»", [0, 1])] }),
-      (w, h) => ({ set: (c) => { flat("negro", "no")(c, w, h); at(c, w * 0.5, h * 0.3, 0.72, () => pinch(c, "hombre", () => at(c, -40, -30, 0.9, () => clipTie(c), 0.1))); }, lines: [N("«Yo le vi quitarse la corbata.»", [0, 1])] }),
+      (w, h) => ({ set: (c) => { flat("calida", "no")(c, w, h); at(c, w * 0.5, h * 0.3, 0.72, () => pinch(c, "hombre", () => at(c, -40, -30, 0.9, () => clipTie(c), 0.1))); }, lines: [N("«Yo le vi quitarse la corbata.»", [0, 1])] }),
       bust("azafata", [N("«Y nadie ha vuelto a verle la cara. Solo yo.»", [1, 1])], { bg: flat("negro", "no"), x: 0.44, pose: { mood: "miedo", light: "lado" } }),
     ], { bg: K });
     await comic("uno", "negro", [[0.52, [0.5, 0.5]], [0.48, [0.36, 0.28, 0.36]]], [

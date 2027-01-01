@@ -68,12 +68,12 @@ export const A2 = {
   async lc6() { gastado = await query("lc6", { theme: "dos", head: "5 NOV 1974" }); solved("lc6"); },
   async careo6() {
     await comic("dos", "corte", [[1, [0.44, 0.56]]], [
-      art((c, w, h) => { flat("calida", "rayos")(c, w, h); at(c, w * 0.5, h * 0.72, 1.9, () => phone(c, false)); }, [], { boom: { t: "RIIIN", x: 0.1, y: 0.08, size: 92, rot: -0.1 }, hold: 800, from: "golpe", sfx: "telefono" }),
+      art((c, w, h) => { flat("calida", "rayos")(c, w, h); at(c, w * 0.5, h * 0.72, 1.9, () => phone(c, false)); }, [], { boom: { t: "RIIIN", x: 0.1, y: 0.08, size: 92, rot: -0.1, col: PAPER }, hold: 800, from: "golpe", sfx: "telefono" }),
       bust("ibarra", [L("ibarra", "El comandante Brandt. Llama desde su *barco*.", "duda"), L("ibarra", "Dice que tiene opiniones.", "cansada")], { bg: flat("fria", "der"), x: 0.34, y: 0.58, k: 1.12 }),
     ]);
     await faceOff({ theme: "dos", who: "brandt", head: "BILLETES GASTADOS", phone: true, table: gastado ?? { columns: ["cuantos", "total", "media"], rows: [[15, 600, 40]] }, rounds: [
-      { says: "Ese dinero está en el fondo del río. Nadie ha gastado ni un billete.", mood: "habla", ok: (_r, c) => c === 0, no: "Habla de billetes. De si hay o no hay.", proof: "Quince, comandante. Con número de serie.", after: "Pues se lo fundió todo en una semana. Como haría yo.", afterMood: "risa" },
-      { says: "Se lo fundió todo en una semana. Como haría yo.", mood: "risa", ok: (_r, c) => c === 1, no: "Mira lo que suman.", proof: "Seiscientos dólares. De doscientos mil. En tres años.", after: "Entonces ese hombre no necesita el dinero.", afterMood: "duda" },
+      { says: "Ese dinero está en el fondo del río. Nadie ha gastado ni un billete.", mood: "habla", ok: (_r, c) => c === 0, no: "Habla de billetes. De si hay o no hay.", proof: "Quince, comandante. Con número de serie." },
+      { says: "Pues se lo fundió todo en una semana. Como haría yo.", mood: "risa", ok: (_r, c) => c === 1, no: "Mira lo que suman.", proof: "Seiscientos dólares. De doscientos mil. En tres años.", after: "Entonces ese hombre no necesita el dinero.", afterMood: "duda" },
     ] });
     await comic("dos", "corte", [[1, [0.4, 0.6]]], [bust("ibarra", [L("ibarra", "No es un ladrón con prisa.")], { bg: flat("calida", "der"), x: 0.42, y: 0.6, k: 1.06 }), bust("nora", [L("nora", "Es alguien con *otro sueldo*.", "decidida")], { bg: flat("negro", "rayos"), flip: true, x: 0.6, y: 0.54, k: 1.3, from: "golpe" })]); note("sueldo");
   },
@@ -122,7 +122,7 @@ export const A2 = {
       duo("pat", "nora", [L("pat", "Te juro que cerré. Yo cierro hasta los *paréntesis*.", "duda"), L("nora", "Pues está abierto.", "sorpresa")], { bg: flat("negro", "no"), k: 0.72, pa: { light: "abajo" }, pb: { light: "abajo" } }),
       art((c, w, h) => { flat("fria", "no")(c, w, h); poly(c, K, [[w * 0.44, 0], [w, 0], [w, h], [w * 0.52, h]]); at(c, w * 0.3, h * 0.5, 1.1, () => lock(c)); }, [], { hold: 600 }),
       bust("nora", [L("nora", "No enciendas la luz.", "decidida", { voice: "susurro" })], { bg: flat("negro", "no"), pose: { light: "abajo" } }),
-      art((c, w, h) => { c.fillStyle = K; c.fillRect(0, 0, w, h); fill(c, PAPER, [[w * 0.1, h * 0.5], [w * 0.2, h * 0.4], [w, h * 0.05, 1], [w, h * 0.95, 1], [w * 0.2, h * 0.6]]); slab(c, hot(), [[-20, h * 0.43], [w * 0.2, h * 0.43], [w * 0.2, h * 0.57], [-20, h * 0.57]], 6); }, [], { boom: { t: "CLAC", x: 0.4, y: 0.4, size: 50, col: K, rot: -0.06 }, hold: 500, from: "corte" }),
+      art((c, w, h) => { c.fillStyle = K; c.fillRect(0, 0, w, h); fill(c, PAPER, [[w * 0.1, h * 0.5], [w * 0.2, h * 0.4], [w, h * 0.05, 1], [w, h * 0.95, 1], [w * 0.2, h * 0.6]]); slab(c, hot(), [[-20, h * 0.43], [w * 0.2, h * 0.43], [w * 0.2, h * 0.57], [-20, h * 0.57]], 6); }, [], { boom: { t: "CLAC", x: 0.42, y: 0.38, size: 56, col: cold(), rot: -0.06 }, hold: 500, from: "corte" }),
     ], { bg: K });
   },
   busca: () => search({

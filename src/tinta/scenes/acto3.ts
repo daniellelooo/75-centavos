@@ -28,7 +28,7 @@ const leaf = (day: string, month = "DICIEMBRE") => (c: Ctx, w: number, h: number
 const taped = (c: Ctx) => card(c, ["L-0418", "20", "DENVER", "0042"], [8, 4, 12, 6], { taped: 13 });
 const six = (c: Ctx, look = 0) => { for (let i = 0; i < 6; i++) at(c, 330 + i * 262, 648, 1.16, () => exec(c, i, { look })); };
 /** La sala de la planta nueve, con los seis, Nora y su máquina a un lado y Halston de pie al otro. */
-const nine = (c: Ctx, o: { halston?: boolean; nora?: boolean } = {}) => { boardroom(c, 500, { storm: true, men: () => six(c) }); if (o.nora !== false) { at(c, 250, 890, 1.02, () => figure(c, "nora")); at(c, 470, 640, 0.8, () => cart(c, 150)); } if (o.halston !== false) at(c, 1800, 892, 1.04, () => figure(c, "halston")); };
+const nine = (c: Ctx, o: { halston?: boolean; nora?: boolean } = {}) => { boardroom(c, 500, { storm: true, men: () => six(c) }); if (o.nora !== false) { at(c, 150, 890, 1.02, () => figure(c, "nora")); at(c, 372, 650, 0.72, () => cart(c, 150)); } if (o.halston !== false) at(c, 1800, 892, 1.04, () => figure(c, "halston")); };
 const halfFace = (c: Ctx, w: number, h: number) => { c.fillStyle = hot(); c.fillRect(0, 0, w, h); rays(c, K, w * 0.5, h * 0.4, w * 0.5, h, 26, 4, 0.05); };
 
 export const A3 = {
@@ -176,9 +176,9 @@ export const A3 = {
       { id: "ficha", label: "FICHA DEL 18C", art: (c, w, h) => at(c, w * 0.05, h * 0.26, 0.41, () => card(c, ["18C", "L. ASHTON", "EFECTIVO"], fieldWidths(["a", "b", "c"], [["18C", "L. ASHTON", "EFECTIVO"]]), {}), 0.05) },
     ],
     lies: [
-      { says: "Además, aquella noche yo estaba en la torre. Al teléfono.", mood: "sonrie", ok: "turnos", other: "Eso no dice quién estaba en la torre.", no: { taza: "La taza, luego. Primero, la torre.", ficha: "Eso es del avión. Él habla de la torre." }, proof: "En la torre solo consta *Lomax*.", after: "¡Pues fue Grady! Él tiene llave. Él tocó esa tarjeta.", afterMood: "enfado" },
-      { says: "¡Fue Grady! Él tiene llave. Él tocó esa tarjeta.", mood: "enfado", ok: "huellas", other: "Eso no dice quién entró en el archivo.", no: { celo: "Eso prueba que alguien la tocó. No quién.", turnos: "Grady tampoco fichó. Por ahí, no." }, proof: "Grady no arrastra un pie. Ni usa *paraguas*.", who: "pat", after: "Yo de ese hombre solo sé lo que dicen los informes.", afterMood: "duda" },
-      { says: "Yo de ese hombre solo sé lo que dicen los informes.", mood: "duda", ok: "taza", other: "Eso sí sale en los informes.", no: { corbata: "La corbata salió en todos los periódicos.", ficha: "La ficha está en el informe. Busca algo que no esté." }, proof: "«Café con *dos de azúcar*». Lo dijo usted. No está en ningún informe: el café se lo serví *yo*.", after: "¡Se llamaba Ashton! ¡Lo pone en su lista! ¡Ashton!", afterMood: "miedo", afterAlt: { alt: "sincorbata" } },
+      { says: "Además, aquella noche yo estaba en la torre. Al teléfono.", mood: "sonrie", ok: "turnos", other: "Eso no dice quién estaba en la torre.", no: { taza: "La taza, luego. Primero, la torre.", ficha: "Eso es del avión. Él habla de la torre." }, proof: "En la torre solo consta *Lomax*." },
+      { says: "¡Pues fue Grady! Él tiene llave. Él tocó esa tarjeta.", mood: "enfado", ok: "huellas", other: "Eso no dice quién entró en el archivo.", no: { celo: "Eso prueba que alguien la tocó. No quién.", turnos: "Grady tampoco fichó. Por ahí, no." }, proof: "Grady no arrastra un pie. Ni usa *paraguas*.", who: "pat" },
+      { says: "Yo de ese hombre solo sé lo que dicen los informes.", mood: "duda", ok: "taza", other: "Eso sí sale en los informes.", no: { corbata: "La corbata salió en todos los periódicos.", ficha: "La ficha está en el informe. Busca algo que no esté." }, proof: "«Café con *dos de azúcar*». Lo dijo usted. No está en ningún informe: el café se lo serví *yo*.", afterAlt: { alt: "sincorbata" } },
       { says: "¡Se llamaba Ashton! ¡Lo pone en su lista! ¡Ashton!", mood: "miedo", alt: { alt: "sincorbata" }, ok: "ficha", other: "Busca el nombre. El que dio para subir.", no: {}, proof: "Sí. Vamos a leerla *despacio*." },
     ],
   }),

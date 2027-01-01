@@ -4,7 +4,7 @@ import type { Mood, Pose } from "../cast/face";
 import type { Who } from "../cast/people";
 import type { SqlTable } from "../../game/sandbox-sql";
 import { note, phase } from "../game";
-import { boom, word } from "../letters";
+import { word, wordWidth } from "../letters";
 import { sound } from "../sound";
 import { AUTO, hot as button, jolt, now, redraw, sleep, turn, type Turn } from "../stage";
 import { enter, order, Table } from "./base";
@@ -36,7 +36,7 @@ export async function faceOff(o: FaceOff): Promise<void> {
     if (single) columns.forEach((h, i) => { const y = Y0 + (i + 0.5) * rh; tt(c, h, X0 + 4, y, Math.min(21, fs)); tt(c, num(rows[0][i]), X0 + 226, y, fs); line(c, K, 2.4, X0 - 10, Y0 + (i + 1) * rh, X1 - 6, Y0 + (i + 1) * rh, i); });
     else { columns.forEach((h, i) => tt(c, h, X0 + i * cw + 12, Y0 + rh * 0.5, Math.min(21, fs))); line(c, K, 5, X0 - 12, Y0 + rh, X1 - 4, Y0 + rh, 2); rows.forEach((r, j) => r.forEach((v, i) => tt(c, num(v), X0 + i * cw + 12, Y0 + (j + 1.5) * rh, Math.min(fs, (cw - 24) / Math.max(1, num(v).length) / 0.6)))); }
   }, (c) => {
-    if (over && !hit) { const [x, y, w, h] = cell(...over); c.strokeStyle = K; c.lineWidth = 4; c.setLineDash([12, 8]); c.strokeRect(x, y, w, h); c.setLineDash([]); } if (hit) ring(c, o.mark === false && !single ? [X0 - 2, cell(...hit)[1], 470, cell(...hit)[3]] : cell(...hit)); order(c, o.ask ?? "Toca el dato que lo desmiente.", 660, 46, 700);
+    if (over && !hit) { const [x, y, w, h] = cell(...over); c.strokeStyle = K; c.lineWidth = 4; c.setLineDash([12, 8]); c.strokeRect(x, y, w, h); c.setLineDash([]); } if (hit) { const [x, y, w, h] = cell(...hit), v = num(rows[hit[0]][hit[1]]); ring(c, o.mark === false && !single ? [X0 - 2, y, 470, h] : single ? [x, y, Math.min(w, 46 + v.length * fs * 0.6), h] : [x, y, w, h]); } else order(c, o.ask ?? "Toca el dato que lo desmiente.", 660, 46, 700);
     void onHot;
   });
   const accused = new Bust(o.who, { q: [[30, 30], [612, 24], [606, 486], [34, 492]], at: [206, 262], k: 0.94, bg: () => hot(), wedge: [[330, 0, 1], [640, 0, 1], [640, 520, 1], [430, 520, 1]] as P[], balloon: [430, 130], max: 236, back: o.phone ? (c) => { for (let i = 0; i < 9; i++) stroke(c, K, 5, [[20, 60 + i * 52], [320, 40 + i * 52], [640, 66 + i * 52]], "ambos", i); } : undefined });
@@ -53,7 +53,7 @@ export async function faceOff(o: FaceOff): Promise<void> {
   }
   if (o.clue) note(o.clue); leave();
 }
-/** «FALSO», a brochazo sobre lo que acaba de decir. */
-export function stamp(T: Table, at: () => number) { const old = T.draw.bind(T); T.draw = (c, t) => { old(c, t); if (!at()) return; const u = Math.min(1, (t - at()) / 150), k = 1 + (1 - u) * 0.7; c.save(); c.translate(432, 132); c.scale(k, k); c.rotate(-0.13); for (const [w, col] of [[26, K], [13, strong()]] as const) stroke(c, col, w, [[-150, 54], [0, 40], [150, 47]], "ambos", 3); boom(c, "FALSO", -142, -44, 66, 0, strong()); c.restore(); }; redraw(); return () => { T.draw = old; redraw(); }; }
+/** «FALSO», estampado en una etiqueta debajo de lo que acaba de decir. */
+export function stamp(T: Table, at: () => number) { const old = T.draw.bind(T); T.draw = (c, t) => { old(c, t); if (!at()) return; const u = Math.min(1, (t - at()) / 150), k = 1 + (1 - u) * 0.7; c.save(); c.translate(474, 322); c.scale(k, k); c.rotate(-0.12); const W = 136, H = 50; poly(c, K, [[-W - 2, -H + 12], [W + 14, -H + 8], [W + 16, H + 14], [-W + 4, H + 16]]); poly(c, PAPER, [[-W, -H], [W - 2, -H - 5], [W + 4, H], [-W + 5, H + 4]]); outline(c, [[-W, -H, 1], [W - 2, -H - 5, 1], [W + 4, H, 1], [-W + 5, H + 4, 1]], 7, K, 4, [-0.5, -0.8], 0.72); outline(c, [[-W + 15, -H + 14, 1], [W - 16, -H + 10, 1], [W - 11, H - 14, 1], [-W + 19, H - 11, 1]], 6, strong(), 7, [-0.5, -0.8], 0.6); const o = { size: 52, weight: 0.3, color: strong() }; word(c, "FALSO", -wordWidth("FALSO", o) / 2, -27, o); c.restore(); }; redraw(); return () => { T.draw = old; redraw(); }; }
 /** Espera a que se pulse en cualquier sitio. */
 async function wait() { const { block } = await import("../stage"); block(false); await turn(1300); block(true); }

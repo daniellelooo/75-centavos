@@ -5,9 +5,10 @@ import type { Mood, Pose } from "./cast/face";
 import { drawPerson, type Who } from "./cast/people";
 import { balloon, balloonSize, boom, caption, captionSize, layout, type Voice } from "./letters";
 import { settings, wordMs } from "./settings";
-import { AUTO, FAST, now, pause, redraw, say, skip, turn, view, VH, VW, type Scene } from "./stage";
+import { AUTO, FAST, now, PACE, pause, redraw, say, skip, turn, view, VH, VW, type Scene } from "./stage";
 import { sound } from "./sound";
 import { log } from "./log";
+import { auto } from "./game";
 
 export type Speaker = Who | "narrador" | "maquina" | "voz";
 export interface Line {
@@ -60,6 +61,8 @@ export function rows(...r: [number, number[]][]): XY[][] {
 /** Viñeta recta. */
 export const rect = (x: number, y: number, w: number, h: number): XY[] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 
+/** Lo que ocupa la esquina doblada que invita a pasar página. */
+const CORNER = 74;
 const SIZE = 19;
 export const textSize = (k = 1) => SIZE * k * settings.size;
 const LISTEN: Partial<Record<Who, Mood>> = {};
@@ -115,7 +118,7 @@ export class Page implements Scene {
     }
     for (const s of this.over) { const n = s.done || settings.speed === "ya" || FAST ? undefined : Math.floor((t - s.born - 60) / wordMs()), u = s.done || settings.calm || FAST ? 1 : Math.min(1, (t - s.born) / 190), k = u >= 1 ? 1 : 0.84 + 0.16 * ease(u) + Math.sin(u * Math.PI) * 0.03; c.save(); if (k !== 1) { const X = (s.box[0] + s.box[2]) / 2, Y = (s.box[1] + s.box[3]) / 2; c.translate(X, Y); c.scale(k, k); c.translate(-X, -Y); } s.draw(c, n); c.restore(); }
     c.restore();
-    if (this.arrow) next(c, VW - 52, VH - 40, t);
+    if (this.arrow) next(c, VW, VH, t);
   }
   leave() { for (const p of this.panels) { p.cv.width = 1; if (p.back) p.back.width = 1; } }
   /** Vuelve a pintar las viñetas vivas (cambio de tamaño de ventana). */
@@ -129,25 +132,26 @@ export class Page implements Scene {
       sound.sfx(d.sfx ?? (d.boom ? "boom:" + d.boom.t : d.from === "golpe" ? "golpe" : "vineta")); const b = d.boom; if (b) { const w = b.size ?? 60; this.over.push({ draw: (c) => boom(c, b.t, p.x + b.x * p.w, p.y + b.y * p.h, w, b.rot ?? -0.08, b.col ?? hot(), b.arc ?? 0), box: [p.x + b.x * p.w, p.y + b.y * p.h, p.x + b.x * p.w + 200, p.y + b.y * p.h + w], words: 0, born: now(), done: false }); }
       const L = d.lines ?? []; if (!L.length) { await pause(d.hold ?? 900); continue; }
       await pause(i ? 170 : 120);
-      for (const l of L) { if (skip.on) return; await this.speak(p, l); }
+      for (const l of L) { if (skip.on) return; await this.speak(p, l, i === this.defs.length - 1 && l === L[L.length - 1]); }
       p.talk = null;
     }
-    if (!(this.defs[this.defs.length - 1].lines ?? []).length && !skip.on) { this.arrow = now(); await turn(900); this.arrow = 0; }
+    if (!(this.defs[this.defs.length - 1].lines ?? []).length && !skip.on) { this.arrow = now(); auto.pages++; await turn(1000 * PACE); this.arrow = 0; }
   }
   /** Una línea: globo, gesto y espera. */
-  async speak(p: Panel, l: Line) {
+  async speak(p: Panel, l: Line, last = false) {
     for (const k of Object.keys(p.moods) as Who[]) if (!l.pose?.[k]) p.moods[k] = { ...p.moods[k], mood: LISTEN[k] ?? p.d.cast?.find((a) => a.who === k)?.pose?.mood ?? "normal" };
     if (isWho(l.who)) { p.moods[l.who] = { ...p.moods[l.who], mood: l.mood ?? "habla" }; p.talk = l.who; }
     for (const [k, v] of Object.entries(l.pose ?? {})) p.moods[k as Who] = { ...p.moods[k as Who], ...v };
     p.stale = true; const s = this.place(p, l); p.stickers.push(s); this.over.push(s); say(l.text); log(l.who, l.text); if (l.sfx) sound.sfx(l.sfx); else if (isWho(l.who)) sound.sfx(`voz:${l.who}:${l.text.split(" ").length}`); else if (l.who === "maquina") sound.sfx("tecleo"); redraw();
     const read = 500 + l.text.split(" ").length * 190; if (!AUTO) { await pause(260 + s.words * wordMs()); s.done = true; redraw(); }
-    this.arrow = now(); await turn(read); this.arrow = 0; redraw();
+    this.arrow = now(); if (last) auto.pages++; await turn(last ? Math.max(read, 1000 * PACE) : read); this.arrow = 0; redraw();
   }
   private place(p: Panel, l: Line): Sticker {
     const size = textSize(l.size ?? 1), sp = l.voice ?? "habla", o = { size, weight: 0.13, seed: l.text.length }, max = l.max ?? Math.min(330, Math.max(190, p.w * 0.62)), b = layout(l.text, max, o), words = l.text.split(" ").length;
     const actor = p.d.cast?.find((a) => a.who === l.who), born = now(), mine = p.stickers;
     if (l.who === "narrador" || l.who === "maquina") {
-      const [w, h] = captionSize(b, size), at = l.at ?? [0, mine.length ? 1 : 0], x = Math.max(M - 6, Math.min((this.o.wide ?? VW) - M - w, p.x + at[0] * (p.w - w) + (at[0] < 0.5 ? -8 : 8))), y = Math.max(M - 8, Math.min(VH - M - h, p.y + at[1] * (p.h - h) + (at[1] < 0.5 ? -7 : 7)));
+      const [w, h] = captionSize(b, size), at = l.at ?? [0, mine.length ? 1 : 0]; let x = Math.max(M - 6, Math.min((this.o.wide ?? VW) - M - w, p.x + at[0] * (p.w - w) + (at[0] < 0.5 ? -8 : 8))); const y = Math.max(M - 8, Math.min(VH - M - h, p.y + at[1] * (p.h - h) + (at[1] < 0.5 ? -7 : 7)));
+      if (x + w > this.cam.to + VW - CORNER && y + h > VH - CORNER) x = this.cam.to + VW - CORNER - w;
       const col = l.who === "maquina" ? PAPER : capFill(), txt = l.who === "maquina" ? "`" + l.text + "`" : l.text;
       return { draw: (c, n) => { caption(c, cut(txt, n), x, y, max, { ...o, color: l.who === "maquina" ? K : capInk() }, col); }, box: [x, y, x + w, y + h], words: l.who === "maquina" ? words : 0, born, done: false };
     }
@@ -160,7 +164,7 @@ export class Page implements Scene {
       const [RX, RY] = balloonSize(layout(l.text, m, o), size, sp);
       if (l.at) { if (!rx) { best = [p.x + l.at[0] * p.w, p.y + l.at[1] * p.h]; rx = RX; ry = RY; fit = m; } continue; }
       for (let i = 0; i <= 14; i++) for (let j = 0; j <= 12; j++) {
-        const x = mix(p.x + RX - 18, p.x + p.w - RX + 18, i / 14), y = mix(Math.max(p.y + RY - 16, M - 11 + RY), Math.min(p.y + p.h - RY + 12, VH - M + 9 - RY), j / 12); let s = (1 - m / max) * 260; if (x - RX < M - 10 || x + RX > W - M + 10 || y - RY < M - 12 || y + RY > VH - M + 10) s += 4e4;
+        const x = mix(p.x + RX - 18, p.x + p.w - RX + 18, i / 14), y = mix(Math.max(p.y + RY - 16, M - 11 + RY), Math.min(p.y + p.h - RY + 12, VH - M + 9 - RY), j / 12); let s = (1 - m / max) * 260; if (x - RX < M - 10 || x + RX > W - M + 10 || y - RY < M - 12 || y + RY > VH - M + 10) s += 4e4; if (x + RX * 0.86 > this.cam.to + VW - CORNER && y + RY * 0.86 > VH - CORNER) s += 5000;
         heads.forEach(([hx, hy, hw, hh]) => { const dx = Math.max(0, Math.abs(x - hx) - RX), dy = Math.max(0, Math.abs(y - hy) - RY), q = Math.hypot(dx / hw, dy / (y < hy ? hh * 0.74 : hh)); if (q < 1) s += (1 - q) * 9000 + 1200; });
         for (const q of this.over) { const [a0, b0, a1, b1] = q.box, ox = Math.min(x + RX, a1) - Math.max(x - RX, a0), oy = Math.min(y + RY, b1) - Math.max(y - RY, b0); if (ox > -6 && oy > -6) s += 6000 + Math.max(0, ox) * Math.max(0, oy) * 0.6; }
         // el rabillo no puede pasar por encima de otro globo
@@ -188,5 +192,6 @@ const cut = (t: string, _n?: number) => t;
 function balloonN(c: Ctx, t: string, n: number | undefined, x: number, y: number, max: number, tail: XY | null, o: { size: number; weight: number; seed: number }, v: Voice) { balloon(c, t, x, y, max, tail, o, PAPER, v, n); }
 /** Flecha de seguir: una esquina de página doblada. */
 export function next(c: Ctx, x: number, y: number, t: number) {
-  const d = settings.calm ? 0 : Math.round(Math.sin(t / 190) * 3); c.save(); c.translate(x + d, y); poly(c, K, [[-25, -21], [30, 1], [-25, 25]]); poly(c, hot(), [[-18, -11], [14, 1], [-18, 14]]); c.restore();
+  // la esquina de la página se levanta sola: debajo asoma lo negro de la siguiente
+  const s = 62 + (settings.calm ? 0 : Math.round((1 - Math.cos(t / 420)) * 5)); c.save(); c.translate(x, y); poly(c, K, [[-s - 9, 3], [3, -s - 9], [3, 3]]); poly(c, hot(), [[-s, 1], [1, -s], [-s * 0.86, -s * 0.9]]); c.strokeStyle = K; c.lineWidth = 5; c.lineJoin = "round"; c.beginPath(); c.moveTo(-s - 3, 2); c.lineTo(-s * 0.86, -s * 0.9); c.lineTo(2, -s - 3); c.stroke(); c.restore();
 }

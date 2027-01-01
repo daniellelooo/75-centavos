@@ -23,7 +23,7 @@ export const EP = {
       duo("grady", "nora", [L("grady", "Oiga, Salas. ¿Cuánto se tarda en aprender esto?", "duda"), L("nora", "*Doce* preguntas.", "sonrie")], { bg: flat("fria", "suelo"), k: 0.74 }),
       duo("grady", "pat", [L("grady", "¿Y si uno es un poco burro?", "duda"), L("pat", "*Trece*.", "risa")], { bg: flat("calida", "suelo"), k: 0.66 }),
       bust("ibarra", [L("ibarra", "Caso cerrado. El de *verdad*.", "sonrie")], { bg: flat("calida", "der"), pose: { alt: "sincaramelo" } }),
-      art((c, w, h) => { flat("fria", "izq")(c, w, h); at(c, w * 0.52, h * 0.34, 0.94, () => lolly(c), 0.22); }, [L("voz", "Tenga. Se lo ha ganado.", undefined, { at: [0.3, 0.2], tail: [-0.02, 0.34], max: 160 })], { from: "corte" }),
+      art((c, w, h) => { flat("fria", "izq")(c, w, h); at(c, w * 0.56, h * 0.5, 0.84, () => lolly(c), 0.22); }, [L("voz", "Tenga. Se lo ha ganado.", undefined, { at: [0.42, 0.14], tail: [-0.02, 0.36], max: 190 })], { from: "corte" }),
       bust("nora", [], { bg: flat("papel", "izq"), flip: true, pose: { mood: "sonrie" }, hold: 900, fore: (c, w, h) => at(c, w * 0.35, h * 0.74, 0.5, () => lolly(c), -0.5) }),
     ]);
   },
@@ -46,7 +46,7 @@ export const EP = {
   },
   async noche() {
     await comic("enero", "negro", [[0.5, [0.4, 0.6]], [0.5, [0.34, 0.66]]], [
-      art((c, w, h) => { flat("fria", "no")(c, w, h); rays(c, K, w * 0.5, h * 0.5, 150, w, 30, 4, 0.04); at(c, w * 0.5, h * 1.02, 1.12, () => teletype(c, 120, 0)); }, [N("Y una noche, sin que nadie tecleara nada...", [0, 1], { max: 280 })], { from: "corte", boom: { t: "TAC", x: 330, y: 20, size: 66, rot: 0.1 } }),
+      art((c, w, h) => { flat("fria", "no")(c, w, h); rays(c, K, w * 0.5, h * 0.5, 150, w, 30, 4, 0.04); at(c, w * 0.5, h * 1.02, 1.12, () => teletype(c, 120, 0)); }, [N("Y una noche, sin que nadie tecleara nada...", [0, 1], { max: 280 })], { from: "corte", boom: { t: "TAC", x: 0.05, y: 0.1, size: 60, rot: -0.12, col: PAPER } }),
       art(printed(["¿Y TÚ", "QUIÉN ERES?"], 99, 82), [], { hold: 1500, from: "golpe", sfx: "imprime" }),
       bust("nora", [], { bg: flat("fria", "der"), pose: { mood: "sorpresa" }, hold: 900 }),
       (w, h) => ({ set: flat("calida", "rayos"), cast: [{ who: "nora", x: w * 0.3, y: h * 0.56, k: 1.05, pose: { mood: "sonrie", look: [0, 0], turn: 0 } }], lines: [L("nora", "A mí ya me conoce.", "sonrie"), L("nora", "Creo que va por *ti*.", "sonrie")], from: "golpe" }),
