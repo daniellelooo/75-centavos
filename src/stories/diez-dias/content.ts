@@ -1,928 +1,510 @@
-// Diez días — Mountain View, mayo de 1995. Nébula Communications tiene diez días
-// para enseñar una beta de su navegador en la que las páginas "cobran vida".
-// Lena prueba el nuevo lenguaje de guiones sobre páginas de verdad: seleccionar y
-// cambiar elementos (acto 1), responder a la persona (acto 2) y construir la demo
-// (acto 3). Todas las misiones corren sobre una página (sandbox "dom").
+// Diez días — Mountain View, mayo de 1995. Nébula prometió a la prensa páginas que cobran vida y quedan diez días.
+// Dos misterios a la vez: quién firma como moka las notas escondidas en las páginas, y quién le cuenta la demo a Coloso.
+// Todas las misiones corren sobre una página (sandbox "dom"): seleccionar y cambiar (acto 1), responder a quien toca
+// o escribe (acto 2) y construir la demo (acto 3). Las páginas están en src/dias/web/paginas.ts.
 import type { StoryContent, StoryMission } from "../types";
 import type { RunOutput } from "../../game/sandbox";
 import type { CheckResult, TestCase } from "../../game/types";
-
-// ---------- páginas de 1995 ----------
-
-const CSS = [
-  'body{background:#c0c0c0;font-family:"Times New Roman",Times,serif;color:#000;margin:16px;line-height:1.3}',
-  "a{color:#0000ee;text-decoration:underline}",
-  "h1{font-size:30px;margin:6px 0}",
-  "h2{font-size:22px;margin:10px 0 4px}",
-  "hr{border:0;border-top:2px groove #fff;margin:10px 0}",
-  "table{background:#fff;border:2px outset #fff}",
-  "td,th{border:1px inset #808080;padding:3px 8px}",
-  "button,input{font-family:inherit;font-size:15px}",
-  ".obras{display:inline-block;padding:5px 12px;background:repeating-linear-gradient(45deg,#ffd800 0 10px,#000 10px 20px);border:2px outset #fff}",
-  ".obras span{background:#ffd800;padding:0 6px;font:bold 12px Arial,sans-serif;letter-spacing:1px}",
-  ".pie{font-size:13px}",
-  ".oculto{display:none}",
-].join("");
-
-const OBRAS = '<p><span class="obras"><span>PAGINA EN CONSTRUCCION</span></span></p>';
-const PIE = (txt: string) => `<hr><p class="pie">${txt} | <a href="#">Volver al inicio</a></p>`;
-
-const pagina = (titulo: string, cuerpo: string, css = "") =>
-  `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${titulo}</title><style>${CSS}${css}</style></head><body>${cuerpo}</body></html>`;
+import { bloc, buscador, cebo, consola, demoNoche, plaga, portada, prensa, registro } from "../../dias/web/paginas";
 
 const caso = (label: string, html: string): TestCase => ({ label, globals: () => ({ __html: html }) });
-
-// ---------- ayudas para corregir ----------
-
 type P = Record<string, unknown>;
 const ok = (feedback: string): CheckResult => ({ pass: true, feedback });
 const no = (feedback: string): CheckResult => ({ pass: false, feedback });
 
-/** Lee lo que devolvió la sonda, o el motivo por el que no se pudo probar la página. */
+/** Lo que devolvió la sonda, o el motivo por el que no se pudo probar la página. */
 function leer(o: RunOutput): P | string {
-  if (!o.ok) return `Tu código dio un error: ${o.error?.message ?? "desconocido"}.`;
+  if (!o.ok) {
+    const m = o.error?.message ?? "desconocido";
+    if (/null/.test(m)) return `Tu código buscó algo que no está en la página (salió null). Revisa el nombre con la lupa y no olvides el # o el punto. El error fue: ${m}`;
+    return `Tu código dio un error: ${m}`;
+  }
   const p = o.values.__probe as P | undefined;
   if (p && typeof p === "object" && "__err" in p) return `Al probar la página pasó esto: ${String(p.__err)}.`;
   return p ?? {};
 }
-
+/** Revisa cada caso; el primero que falle da el mensaje. */
+const cada = (outs: RunOutput[], fn: (p: P, o: RunOutput, i: number) => string | null, bien: string): CheckResult => {
+  for (const [i, o] of outs.entries()) { const p = leer(o); if (typeof p === "string") return no(p); const m = fn(p, o, i); if (m) return no(m); }
+  return ok(bien);
+};
 const logged = (o: RunOutput, s: string) => o.logs.some((l) => l.trim() === s);
-
 const STARTER = "// Escribe tu código debajo de esta línea\n";
 
-// ---------- datos de los casos ----------
-
 const TITULOS = ["Página de Prueba", "Mi primera página web"];
-const OFERTAS = [
-  { texto: "Nébula 0.9: ahora con tablas de colores", clase: "" },
-  { texto: "Nuevo: fondos con textura de mármol", clase: "grande" },
-];
-const LOGOS = ["logo.gif", "nebula95.gif"];
-const PRODUCTOS = [
-  [
-    ["Nébula Navegador", "$39.00"],
-    ["Nébula Correo", "$19.00"],
-    ["Manual impreso", "$12.50"],
-  ],
-  [
-    ["Nébula Navegador", "$39.00"],
-    ["Nébula Servidor", "$995.00"],
-    ["Nébula Correo", "$19.00"],
-    ["Camiseta oficial", "$15.00"],
-    ["Disquetes de instalación", "$5.00"],
-  ],
-];
-const CONTADORES = [1994, 41];
-const NOVEDADES = [["Abrimos la página"], ["Abrimos la página", "Wes cambió el fondo otra vez"]];
-const NUEVAS = ["Ahora con JavaScript", "Botones que responden", "Nébula 1.0 beta"];
-const PENDIENTES = [
-  ["Arreglar el gif del cohete", "Probar en el monitor de Kraus", "Quitar el fondo de mármol"],
-  ["Subir la foto del equipo", "Revisar los enlaces rotos", "Pedir más café", "Cambiar el color del titular"],
-];
-const CORREOS = ["", "wes@nebula.com"];
-const DEMO = [
-  [
-    "Nébula 1.0 beta: el navegador que se mueve",
-    "JavaScript: páginas que responden",
-    "Nuevo contador de visitas",
-    "Botones que hacen cosas",
-    "Guía de JavaScript para diseñadores",
-  ],
-  [
-    "El navegador más rápido de 1995",
-    "Formularios que avisan si falta algo",
-    "JavaScript llega a Nébula",
-    "Atajos de teclado",
-    "Listas que crecen solas",
-    "Descarga la beta del navegador",
-  ],
-];
-
-// ---------- misiones ----------
+const CLASES = ["letra-chica fantasma", "fantasma noticia grande"];
+const LOGOS: [string, string][] = [["http://www.coloso.com/nebula.gif", "nebula.gif"], ["http://ftp.coloso.com/espejo/nebula95.gif", "nebula95.gif"]];
+const PALABRAS = ["SALADEJUNTAS", "COLOSO"];
+const PUERTA = ["09:05 tarjeta 2;12:40 tarjeta 1;23:10 tarjeta 7", "08:50 tarjeta 3;23:10 tarjeta 7;23:25 tarjeta 7;10:15 tarjeta 4"];
 
 const missions: StoryMission[] = [
-  // ===== Acto 1: Tocar la página =====
   {
-    id: "dd1",
-    act: 1,
-    title: "Hola, página",
-    concept: "querySelector y textContent",
-    sandbox: "dom",
-    giver: "kraus",
-    briefing: [
-      { who: "kraus", text: "Día uno. Quedan diez días. Primera prueba: que el guion encuentre algo en la página y lo cambie." },
-      { who: "kraus", text: "La página de pruebas tiene un titular viejo. Léelo, para que conste, y que diga «Bienvenido a Nébula»." },
-      { who: "lena", text: "¿Cambiarlo sin tocar el archivo de la página?", mood: "sorpresa" },
-      { who: "kraus", text: "Sin tocarlo. Desde el guion. Eso es lo que vendemos.", mood: "alegre" },
-    ],
+    id: "dd1", act: 1, title: "Faltan 10", concept: "querySelector y textContent", giver: "kraus", sandbox: "dom",
     lesson: {
-      title: "El DOM: la página como un árbol",
-      body: "El navegador convierte la página en un árbol de elementos que JavaScript puede tocar: se llama el DOM, y la puerta de entrada es `document`. `document.querySelector(\"#pie\")` devuelve el primer elemento que coincide: con `#` buscas por id, y sin nada por etiqueta (`\"h1\"`). Su texto está en `.textContent`: puedes leerlo y también cambiarlo con `=`.",
-      example: 'let pie = document.querySelector("#pie");\nconsole.log(pie.textContent); // Hecho en 1995\npie.textContent = "Hecho por Lena";',
+      title: "Buscar algo en la página y cambiarlo",
+      body: 'Una página está hecha de etiquetas, y algunas llevan un nombre propio: id="cartel". Con document.querySelector("#cartel") la encuentras; el # quiere decir "la que se llama así". Guárdala en una variable y usa .textContent para leer su texto o para ponerle otro.',
+      example: 'let cartel = document.querySelector("#cartel");\nconsole.log(cartel.textContent); // lo lee\ncartel.textContent = "Hola";     // lo cambia',
     },
-    task: "Guarda en la variable `titular` el elemento `#titular` con `document.querySelector`. Muestra con `console.log` el texto que tiene ahora (`titular.textContent`) y después cámbialo a \"Bienvenido a Nébula\".",
-    starter: STARTER,
-    borrowed: [],
-    cases: TITULOS.map((t, i) =>
-      caso(
-        i === 0 ? "página de pruebas" : "página de un cliente",
-        pagina(
-          t,
-          `<h1 id="titular">${t}</h1>${OBRAS}<p>Esta página se ve mejor con <a href="#">Nébula</a> a 640 x 480.</p>${PIE("Actualizada el 15 de mayo de 1995")}`,
-        ),
-      ),
-    ),
-    capture: [],
-    probe: '({ t: __text("#titular"), h1: __count("h1") })',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const o = outs[i];
-        const p = leer(o);
-        if (typeof p === "string") return no(p);
-        const antes = TITULOS[i];
-        if (p.h1 === 0) return no("La página se quedó sin titular. Cambia solo su texto con titular.textContent = ...");
-        if (p.t === antes)
-          return no(`El titular sigue diciendo «${antes}». Asígnale el texto nuevo: titular.textContent = "Bienvenido a Nébula".`);
-        if (p.t !== "Bienvenido a Nébula")
-          return no(`El titular debería decir «Bienvenido a Nébula» y dice «${String(p.t)}». Revisa la tilde y las mayúsculas.`);
-        if (i > 0 && logged(o, TITULOS[0]))
-          return no(`En la otra página mostraste «${TITULOS[0]}», pero ahí el titular era «${antes}». Léelo con titular.textContent, no lo escribas a mano.`);
-        if (!logged(o, antes)) {
-          if (logged(o, "Bienvenido a Nébula"))
-            return no("Mostraste el titular después de cambiarlo. Pon el console.log antes, para que se vea el texto viejo.");
-          return no("El titular ya cambia. Falta mostrar el texto que tenía antes con console.log(titular.textContent).");
-        }
-      }
-      return ok("El guion encontró el titular y lo cambió. La página obedece.");
-    },
+    task: 'Pasa la lupa por el título grande de la portada para saber cómo se llama. Búscalo con document.querySelector, muestra con console.log el texto que tiene ahora y después cámbialo por "Bienvenidos a Nébula".',
+    starter: STARTER, borrowed: [], capture: [],
+    cases: TITULOS.map((t) => caso(`título "${t}"`, portada({ titular: t }))),
+    probe: '({ t: __text("#titular") })',
+    check: (outs) => cada(outs, (p, o, i) => {
+      const t = String(p.t);
+      if (t === TITULOS[i]) return "El título sigue igual. Para cambiarlo: la variable, .textContent, un igual y el texto nuevo entre comillas.";
+      if (t !== "Bienvenidos a Nébula") return /nebula/i.test(t.normalize("NFD").replace(/[̀-ͯ]/g, "")) && t !== "Bienvenidos a Nébula" && /Bienvenidos/i.test(t) ? `El título quedó como "${t}". Falta la tilde o alguna mayúscula: "Bienvenidos a Nébula".` : `El título quedó como "${t}", y Kraus pidió "Bienvenidos a Nébula", igualito.`;
+      if (logged(o, TITULOS[i])) return null;
+      if (logged(o, "Bienvenidos a Nébula")) return "Mostraste el título cuando ya lo habías cambiado. Primero console.log con el texto viejo, después el cambio.";
+      if (i > 0) return "En otra página, con otro título, no salió su texto. Muestra el textContent del título, no una frase escrita a mano.";
+      return "Falta ver el texto que tenía antes: console.log(la variable.textContent), antes de cambiarlo.";
+    }, "El título cambió y nadie tocó el HTML. Así empieza una página viva."),
     hints: [
-      "Primero busca el elemento: document.querySelector(\"#titular\"). Guárdalo en una variable.",
-      "Lee con console.log(titular.textContent) y luego cambia con titular.textContent = \"...\". El orden importa.",
-      'let titular = document.querySelector("#titular");\nconsole.log(titular.textContent);\ntitular.textContent = "Bienvenido a Nébula";',
+      "Con la lupa encendida, pasa el ratón por el título: verás su etiqueta con id=\"titular\". Ese es el nombre que va después del #.",
+      'Son tres líneas: una variable con document.querySelector("#titular"), un console.log de su textContent y, al final, darle a ese textContent el texto nuevo.',
+      'let titular = document.querySelector("#titular");\nconsole.log(titular.textContent);\ntitular.textContent = "Bienvenidos a Nébula";',
+    ],
+    briefing: [
+      { who: "kraus", mood: "alegre", text: "¡Lena! Bienvenida a Nébula. Te tocó la mejor silla de la oficina y la peor página de internet." },
+      { who: "kraus", text: "En diez días viene la prensa. Les prometí páginas que cobran vida, y esa de ahí dice «Página de Prueba»." },
+      { who: "kraus", mood: "alegre", text: "Mis diez ingenieros inventaron un lenguaje para cambiarlas. Se llama Moka. Eres la primera persona que lo usa." },
+      { who: "wes", text: "Psst. El manual son unas fotocopias con manchas de café. Está colgado en tu monitor. Suerte." },
     ],
     debrief: [
-      { who: "kraus", text: "¡Cambió! Sin recargar, sin tocar el archivo. Eso vale una portada de revista.", mood: "alegre" },
-      { who: "kraus", text: "Wes te va a pedir cosas. Muchas. Dile que sí a casi todo." },
+      { who: "wes", mood: "sorpresa", text: "¡Funciona! Bonito título. Oye… «Faltan 10» no lo escribiste tú, ¿verdad?" },
+      { who: "kraus", mood: "serio", text: "¿Quién cambió mi portada? Ah, ya sé. Uno de mis diez ingenieros. Son muy graciosos." },
+      { who: "wes", text: "Llevo un año aquí y nunca he visto a ninguno de los diez." },
     ],
   },
   {
-    id: "dd2",
-    act: 1,
-    title: "Que se note",
-    concept: "classList y style",
-    sandbox: "dom",
-    giver: "wes",
-    briefing: [
-      { who: "wes", text: "Hola, soy Wes. Diseño la página de inicio. El pelo es azul eléctrico, por si preguntabas." },
-      { who: "wes", text: "Tengo una oferta que nadie lee. Ya dejé preparada una clase parpadeo en el estilo de la página." },
-      { who: "wes", text: "Ponle esa clase a la oferta y píntala de rojo. Rojo de verdad, no rojo tímido.", mood: "alegre" },
-    ],
+    id: "dd2", act: 1, title: "Tinta invisible", concept: "classList y style", giver: "wes", sandbox: "dom",
     lesson: {
-      title: "Clases y estilos desde el guion",
-      body: "Las clases son etiquetas que el estilo de la página usa para decidir cómo se ve algo; un elemento puede tener varias. `elemento.classList.add(\"nombre\")` le suma una sin quitar las que ya tenía. Para cambiar un estilo suelto usa `elemento.style`: `elemento.style.color = \"blue\"` o `elemento.style.fontSize = \"20px\"`.",
-      example: 'let aviso = document.querySelector("#aviso");\naviso.classList.add("importante");\naviso.style.fontSize = "20px";',
+      title: "Clases y estilos",
+      body: 'El aspecto de una etiqueta sale de sus clases. classList.remove("nombre") le quita una y classList.add("nombre") le pone otra, sin tocar las demás. Para un detalle suelto está style: style.color, style.fontSize y otros.',
+      example: 'let cartel = document.querySelector("#cartel");\ncartel.classList.remove("viejo");\ncartel.classList.add("grande");\ncartel.style.color = "blue";',
     },
-    task: "Busca `#oferta`, añádele la clase \"parpadeo\" con `classList.add` (sin quitarle las clases que ya tenga) y pon su `style.color` en \"red\". No cambies su texto.",
-    starter: STARTER,
-    borrowed: [],
-    cases: OFERTAS.map((of, i) =>
-      caso(
-        i === 0 ? "oferta de la portada" : "oferta con clase grande",
-        pagina(
-          "Inicio de Nébula",
-          `<h1>Nébula Communications</h1><hr><p id="oferta"${of.clase ? ` class="${of.clase}"` : ""}>${of.texto}</p><p>Descarga gratis la versión de prueba en <a href="#">nuestro servidor</a>.</p>${OBRAS}${PIE("Diseño: Wes")}`,
-          "@keyframes parpadeo{50%{visibility:hidden}}.parpadeo{animation:parpadeo 1s steps(1) infinite;font-weight:bold}.grande{font-size:22px}",
-        ),
-      ),
-    ),
-    capture: [],
-    probe: '(() => { const e = document.querySelector("#oferta"); return e ? { clases: e.className, color: e.style.color, t: __text("#oferta") } : { falta: true }; })()',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const p = leer(outs[i]);
-        if (typeof p === "string") return no(p);
-        if (p.falta) return no("La oferta desapareció de la página. Solo hay que cambiarle la clase y el color.");
-        const of = OFERTAS[i];
-        const clases = String(p.clases ?? "").split(/\s+/).filter(Boolean);
-        if (!clases.includes("parpadeo"))
-          return no("La oferta no tiene la clase parpadeo. Añádela con oferta.classList.add(\"parpadeo\").");
-        if (of.clase && !clases.includes(of.clase))
-          return no(`En esta página la oferta ya tenía la clase ${of.clase} y se perdió. Usa classList.add, que suma sin borrar las demás.`);
-        if (p.color !== "red")
-          return no(p.color ? `El color es «${String(p.color)}» y Wes lo quiere «red».` : "Falta el color: oferta.style.color = \"red\".");
-        if (p.t !== of.texto) return no(`La oferta debía seguir diciendo «${of.texto}». No cambies su texto.`);
-      }
-      return ok("Parpadea en rojo. Wes está conmovido.");
-    },
+    task: 'Hay un párrafo escrito con la misma tinta gris del fondo. Encuéntralo con la lupa. Quítale la clase fantasma, ponle la clase aviso y haz que su letra sea "red". Si tiene otras clases, no se las borres.',
+    starter: STARTER, borrowed: [], capture: [],
+    cases: CLASES.map((c, i) => caso(i ? "otra nota, con más clases" : "la nota de hoy", portada({ titular: "Faltan 9", nota: "no somos diez.  -- moka", claseNota: c }))),
+    probe: '(() => { const n = document.querySelector("#nota"); return { c: n.className.split(/\\s+/), color: String(n.style.color || "") }; })()',
+    check: (outs) => cada(outs, (p, _o, i) => {
+      const c = p.c as string[], otras = CLASES[i].split(" ").filter((x) => x !== "fantasma");
+      if (otras.some((x) => !c.includes(x))) return `Se perdió la clase ${otras.find((x) => !c.includes(x))}. className = "..." las pisa todas: usa classList.remove y classList.add.`;
+      if (c.includes("fantasma")) return "El párrafo todavía tiene la clase fantasma, por eso no se ve. Quítasela con classList.remove.";
+      if (!c.includes("aviso")) return 'Ya no es un fantasma, pero le falta la clase aviso: classList.add("aviso").';
+      if (!p.color) return "Falta el color de la letra: style.color, un igual y \"red\".";
+      if (String(p.color).toLowerCase() !== "red") return `La letra quedó "${String(p.color)}". Wes la quiere "red", entre comillas.`;
+      return null;
+    }, "Ahí estaba, a plena vista y del color del fondo."),
     hints: [
-      "Guarda el elemento: let oferta = document.querySelector(\"#oferta\");",
-      "Son dos líneas más: una con oferta.classList.add(...) y otra con oferta.style.color = ...",
-      'let oferta = document.querySelector("#oferta");\noferta.classList.add("parpadeo");\noferta.style.color = "red";',
+      "Con la lupa, recorre el hueco entre las dos noticias. También puedes arrastrar el ratón como si fueras a copiar: el texto aparece seleccionado.",
+      'El párrafo se llama nota. Guárdalo en una variable y usa tres líneas: classList.remove, classList.add y style.color.',
+      'let nota = document.querySelector("#nota");\nnota.classList.remove("fantasma");\nnota.classList.add("aviso");\nnota.style.color = "red";',
+    ],
+    briefing: [
+      { who: "wes", text: "Es sábado. Kraus dice que el fin de semana es «un concepto»." },
+      { who: "wes", mood: "sorpresa", text: "Mira la portada de hoy: entre las dos noticias hay un hueco. Un hueco no ocupa sitio, Lena. Ahí hay algo." },
+      { who: "wes", text: "Arrastra el ratón por encima, como para copiar. O pásale la lupa." },
     ],
     debrief: [
-      { who: "wes", text: "Míralo. Parpadea. Es lo más bonito que he visto este año.", mood: "alegre" },
-      { who: "lena", text: "Es un poco molesto, Wes." },
-      { who: "wes", text: "Esa es la idea. Lo molesto se lee." },
+      { who: "wes", mood: "sorpresa", text: "«No somos diez. Moka». ¿El lenguaje firma notas?" },
+      { who: "kraus", mood: "sorpresa", text: "¿Qué miran? Son diez ingenieros. Diez. Trabajan en el sótano. Son muy tímidos." },
+      { who: "wes", mood: "serio", text: "Lena… este edificio no tiene sótano." },
     ],
   },
   {
-    id: "dd3",
-    act: 1,
-    title: "Las fotos se mudan",
-    concept: "getAttribute y setAttribute",
-    sandbox: "dom",
-    giver: "wes",
-    briefing: [
-      { who: "wes", text: "Problema: alguien ordenó el servidor y metió todas las imágenes en la carpeta imagenes/. El logo se rompió." },
-      { who: "wes", text: "Cada página tiene su logo con su propio nombre de archivo. Que el guion lea la ruta y le ponga la carpeta delante." },
-      { who: "wes", text: "Y que tenga texto alternativo, por si alguien navega con módem de 14.4 y desactiva las fotos.", mood: "serio" },
-    ],
+    id: "dd3", act: 1, title: "El logo del vecino", concept: "Atributos: getAttribute y setAttribute", giver: "dot", sandbox: "dom",
     lesson: {
-      title: "Atributos: lo que va dentro de la etiqueta",
-      body: "En `<img src=\"gato.gif\" alt=\"Un gato\">`, `src` y `alt` son atributos: datos que van dentro de la etiqueta. `elemento.getAttribute(\"src\")` lee uno y devuelve su texto. `elemento.setAttribute(\"alt\", \"Otro texto\")` le pone un valor nuevo. Como el valor es texto, puedes unirlo con otro usando `+`.",
-      example: 'let enlace = document.querySelector("#descarga");\nconsole.log(enlace.getAttribute("href")); // beta.zip\nenlace.setAttribute("href", "ftp/" + "beta.zip");',
+      title: "Leer y cambiar atributos",
+      body: 'Lo que va dentro de la etiqueta son sus atributos. En una imagen, src dice de dónde sale y alt la describe con palabras. getAttribute("src") te da el valor que tiene; setAttribute("src", "nuevo") lo cambia. Y dos textos se pegan con +.',
+      example: 'let foto = document.querySelector("#foto");\nlet archivo = foto.getAttribute("alt");\nfoto.setAttribute("src", "fotos/" + archivo);',
     },
-    task: "Busca la imagen `#logo`. Lee su `src` con `getAttribute` y cámbialo con `setAttribute` a \"imagenes/\" seguido de ese mismo nombre (por ejemplo, logo.gif pasa a imagenes/logo.gif). Pon también su `alt` en \"Logo de Nébula\".",
-    starter: STARTER,
-    borrowed: [],
-    cases: LOGOS.map((src, i) =>
-      caso(
-        i === 0 ? "página de inicio" : "página de prensa",
-        pagina(
-          i === 0 ? "Inicio" : "Prensa",
-          `<table><tr><td><img id="logo" src="${src}" alt="" width="88" height="31"></td><td><b>${i === 0 ? "Nébula Communications" : "Sala de prensa de Nébula"}</b></td></tr></table><hr><p>Imagen: <code>${src}</code></p>${OBRAS}${PIE("Mejor con Nébula")}`,
-          "img{background:#fff;border:2px inset #808080}",
-        ),
-      ),
-    ),
-    capture: [],
-    probe: '(() => { const e = document.querySelector("#logo"); return e ? { src: e.getAttribute("src"), alt: e.getAttribute("alt") } : { falta: true }; })()',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const p = leer(outs[i]);
-        if (typeof p === "string") return no(p);
-        if (p.falta) return no("La imagen #logo desapareció. Solo hay que cambiar sus atributos.");
-        const quiere = "imagenes/" + LOGOS[i];
-        if (p.src === LOGOS[i]) return no(`El src sigue siendo «${LOGOS[i]}». Cámbialo con logo.setAttribute("src", ...).`);
-        if (p.src !== quiere) {
-          if (i > 0 && p.src === "imagenes/" + LOGOS[0])
-            return no(`En la página de prensa el logo se llama «${LOGOS[i]}» y le pusiste «${String(p.src)}». Usa el valor que lees con getAttribute, no lo escribas a mano.`);
-          if (p.src === "imagenes/") return no("El src quedó en «imagenes/» a secas. Le falta el nombre del archivo que leíste con getAttribute.");
-          if (p.src === "imagenes" + LOGOS[i]) return no(`Quedó «${String(p.src)}»: falta la barra / después de imagenes.`);
-          return no(`El src debería ser «${quiere}» y es «${String(p.src)}».`);
-        }
-        if (p.alt !== "Logo de Nébula")
-          return no(p.alt ? `El alt dice «${String(p.alt)}» y debería decir «Logo de Nébula».` : "La ruta ya está bien. Falta el alt: logo.setAttribute(\"alt\", \"Logo de Nébula\").");
-      }
-      return ok("Los logos encontraron su nueva casa.");
-    },
+    task: 'Muestra con console.log el src que tiene hoy el logo: esa es la prueba. Después haz que salga de nuestra casa: la carpeta "imagenes/" seguida del nombre del archivo, que está en su alt. Al final, cambia el alt por "Logo de Nébula".',
+    starter: STARTER, borrowed: [], capture: [],
+    cases: LOGOS.map((l, i) => caso(i ? "otro logo prestado" : "la portada de hoy", portada({ titular: "Faltan 8", logo: l }))),
+    probe: '(() => { const l = document.querySelector("#logo"); return { src: l.getAttribute("src"), alt: l.getAttribute("alt") }; })()',
+    check: (outs) => cada(outs, (p, o, i) => {
+      const [src, archivo] = LOGOS[i], bien = `imagenes/${archivo}`, s = String(p.src);
+      if (s === src) return "El logo todavía se lo pedimos a Coloso. Cambia su src con setAttribute(\"src\", ...).";
+      if (s === `imagenes/${src}`) return "Le pusiste la carpeta delante a la dirección completa de Coloso. El nombre corto del archivo está en el alt.";
+      if (/Logo de N/.test(s)) return "Cambiaste el alt antes de usarlo, y el nombre del archivo se perdió. Guárdalo primero en una variable.";
+      if (s === `imagenes${archivo}`) return "Falta la barra entre la carpeta y el archivo: \"imagenes/\".";
+      if (i > 0 && s === `imagenes/${LOGOS[0][1]}`) return "Escribiste el nombre del archivo a mano, y en otra página el logo se llama distinto. Léelo del alt con getAttribute.";
+      if (s !== bien) return `El src quedó "${s}" y debería ser "${bien}".`;
+      if (p.alt !== "Logo de Nébula") return `El alt quedó "${String(p.alt)}". Debe decir "Logo de Nébula", con tilde.`;
+      if (!logged(o, src)) return logged(o, bien) ? "Mostraste la dirección nueva. La prueba es la vieja: console.log del src antes de cambiarlo." : "Falta la prueba: muestra con console.log el src que tenía el logo antes de tocarlo.";
+      return null;
+    }, "El logo ya sale de casa, y quedó anotado de dónde salía."),
     hints: [
-      "Lee la ruta actual y guárdala: let ruta = logo.getAttribute(\"src\");",
-      "La ruta nueva es \"imagenes/\" + ruta. Pásala a logo.setAttribute(\"src\", ...). El alt va con otro setAttribute.",
-      'let logo = document.querySelector("#logo");\nlet ruta = logo.getAttribute("src");\nlogo.setAttribute("src", "imagenes/" + ruta);\nlogo.setAttribute("alt", "Logo de Nébula");',
+      "Pasa la lupa por el logo: verás su id, su src y su alt. El src es la dirección de Coloso; el alt, el nombre corto del archivo.",
+      'Primero lee y después cambia: console.log(logo.getAttribute("src")), guarda el alt en una variable, pon el src nuevo con "imagenes/" + esa variable, y deja el alt para el final.',
+      'let logo = document.querySelector("#logo");\nconsole.log(logo.getAttribute("src"));\nlet archivo = logo.getAttribute("alt");\nlogo.setAttribute("src", "imagenes/" + archivo);\nlogo.setAttribute("alt", "Logo de Nébula");',
+    ],
+    briefing: [
+      { who: "dot", text: "Hola. Dot, servidores. No he dormido, así que hablo poco." },
+      { who: "dot", mood: "serio", text: "Tu portada le pide el logo a otra computadora. Cada vez que alguien la abre, esa computadora se entera." },
+      { who: "dot", text: "Es de Coloso. Los que quieren comprarnos por lo que cuesta un sofá." },
     ],
     debrief: [
-      { who: "wes", text: "Una línea de guion y todas las páginas arregladas. Me acabas de ahorrar un fin de semana.", mood: "alegre" },
-      { who: "kraus", text: "Quedan ocho días. Lena, ven a mi despacho. Tengo una idea de vendedor." },
+      { who: "dot", mood: "alegre", text: "Mejor. Ahora sale de mi máquina, que es fea pero es nuestra." },
+      { who: "dot", mood: "serio", text: "Ese enlace no se puso solo. Para cambiar la portada hay que estar dentro de la oficina." },
+      { who: "dot", text: "Aquí somos cuatro gatos. Fíjate en cómo escribe cada uno." },
     ],
   },
   {
-    id: "dd4",
-    act: 1,
-    title: "La beta es gratis",
-    concept: "querySelectorAll y forEach",
-    sandbox: "dom",
-    giver: "kraus",
-    briefing: [
-      { who: "kraus", text: "Quedan ocho días. Decisión de última hora: la beta se regala. Gratis. Que nos descargue todo el planeta." },
-      { who: "kraus", text: "Pero la tienda tiene precios por todas partes. Y cada tienda tiene distintos productos." },
-      { who: "kraus", text: "Cada celda de precio, que diga GRATIS. Y dime cuántas cambiaste, para el informe.", mood: "alegre" },
-    ],
+    id: "dd4", act: 1, title: "Doce ojos", concept: "querySelectorAll y forEach", giver: "wes", sandbox: "dom",
     lesson: {
-      title: "Muchos elementos a la vez",
-      body: "`document.querySelectorAll(\".nombre\")` devuelve una lista con TODOS los elementos que coinciden (el punto busca por clase). La lista tiene `.length` y se recorre con `forEach`, que llama a tu función una vez por cada elemento. Ojo: `querySelector`, sin All, solo devuelve el primero.",
-      example: 'let notas = document.querySelectorAll(".nota");\nconsole.log(notas.length); // 2\nnotas.forEach((nota) => {\n  nota.style.color = "blue";\n});',
+      title: "Muchos a la vez",
+      body: 'querySelectorAll(".foto") encuentra todas las etiquetas con la clase foto (el punto quiere decir clase) y te da una lista. Con forEach haces algo con cada una, en orden. Lo que quieras juntar va en una variable creada antes del recorrido.',
+      example: 'let fotos = document.querySelectorAll(".foto");\nlet nombres = "";\nfotos.forEach((foto) => {\n  foto.classList.add("vista");\n  nombres += foto.getAttribute("alt");\n});\nconsole.log(nombres);',
     },
-    task: "Guarda en `precios` todos los elementos con la clase `precio` usando `querySelectorAll`. Con `forEach`, cambia el texto de cada uno a \"GRATIS\". Después muestra cuántos hay con `console.log(precios.length)`.",
-    starter: STARTER,
-    borrowed: [],
-    cases: PRODUCTOS.map((filas, i) =>
-      caso(
-        i === 0 ? "tienda de la oficina" : "tienda para empresas",
-        pagina(
-          "Tienda Nébula",
-          `<h1>Tienda Nébula</h1><p>Pague con cheque o tarjeta. Envíos en disquete.</p><table><tr><th>Producto</th><th>Precio</th></tr>${filas
-            .map(([n, pr]) => `<tr><td class="producto">${n}</td><td class="precio">${pr}</td></tr>`)
-            .join("")}</table>${OBRAS}${PIE("Precios en dólares")}`,
-          ".precio{text-align:right;color:#800000}",
-        ),
-      ),
-    ),
-    capture: [],
-    probe: '({ n: __count(".precio"), gratis: [...document.querySelectorAll(".precio")].filter((e) => e.textContent.trim() === "GRATIS").length, productos: __count(".producto") })',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const o = outs[i];
-        const p = leer(o);
-        if (typeof p === "string") return no(p);
-        const total = PRODUCTOS[i].length;
-        if (p.n !== total || p.productos !== total)
-          return no(`La tabla debía seguir teniendo ${total} filas de precio. Cambia solo el texto de cada celda.`);
-        if (p.gratis === 0) return no("Ningún precio dice GRATIS todavía. Dentro del forEach, cambia el textContent de cada uno.");
-        if (p.gratis === 1 && total > 1)
-          return no(`Solo cambiaste 1 de ${total} precios. querySelector devuelve el primero; para todos se usa querySelectorAll.`);
-        if (p.gratis !== total) return no(`Cambiaste ${String(p.gratis)} de ${total} precios. Deben decir GRATIS todos.`);
-        if (!logged(o, String(total))) {
-          const otro = o.logs.find((l) => /^\d+$/.test(l.trim()));
-          if (otro) return no(`Esta tienda tiene ${total} precios y mostraste ${otro.trim()}. Usa precios.length en vez de escribir el número.`);
-          return no("Todos dicen GRATIS. Falta mostrar cuántos con console.log(precios.length).");
-        }
-      }
-      return ok("Todo gratis. Kraus ya está ensayando el titular de prensa.");
-    },
+    task: "Hay doce imágenes de un solo punto al pie de la portada, todas de la misma clase, y cada una esconde una letra en su alt. Recórrelas con forEach: ponle a cada una la clase abierto y ve juntando las letras en una variable. Al terminar, muestra la palabra completa con console.log.",
+    starter: STARTER, borrowed: [], capture: [],
+    cases: PALABRAS.map((w, i) => caso(i ? "otra portada, con otra palabra" : "la portada de anoche", portada({ titular: "Faltan 8", fecha: "Domingo 7 de mayo de 1995", ojos: w }))),
+    probe: '({ n: __count(".ojo"), a: __count(".ojo.abierto") })',
+    check: (outs) => cada(outs, (p, o, i) => {
+      const w = PALABRAS[i], n = Number(p.n), a = Number(p.a);
+      if (!n) return "Las imágenes perdieron la clase ojo. Usa classList.add, que no borra las que ya tenían.";
+      if (!a) return "Ningún ojo se abrió. A cada imagen hay que ponerle la clase abierto, dentro del recorrido.";
+      if (a < n) return `Se abrieron ${a} de ${n}. querySelector se queda con la primera; querySelectorAll las trae todas.`;
+      if (logged(o, w)) return o.logs.length > 1 ? `La palabra está, pero salió en ${o.logs.length} líneas. Deja un solo console.log, después del forEach.` : null;
+      if (o.logs.length >= w.length) return "Estás mostrando letra por letra. Júntalas en una variable con += y muéstrala una vez, fuera del forEach.";
+      if (o.logs.join("") === [...w].reverse().join("")) return "La palabra salió al revés: junta con letras += nueva, no nueva + letras.";
+      if (i > 0 && logged(o, PALABRAS[0])) return "Escribiste la palabra a mano; en otra portada las letras son otras. Júntalas desde los alt.";
+      if (!o.logs.length) return "Los ojos se abrieron. Ahora falta la palabra: junta los alt en una variable y muéstrala con console.log al final.";
+      return `Salió "${o.logs.join(" ")}" y las letras de los alt, en orden, dicen otra cosa.`;
+    }, "Doce ojos abiertos y una palabra que alguien dejó a la vista sin querer."),
     hints: [
-      "let precios = document.querySelectorAll(\".precio\"); te da la lista entera.",
-      "precios.forEach((precio) => { precio.textContent = \"GRATIS\"; }); y al final el console.log.",
-      'let precios = document.querySelectorAll(".precio");\nprecios.forEach((precio) => {\n  precio.textContent = "GRATIS";\n});\nconsole.log(precios.length);',
+      "Pasa la lupa por el pie de la página, justo debajo de la tabla: las imágenes tienen la clase ojo. Con querySelectorAll(\".ojo\") las tienes todas.",
+      "Antes del forEach crea una variable con un texto vacío. Dentro: classList.add(\"abierto\") y sumar el alt con +=. Después, fuera de las llaves, el console.log.",
+      'let ojos = document.querySelectorAll(".ojo");\nlet palabra = "";\nojos.forEach((ojo) => {\n  ojo.classList.add("abierto");\n  palabra += ojo.getAttribute("alt");\n});\nconsole.log(palabra);',
+    ],
+    briefing: [
+      { who: "wes", mood: "serio", text: "Son las once y no me puedo ir. En la portada se ven tres imágenes, pero el navegador dice que cargó quince." },
+      { who: "wes", mood: "sorpresa", text: "Doce miden un punto por un punto. ¿Quién pone imágenes que no se ven?" },
+      { who: "dot", text: "Alguien que quiere saber cuándo miras." },
     ],
     debrief: [
-      { who: "kraus", text: "¡Gratis! La palabra más bonita del marketing. Después les cobraremos el servidor.", mood: "alegre" },
-      { who: "lena", text: "Hasta ahora el guion cambia la página una vez y ya. No responde a nadie." },
-      { who: "kraus", text: "Exacto. Eso es lo que nos falta. Quedan siete días." },
-    ],
-  },
-
-  // ===== Acto 2: Que reaccione =====
-  {
-    id: "dd5",
-    act: 2,
-    title: "El contador de Wes",
-    concept: "addEventListener (click)",
-    sandbox: "dom",
-    giver: "wes",
-    briefing: [
-      { who: "wes", text: "Mi orgullo: el contador de visitas. Ahora mismo es un número pintado. Lo cambio yo a mano cada mañana.", mood: "serio" },
-      { who: "wes", text: "Quiero que cada clic en el botón de firmar sume uno. Desde el número que marque, no desde cero." },
-      { who: "lena", text: "Entonces la página tiene que esperar a que alguien haga clic." },
-    ],
-    lesson: {
-      title: "Escuchar: addEventListener",
-      body: "`elemento.addEventListener(\"click\", () => { ... })` deja una función esperando: no se ejecuta ahora, sino cada vez que alguien hace clic en ese elemento. Dentro va lo que debe pasar en cada clic. Recuerda que `textContent` siempre es texto: para sumar, conviértelo antes con `Number(...)`.",
-      example: 'let puntos = document.querySelector("#puntos");\nlet boton = document.querySelector("#doble");\nboton.addEventListener("click", () => {\n  puntos.textContent = Number(puntos.textContent) * 2;\n});',
-    },
-    task: "Cuando se haga clic en el botón `#visitar`, el número que muestra `#contador` debe subir en uno. Cada página empieza con un número distinto: lee el que hay.",
-    starter: STARTER,
-    borrowed: [],
-    cases: CONTADORES.map((n, i) =>
-      caso(
-        i === 0 ? "página de Wes" : "página del primo de Wes",
-        pagina(
-          i === 0 ? "La página de Wes" : "El rincón de Ted",
-          `<h1>${i === 0 ? "La página de Wes" : "El rincón de Ted"}</h1>${OBRAS}<p>Eres el visitante número <b id="contador">${n}</b></p><p><button id="visitar">Firmar visita</button></p>${PIE("Gracias por pasar")}`,
-          "#contador{font:bold 20px Courier New,monospace;background:#000;color:#0f0;padding:2px 6px}",
-        ),
-      ),
-    ),
-    capture: [],
-    probe:
-      '(() => { const antes = __text("#contador"); __click("#visitar"); const uno = __text("#contador"); __click("#visitar"); __click("#visitar"); return { antes, uno, tres: __text("#contador") }; })()',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const p = leer(outs[i]);
-        if (typeof p === "string") return no(p);
-        const n = CONTADORES[i];
-        if (p.antes !== String(n))
-          return no(`Antes de cualquier clic el contador ya decía ${String(p.antes)}. El cambio va dentro de la función del addEventListener.`);
-        if (p.uno === String(n))
-          return no("Hice clic en #visitar y el contador no cambió. ¿Escuchas el evento \"click\" en el botón #visitar?");
-        if (p.uno === `${n}1`)
-          return no(`Tras un clic marca ${String(p.uno)}: se pegó un 1 al final porque textContent es texto. Conviértelo con Number(...) antes de sumar.`);
-        if (p.uno === "1") return no(`Tras un clic marca 1. Tenía que seguir desde ${n}: lee el número que ya muestra la página.`);
-        if (p.uno !== String(n + 1)) return no(`Tras un clic debería marcar ${n + 1} y marca ${String(p.uno)}.`);
-        if (p.tres !== String(n + 3))
-          return no(`Tras tres clics debería marcar ${n + 3} y marca ${String(p.tres)}. Lee el número del contador en cada clic, dentro de la función.`);
-      }
-      return ok("Cada clic suma uno. El contador está vivo.");
-    },
-    hints: [
-      "Busca los dos elementos y escucha el clic: boton.addEventListener(\"click\", () => { ... });",
-      "Dentro de la función: contador.textContent = Number(contador.textContent) + 1;",
-      'let contador = document.querySelector("#contador");\nlet boton = document.querySelector("#visitar");\nboton.addEventListener("click", () => {\n  contador.textContent = Number(contador.textContent) + 1;\n});',
-    ],
-    debrief: [
-      { who: "wes", text: "Hice clic cuarenta veces. Cuarenta visitas. Mi página nunca había sido tan popular.", mood: "alegre" },
-      { who: "kraus", text: "Eso no cuenta, Wes. Pero la demo sí. Lena, la página de producto es eterna. Hay que esconder cosas." },
+      { who: "wes", mood: "sorpresa", text: "¡Nos están mirando! Y las letras dicen… SALA DE JUNTAS." },
+      { who: "dot", mood: "serio", text: "Cada ojo le avisa a alguien cuándo se abre la página y desde qué máquina. Lo de las letras es para no perder la cuenta." },
+      { who: "wes", text: "¿Y qué pasa en la sala de juntas?" },
+      { who: "dot", text: "De día, nada. Eso es lo que me preocupa." },
     ],
   },
   {
-    id: "dd6",
-    act: 2,
-    title: "Ver más, ver menos",
-    concept: "classList.toggle",
-    sandbox: "dom",
-    giver: "kraus",
-    briefing: [
-      { who: "kraus", text: "Quedan seis días. La ficha del producto tiene un párrafo técnico larguísimo. Los clientes huyen." },
-      { who: "kraus", text: "Que esté escondido. Un botón lo muestra y el mismo botón lo vuelve a esconder. Y que el botón diga lo que va a hacer." },
-    ],
+    id: "dd5", act: 2, title: "El cebo", concept: "Eventos: addEventListener y click", giver: "wes", sandbox: "dom",
     lesson: {
-      title: "Alternar una clase",
-      body: "`classList.toggle(\"nombre\")` pone la clase si no la tiene y la quita si la tiene: perfecto para un interruptor. Para preguntar si la tiene ahora, `classList.contains(\"nombre\")` devuelve `true` o `false`, y lo puedes usar en un `if`.",
-      example: 'let luz = document.querySelector("#luz");\nluz.classList.toggle("encendida");\nconsole.log(luz.classList.contains("encendida")); // true',
+      title: "Escuchar los clics",
+      body: 'Un botón no hace nada hasta que alguien lo escucha. boton.addEventListener("click", () => { ... }) guarda unas instrucciones y las corre cada vez que lo tocan. Cuidado al sumar: textContent siempre es texto; conviértelo en número con Number( ).',
+      example: 'let boton = document.querySelector("#sumar");\nlet total = document.querySelector("#total");\nboton.addEventListener("click", () => {\n  total.textContent = Number(total.textContent) + 5;\n});',
     },
-    task: "Los detalles `#detalles` empiezan con la clase \"oculto\". Cuando se haga clic en `#ver-mas`, alterna esa clase con `classList.toggle`. Después, si `#detalles` tiene la clase \"oculto\", el botón dice \"Ver más\"; si no, dice \"Ver menos\".",
-    starter: STARTER,
-    borrowed: [],
-    cases: [
-      caso(
-        "ficha del navegador",
-        pagina(
-          "Nébula Navegador",
-          `<h1>Nébula Navegador 1.0</h1><p>El navegador que hace que las páginas cobren vida.</p><p><button id="ver-mas">Ver más</button></p><div id="detalles" class="oculto"><p>Requiere 4 MB de memoria, Windows 3.1 o System 7 y un módem de 9600 baudios o más.</p></div>${PIE("Ficha técnica")}`,
-        ),
-      ),
-      caso(
-        "ficha del servidor",
-        pagina(
-          "Nébula Servidor",
-          `<h1>Nébula Servidor</h1><p>Su empresa en la web, en una tarde.</p><p><button id="ver-mas">Ver más</button></p><div id="detalles" class="oculto"><p>Funciona en estaciones de trabajo con 16 MB de memoria. Incluye manual de 300 páginas.</p></div>${OBRAS}${PIE("Ficha técnica")}`,
-        ),
-      ),
-    ],
-    capture: [],
-    probe:
-      '(() => { const s = () => ({ oculto: document.querySelector("#detalles").classList.contains("oculto"), boton: __text("#ver-mas") }); const a = s(); __click("#ver-mas"); const b = s(); __click("#ver-mas"); const c = s(); return { a, b, c }; })()',
-    check: (outs) => {
-      for (const o of outs) {
-        const p = leer(o);
-        if (typeof p === "string") return no(p);
-        const a = p.a as P, b = p.b as P, c = p.c as P;
-        if (!a.oculto) return no("Los detalles se ven antes de hacer clic. Al cargar deben seguir ocultos: el toggle va dentro de la función del clic.");
-        if (b.oculto) return no("Hice clic en #ver-mas y los detalles siguen ocultos. Alterna la clase con detalles.classList.toggle(\"oculto\").");
-        if (!c.oculto)
-          return no("Al segundo clic los detalles deberían ocultarse otra vez. Usa toggle, que pone y quita; remove solo quita.");
-        if (b.boton !== "Ver menos") return no(`Con los detalles a la vista el botón debería decir «Ver menos» y dice «${String(b.boton)}».`);
-        if (c.boton !== "Ver más") return no(`Con los detalles ocultos el botón debería decir «Ver más» y dice «${String(c.boton)}».`);
-      }
-      return ok("Se abre, se cierra y el botón no miente.");
-    },
+    task: "Haz que cada clic en el botón del plan secreto le sume 1 al número de abajo. Tiene que contar todos los clics, no solo el primero.",
+    starter: STARTER, borrowed: [], capture: [],
+    cases: [caso("el contador en 0", cebo("0")), caso("el contador en 41", cebo("41", "Otro plan secreto"))],
+    probe: '(() => { const a = __text("#contador"); __click("#cebo"); const b = __text("#contador"); __click("#cebo"); __click("#cebo"); return { a, b, c: __text("#contador") }; })()',
+    check: (outs) => cada(outs, (p, _o, i) => {
+      const ini = i ? 41 : 0, a = String(p.a), b = String(p.b), c = String(p.c);
+      if (a !== String(ini)) return `El contador cambió solo, antes de que nadie tocara el botón (quedó en ${a}). Lo de sumar va dentro del addEventListener.`;
+      if (b === a) return 'Se tocó el botón y el contador no se movió. Falta boton.addEventListener("click", () => { ... }).';
+      if (b === `${ini}1`) return i ? `Con 41, un clic dejó "411": eso es pegar textos. Usa Number( ) antes de sumar.` : 'Un clic dejó "01": eso es pegar textos. Convierte el contador con Number( ) antes de sumar.';
+      if (b === "NaN") return "Salió NaN (no es un número). Se convierte el textContent del contador, no la etiqueta entera.";
+      if (b !== String(ini + 1)) return i ? `El contador empezaba en ${ini} y después de un clic quedó en ${b}. Parte del número que ya está en la página.` : `Después de un clic debería decir 1 y dice ${b}.`;
+      if (c !== String(ini + 3)) return `Con tres clics debería decir ${ini + 3} y dice ${c}. Lee el número de la página dentro de la función, en cada clic.`;
+      return null;
+    }, "El botón escucha. Ahora solo hay que esperar a que alguien no aguante las ganas."),
     hints: [
-      "Dentro del addEventListener del botón: detalles.classList.toggle(\"oculto\");",
-      "Después del toggle: if (detalles.classList.contains(\"oculto\")) { boton.textContent = \"Ver más\"; } else { ... }",
-      'let boton = document.querySelector("#ver-mas");\nlet detalles = document.querySelector("#detalles");\nboton.addEventListener("click", () => {\n  detalles.classList.toggle("oculto");\n  if (detalles.classList.contains("oculto")) {\n    boton.textContent = "Ver más";\n  } else {\n    boton.textContent = "Ver menos";\n  }\n});',
+      "Con la lupa: el botón se llama cebo y el número, contador. Guarda los dos en variables.",
+      'El molde es cebo.addEventListener("click", () => { ... }). Dentro, el textContent del contador pasa a ser Number(ese mismo textContent) + 1.',
+      'let cebo = document.querySelector("#cebo");\nlet contador = document.querySelector("#contador");\ncebo.addEventListener("click", () => {\n  contador.textContent = Number(contador.textContent) + 1;\n});',
+    ],
+    briefing: [
+      { who: "wes", mood: "alegre", text: "Tengo un plan. Ponemos un botón que diga «Plan secreto» y contamos cuántas veces lo tocan." },
+      { who: "dot", mood: "alegre", text: "Es el peor plan que he oído en mi vida. Me encanta." },
+      { who: "wes", text: "Ya hice la página. Solo le falta… todo lo de Moka." },
     ],
     debrief: [
-      { who: "kraus", text: "Limpio. Un cliente ve poco, hace clic y siente que descubrió algo. Eso es vender.", mood: "alegre" },
-      { who: "wes", text: "Lena, cuando acabes con él, tengo una idea para mi libro de visitas." },
+      { who: "wes", mood: "sorpresa", text: "¡Tres! Anoche, a las once y diez, alguien tocó el botón tres veces." },
+      { who: "kraus", mood: "serio", text: "¿Qué botón? Ah. Ese. Bueno, uno fue mío. Decía «secreto»." },
+      { who: "grant", mood: "alegre", text: "¿Interrumpo? Grant, vengo de parte de los inversores. Llevo dos semanas aquí. Sigan, sigan: yo solo miro." },
     ],
   },
   {
-    id: "dd7",
-    act: 2,
-    title: "El libro de visitas",
-    concept: "evento input y value",
-    sandbox: "dom",
-    giver: "wes",
-    briefing: [
-      { who: "wes", text: "Quedan cinco días, según Kraus. Según yo, quedan cinco días para que mi libro de visitas sea legendario." },
-      { who: "wes", text: "Mientras alguien escribe su nombre, debajo aparece cómo quedará la firma. Letra a letra. Como magia.", mood: "alegre" },
-    ],
+    id: "dd6", act: 2, title: "Modo noche", concept: "classList.toggle y contains", giver: "kraus", sandbox: "dom",
     lesson: {
-      title: "Leer lo que escribe una persona",
-      body: "Lo que hay escrito en un campo `<input>` está en su propiedad `.value`. El evento `\"input\"` salta cada vez que cambia ese texto, letra a letra. Lee `.value` dentro de la función del evento: fuera, se leería una sola vez, antes de que nadie escriba.",
-      example: 'let ciudad = document.querySelector("#ciudad");\nciudad.addEventListener("input", () => {\n  console.log(ciudad.value); // lo que va escrito\n});',
+      title: "Encender y apagar",
+      body: 'classList.toggle("clase") es un interruptor: pone la clase si no está y la quita si está. classList.contains("clase") pregunta si la tiene y contesta true o false, así que sirve en un if. La página entera es document.body.',
+      example: 'puerta.addEventListener("click", () => {\n  puerta.classList.toggle("abierta");\n  if (puerta.classList.contains("abierta")) {\n    cartel.textContent = "Pase";\n  } else {\n    cartel.textContent = "Toque";\n  }\n});',
     },
-    task: "Cada vez que cambie el texto del campo `#firma` (evento \"input\"), el elemento `#vista` debe decir \"Firmado por: \" seguido de lo que hay escrito en el campo.",
-    starter: STARTER,
-    borrowed: [],
-    cases: [
-      caso(
-        "libro de visitas de Wes",
-        pagina(
-          "Libro de visitas",
-          `<h1>Libro de visitas</h1><p>Deja tu nombre. Wes lee todas las firmas.</p><p>Nombre: <input id="firma" size="30"></p><p><i id="vista">Nadie ha firmado todavía.</i></p>${PIE("Firmas: 12")}`,
-        ),
-      ),
-      caso(
-        "libro de visitas de la oficina",
-        pagina(
-          "Firmas de Nébula",
-          `<h1>Firmas de la oficina</h1>${OBRAS}<table><tr><td>Tu nombre</td><td><input id="firma"></td></tr></table><p>Así quedará: <b id="vista"></b></p>${PIE("Firmas: 3")}`,
-        ),
-      ),
-    ],
-    capture: [],
-    probe:
-      '(() => { const r = []; for (const t of ["L", "Lena", "Gus del cuarto piso"]) { __type("#firma", t); r.push(__text("#vista")); } return { r }; })()',
-    check: (outs) => {
-      const textos = ["L", "Lena", "Gus del cuarto piso"];
-      for (const o of outs) {
-        const p = leer(o);
-        if (typeof p === "string") return no(p);
-        const r = (p.r as unknown[]) ?? [];
-        for (let k = 0; k < textos.length; k++) {
-          const quiere = `Firmado por: ${textos[k]}`;
-          if (r[k] === quiere) continue;
-          if (r[k] === "Firmado por:" || r[k] === "Firmado por: ")
-            return no(`Escribí «${textos[k]}» y la vista dice «Firmado por:» sin nombre. Lee firma.value dentro de la función del evento, no fuera.`);
-          if (k === 0 && !String(r[k] ?? "").startsWith("Firmado"))
-            return no(`Escribí «${textos[k]}» en #firma y la vista no cambió. Escucha el evento "input" del campo #firma.`);
-          return no(`Al escribir «${textos[k]}» la vista debería decir «${quiere}» y dice «${String(r[k])}». Fíjate en el espacio después de los dos puntos.`);
-        }
-      }
-      return ok("La firma aparece letra a letra. Wes llora un poquito.");
-    },
+    task: 'Cada clic en el botón pone o quita la clase noche en document.body. Y el botón avisa de lo que hará el próximo clic: "Prender la luz" cuando está de noche y "Apagar la luz" cuando está de día.',
+    starter: STARTER, borrowed: [], capture: [],
+    cases: [caso("la página de día", demoNoche(false)), caso("la página que empieza de noche", demoNoche(true))],
+    probe: '(() => { const e = () => [document.body.classList.contains("noche"), __text("#interruptor")]; const a = e(); __click("#interruptor"); const b = e(); __click("#interruptor"); const c = e(); __click("#interruptor"); return { a, b, c, d: e() }; })()',
+    check: (outs) => cada(outs, (p, _o, i) => {
+      const E = (["a", "b", "c", "d"] as const).map((k) => p[k] as [boolean, string]), ini = !!i, tx = (n: boolean) => (n ? "Prender la luz" : "Apagar la luz");
+      if (E[0][0] !== ini) return "La página cambió sin que nadie tocara el botón. El toggle va dentro del addEventListener.";
+      if (E[1][0] === ini) return ini ? "La página empezaba de noche y el clic no la pasó a día. toggle quita la clase si ya estaba; add, no." : 'Se tocó el botón y la página no se oscureció: document.body.classList.toggle("noche").';
+      if (E[2][0] !== ini) return "El primer clic sirve, pero el segundo no lo deshace. Para ir y volver usa toggle, no add.";
+      for (const k of [1, 2, 3]) if (E[k][1] !== tx(E[k][0])) return E[k][1] === tx(!E[k][0]) ? `Está ${E[k][0] ? "de noche" : "de día"} y el botón dice "${E[k][1]}". Van al revés: el botón anuncia el próximo clic, y la pregunta se hace después del toggle.` : `Después del clic número ${k}, el botón dice "${E[k][1]}" y debería decir "${tx(E[k][0])}".`;
+      return null;
+    }, "Clic, oscuro. Clic, claro. Y a oscuras se lee algo que de día no estaba."),
     hints: [
-      "Busca #firma y #vista. Escucha el evento \"input\" en #firma.",
-      "Dentro de la función: vista.textContent = \"Firmado por: \" + firma.value;",
-      'let firma = document.querySelector("#firma");\nlet vista = document.querySelector("#vista");\nfirma.addEventListener("input", () => {\n  vista.textContent = "Firmado por: " + firma.value;\n});',
+      "El botón se llama interruptor. Dentro del clic van dos cosas: primero el toggle en document.body, después decidir qué dice el botón.",
+      'Después del toggle, un if con document.body.classList.contains("noche"): si es verdad, el botón dice "Prender la luz"; si no, "Apagar la luz".',
+      'let boton = document.querySelector("#interruptor");\nboton.addEventListener("click", () => {\n  document.body.classList.toggle("noche");\n  if (document.body.classList.contains("noche")) {\n    boton.textContent = "Prender la luz";\n  } else {\n    boton.textContent = "Apagar la luz";\n  }\n});',
+    ],
+    briefing: [
+      { who: "kraus", mood: "alegre", text: "¡La prensa escribe de noche! Quiero un botón que apague la luz de la página. ¡Clic, oscuro! ¡Clic, claro!" },
+      { who: "grant", text: "Encantador. ¿Y para qué sirve, exactamente?" },
+      { who: "kraus", mood: "risa", text: "¡Para que digan «oh»!" },
     ],
     debrief: [
-      { who: "wes", text: "Escribí mi nombre diecisiete veces. Sale distinto cada vez. Bueno, sale igual, pero lo veo nacer.", mood: "alegre" },
-      { who: "lena", text: "Ya escucha clics y letras. Lo siguiente sería escuchar el teclado entero." },
-      { who: "kraus", text: "¡Atajos! Me encantan los atajos. Ven." },
+      { who: "wes", mood: "sorpresa", text: "«Miren la cafetera después de medianoche». ¡Tinta que solo se ve a oscuras! Moka otra vez." },
+      { who: "wes", text: "Hay una cámara que apunta a la cafetera, para no hacer el viaje en vano. Es lo más útil de todo internet." },
     ],
   },
   {
-    id: "dd8",
-    act: 2,
-    title: "Atajos de teclado",
-    concept: "keydown y e.key",
-    sandbox: "dom",
-    giver: "kraus",
-    briefing: [
-      { who: "kraus", text: "Quedan cuatro días. En la demo voy a estar de pie, con el teclado en una mano y el micrófono en la otra.", giro: "Quedan cuatro días" },
-      { who: "kraus", text: "Si pulso la h, sale el panel de ayuda; si la pulso otra vez, se va. Y Escape lo cierra siempre. Sin ratón.", mood: "serio" },
-    ],
+    id: "dd7", act: 2, title: "Alguien escribe", concept: "El evento input y value", giver: "dot", sandbox: "dom",
     lesson: {
-      title: "El teclado: keydown",
-      body: "El evento `\"keydown\"` salta al pulsar una tecla. Si lo escuchas en `document`, recibe todas las teclas de la página. La función puede recibir el evento, `e`: `e.key` dice qué tecla fue (\"a\", \"Enter\", \"Escape\"...). Con `if` y `else if` decides qué hacer según la tecla.",
-      example: 'document.addEventListener("keydown", (e) => {\n  if (e.key === "Enter") {\n    console.log("Enter pulsado");\n  }\n});',
+      title: "Mientras se escribe",
+      body: 'Un recuadro de texto avisa con el evento "input" cada vez que cambia, letra por letra. Lo que tiene escrito está en .value, no en textContent. Y .length cuenta las letras de cualquier texto.',
+      example: 'let campo = document.querySelector("#campo");\ncampo.addEventListener("input", () => {\n  eco.textContent = campo.value;\n  largo.textContent = campo.value.length;\n});',
     },
-    task: "Escucha \"keydown\" en `document`. Si `e.key` es \"h\", alterna la clase \"oculto\" de `#ayuda`. Si es \"Escape\", añádele la clase \"oculto\" (la cierra aunque ya esté cerrada). Con cualquier otra tecla no pasa nada.",
-    starter: STARTER,
-    borrowed: [],
-    cases: [
-      caso(
-        "página de la demo",
-        pagina(
-          "Demo de Nébula",
-          `<h1>Demo de Nébula</h1><p>Pulsa h para ver la ayuda.</p><div id="ayuda" class="oculto"><table><tr><td>h</td><td>muestra u oculta esta ayuda</td></tr><tr><td>Escape</td><td>cierra la ayuda</td></tr></table></div>${PIE("Ensayo general")}`,
-        ),
-      ),
-      caso(
-        "página de soporte",
-        pagina(
-          "Soporte Nébula",
-          `<h1>Soporte técnico</h1>${OBRAS}<p>¿Perdido? Pulsa h.</p><div id="ayuda" class="oculto"><p>Llámenos al 555-0199 de 9 a 17 h, o escriba a soporte@nebula.com.</p></div>${PIE("Atención al cliente")}`,
-        ),
-      ),
-    ],
-    capture: [],
-    probe:
-      '(() => { const v = () => !document.querySelector("#ayuda").classList.contains("oculto"); const r = [v()]; for (const k of ["x", "h", "h", "h", "Escape", "Escape"]) { __key(k); r.push(v()); } return { r }; })()',
-    check: (outs) => {
-      const pasos = ["al cargar", "tras pulsar x", "tras pulsar h", "tras pulsar h otra vez", "tras pulsar h una tercera vez", "tras pulsar Escape", "tras pulsar Escape otra vez"];
-      const quiere = [false, false, true, false, true, false, false];
-      for (const o of outs) {
-        const p = leer(o);
-        if (typeof p === "string") return no(p);
-        const r = (p.r as boolean[]) ?? [];
-        for (let k = 0; k < quiere.length; k++) {
-          if (r[k] === quiere[k]) continue;
-          if (k === 0) return no("La ayuda se ve nada más cargar. Solo debe aparecer al pulsar h.");
-          if (k === 1) return no("Pulsé la x y apareció la ayuda. Compara la tecla: if (e.key === \"h\").");
-          if (k === 2) return no("Pulsé la h y la ayuda no apareció. Escucha \"keydown\" en document y alterna la clase oculto de #ayuda.");
-          if (k === 3) return no("Pulsé la h otra vez y la ayuda no se fue. Con h, usa classList.toggle(\"oculto\").");
-          if (k === 5 || k === 6) return no(`La ayuda sigue a la vista ${pasos[k]}. Con Escape, añade la clase: ayuda.classList.add("oculto").`);
-          return no(`${pasos[k]} la ayuda debería ${quiere[k] ? "verse" : "estar oculta"}.`);
-        }
+    task: "Cada vez que alguien escriba en el bloc, copia en el recuadro amarillo lo que hay escrito en ese momento y pon en el contador cuántas letras lleva.",
+    starter: STARTER, borrowed: [], capture: [],
+    cases: [caso("el bloc de la oficina", bloc()), caso("otro bloc igual", bloc("Bloc de la cafetería"))],
+    probe: '(() => { const r = [[__text("#espejo"), __text("#letras")]]; for (const t of ["ho", "hola", "hola a todos", ""]) { __type("#bloc", t); r.push([__text("#espejo"), __text("#letras")]); } return { r }; })()',
+    check: (outs) => cada(outs, (p) => {
+      const r = p.r as [string, string][], esc = ["", "ho", "hola", "hola a todos", ""];
+      if (r[1][0] === "" && r[1][1] === "0") return 'Se escribió en el bloc y no pasó nada. Revisa que escuches "input" en bloc, y que copies bloc.value: el textContent de un campo siempre está vacío.';
+      for (let k = 1; k < 5; k++) {
+        const [t, n] = r[k], T = esc[k];
+        if (t === "undefined") return "El recuadro dice undefined. Lo escrito en un campo está en .value.";
+        if (t !== T) return k === 4 ? "Al borrar todo, el recuadro se quedó con lo de antes. Copia siempre lo que haya, aunque esté vacío." : t === "" ? "El recuadro amarillo quedó vacío. Lo escrito está en bloc.value; textContent de un campo siempre está vacío." : t.length > T.length ? "El texto se va acumulando. Cada vez se reemplaza entero: espejo.textContent = bloc.value." : `Con "${T}" escrito, el recuadro dice "${t}".`;
+        if (n !== String(T.length)) return n === "0" ? "El contador sigue en 0. Ponle bloc.value.length dentro del mismo evento." : n === "undefined" ? "El contador dice undefined. Las letras se cuentan así: bloc.value.length." : `Con "${T}" escrito, el contador dice ${n} y son ${T.length}.`;
       }
-      return ok("La h abre, la h cierra y Escape siempre cierra. Kraus ya no necesita ratón.");
-    },
+      return null;
+    }, "Ahora se ve todo lo que se escribe, hasta lo que se borra."),
     hints: [
-      "document.addEventListener(\"keydown\", (e) => { ... }); y dentro mira e.key.",
-      "if (e.key === \"h\") { ayuda.classList.toggle(\"oculto\"); } else if (e.key === \"Escape\") { ... }",
-      'let ayuda = document.querySelector("#ayuda");\ndocument.addEventListener("keydown", (e) => {\n  if (e.key === "h") {\n    ayuda.classList.toggle("oculto");\n  } else if (e.key === "Escape") {\n    ayuda.classList.add("oculto");\n  }\n});',
+      "Con la lupa: el campo es bloc, el recuadro amarillo es espejo y el número es letras.",
+      'bloc.addEventListener("input", () => { ... }) y dentro dos líneas: el textContent del espejo es bloc.value, y el de las letras, bloc.value.length.',
+      'let bloc = document.querySelector("#bloc");\nlet espejo = document.querySelector("#espejo");\nlet letras = document.querySelector("#letras");\nbloc.addEventListener("input", () => {\n  espejo.textContent = bloc.value;\n  letras.textContent = bloc.value.length;\n});',
+    ],
+    briefing: [
+      { who: "dot", text: "El bloc compartido. Toda la oficina escribe en el mismo campo, y lo que se borra, se pierde." },
+      { who: "dot", mood: "serio", text: "Quiero ver lo que se escribe mientras se escribe. No lo que queda." },
     ],
     debrief: [
-      { who: "kraus", text: "h, h, Escape. h, h, Escape. Podría hacer esto toda la tarde.", mood: "alegre" },
-      { who: "wes", text: "Lo ha hecho toda la tarde." },
-      { who: "lena", text: "La página ya reacciona. Ahora falta que construya cosas sola." },
-    ],
-  },
-
-  // ===== Acto 3: La demo =====
-  {
-    id: "dd9",
-    act: 3,
-    title: "Novedades que crecen",
-    concept: "createElement y appendChild",
-    sandbox: "dom",
-    giver: "kraus",
-    briefing: [
-      { who: "kraus", text: "Quedan tres días. Cada vez que hay una novedad, Wes reescribe la página entera. Así no llegamos." },
-      { who: "kraus", text: "Quiero una función que añada una novedad a la lista. Le das un texto, aparece un punto nuevo. Y estrénala con las tres de hoy." },
-    ],
-    lesson: {
-      title: "Crear elementos nuevos",
-      body: "`document.createElement(\"li\")` fabrica un elemento nuevo, pero todavía flota fuera de la página. Le das texto con `textContent` y lo colocas con `padre.appendChild(nuevo)`, que lo añade al final dentro del padre. Así la página crece sin borrar lo que ya tenía.",
-      example: 'let fila = document.createElement("p");\nfila.textContent = "Recién llegado";\ndocument.querySelector("#tablon").appendChild(fila);',
-    },
-    task: "Escribe la función `agregar(texto)` que cree un `<li>` con ese texto y lo añada al final de `#novedades`. Luego crea el array `nuevas` con \"Ahora con JavaScript\", \"Botones que responden\" y \"Nébula 1.0 beta\", y llama a `agregar` con cada una, en ese orden. Las novedades que ya hay deben quedarse.",
-    starter: STARTER,
-    borrowed: [],
-    cases: NOVEDADES.map((items, i) =>
-      caso(
-        i === 0 ? "novedades de la portada" : "novedades de la intranet",
-        pagina(
-          "Novedades",
-          `<h1>Qué hay de nuevo</h1><ul id="novedades">${items.map((t) => `<li>${t}</li>`).join("")}</ul>${OBRAS}${PIE(i === 0 ? "Portada" : "Intranet")}`,
-        ),
-      ),
-    ),
-    capture: [],
-    probe:
-      'typeof agregar !== "function" ? { sinFuncion: true } : (() => { const tras = [...document.querySelectorAll("#novedades li")].map((l) => l.textContent.trim()); agregar("Prueba de Kraus"); return { tras, ultimo: __text("#novedades li:last-child"), n: __count("#novedades li") }; })()',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const p = leer(outs[i]);
-        if (typeof p === "string") return no(p);
-        if (p.sinFuncion) return no("No encuentro la función agregar. Créala con function agregar(texto) { ... }.");
-        const viejas = NOVEDADES[i];
-        const quiere = [...viejas, ...NUEVAS];
-        const tras = (p.tras as string[]) ?? [];
-        if (viejas.some((v) => !tras.includes(v)))
-          return no("Se borraron las novedades que ya estaban. appendChild añade al final sin tocar las demás.");
-        if (tras.length === viejas.length)
-          return no("La lista no tiene las novedades nuevas. Crea el array nuevas y llama a agregar con cada una (por ejemplo con forEach).");
-        if (JSON.stringify(tras) !== JSON.stringify(quiere))
-          return no(`La lista debería quedar así: ${quiere.join(" / ")}. Y quedó: ${tras.join(" / ")}.`);
-        if (p.ultimo !== "Prueba de Kraus" || p.n !== quiere.length + 1)
-          return no("Llamé a agregar(\"Prueba de Kraus\") y no apareció al final de #novedades. Usa el texto que recibe la función.");
-      }
-      return ok("Tres novedades nuevas, y la función sirve para las que vengan.");
-    },
-    hints: [
-      "Dentro de la función: let li = document.createElement(\"li\"); li.textContent = texto;",
-      "Para colocarlo: document.querySelector(\"#novedades\").appendChild(li); Después: nuevas.forEach((t) => agregar(t));",
-      'function agregar(texto) {\n  let li = document.createElement("li");\n  li.textContent = texto;\n  document.querySelector("#novedades").appendChild(li);\n}\nlet nuevas = ["Ahora con JavaScript", "Botones que responden", "Nébula 1.0 beta"];\nnuevas.forEach((t) => agregar(t));',
-    ],
-    debrief: [
-      { who: "kraus", text: "Una función y la lista crece sola. Wes, ya puedes dormir.", mood: "alegre" },
-      { who: "wes", text: "No pienso dormir. Pero sí tengo una lista de pendientes que no para de crecer. Lena, ¿me ayudas a que encoja?" },
+      { who: "wes", mood: "sorpresa", text: "¡Yo no toqué nada! ¡Se escribió solo!" },
+      { who: "dot", mood: "serio", text: "«Estimados». Así se le escribe a un cliente, no a un compañero." },
+      { who: "dot", mood: "serio", text: "Alguien de aquí adentro le está contando la demo a Coloso." },
     ],
   },
   {
-    id: "dd10",
-    act: 3,
-    title: "Tachar pendientes",
-    concept: "delegación y remove",
-    sandbox: "dom",
-    giver: "wes",
-    briefing: [
-      { who: "wes", text: "Mi lista de pendientes para la demo. Quiero hacer clic en una tarea y que desaparezca. Es terapéutico." },
-      { who: "wes", text: "Ojo: Kraus añade tareas nuevas cada hora. Las que lleguen después también tienen que poder borrarse.", mood: "serio" },
-      { who: "lena", text: "Entonces no puedo poner un oyente en cada tarea. Las nuevas no lo tendrían." },
-    ],
+    id: "dd8", act: 2, title: "Apagón", concept: "El teclado: keydown y e.key", giver: "wes", sandbox: "dom",
     lesson: {
-      title: "Delegación: un oyente para toda la lista",
-      body: "Los clics suben: si haces clic en un `<li>`, el evento llega también a su `<ul>`. Por eso basta con un solo `addEventListener` en la lista, y sirve hasta para los elementos que se añadan después. Dentro, `e.target` es el elemento exacto donde cayó el clic y `e.target.tagName` su etiqueta en mayúsculas (\"LI\"). `elemento.remove()` lo quita de la página.",
-      example: 'document.querySelector("#menu").addEventListener("click", (e) => {\n  if (e.target.tagName === "LI") {\n    console.log(e.target.textContent); // el plato elegido\n  }\n});',
+      title: "Escuchar el teclado",
+      body: 'Las teclas avisan con el evento "keydown" en document. La función recibe un aviso con los detalles, que casi todo el mundo llama e: e.key dice qué tecla fue ("a", "Enter", "Escape"). Con un if decides qué hacer con cada una.',
+      example: 'document.addEventListener("keydown", (e) => {\n  if (e.key === "Enter") {\n    luz.classList.add("encendida");\n  }\n});',
     },
-    task: "Pon un solo `addEventListener(\"click\", ...)` en `#pendientes`. Si el clic cae en un `<li>` (`e.target.tagName === \"LI\"`), bórralo con `remove()` y haz que `#quedan` diga \"Quedan \" seguido de cuántos `<li>` quedan en la lista. Si cae en otro sitio de la lista, no pasa nada.",
-    starter: STARTER,
-    borrowed: [],
-    cases: PENDIENTES.map((items, i) =>
-      caso(
-        i === 0 ? "pendientes de Wes" : "pendientes de Kraus",
-        pagina(
-          "Pendientes",
-          `<h1>${i === 0 ? "Pendientes de Wes" : "Pendientes de Kraus"}</h1><p>Haz clic en una tarea para tacharla.</p><ul id="pendientes">${items.map((t) => `<li>${t}</li>`).join("")}</ul><p id="quedan">Quedan ${items.length}</p>${PIE("Antes de la demo")}`,
-          "#pendientes li{cursor:pointer;padding:2px}",
-        ),
-      ),
-    ),
-    capture: [],
-    probe:
-      '(() => { const ul = document.querySelector("#pendientes"); const tarde = document.createElement("li"); tarde.textContent = "Tarea que llegó tarde"; ul.appendChild(tarde); const n0 = __count("#pendientes li"); __click("#pendientes li"); const n1 = __count("#pendientes li"); const q1 = __text("#quedan"); __click("#pendientes li:last-child"); const sigue = [...document.querySelectorAll("#pendientes li")].some((l) => l.textContent.includes("tarde")); const n2 = __count("#pendientes li"); const q2 = __text("#quedan"); __click("#pendientes"); return { n0, n1, q1, sigue, n2, q2, lista: __count("#pendientes"), n3: __count("#pendientes li") }; })()',
-    check: (outs) => {
-      for (const o of outs) {
-        const p = leer(o);
-        if (typeof p === "string") return no(p);
-        const n0 = Number(p.n0);
-        if (p.n1 === n0) return no("Hice clic en la primera tarea y no se borró. Escucha el clic en #pendientes y usa e.target.remove().");
-        if (p.n1 !== n0 - 1) return no(`Tras un clic debería haber ${n0 - 1} tareas y hay ${String(p.n1)}. Borra solo la tarea donde cayó el clic.`);
-        if (p.q1 !== `Quedan ${n0 - 1}`) return no(`Tras borrar una, #quedan debería decir «Quedan ${n0 - 1}» y dice «${String(p.q1)}». Cuenta los li que quedan después de borrar.`);
-        if (p.sigue)
-          return no("Añadí una tarea después de que corriera tu código, hice clic en ella y no se borró. Pon un solo oyente en #pendientes, no uno en cada li.");
-        if (p.q2 !== `Quedan ${n0 - 2}`) return no(`Tras borrar dos, #quedan debería decir «Quedan ${n0 - 2}» y dice «${String(p.q2)}».`);
-        if (p.lista === 0)
-          return no("Hice clic en un hueco de la lista y se borró la lista entera. Comprueba que e.target.tagName sea \"LI\" antes de borrar.");
-        if (p.n3 !== p.n2) return no("Un clic fuera de las tareas borró algo. Borra solo si e.target.tagName es \"LI\".");
-      }
-      return ok("Clic y fuera. Hasta las tareas que llegan tarde.");
-    },
+    task: 'Sin luz, el ratón no responde. Haz que al pulsar la tecla m se abra la consola (quítale la clase dormida) y que al pulsar Escape se vuelva a cerrar (pónsela otra vez). Las demás teclas no deben hacer nada.',
+    starter: STARTER, borrowed: [], capture: [],
+    cases: [caso("la consola de moka", consola()), caso("otra consola, con más clases", consola("vieja"))],
+    probe: '(() => { const e = () => document.querySelector("#consola").classList.contains("dormida"); const r = [e()]; for (const k of ["x", "m", "m", "q", "Escape", "Escape", "m"]) { __key(k); r.push(e()); } return { r, c: document.querySelector("#consola").className }; })()',
+    check: (outs) => cada(outs, (p, _o, i) => {
+      const r = p.r as boolean[];
+      if (!r[0]) return "La consola se abrió sola, sin pulsar nada. Lo de quitar la clase va dentro del addEventListener.";
+      if (!r[1]) return "Se abrió al pulsar la x. Falta el if que mira e.key: solo debe abrirse con la m.";
+      if (r[2]) return 'Se pulsó la m y la consola sigue cerrada. Revisa document.addEventListener("keydown", (e) => { ... }) y que compares e.key === "m".';
+      if (r[3]) return "Al pulsar la m otra vez, se cerró. Con la m siempre se abre: usa remove, no toggle.";
+      if (r[4]) return "Una tecla cualquiera la cerró. Solo Escape debe cerrarla.";
+      if (!r[5]) return 'Escape no la cerró. Otro if con e.key === "Escape" (con E mayúscula) y classList.add("dormida").';
+      if (!r[6]) return "Pulsar Escape dos veces la volvió a abrir. Para cerrar usa add, no toggle.";
+      if (r[7]) return "Después de cerrarla con Escape, la m ya no la abre.";
+      if (i > 0 && !String(p.c).includes("vieja")) return "La consola perdió una de sus otras clases. Usa classList, no className.";
+      return null;
+    }, "La consola se abre. Del otro lado hay alguien escribiendo."),
     hints: [
-      "Un solo oyente: document.querySelector(\"#pendientes\").addEventListener(\"click\", (e) => { ... });",
-      "Dentro: if (e.target.tagName === \"LI\") { e.target.remove(); ... } y cuenta con document.querySelectorAll(\"#pendientes li\").length.",
-      'let lista = document.querySelector("#pendientes");\nlista.addEventListener("click", (e) => {\n  if (e.target.tagName === "LI") {\n    e.target.remove();\n    let quedan = document.querySelectorAll("#pendientes li").length;\n    document.querySelector("#quedan").textContent = "Quedan " + quedan;\n  }\n});',
+      "Se escucha en document, no en un botón: las teclas son de toda la página. La consola se llama consola.",
+      'document.addEventListener("keydown", (e) => { ... }) y dentro dos if: con "m", classList.remove("dormida"); con "Escape", classList.add("dormida").',
+      'let consola = document.querySelector("#consola");\ndocument.addEventListener("keydown", (e) => {\n  if (e.key === "m") {\n    consola.classList.remove("dormida");\n  }\n  if (e.key === "Escape") {\n    consola.classList.add("dormida");\n  }\n});',
+    ],
+    briefing: [
+      { who: "wes", mood: "serio", text: "¿Lena? Soy Wes, te llamo del pasillo. Se fue la luz en toda la cuadra. Tu PC tiene batería: no lo apagues." },
+      { who: "wes", mood: "sorpresa", text: "Y… tu pantalla acaba de cambiar sola, ¿verdad? La veo brillar desde aquí." },
     ],
     debrief: [
-      { who: "wes", text: "Clic. Clic. Clic. Ya no tengo pendientes. Me siento una persona nueva.", mood: "alegre" },
-      { who: "kraus", text: "Tienes uno: el formulario de la beta. Quedan dos días y la gente se apunta con el correo vacío.", mood: "serio" },
+      { who: "dot", text: "Hola. Moka soy yo. No hay diez ingenieros: hay diez noches." },
+      { who: "dot", text: "Kraus les prometió un equipo a los inversores. El equipo somos esta taza y yo." },
+      { who: "dot", mood: "alegre", text: "Te dejaba notas porque eres la única que lee las páginas en vez de mirarlas." },
+      { who: "dot", mood: "serio", text: "Lo de los ojos no fui yo. Mis etiquetas van en minúsculas." },
     ],
   },
   {
-    id: "dd11",
-    act: 3,
-    title: "Apúntate a la beta",
-    concept: "submit y preventDefault",
-    sandbox: "dom",
-    giver: "kraus",
-    briefing: [
-      { who: "kraus", text: "Quedan dos días. El formulario de la beta manda lo que sea al servidor, aunque esté vacío. Y la página se recarga." },
-      { who: "kraus", text: "Que el guion lo revise antes: si falta el correo, que lo diga ahí mismo. Si está, que dé las gracias. Sin recargar nada." },
-    ],
+    id: "dd9", act: 3, title: "La lista de visitas", concept: "createElement y append", giver: "dot", sandbox: "dom",
     lesson: {
-      title: "Formularios: submit y preventDefault",
-      body: "Al enviar un `<form>` salta el evento `\"submit\"`, y después el navegador recarga la página. `e.preventDefault()` cancela esa recarga para que el guion decida qué hacer. `texto.trim()` quita los espacios de los bordes: así un campo con solo espacios cuenta como vacío.",
-      example: 'document.querySelector("#busca").addEventListener("submit", (e) => {\n  e.preventDefault();\n  console.log("  hola  ".trim()); // hola\n});',
+      title: "Fabricar etiquetas",
+      body: 'document.createElement("li") fabrica una etiqueta nueva, pero todavía no está en la página. Le pones su texto y la agregas a su lugar con append. Dentro de un for...of lo repites con cada dato de una lista.',
+      example: 'let nombres = ["Ana", "Beto"];\nlet lista = document.querySelector("#lista");\nfor (let nombre of nombres) {\n  let punto = document.createElement("li");\n  punto.textContent = nombre;\n  lista.append(punto);\n}',
     },
-    task: "Escucha \"submit\" en `#registro` y llama a `e.preventDefault()`. Lee el valor de `#correo` sin espacios en los bordes (`.trim()`). Si está vacío, `#error` dice \"Falta el correo\". Si no, `#error` queda vacío (\"\") y `#gracias` dice \"Apuntado: \" seguido del correo.",
-    starter: STARTER,
-    borrowed: [],
-    cases: CORREOS.map((c, i) =>
-      caso(
-        i === 0 ? "formulario vacío" : "formulario que ya trae un correo",
-        pagina(
-          "Beta de Nébula",
-          `<h1>Apúntate a la beta</h1><p>Sé de los primeros en probar páginas que reaccionan.</p><form id="registro"><table><tr><td>Correo:</td><td><input id="correo"${c ? ` value="${c}"` : ""} size="28"></td></tr></table><p><button>Quiero la beta</button></p></form><p id="error"></p><p id="gracias"></p>${OBRAS}${PIE("Sin spam, palabra de Kraus")}`,
-          "#error{color:#c00;font-weight:bold}#gracias{color:#060}",
-        ),
-      ),
-    ),
-    capture: [],
-    probe:
-      '(() => { const p1 = __submit("#registro"); const e1 = __text("#error"); const g1 = __text("#gracias"); __type("#correo", "   "); const p2 = __submit("#registro"); const e2 = __text("#error"); __type("#correo", "ana@red.net"); const p3 = __submit("#registro"); return { p1, e1, g1, p2, e2, p3, e3: __text("#error"), g3: __text("#gracias") }; })()',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const p = leer(outs[i]);
-        if (typeof p === "string") return no(p);
-        const inicial = CORREOS[i];
-        if (!p.p1 || !p.p2 || !p.p3)
-          return no("Al enviar el formulario la página se recargaría. Llama a e.preventDefault() al principio de la función del submit.");
-        if (inicial === "") {
-          if (p.e1 !== "Falta el correo")
-            return no(`Envié el formulario vacío y #error dice «${String(p.e1)}». Debería decir «Falta el correo».`);
-        } else if (p.g1 !== `Apuntado: ${inicial}`) {
-          if (p.e1 === "Falta el correo")
-            return no(`Este formulario ya traía «${inicial}» y dijiste que faltaba. Lee el valor de #correo dentro de la función del submit, no antes.`);
-          return no(`El formulario traía «${inicial}» y #gracias dice «${String(p.g1)}». Debería decir «Apuntado: ${inicial}».`);
-        }
-        if (p.e2 !== "Falta el correo")
-          return no("Envié un correo hecho solo de espacios y no saltó el error. Usa .trim() antes de comprobar si está vacío.");
-        if (p.g3 !== "Apuntado: ana@red.net")
-          return no(`Envié «ana@red.net» y #gracias dice «${String(p.g3)}». Debería decir «Apuntado: ana@red.net».`);
-        if (p.e3 !== "") return no("Con un correo válido, el error anterior se quedó a la vista. Vacía #error con textContent = \"\".");
-      }
-      return ok("El formulario avisa, agradece y no recarga nada.");
-    },
+    task: 'Por cada texto de entradas, crea un li, ponle ese texto y agrégalo a la lista. Las visitas de la noche interesan más: si el texto empieza por 23, ponle además la clase raro. Para saberlo: texto.startsWith("23").',
+    starter: '// Ya está hecho: entradas es una lista de textos, como "23:10 tarjeta 7"\nlet entradas = document.querySelector("#registro").textContent.split(";");\nlet lista = document.querySelector("#visitas");\n\n// Escribe tu código debajo de esta línea\n',
+    borrowed: [], capture: [],
+    cases: PUERTA.map((d, i) => caso(i ? "otra semana" : "esta semana", registro(d))),
+    probe: '({ t: [...document.querySelectorAll("#visitas li")].map((l) => l.textContent.trim()), r: [...document.querySelectorAll("#visitas li")].map((l) => l.classList.contains("raro")), sueltos: __count("li") })',
+    check: (outs) => cada(outs, (p, _o, i) => {
+      const t = p.t as string[], r = p.r as boolean[], E = PUERTA[i].split(";");
+      if (!t.length) return Number(p.sueltos) ? "Los li quedaron fuera de la lista. Agrégalos a lista, con lista.append( )." : "La lista sigue vacía. Crear la etiqueta no basta: hay que agregarla con lista.append(etiqueta).";
+      if (t.length === 1 && E.length > 1) return "Solo quedó un renglón. Crea un li nuevo dentro del for, en cada vuelta; si es siempre el mismo, solo se mueve de sitio.";
+      if (t.length !== E.length) return `Salieron ${t.length} renglones y las entradas son ${E.length}.`;
+      if (t.some((x) => !x)) return "Hay renglones vacíos. Dale a cada li su textContent antes de agregarlo.";
+      const mal = t.findIndex((x, k) => x !== E[k]); if (mal >= 0) return `El renglón ${mal + 1} dice "${t[mal]}" y debería decir "${E[mal]}".`;
+      const q = r.findIndex((x, k) => x !== E[k].startsWith("23"));
+      if (q >= 0) return r.every((x) => !x) ? 'La lista está, pero nadie quedó marcado. Con un if (texto.startsWith("23")) ponle la clase raro.' : r.every((x) => x) ? "Marcaste a todos. Solo son raros los que empiezan por 23: falta el if." : `El renglón "${E[q]}" ${r[q] ? "quedó marcado y no es de noche" : "es de las once de la noche y no quedó marcado"}.`;
+      return null;
+    }, "La puerta ya se puede leer. Y siempre a las once y diez aparece la misma tarjeta."),
     hints: [
-      "form.addEventListener(\"submit\", (e) => { e.preventDefault(); ... }); y dentro lee document.querySelector(\"#correo\").value.trim().",
-      "if (correo === \"\") { error dice \"Falta el correo\" } else { error vacío y gracias con \"Apuntado: \" + correo }",
-      'let form = document.querySelector("#registro");\nform.addEventListener("submit", (e) => {\n  e.preventDefault();\n  let correo = document.querySelector("#correo").value.trim();\n  if (correo === "") {\n    document.querySelector("#error").textContent = "Falta el correo";\n  } else {\n    document.querySelector("#error").textContent = "";\n    document.querySelector("#gracias").textContent = "Apuntado: " + correo;\n  }\n});',
+      "Un for...of sobre entradas. En cada vuelta: fabricar el li, darle el texto y agregarlo a lista.",
+      'Antes de agregarlo, un if (texto.startsWith("23")) con renglon.classList.add("raro") dentro.',
+      'let entradas = document.querySelector("#registro").textContent.split(";");\nlet lista = document.querySelector("#visitas");\n\nfor (let texto of entradas) {\n  let renglon = document.createElement("li");\n  renglon.textContent = texto;\n  if (texto.startsWith("23")) {\n    renglon.classList.add("raro");\n  }\n  lista.append(renglon);\n}',
+    ],
+    briefing: [
+      { who: "dot", text: "La puerta de la sala de juntas anota cada entrada: la hora y la tarjeta. Así, en crudo, no hay quien lo lea." },
+      { who: "dot", mood: "alegre", text: "Hazme una lista en la página. Y no la escribas a mano: anoche le enseñé a Moka a fabricar etiquetas." },
     ],
     debrief: [
-      { who: "kraus", text: "Trescientos apuntados en una hora. Ninguno vacío. ¡Ninguno!", mood: "sorpresa" },
-      { who: "kraus", text: "Mañana es el día. Lena, quiero la demo que junte todo. La que haga que se les caiga la mandíbula.", mood: "serio" },
+      { who: "wes", mood: "sorpresa", text: "Las 23:10 otra vez. Tarjeta 7. ¿Quién tiene la tarjeta 7?" },
+      { who: "dot", mood: "serio", text: "Las nuestras van del 1 al 4. Las demás son de visita." },
+      { who: "wes", text: "Pues alguien la lleva colgada. Solo hay que mirar." },
     ],
   },
   {
-    id: "dd12",
-    act: 3,
-    title: "La demo",
-    concept: "Todo junto: filtrar una lista",
-    sandbox: "dom",
-    giver: "kraus",
-    briefing: [
-      { who: "kraus", text: "Día diez. Quedan horas. Delante de la prensa: una lista de novedades y un buscador encima." },
-      { who: "kraus", text: "Escribo una palabra y la lista se encoge sola mientras escribo. Sin recargar. Sin botón. Eso es el futuro." },
-      { who: "wes", text: "Y que diga cuántas se ven. A la prensa le encantan los números." },
-      { who: "lena", text: "Seleccionar, escuchar, cambiar. Ya sé hacer las tres cosas.", mood: "alegre" },
-    ],
+    id: "dd10", act: 3, title: "Plaga", concept: "Delegar: e.target y remove", giver: "wes", sandbox: "dom",
     lesson: {
-      title: "Filtrar mientras se escribe",
-      body: "Junta lo aprendido: escucha \"input\" en el buscador y recorre los `<li>` con `forEach`. `texto.toLowerCase()` pasa un texto a minúsculas y `texto.includes(otro)` dice si contiene al otro: compara los dos en minúsculas para que dé igual cómo escriban. `style.display = \"none\"` oculta un elemento y `style.display = \"\"` lo vuelve a mostrar.",
-      example: 'let frase = "Nébula Navegador";\nconsole.log(frase.toLowerCase().includes("nave")); // true\ndocument.querySelector("#viejo").style.display = "none";',
+      title: "Un solo oyente para todos",
+      body: 'Los clics suben: si tocas un botón, también se entera la caja que lo contiene. Por eso basta con escuchar a la caja, y sirve hasta para botones que aún no existen. e.target es lo que tocaron de verdad, parentElement es la caja que lo envuelve y remove() la borra.',
+      example: 'mesa.addEventListener("click", (e) => {\n  if (e.target.classList.contains("romper")) {\n    e.target.parentElement.remove();\n  }\n});',
     },
-    task: "Cuando cambie el texto de `#buscar` (evento \"input\"), recorre los `<li>` de `#lista`: los que contienen lo escrito (en minúsculas los dos) se muestran con `style.display = \"\"` y los demás se ocultan con `style.display = \"none\"`. Además, `#resultados` dice \"Mostrando X de Y\", con X los que se ven e Y el total.",
-    starter: STARTER,
-    borrowed: [],
-    cases: DEMO.map((items, i) =>
-      caso(
-        i === 0 ? "demo para la prensa" : "demo para los inversores",
-        pagina(
-          "Nébula 1.0 beta",
-          `<h1>Nébula 1.0 beta</h1><p><b>Buscar novedades:</b> <input id="buscar" size="30"></p><ul id="lista">${items.map((t) => `<li>${t}</li>`).join("")}</ul><p id="resultados">Mostrando ${items.length} de ${items.length}</p>${OBRAS}${PIE("Nébula Communications, Mountain View")}`,
-          "#resultados{font-style:italic}",
-        ),
-      ),
-    ),
-    capture: [],
-    probe:
-      '["javascript", "", "NAVEGADOR", "zzz", ""].map((q) => (__type("#buscar", q), { q, vis: [...document.querySelectorAll("#lista li")].filter((li) => li.style.display !== "none").map((li) => li.textContent.trim()), res: __text("#resultados"), n: __count("#lista li") }))',
-    check: (outs) => {
-      for (let i = 0; i < outs.length; i++) {
-        const o = outs[i];
-        const items = DEMO[i];
-        if (!o.ok) return no(`Tu código dio un error: ${o.error?.message ?? "desconocido"}.`);
-        const raw = o.values.__probe as unknown;
-        if (raw && typeof raw === "object" && "__err" in (raw as P)) return no(`Al probar la página pasó esto: ${String((raw as P).__err)}.`);
-        const r = (raw as { q: string; vis: string[]; res: string; n: number }[]) ?? [];
-        for (const paso of r) {
-          if (paso.n !== items.length) return no("La lista perdió elementos. Ocúltalos con style.display = \"none\", no los borres.");
-          const quiere = items.filter((t) => t.toLowerCase().includes(paso.q.toLowerCase()));
-          const mismo = JSON.stringify(paso.vis) === JSON.stringify(quiere);
-          if (!mismo) {
-            if (paso.q === "")
-              return no("Al borrar la búsqueda deben volver a verse todas las novedades. Muestra las que coinciden con style.display = \"\".");
-            if (paso.vis.length === items.length)
-              return no(`Escribí «${paso.q}» y se siguen viendo todas. Escucha "input" en #buscar y oculta las que no coinciden.`);
-            if (paso.q === "javascript" && paso.vis.length === 0)
-              return no("Escribí «javascript» y no salió ninguna, aunque hay novedades con «JavaScript». Pasa a minúsculas el texto de cada li antes de comparar.");
-            if (paso.q === "NAVEGADOR" && paso.vis.length === 0)
-              return no("Escribí «NAVEGADOR» en mayúsculas y no salió ninguna. Pasa también lo escrito a minúsculas con toLowerCase().");
-            return no(`Al buscar «${paso.q}» deberían verse ${quiere.length} y se ven ${paso.vis.length}: ${paso.vis.join(" / ") || "ninguna"}.`);
-          }
-          const res = `Mostrando ${quiere.length} de ${items.length}`;
-          if (paso.res !== res)
-            return no(`Al buscar «${paso.q}», #resultados debería decir «${res}» y dice «${String(paso.res)}».`);
-        }
-      }
-      return ok("La lista se encoge mientras escribes. La sala entera se queda callada.");
-    },
+    task: "Cerrar los anuncios uno por uno no sirve: salen más. Pon un solo oyente de clic en la caja que los contiene a todos. Si lo que tocaron es una equis (clase cerrar), borra el anuncio entero. Si tocaron otra cosa, no borres nada.",
+    starter: STARTER, borrowed: [], capture: [],
+    cases: [caso("la demo infestada", plaga()), caso("otros anuncios", plaga(["VENDA SU MODEM", "COLOSO YA GANO"]))],
+    probe: '(() => { const q = document.querySelector("#pantalla"), n = () => __count(".anuncio"), r = [n()]; __click(".anuncio span"); r.push(n()); __click(".anuncio .cerrar"); r.push(n()); const a = document.createElement("div"); a.className = "anuncio tarde"; a.innerHTML = "<button class=\\"cerrar\\">X</button><span>OTRO</span>"; q.append(a); r.push(n()); __click(".tarde .cerrar"); r.push(n(), __count(".tarde"), __count("#pantalla")); return { r, x: __count(".cerrar") }; })()',
+    check: (outs) => cada(outs, (p) => {
+      const [a, texto, equis, mas, tarde, queda, caja] = p.r as number[];
+      if (!caja) return "Se borró la pantalla entera. parentElement de la equis es su anuncio; el de otra cosa puede ser la caja de todos. Mira primero si tocaron una equis.";
+      if (texto < a) return "Tocaron el texto de un anuncio, no la equis, y el anuncio se borró igual. Falta el if con e.target.classList.contains(\"cerrar\").";
+      if (equis === a) return Number(p.x) < a ? "Desapareció la equis, pero el anuncio sigue ahí. Borra a su padre: e.target.parentElement.remove()." : 'Tocaron una equis y no se cerró nada. Escucha en la caja: pantalla.addEventListener("click", (e) => { ... }).';
+      if (equis !== a - 1) return `Con una sola equis desaparecieron ${a - equis} anuncios. Solo debe irse el que la contiene.`;
+      if (tarde === mas || queda) return "Los anuncios que ya estaban se cierran, pero uno que llegó después no. En vez de escuchar a cada botón, escucha a la caja que los contiene.";
+      return null;
+    }, "Un solo oyente y se cierran todos: los que están y los que vienen."),
     hints: [
-      "Guarda los li con querySelectorAll(\"#lista li\") y, dentro del evento input, recórrelos con forEach. Lleva la cuenta de los visibles en una variable.",
-      "Para cada li: if (li.textContent.toLowerCase().includes(texto)) { li.style.display = \"\"; visibles++; } else { li.style.display = \"none\"; }",
-      'let buscar = document.querySelector("#buscar");\nlet items = document.querySelectorAll("#lista li");\nbuscar.addEventListener("input", () => {\n  let texto = buscar.value.toLowerCase();\n  let visibles = 0;\n  items.forEach((li) => {\n    if (li.textContent.toLowerCase().includes(texto)) {\n      li.style.display = "";\n      visibles++;\n    } else {\n      li.style.display = "none";\n    }\n  });\n  document.querySelector("#resultados").textContent = "Mostrando " + visibles + " de " + items.length;\n});',
+      "Con la lupa: la caja de todos es pantalla. Cada anuncio tiene dentro una equis con la clase cerrar.",
+      'pantalla.addEventListener("click", (e) => { ... }). Dentro, un if (e.target.classList.contains("cerrar")) y, si es verdad, e.target.parentElement.remove().',
+      'let pantalla = document.querySelector("#pantalla");\npantalla.addEventListener("click", (e) => {\n  if (e.target.classList.contains("cerrar")) {\n    e.target.parentElement.remove();\n  }\n});',
+    ],
+    briefing: [
+      { who: "wes", mood: "sorpresa", text: "¡Lena, la página de la demo! ¡Está llena de anuncios de Coloso! ¡Cierro uno y salen dos!" },
+      { who: "dot", mood: "serio", text: "A mano no vas a ganar. Hay que enseñarle a la caja a cerrarlos." },
     ],
     debrief: [
-      { who: "kraus", text: "Ni un fallo. Ni uno. En diez años nadie se va a acordar de cómo era la web antes de hoy.", mood: "sorpresa" },
-      { who: "wes", text: "Yo sí. Era gris. Ahora es gris, pero se mueve.", mood: "alegre" },
+      { who: "dot", mood: "serio", text: "Mira el código de esos anuncios. Mayúsculas, sin comillas. Ya conocemos esa letra." },
+      { who: "wes", text: "La misma de los doce ojos. Quien sea, sabe que se le acaba el tiempo." },
+    ],
+  },
+  {
+    id: "dd11", act: 3, title: "El formulario", concept: "Formularios: submit y preventDefault", giver: "kraus", sandbox: "dom",
+    lesson: {
+      title: "Frenar un formulario",
+      body: 'Cuando se envía, un formulario manda los datos a la dirección de su action y la página se recarga. El evento "submit" avisa justo antes, y e.preventDefault() lo frena. Después lees los campos con .value y decides tú qué pasa.',
+      example: 'pedido.addEventListener("submit", (e) => {\n  e.preventDefault();\n  aviso.textContent = "Apuntado: " + plato.value;\n});',
+    },
+    task: 'Cuando envíen el formulario, frénalo para que no mande nada. Si el nombre está vacío, escribe en el párrafo de respuesta "Falta el nombre". Si no, escribe "Gracias, " seguido del nombre.',
+    starter: STARTER, borrowed: [], capture: [],
+    cases: [caso("el registro de la prensa", prensa()), caso("el registro de la radio", prensa("Registro de radio"))],
+    probe: '(() => { const r = []; for (const n of ["Ana Ruiz", "", "Teo"]) { __type("#nombre", n); r.push([__submit("#prensa"), __text("#respuesta")]); } return { r }; })()',
+    check: (outs) => cada(outs, (p) => {
+      const r = p.r as [boolean, string][];
+      if (r.every(([f, t]) => !f && !t)) return 'Se envió el formulario y tu código no se enteró. Escucha al formulario, no al botón: prensa.addEventListener("submit", (e) => { ... }).';
+      if (!r[0][0] || !r[2][0]) return "El formulario se fue igual, con todos los datos. Falta e.preventDefault() al principio.";
+      if (!r[1][0]) return "Con el nombre vacío el formulario se va. e.preventDefault() tiene que correr siempre, antes del if.";
+      const [a, v, t] = r.map((x) => x[1]);
+      if (v !== "Falta el nombre") return /^Gracias/.test(v) ? "Con el nombre vacío también da las gracias. Pregunta primero: if (nombre.value === \"\")." : `Con el nombre vacío la respuesta dice "${v}" y debería decir "Falta el nombre".`;
+      if (a === "Gracias, Ana Ruiz" && t === "Gracias, Teo") return null;
+      if (/undefined|object/i.test(a)) return `La respuesta dice "${a}". Lo escrito está en nombre.value.`;
+      if (a === "Falta el nombre") return "Con un nombre escrito, sigue diciendo que falta. Lee nombre.value dentro del evento, no antes.";
+      if (a === "Gracias,Ana Ruiz") return 'Falta el espacio después de la coma: "Gracias, ".';
+      return `Con "Ana Ruiz" la respuesta dice "${a}" y debería decir "Gracias, Ana Ruiz".`;
+    }, "El formulario ya no le cuenta nada a nadie."),
+    hints: [
+      "Con la lupa: el formulario es prensa, el campo es nombre y el párrafo vacío de abajo es respuesta. Mira también a dónde apunta su action.",
+      'prensa.addEventListener("submit", (e) => { ... }). Primera línea: e.preventDefault(). Después, un if con nombre.value === "" y un else.',
+      'let prensa = document.querySelector("#prensa");\nlet nombre = document.querySelector("#nombre");\nlet respuesta = document.querySelector("#respuesta");\nprensa.addEventListener("submit", (e) => {\n  e.preventDefault();\n  if (nombre.value === "") {\n    respuesta.textContent = "Falta el nombre";\n  } else {\n    respuesta.textContent = "Gracias, " + nombre.value;\n  }\n});',
+    ],
+    briefing: [
+      { who: "kraus", mood: "serio", text: "Mañana vienen cuarenta periodistas y el formulario se traga los nombres. La lista me llega vacía." },
+      { who: "kraus", text: "¿A dónde se van? Los nombres tienen que ir a alguna parte, Lena." },
+    ],
+    debrief: [
+      { who: "dot", mood: "serio", text: "El action apunta a Coloso. Nombres, correos, todo. Saben quién viene y qué va a ver." },
+      { who: "wes", mood: "serio", text: "Ya basta. La letra, la hora y la tarjeta. ¿Lo decimos?" },
+    ],
+  },
+  {
+    id: "dd12", act: 3, title: "La demo", concept: "Buscar mientras se escribe", giver: "kraus", sandbox: "dom",
+    lesson: {
+      title: "Todas las piezas juntas",
+      body: 'Ya las tienes todas: escuchar "input", leer .value, recorrer con querySelectorAll y forEach, y encender o apagar una clase. Dos ayudas: toLowerCase() pasa un texto a minúsculas e includes("algo") dice si lo contiene. Y toggle acepta una condición: toggle("gris", true) la pone, toggle("gris", false) la quita.',
+      example: 'let titulo = "Viaje a la LUNA".toLowerCase();\nconsole.log(titulo.includes("luna")); // true\ncaja.classList.toggle("vacia", total === 0);',
+    },
+    task: "Cada vez que escriban en el buscador, recorre los renglones de la lista: los que contengan lo escrito se quedan a la vista y a los demás se les pone la clase oculto. Da igual si escriben en mayúsculas o en minúsculas.",
+    starter: STARTER, borrowed: [], capture: [],
+    cases: [caso("el archivo de Nébula", buscador()), caso("otro archivo", buscador(["Acta de enero", "Plano del segundo piso", "Acta de FEBRERO"]))],
+    probe: '(() => { const ver = () => [...document.querySelectorAll("#archivos li")].map((l) => !l.classList.contains("oculto")), T = [...document.querySelectorAll("#archivos li")].map((l) => l.textContent), r = {}; r.antes = ver(); for (const q of ["demo", "ACTA", "a", "coloso", "zzz", ""]) { __type("#busca", q); r[q || "vacio"] = ver(); } return { T, r }; })()',
+    check: (outs) => cada(outs, (p) => {
+      const T = (p.T as string[]).map((x) => x.toLowerCase()), r = p.r as Record<string, boolean[]>, debe = (q: string) => T.map((t) => t.includes(q.toLowerCase())), igual = (a: boolean[], b: boolean[]) => a.every((x, i) => x === b[i]), todos = T.map(() => true);
+      if (!T.length) return "La lista perdió sus renglones. No los borres: solo ponles o quítales la clase oculto.";
+      if (!igual(r.antes, todos)) return "Hay renglones ocultos antes de que nadie escriba. El recorrido va dentro del evento input.";
+      if (igual(r.demo, debe("demo").map((x) => !x)) && !igual(r.demo, debe("demo"))) return "Está al revés: escondes los que sí contienen lo escrito. La clase oculto es para los que no lo contienen: pon un ! delante.";
+      if (igual(r.zzz, todos)) return 'Se buscó "zzz", que no está en ningún renglón, y siguen todos a la vista. Revisa el addEventListener("input", ...) y la clase oculto.';
+      for (const q of ["demo", "ACTA", "coloso"]) if (!igual(r[q], debe(q))) { const i = r[q].findIndex((x, k) => x !== debe(q)[k]); return r[q][i] ? `Se buscó "${q}" y se quedó a la vista "${(p.T as string[])[i]}", que no lo contiene.` : `Se buscó "${q}" y se escondió "${(p.T as string[])[i]}". Pasa los dos textos a minúsculas con toLowerCase() antes de comparar.`; }
+      if (!igual(r.a, debe("a"))) return "Al cambiar la búsqueda, algunos no volvieron a aparecer. Hay que quitarles la clase oculto a los que ahora sí la cumplen.";
+      if (!igual(r.vacio, todos)) return "Al borrar lo escrito deberían volver todos. Un texto vacío está dentro de cualquier texto, así que no hace falta un caso aparte.";
+      return null;
+    }, "El buscador responde letra por letra. La sala entera contiene la respiración."),
+    hints: [
+      "El buscador se llama busca y los renglones son los li de archivos: querySelectorAll(\"#archivos li\"). Escucha \"input\" en busca.",
+      'Dentro: guarda busca.value.toLowerCase(). En el forEach, mira si el textContent del renglón, también en minúsculas, lo incluye. Con toggle("oculto", !loIncluye) queda en una línea.',
+      'let busca = document.querySelector("#busca");\nlet renglones = document.querySelectorAll("#archivos li");\nbusca.addEventListener("input", () => {\n  let texto = busca.value.toLowerCase();\n  renglones.forEach((renglon) => {\n    let esta = renglon.textContent.toLowerCase().includes(texto);\n    renglon.classList.toggle("oculto", !esta);\n  });\n});',
+    ],
+    briefing: [
+      { who: "kraus", mood: "risa", text: "¡Señoras y señores! ¡Con ustedes, páginas que cobran vida!" },
+      { who: "kraus", mood: "serio", text: "Lena. El buscador no busca. Hay cuarenta personas mirando. Arréglalo ya. Y sonríe." },
+      { who: "dot", mood: "alegre", text: "Respira. Ya sabes todas las piezas. Solo falta ponerlas juntas." },
+    ],
+    debrief: [
+      { who: "kraus", mood: "sorpresa", text: "«Entrega para Coloso. Tarjeta 7». ¿Tarjeta…? ¡Grant!" },
+      { who: "grant", mood: "serio", text: "Esto… puede ser un error del programa." },
+      { who: "dot", mood: "alegre", text: "No. El programa funciona perfecto. Lo probó ella." },
     ],
   },
 ];
 
 export const CONTENT: StoryContent = {
   intro: [
-    { who: "narrador", text: "Mountain View, California. Mayo de 1995." },
-    { who: "narrador", text: "En Nébula Communications hacen el navegador Nébula, la ventana por la que medio mundo empieza a asomarse a la web." },
-    { who: "narrador", text: "Pero las páginas son papel quieto: texto, fotos y enlaces. Nada se mueve. Nada responde." },
-    { who: "kraus", text: "¡Lena! Bienvenida. Te contraté un lunes y te pido un milagro el mismo lunes. Así trabajamos aquí.", mood: "alegre" },
-    { who: "kraus", text: "Tenemos un lenguaje nuevo de guiones. En diez días enseñamos la beta: páginas que reaccionan. Tú lo pruebas en páginas de verdad." },
-    { who: "lena", text: "¿Diez días? ¿Para cambiar cómo funcionan las páginas?", mood: "sorpresa" },
-    { who: "kraus", text: "Nueve y medio, si seguimos hablando." },
+    { who: "narrador", text: "California, mayo de 1995. Las páginas de internet son papel: se leen, y ya." },
+    { who: "narrador", text: "Una empresa muy pequeña prometió que iban a cobrar vida. Le quedan diez días." },
   ],
   acts: [
-    {
-      n: 1,
-      title: "Tocar la página",
-      date: "Mayo de 1995, días 1 a 3",
-      opening: [
-        { who: "narrador", text: "Una oficina con moqueta, cajas de pizza y monitores de catorce pulgadas." },
-        { who: "narrador", text: "Antes de que una página reaccione, el guion tiene que aprender a encontrar sus piezas y cambiarlas." },
-      ],
-    },
-    {
-      n: 2,
-      title: "Que reaccione",
-      date: "Mayo de 1995, días 4 a 7",
-      opening: [
-        { who: "narrador", text: "El guion ya cambia la página. Pero lo hace una vez, al cargar, y se queda quieto." },
-        { who: "narrador", text: "Kraus lo dice en cada reunión: una página que no escucha es un folleto." },
-        { who: "kraus", text: "Quedan siete días. Quiero que la página espere a la gente y le conteste.", mood: "serio" },
-      ],
-    },
-    {
-      n: 3,
-      title: "La demo",
-      date: "Mayo de 1995, días 8 a 10",
-      opening: [
-        { who: "narrador", text: "Tres días. La prensa ya tiene la invitación. Wes ha dejado de ir a su casa." },
-        { who: "narrador", text: "Falta lo más difícil: que la página construya, borre y revise cosas por su cuenta." },
-      ],
-    },
+    { n: 1, title: "Papel quieto", date: "Viernes 5 de mayo de 1995", opening: [] },
+    { n: 2, title: "Alguien toca", date: "Lunes 8 de mayo de 1995", opening: [{ who: "wes", text: "Lunes. Técnicamente no nos hemos ido desde el viernes." }] },
+    { n: 3, title: "La demo", date: "Viernes 12 de mayo de 1995", opening: [{ who: "dot", text: "Volvió la luz. Quedan tres días, y ahora somos tres los que sabemos que no somos diez." }] },
   ],
   missions,
   ending: [
-    { who: "narrador", text: "Día diez, por la tarde. La sala huele a café frío. Hay periodistas de pie al fondo." },
-    { who: "narrador", text: "Lena escribe «java» en el buscador. La lista se encoge sola. Alguien aplaude primero; luego todos." },
-    { who: "wes", text: "Mi contador marca 1995 visitas. Casi todas son mías, pero cuentan.", mood: "alegre" },
-    { who: "narrador", text: "Esa noche suben la beta. A las 3:12 de la madrugada, alguien en otra ciudad hace clic en un botón. La página le contesta." },
-    { who: "lena", text: "Hace diez días no sabía qué era el DOM. Hoy sé encontrar, cambiar, escuchar y construir.", mood: "alegre" },
-    { who: "lena", text: "Y ahora cualquiera, en cualquier parte, puede escribir un guion y hacer que su página responda.", mood: "sorpresa" },
-    { who: "kraus", text: "Quedan cero días, Lena. Mi número favorito.", mood: "alegre" },
-    { who: "narrador", text: "Diez días después de empezar, la web dejó de ser papel." },
+    { who: "kraus", mood: "serio", text: "La prensa quiere dos cosas. Una, hablar con mis diez ingenieros." },
+    { who: "kraus", text: "Les dije la verdad. Que es una, que se llama Dot, y que le debo diez noches de sueño." },
+    { who: "dot", mood: "sorpresa", text: "¿Y la otra?" },
+    { who: "kraus", mood: "alegre", text: "¡El nombre! «Moka» no vende. Java está de moda. ¿Y si le ponemos JavaScript?" },
+    { who: "dot", mood: "serio", text: "No se parece en nada a Java." },
+    { who: "kraus", mood: "risa", text: "¡Por eso mismo! Nadie los va a confundir jamás." },
   ],
 };

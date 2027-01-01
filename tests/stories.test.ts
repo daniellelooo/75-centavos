@@ -6,7 +6,7 @@ import { grade } from "../src/game/run-local";
 import type { Line } from "../src/game/types";
 
 const SPEAKERS = new Set([...Object.keys(CHAR), "narrador", "sistema"]);
-const MOODS = new Set([undefined, "normal", "sorpresa", "serio", "alegre"]);
+const MOODS = new Set([undefined, "normal", "sorpresa", "serio", "alegre", "preocupado", "risa"]);
 
 for (const id of STORY_IDS) {
   const loaded = await loadContent[id]().catch(() => null);

@@ -41,9 +41,18 @@ function plain(v: unknown): unknown {
   }
 }
 
+/** Lee el HTML como un navegador: etiquetas y atributos en minúsculas y valores entre comillas, aunque estén escritos en MAYÚSCULAS y sin ellas. */
+export function comoNavegador(html: string): string {
+  return html.replace(/<(\/?)([A-Za-z][\w-]*)((?:[^<>"']|"[^"]*"|'[^']*')*)>/g, (_t, cierre: string, nombre: string, resto: string) => {
+    const attrs = resto.replace(/([^\s=/"']+)(\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (_a, n: string, v?: string, val?: string) =>
+      n.toLowerCase() + (v && val !== undefined ? `=${/^["']/.test(val) ? val : `"${val}"`}` : ""));
+    return `<${cierre}${nombre.toLowerCase()}${attrs}>`;
+  });
+}
+
 export function runDom(input: DomInput): RunOutput {
   const logs: string[] = [];
-  const { window, document } = parseHTML(input.html);
+  const { window, document } = parseHTML(comoNavegador(input.html));
   const win = window as unknown as {
     Event: new (t: string, o?: EventInit) => Event;
     KeyboardEvent?: new (t: string, o?: KeyboardEventInit) => Event;

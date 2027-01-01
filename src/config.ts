@@ -12,6 +12,7 @@ export const CHAR = {
   nora: 9, fenton: 10, pat: 11,
   iris: 12, penrose: 13, hale: 14,
   camilo: 15, beatriz: 16, wilson: 17,
+  dot: 18, grant: 19, moka: 20,
 } as const;
 export type CharName = keyof typeof CHAR;
 
@@ -22,6 +23,7 @@ export const CHAR_NAMES: Record<CharName, string> = {
   nora: "NORA", fenton: "DR. FENTON", pat: "PAT",
   iris: "IRIS", penrose: "PENROSE", hale: "COMANDANTE HALE",
   camilo: "CAMILO", beatriz: "DOÑA BEATRIZ", wilson: "WILSON",
+  dot: "DOT", grant: "GRANT", moka: "moka",
 };
 
 /** Fila de la hoja de cada dirección. */

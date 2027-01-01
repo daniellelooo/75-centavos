@@ -1,133 +1,83 @@
-// Errores típicos de Diez días: cada uno debe recibir un mensaje que diga qué falta.
+// Diez días: los errores típicos reciben el consejo que les toca, y las páginas dicen lo que la historia promete.
 import { describe, expect, it } from "vitest";
-import { grade } from "../src/game/run-local";
 import { CONTENT } from "../src/stories/diez-dias/content";
+import { ARCHIVOS, plaga, portada, prensa } from "../src/dias/web/paginas";
+import { comoNavegador } from "../src/game/sandbox-dom";
+import { grade } from "../src/game/run-local";
 
 const m = (id: string) => CONTENT.missions.find((x) => x.id === id)!;
-const falla = async (id: string, code: string, msg: RegExp) => {
-  const r = await grade(m(id), code);
-  expect(r.pass, r.feedback).toBe(false);
-  expect(r.feedback).toMatch(msg);
-};
+const MAL: [string, string, string, RegExp][] = [
+  ["dd1", "cambia sin mostrar", 'let t = document.querySelector("#titular");\nt.textContent = "Bienvenidos a Nébula";', /texto que tenía antes/],
+  ["dd1", "muestra después", 'let t = document.querySelector("#titular");\nt.textContent = "Bienvenidos a Nébula";\nconsole.log(t.textContent);', /cuando ya lo habías cambiado/],
+  ["dd1", "sin tilde", 'let t = document.querySelector("#titular");\nconsole.log(t.textContent);\nt.textContent = "Bienvenidos a Nebula";', /tilde/],
+  ["dd1", "texto viejo a mano", 'let t = document.querySelector("#titular");\nconsole.log("Página de Prueba");\nt.textContent = "Bienvenidos a Nébula";', /escrita a mano/],
+  ["dd2", "pisa las clases", 'let n = document.querySelector("#nota");\nn.className = "aviso";\nn.style.color = "red";', /las pisa todas/],
+  ["dd2", "no quita el fantasma", 'let n = document.querySelector("#nota");\nn.classList.add("aviso");\nn.style.color = "red";', /clase fantasma/],
+  ["dd2", "sin color", 'let n = document.querySelector("#nota");\nn.classList.remove("fantasma");\nn.classList.add("aviso");', /color de la letra/],
+  ["dd3", "nombre a mano", 'let l = document.querySelector("#logo");\nconsole.log(l.getAttribute("src"));\nl.setAttribute("src", "imagenes/nebula.gif");\nl.setAttribute("alt", "Logo de Nébula");', /a mano/],
+  ["dd3", "cambia el alt antes", 'let l = document.querySelector("#logo");\nconsole.log(l.getAttribute("src"));\nl.setAttribute("alt", "Logo de Nébula");\nl.setAttribute("src", "imagenes/" + l.getAttribute("alt"));', /antes de usarlo/],
+  ["dd3", "sin prueba", 'let l = document.querySelector("#logo");\nl.setAttribute("src", "imagenes/" + l.getAttribute("alt"));\nl.setAttribute("alt", "Logo de Nébula");', /Falta la prueba/],
+  ["dd4", "solo el primero", 'let o = document.querySelector(".ojo");\no.classList.add("abierto");\nconsole.log(o.getAttribute("alt"));', /querySelectorAll/],
+  ["dd4", "letra por letra", 'document.querySelectorAll(".ojo").forEach((o) => {\n  o.classList.add("abierto");\n  console.log(o.getAttribute("alt"));\n});', /letra por letra/],
+  ["dd4", "palabra a mano", 'document.querySelectorAll(".ojo").forEach((o) => o.classList.add("abierto"));\nconsole.log("SALADEJUNTAS");', /a mano/],
+  ["dd5", "pega en vez de sumar", 'let c = document.querySelector("#contador");\ndocument.querySelector("#cebo").addEventListener("click", () => { c.textContent = c.textContent + 1; });', /pegar textos/],
+  ["dd5", "suma sin esperar", 'let c = document.querySelector("#contador");\nc.textContent = Number(c.textContent) + 1;', /antes de que nadie/],
+  ["dd5", "cuenta desde cero", 'let c = document.querySelector("#contador");\nlet n = 0;\ndocument.querySelector("#cebo").addEventListener("click", () => { n = n + 1; c.textContent = n; });', /ya está en la página/],
+  ["dd6", "add en vez de toggle", 'let b = document.querySelector("#interruptor");\nb.addEventListener("click", () => { document.body.classList.add("noche"); b.textContent = "Prender la luz"; });', /toggle/],
+  ["dd6", "textos al revés", 'let b = document.querySelector("#interruptor");\nb.addEventListener("click", () => { document.body.classList.toggle("noche"); if (document.body.classList.contains("noche")) { b.textContent = "Apagar la luz"; } else { b.textContent = "Prender la luz"; } });', /al revés/],
+  ["dd7", "textContent del campo", 'let b = document.querySelector("#bloc");\nb.addEventListener("input", () => { document.querySelector("#espejo").textContent = b.textContent; });', /value/],
+  ["dd7", "acumula", 'let b = document.querySelector("#bloc");\nlet e = document.querySelector("#espejo");\nb.addEventListener("input", () => { e.textContent = e.textContent + b.value; document.querySelector("#letras").textContent = b.value.length; });', /acumulando/],
+  ["dd8", "cualquier tecla", 'document.addEventListener("keydown", () => { document.querySelector("#consola").classList.remove("dormida"); });', /pulsar la x/],
+  ["dd8", "toggle con la m", 'let c = document.querySelector("#consola");\ndocument.addEventListener("keydown", (e) => { if (e.key === "m") { c.classList.toggle("dormida"); } });', /remove, no toggle/],
+  ["dd8", "sin Escape", 'let c = document.querySelector("#consola");\ndocument.addEventListener("keydown", (e) => { if (e.key === "m") { c.classList.remove("dormida"); } });', /Escape no la cerró/],
+  ["dd9", "un solo li", 'let entradas = document.querySelector("#registro").textContent.split(";");\nlet lista = document.querySelector("#visitas");\nlet li = document.createElement("li");\nfor (let t of entradas) { li.textContent = t; lista.append(li); }', /en cada vuelta/],
+  ["dd9", "sin agregar", 'let entradas = document.querySelector("#registro").textContent.split(";");\nfor (let t of entradas) { let li = document.createElement("li"); li.textContent = t; }', /append/],
+  ["dd9", "sin marcar", 'let entradas = document.querySelector("#registro").textContent.split(";");\nlet lista = document.querySelector("#visitas");\nfor (let t of entradas) { let li = document.createElement("li"); li.textContent = t; lista.append(li); }', /nadie quedó marcado/],
+  ["dd10", "uno por uno", 'document.querySelectorAll(".cerrar").forEach((b) => b.addEventListener("click", () => b.parentElement.remove()));', /llegó después/],
+  ["dd10", "borra la equis", 'document.querySelector("#pantalla").addEventListener("click", (e) => { if (e.target.classList.contains("cerrar")) { e.target.remove(); } });', /parentElement/],
+  ["dd10", "sin preguntar", 'document.querySelector("#pantalla").addEventListener("click", (e) => { e.target.parentElement.remove(); });', /no la equis/],
+  ["dd11", "sin frenar", 'let n = document.querySelector("#nombre");\ndocument.querySelector("#prensa").addEventListener("submit", () => { document.querySelector("#respuesta").textContent = n.value === "" ? "Falta el nombre" : "Gracias, " + n.value; });', /preventDefault/],
+  ["dd11", "no mira el vacío", 'let n = document.querySelector("#nombre");\ndocument.querySelector("#prensa").addEventListener("submit", (e) => { e.preventDefault(); document.querySelector("#respuesta").textContent = "Gracias, " + n.value; });', /también da las gracias/],
+  ["dd11", "escucha el botón", 'document.querySelector("#nombre").addEventListener("click", (e) => { e.preventDefault(); });', /no al botón/],
+  ["dd12", "sin minúsculas", 'let b = document.querySelector("#busca");\nb.addEventListener("input", () => { document.querySelectorAll("#archivos li").forEach((l) => l.classList.toggle("oculto", !l.textContent.includes(b.value))); });', /toLowerCase/],
+  ["dd12", "al revés", 'let b = document.querySelector("#busca");\nb.addEventListener("input", () => { let t = b.value.toLowerCase(); document.querySelectorAll("#archivos li").forEach((l) => l.classList.toggle("oculto", l.textContent.toLowerCase().includes(t))); });', /al revés/],
+  ["dd12", "no devuelve", 'let b = document.querySelector("#busca");\nb.addEventListener("input", () => { let t = b.value.toLowerCase(); document.querySelectorAll("#archivos li").forEach((l) => { if (!l.textContent.toLowerCase().includes(t)) { l.classList.add("oculto"); } }); });', /./],
+];
+describe("Diez días: errores típicos", () => {
+  for (const [id, que, codigo, pista] of MAL) it(`${id}: ${que}`, async () => {
+    const r = await grade(m(id), codigo);
+    expect(r.pass, "no debería aprobar").toBe(false);
+    expect(r.feedback).toMatch(pista);
+    expect(r.feedback.length).toBeLessThan(230);
+  });
+});
 
-describe("diez-dias: errores típicos", () => {
-  it("dd1: cambia el titular pero no muestra el texto viejo", () =>
-    falla("dd1", 'let titular = document.querySelector("#titular");\ntitular.textContent = "Bienvenido a Nébula";', /console\.log/));
+const BIEN: [string, string, string][] = [
+  ["dd1", "una sola línea por paso y comillas simples", "const t = document.querySelector('h1');\nconsole.log(t.textContent);\nt.textContent = 'Bienvenidos a Nébula';"],
+  ["dd4", "for...of y plantilla", 'let p = "";\nfor (const o of document.querySelectorAll(".ojo")) { o.classList.add("abierto"); p = `${p}${o.alt ?? o.getAttribute("alt")}`; }\nconsole.log(p);'],
+  ["dd5", "función con nombre y ++", 'const c = document.querySelector("#contador");\nfunction suma() { let n = Number(c.textContent); n++; c.textContent = n; }\ndocument.querySelector("#cebo").addEventListener("click", suma);'],
+  ["dd6", "el toggle devuelve si quedó puesta", 'const b = document.querySelector("#interruptor");\nb.addEventListener("click", () => { const n = document.body.classList.toggle("noche"); b.textContent = n ? "Prender la luz" : "Apagar la luz"; });'],
+  ["dd9", "forEach", 'const lista = document.querySelector("#visitas");\ndocument.querySelector("#registro").textContent.split(";").forEach((t) => { const li = document.createElement("li"); li.textContent = t; if (t.startsWith("23")) li.classList.add("raro"); lista.append(li); });'],
+  ["dd10", "closest", 'document.querySelector("#pantalla").addEventListener("click", (e) => { if (e.target.matches(".cerrar")) e.target.closest(".anuncio").remove(); });'],
+  ["dd12", "if y else", 'const b = document.querySelector("#busca");\nb.addEventListener("input", () => { for (const l of document.querySelectorAll("li")) { if (l.textContent.toLowerCase().includes(b.value.toLowerCase())) { l.classList.remove("oculto"); } else { l.classList.add("oculto"); } } });'],
+];
+describe("Diez días: otras maneras de hacerlo bien", () => {
+  for (const [id, que, codigo] of BIEN) it(`${id}: ${que}`, async () => { const r = await grade(m(id), codigo); expect(r.pass, r.feedback).toBe(true); });
+});
 
-  it("dd1: muestra el titular después de cambiarlo", () =>
-    falla(
-      "dd1",
-      'let titular = document.querySelector("#titular");\ntitular.textContent = "Bienvenido a Nébula";\nconsole.log(titular.textContent);',
-      /antes/,
-    ));
-
-  it("dd1: titular sin tilde", () =>
-    falla("dd1", 'let t = document.querySelector("#titular");\nconsole.log(t.textContent);\nt.textContent = "Bienvenido a Nebula";', /tilde/));
-
-  it("dd2: className pisa la clase que ya tenía", () =>
-    falla("dd2", 'let o = document.querySelector("#oferta");\no.className = "parpadeo";\no.style.color = "red";', /classList\.add/));
-
-  it("dd3: ruta escrita a mano falla en la otra página", () =>
-    falla(
-      "dd3",
-      'let logo = document.querySelector("#logo");\nlogo.setAttribute("src", "imagenes/logo.gif");\nlogo.setAttribute("alt", "Logo de Nébula");',
-      /a mano/,
-    ));
-
-  it("dd3: olvida la barra de la carpeta", () =>
-    falla(
-      "dd3",
-      'let logo = document.querySelector("#logo");\nlogo.setAttribute("src", "imagenes" + logo.getAttribute("src"));\nlogo.setAttribute("alt", "Logo de Nébula");',
-      /barra/,
-    ));
-
-  it("dd4: querySelector cambia solo el primero", () =>
-    falla("dd4", 'let p = document.querySelector(".precio");\np.textContent = "GRATIS";\nconsole.log(1);', /querySelectorAll/));
-
-  it("dd4: número de precios escrito a mano", () =>
-    falla(
-      "dd4",
-      'let precios = document.querySelectorAll(".precio");\nprecios.forEach((p) => { p.textContent = "GRATIS"; });\nconsole.log(3);',
-      /precios\.length/,
-    ));
-
-  it("dd5: suma texto en vez de número", () =>
-    falla(
-      "dd5",
-      'let c = document.querySelector("#contador");\ndocument.querySelector("#visitar").addEventListener("click", () => {\n  c.textContent = c.textContent + 1;\n});',
-      /Number/,
-    ));
-
-  it("dd5: cambia el contador sin esperar al clic", () =>
-    falla("dd5", 'let c = document.querySelector("#contador");\nc.textContent = Number(c.textContent) + 1;', /addEventListener/));
-
-  it("dd6: remove en vez de toggle", () =>
-    falla(
-      "dd6",
-      'let b = document.querySelector("#ver-mas");\nlet d = document.querySelector("#detalles");\nb.addEventListener("click", () => { d.classList.remove("oculto"); b.textContent = "Ver menos"; });',
-      /segundo clic/,
-    ));
-
-  it("dd7: lee el valor fuera del evento", () =>
-    falla(
-      "dd7",
-      'let firma = document.querySelector("#firma");\nlet nombre = firma.value;\nfirma.addEventListener("input", () => {\n  document.querySelector("#vista").textContent = "Firmado por: " + nombre;\n});',
-      /dentro de la función/,
-    ));
-
-  it("dd8: falta el Escape", () =>
-    falla(
-      "dd8",
-      'document.addEventListener("keydown", (e) => {\n  if (e.key === "h") document.querySelector("#ayuda").classList.toggle("oculto");\n});',
-      /Escape/,
-    ));
-
-  it("dd9: innerHTML borra las novedades que ya estaban", () =>
-    falla(
-      "dd9",
-      'function agregar(texto) {\n  document.querySelector("#novedades").innerHTML = "<li>" + texto + "</li>";\n}\n["Ahora con JavaScript", "Botones que responden", "Nébula 1.0 beta"].forEach((t) => agregar(t));',
-      /Se borraron/,
-    ));
-
-  it("dd10: un oyente por cada li no sirve para las tareas nuevas", () =>
-    falla(
-      "dd10",
-      'document.querySelectorAll("#pendientes li").forEach((li) => {\n  li.addEventListener("click", () => {\n    li.remove();\n    document.querySelector("#quedan").textContent = "Quedan " + document.querySelectorAll("#pendientes li").length;\n  });\n});',
-      /un solo oyente/,
-    ));
-
-  it("dd10: sin comprobar e.target se borra la lista entera", () =>
-    falla(
-      "dd10",
-      'document.querySelector("#pendientes").addEventListener("click", (e) => {\n  e.target.remove();\n  document.querySelector("#quedan").textContent = "Quedan " + document.querySelectorAll("#pendientes li").length;\n});',
-      /LI/,
-    ));
-
-  it("dd11: sin preventDefault", () =>
-    falla(
-      "dd11",
-      'document.querySelector("#registro").addEventListener("submit", () => {\n  let c = document.querySelector("#correo").value.trim();\n  if (c === "") document.querySelector("#error").textContent = "Falta el correo";\n  else { document.querySelector("#error").textContent = ""; document.querySelector("#gracias").textContent = "Apuntado: " + c; }\n});',
-      /preventDefault/,
-    ));
-
-  it("dd11: sin trim, un correo de espacios pasa", () =>
-    falla(
-      "dd11",
-      'document.querySelector("#registro").addEventListener("submit", (e) => {\n  e.preventDefault();\n  let c = document.querySelector("#correo").value;\n  if (c === "") document.querySelector("#error").textContent = "Falta el correo";\n  else { document.querySelector("#error").textContent = ""; document.querySelector("#gracias").textContent = "Apuntado: " + c; }\n});',
-      /trim/,
-    ));
-
-  it("dd12: compara sin pasar a minúsculas", () =>
-    falla(
-      "dd12",
-      'let b = document.querySelector("#buscar");\nlet items = document.querySelectorAll("#lista li");\nb.addEventListener("input", () => {\n  let v = 0;\n  items.forEach((li) => {\n    if (li.textContent.includes(b.value)) { li.style.display = ""; v++; } else { li.style.display = "none"; }\n  });\n  document.querySelector("#resultados").textContent = "Mostrando " + v + " de " + items.length;\n});',
-      /minúsculas/,
-    ));
-
-  it("dd12: oculta pero nunca vuelve a mostrar", () =>
-    falla(
-      "dd12",
-      'let b = document.querySelector("#buscar");\nlet items = document.querySelectorAll("#lista li");\nb.addEventListener("input", () => {\n  let v = 0;\n  items.forEach((li) => {\n    if (li.textContent.toLowerCase().includes(b.value.toLowerCase())) { v++; } else { li.style.display = "none"; }\n  });\n  document.querySelector("#resultados").textContent = "Mostrando " + v + " de " + items.length;\n});',
-      /volver a verse/,
-    ));
+describe("Diez días: las pistas están en las páginas", () => {
+  it("la letra del espía: mayúsculas y sin comillas; la de moka, minúsculas y con comillas", () => {
+    expect(portada({ ojos: "AB" })).toMatch(/<IMG CLASS=ojo SRC=ojo\.gif ALT=A /);
+    expect(plaga()).toMatch(/<DIV CLASS=anuncio>/);
+    expect(prensa()).toMatch(/<FORM ID=prensa ACTION=http:\/\/www\.coloso\.com/);
+    expect(portada({ nota: "no somos diez.  -- moka" })).toMatch(/<p id="nota" class="letra-chica fantasma">no somos diez\. {2}-- moka/);
+  });
+  it("el navegador entiende las dos letras igual", () => {
+    expect(comoNavegador("<IMG CLASS=ojo ALT=S WIDTH=1>")).toBe('<img class="ojo" alt="S" width="1">');
+    expect(comoNavegador('<p id="a" class="b c">Hola <B>tú</B></p>')).toBe('<p id="a" class="b c">Hola <b>tú</b></p>');
+    expect(comoNavegador("<FORM ACTION=http://www.coloso.com/recibe>")).toBe('<form action="http://www.coloso.com/recibe">');
+  });
+  it("buscar «Coloso» en la demo deja a la vista la tarjeta 7 y nada más", () => {
+    expect(ARCHIVOS.filter((a) => a.toLowerCase().includes("coloso"))).toEqual(["Entrega para Coloso, 15 de mayo: la demo completa. Tarjeta 7"]);
+  });
 });
